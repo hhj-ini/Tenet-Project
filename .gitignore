@@ -82,6 +82,5 @@ DerivedDataCache/*
 .idea/*
 
 # ProjectR, Test 폴더를 제외한 나머지 ignore
-Content/*
-!Content/ProjectR/
-!Content/Test/
+!Content/*
+
