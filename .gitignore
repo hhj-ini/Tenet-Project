@@ -46,13 +46,8 @@ SourceArt/**/*.png
 SourceArt/**/*.tga
 
 # Binary Files
-
-# 타 파트 공유를 위해 몇몇 파일은 살림
-!Binaries/Win64/
+Binaries/*
 Plugins/*/Binaries/*
-
-#debug 관련 파일 ignore
-Binaries/Win64/*DebugGame*
 
 # Builds
 Build/*
@@ -77,10 +72,3 @@ Plugins/*/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
-
-# rider 관련 파일 ignore
-.idea/*
-
-# ProjectR, Test 폴더를 제외한 나머지 ignore
-!Content/*
-

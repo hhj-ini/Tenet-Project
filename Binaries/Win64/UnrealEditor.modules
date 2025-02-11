@@ -1,7 +1,8 @@
 {
-	"BuildId": "27405482",
+	"BuildId": "37670630",
 	"Modules": 
 	{
-		"MyProject": "UnrealEditor-MyProject.dll"
+		"ArenaBattle": "UnrealEditor-ArenaBattle.dll",
+		"WTIIN": "UnrealEditor-WTIIN.dll"
 	}
 }
