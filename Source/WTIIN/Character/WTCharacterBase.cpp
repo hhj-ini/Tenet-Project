@@ -178,7 +178,12 @@ void AWTCharacterBase::ComboActionEnd(UAnimMontage* TargetMontage, bool IsProper
 {
 	ensure(CurrentCombo != 0);
 	CurrentCombo = 0;
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+
+	// 스킬 시전 중이 아니라면 이동 모드를 복원합니다.
+	if (!bIsSkillCasting)
+	{
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+	}
 }
 
 void AWTCharacterBase::SetComboCheckTimer()
@@ -292,13 +297,10 @@ void AWTCharacterBase::SkillCommand()
 	}
 }
 
-void AWTCharacterBase::ComboActionEnd(UAnimMontage* TargetMontage, bool IsProperlyEnded)
+void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
-	ensure(CurrentCombo != 0);
-	CurrentCombo = 0;
-
-	// 스킬 시전 중이 아니라면 이동 모드를 복원합니다.
-	if (!bIsSkillCasting)
+	bIsSkillCasting = false;
+	if (CurrentCombo == 0)
 	{
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 	}
