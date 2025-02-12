@@ -184,3 +184,8 @@ void AWTCharacterPlayer::Attack()
 {
 	ProcessComboCommand();
 }
+
+void AWTCharacterPlayer::Skill()
+{
+	SkillCommand();
+}

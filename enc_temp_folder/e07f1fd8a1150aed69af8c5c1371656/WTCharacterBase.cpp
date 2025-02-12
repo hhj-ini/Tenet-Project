@@ -81,6 +81,12 @@ AWTCharacterBase::AWTCharacterBase()
 		DeadMontage = DeadMontageRef.Object;
 	}
 
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> SkillMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_Skill.AM_Skill'"));
+	if (SkillMontageRef.Object)
+	{
+		SkillActionMontage = SkillMontageRef.Object;
+	}
+
 	// Stat Component 
 	Stat = CreateDefaultSubobject<UWTCharacterStatComponent>(TEXT("Stat"));
 
@@ -118,6 +124,11 @@ void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* Ch
 
 void AWTCharacterBase::ProcessComboCommand()
 {
+	if (bIsSkillCasting)
+	{
+		return;
+	}
+
 	// 첫번째 공격은 항상 실행
 	if (CurrentCombo == 0)
 	{
@@ -262,4 +273,28 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	}
 }
 
+void AWTCharacterBase::SkillCommand()
+{
+	// 스킬 시전 시 움직임 중지 및 공격 금지
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	bIsSkillCasting = true;
 
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	if (AnimInstance && SkillActionMontage)
+	{
+		// 스킬 몽타주 재생
+		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+
+		// 몽타주 종료 시 SkillActionEnd 호출
+		FOnMontageEnded EndDelegate;
+		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
+		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
+	}
+}
+
+void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
+{
+	// 스킬 시전이 종료되면 공격과 움직임 모두 다시 활성화
+	bIsSkillCasting = false;
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+}

@@ -65,7 +65,12 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
+	bool bIsSkillCasting = false;
+
 	void SkillCommand();
+
+	UFUNCTION()
+	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
 
 // Dead Section
 protected:
