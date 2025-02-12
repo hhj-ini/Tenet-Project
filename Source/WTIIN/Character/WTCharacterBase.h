@@ -59,18 +59,21 @@ protected:
 	virtual void AttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
-// Skill Section
+	// Skill Section
 protected:
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
 	bool bIsSkillCasting = false;
 
-	void SkillCommand();
+	virtual void SkillCommand();
 
 	UFUNCTION()
 	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
+
+	// 스킬 영역 범위를 지정할 변수 (예: 300.f)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
+	float SkillRangeRadius = 300.0f;
 
 // Dead Section
 protected:

@@ -13,6 +13,7 @@
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"
 
+
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
 {
@@ -285,22 +286,63 @@ void AWTCharacterBase::SkillCommand()
 		return;
 	}
 
-	// 스킬 시전 시 움직임 중지 및 공격 금지
+	// 스킬 시전 시 이동 중지 및 스킬 상태 전환
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	bIsSkillCasting = true;
 
+	// 스킬 몽타주 재생 (있을 경우)
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
-		// 스킬 몽타주 재생
 		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
 
-		// 몽타주 종료 시 SkillActionEnd 호출
 		FOnMontageEnded EndDelegate;
 		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
 		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 	}
+
+	// 스킬 영역 감지: 플레이어 위치를 중심으로 반지름 SkillRangeRadius의 영역 내의 액터들을 감지
+	FVector Center = GetActorLocation();
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SkillSweep), false, this);
+
+	// 시작과 끝을 동일하게 하여 정적인 스윕 검사처럼 사용합니다.
+	TArray<FHitResult> HitResults;
+	bool bHit = GetWorld()->SweepMultiByChannel(
+		HitResults,
+		Center,
+		Center,
+		FQuat::Identity,
+		ECC_Pawn,
+		FCollisionShape::MakeSphere(SkillRangeRadius),
+		QueryParams
+	);
+
+#if ENABLE_DRAW_DEBUG
+	// 거의 평면에 가까운 캡슐을 그려 영역을 표시 (5초 동안 지속)
+	float CapsuleHalfHeight = 1.0f;
+	FColor DrawColor = bHit ? FColor::Green : FColor::Red;
+	DrawDebugCapsule(GetWorld(), Center, CapsuleHalfHeight, SkillRangeRadius, FQuat::Identity, DrawColor, false, 5.0f, 0, 5.0f);
+#endif
+
+
+	// 영역 내 감지된 액터 중 Pawn 타입만 로그 출력
+	if (bHit)
+	{
+		for (const FHitResult& Hit : HitResults)
+		{
+			if (APawn* DetectedPawn = Cast<APawn>(Hit.GetActor()))
+			{
+				if (GEngine)
+				{
+					// 메시지 id는 -1로 지정하면 매번 새로운 메시지가 추가됨
+					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green,
+						FString::Printf(TEXT("Skill Overlap Detected Pawn: %s"), *DetectedPawn->GetName()));
+				}
+			}
+		}
+	}
 }
+
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
