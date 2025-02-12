@@ -58,6 +58,12 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 		AttackAction = InputActionAttackRef.Object;
 	}
 
+	static ConstructorHelpers::FObjectFinder<UInputAction> InputActionSkillRef(TEXT("/Script/EnhancedInput.InputAction'/Game/WTIIN/Input/Actions/IA_Skill.IA_Skill'"));
+	if (nullptr != InputActionSkillRef.Object)
+	{
+		SkillAction = InputActionSkillRef.Object;
+	}
+
 	CurrentCharacterControlType = ECharacterControlType::Top;
 }
 
@@ -81,6 +87,7 @@ void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* Player
 	EnhancedInputComponent->BindAction(ShoulderLookAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::ShoulderLook);
 	EnhancedInputComponent->BindAction(TopMoveAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::TopMove);
 	EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Attack);
+	EnhancedInputComponent->BindAction(SkillAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Skill);
 }
 
 void AWTCharacterPlayer::ChangeCharacterControl()

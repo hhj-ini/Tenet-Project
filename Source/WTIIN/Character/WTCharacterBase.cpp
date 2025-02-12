@@ -262,4 +262,11 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	}
 }
 
-
+void AWTCharacterBase::SkillCommand()
+{
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	//AnimInstance의 포인터를 가져온다
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	// 가져온 몽타주를 여기서 사용한다
+	AnimInstance->Montage_Play(SkillActionMontage, 1.0);
+}
