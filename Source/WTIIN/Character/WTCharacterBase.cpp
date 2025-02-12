@@ -280,6 +280,11 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 
 void AWTCharacterBase::SkillCommand()
 {
+	if (bIsSkillCasting)
+	{
+		return;
+	}
+
 	// 스킬 시전 시 움직임 중지 및 공격 금지
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	bIsSkillCasting = true;
