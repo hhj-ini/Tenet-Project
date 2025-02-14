@@ -312,7 +312,6 @@ void AWTCharacterBase::SkillCommand()
 			return;
 		}
 
-
 		float DesiredRadius = 400.f;
 		float DesiredLifeTime = 6.f;
 		FName DesiredEffect = "Debug"; 

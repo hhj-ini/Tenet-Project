@@ -4,11 +4,12 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 #include "GameFramework/Character.h"
+#include "Engine/Engine.h"
 
 
 AWTSkillArea::AWTSkillArea()
 {
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 
 	// Collision Component
 	CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
@@ -41,21 +42,37 @@ void AWTSkillArea::BeginPlay()
 {
 	Super::BeginPlay();
 	SetLifeSpan(LifeTime);
+
+	GetWorldTimerManager().SetTimer(PlayerDetectionTimer, this, &AWTSkillArea::PrintDetectedPlayers, 1.0f, true);
 }
 
-void AWTSkillArea::Tick(float DeltaTime)
+void AWTSkillArea::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	Super::Tick(DeltaTime);
+	Super::EndPlay(EndPlayReason);
+	GetWorldTimerManager().ClearTimer(PlayerDetectionTimer);
+}
 
-	if (EffectType == "Debug")
+void AWTSkillArea::PrintDetectedPlayers()
+{
+	DetectionCount++;
+
+	DetectedActors.Remove(nullptr);
+
+	FString DetectedList;
+	for (AActor* Actor : DetectedActors)
 	{
-		FString DetectedList;
-		for (AActor* Actor : DetectedActors)
+		if (!IsValid(Actor))
 		{
-			DetectedList += Actor->GetName() + TEXT(", ");
+			DetectedActors.Remove(Actor);
+			continue;
 		}
+		DetectedList += Actor->GetName() + TEXT(", ");
+	}
 
-		UE_LOG(LogTemp, Log, TEXT("Skill Area Debug: Detected Players: %s"), *DetectedList);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 1.1f, FColor::Green,
+			FString::Printf(TEXT("[%d] Detected Players: %s"), DetectionCount, *DetectedList));
 	}
 }
 
@@ -75,27 +92,35 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 		DynamicMaterial = UMaterialInstanceDynamic::Create(BaseMaterial, this);
 		BaseVisualComponent->SetMaterial(0, DynamicMaterial);
 	}
+
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue,
+			FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f"), SkillRadius, LifeTime));
+	}
 }
 
 void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 	bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (!OtherActor || OtherActor == SkillOwner)
-		return;
-
 	DetectedActors.Add(OtherActor);
 
-	UE_LOG(LogTemp, Log, TEXT("%s entered the skill area."), *OtherActor->GetName());
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
+			FString::Printf(TEXT("%s entered the skill area."), *OtherActor->GetName()));
+	}
 }
 
 void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	if (!OtherActor || OtherActor == SkillOwner)
-		return;
-
 	DetectedActors.Remove(OtherActor);
 
-	UE_LOG(LogTemp, Log, TEXT("%s left the skill area."), *OtherActor->GetName());
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
+			FString::Printf(TEXT("%s leaved the skill area."), *OtherActor->GetName()));
+	}
 }

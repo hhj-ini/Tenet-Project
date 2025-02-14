@@ -12,20 +12,13 @@ class WTIIN_API AWTSkillArea : public AActor
 	GENERATED_BODY()
 	
 public:	
-	// Sets default values for this actor's properties
 	AWTSkillArea();
 
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 public:
-	// 영역 초기화 함수
-	// InOwner : 스킬 사용 캐릭터, BaseMaterial : 동적 머티리얼의 기본 자산, InSkillRadius, InLifeTime, InEffectType : 캐릭터가 선택한 효과 타입	
 	void InitializeSkillArea(AActor* InOwner, class UMaterialInstance* BaseMaterial, float InSkillRadius, float InLifeTime, FName InEffectType);
 
 protected:
@@ -52,6 +45,14 @@ protected:
 
 	UPROPERTY()
 	TSet<AActor*> DetectedActors;
+
+	FTimerHandle PlayerDetectionTimer;
+
+	UPROPERTY()
+	int32 DetectionCount = 0;
+
+	UFUNCTION()
+	void PrintDetectedPlayers();
 
 	UFUNCTION()
 	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
