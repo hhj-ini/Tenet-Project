@@ -5,6 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "WTCharacterControlData.h"
+#include "WTSkillArea.h"
 #include "Animation/AnimMontage.h"
 #include "WTComboActionData.h"
 #include "Physics/WTCollision.h"
@@ -294,68 +295,43 @@ void AWTCharacterBase::SkillCommand()
 	if (AnimInstance && SkillActionMontage)
 	{
 		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-
 		FOnMontageEnded EndDelegate;
 		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
 		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 	}
 
-	CreateSkillArea();
+	if (GetWorld())
+	{
+		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
+			nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
+		);
+
+		if (!BaseMaterial)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
+			return;
+		}
+
+
+		float DesiredRadius = 400.f;
+		float DesiredLifeTime = 6.f;
+		FName DesiredEffect = "Debug"; 
+
+		FVector SpawnLocation = GetActorLocation();
+		FRotator SpawnRotation = GetActorRotation();
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+
+		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
+		if (SkillAreaActor)
+		{
+			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
+		}
+	}
 }
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	bIsSkillCasting = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-}
-
-void AWTCharacterBase::CreateSkillArea()
-{
-	if (SkillCollision)
-	{
-		SkillCollision->DestroyComponent();
-	}
-
-	SkillCollision = NewObject<USphereComponent>(this, USphereComponent::StaticClass());
-	if (SkillCollision)
-	{
-		SkillCollision->RegisterComponent();
-		SkillCollision->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
-
-		SkillCollision->SetSphereRadius(SkillRangeRadius);
-		SkillCollision->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-		SkillCollision->SetCollisionObjectType(ECC_WorldDynamic);
-		SkillCollision->SetCollisionResponseToAllChannels(ECR_Ignore);
-		SkillCollision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
-
-		// 오버랩 이벤트 바인딩
-		SkillCollision->OnComponentBeginOverlap.AddDynamic(this, &AWTCharacterBase::OnSkillAreaOverlap);
-
-		// 5초 후 자동 삭제
-		GetWorldTimerManager().SetTimer(SkillDestroyTimerHandle, this, &AWTCharacterBase::DestroySkillArea, 5.0f, false);
-	}
-}
-
-void AWTCharacterBase::DestroySkillArea()
-{
-	if (SkillCollision)
-	{
-		SkillCollision->DestroyComponent();
-		SkillCollision = nullptr;
-	}
-}
-
-void AWTCharacterBase::OnSkillAreaOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
-	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
-	bool bFromSweep, const FHitResult& SweepResult)
-{
-	APawn* DetectedPawn = Cast<APawn>(OtherActor);
-	if (DetectedPawn && DetectedPawn != this) // 자기 자신 제외
-	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green,
-				FString::Printf(TEXT("Skill Area Overlap Detected Pawn: %s"), *DetectedPawn->GetName()));
-		}
-	}
 }

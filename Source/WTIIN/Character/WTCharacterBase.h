@@ -64,33 +64,16 @@ protected:
 // Skill Section
 protected:
 
-	virtual void SkillCommand();
-	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
-
-	void CreateSkillArea(); 
-	void DestroySkillArea(); 
-
-	UFUNCTION()
-	void OnSkillAreaOverlap(
-		UPrimitiveComponent* OverlappedComponent,
-		AActor* OtherActor,
-		UPrimitiveComponent* OtherComp,
-		int32 OtherBodyIndex,
-		bool bFromSweep,
-		const FHitResult& SweepResult);
-
-protected:
-
-	bool bIsSkillCasting = false;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
 
-	UPROPERTY()
-	USphereComponent* SkillCollision;
+	virtual void SkillCommand();
+	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
+
+	bool bIsSkillCasting = false;
 
 	FTimerHandle SkillDestroyTimerHandle;
 
