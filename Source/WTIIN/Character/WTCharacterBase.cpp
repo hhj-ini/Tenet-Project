@@ -12,6 +12,7 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"
+#include "Engine/Engine.h"
 
 
 // Sets default values
@@ -286,11 +287,9 @@ void AWTCharacterBase::SkillCommand()
 		return;
 	}
 
-	// 스킬 시전 시 이동 중지 및 스킬 상태 전환
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	bIsSkillCasting = true;
 
-	// 스킬 몽타주 재생 (있을 경우)
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
@@ -301,54 +300,62 @@ void AWTCharacterBase::SkillCommand()
 		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 	}
 
-	// 스킬 영역 감지: 플레이어 위치를 중심으로 반지름 SkillRangeRadius의 영역 내의 액터들을 감지
-	FVector Center = GetActorLocation();
-	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SkillSweep), false, this);
-
-	// 시작과 끝을 동일하게 하여 정적인 스윕 검사처럼 사용합니다.
-	TArray<FHitResult> HitResults;
-	bool bHit = GetWorld()->SweepMultiByChannel(
-		HitResults,
-		Center,
-		Center,
-		FQuat::Identity,
-		ECC_Pawn,
-		FCollisionShape::MakeSphere(SkillRangeRadius),
-		QueryParams
-	);
-
-#if ENABLE_DRAW_DEBUG
-	// 거의 평면에 가까운 캡슐을 그려 영역을 표시 (5초 동안 지속)
-	float CapsuleHalfHeight = 1.0f;
-	FColor DrawColor = bHit ? FColor::Green : FColor::Red;
-	DrawDebugCapsule(GetWorld(), Center, CapsuleHalfHeight, SkillRangeRadius, FQuat::Identity, DrawColor, false, 5.0f, 0, 5.0f);
-#endif
-
-
-	// 영역 내 감지된 액터 중 Pawn 타입만 로그 출력
-	if (bHit)
-	{
-		for (const FHitResult& Hit : HitResults)
-		{
-			if (APawn* DetectedPawn = Cast<APawn>(Hit.GetActor()))
-			{
-				if (GEngine)
-				{
-					// 메시지 id는 -1로 지정하면 매번 새로운 메시지가 추가됨
-					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green,
-						FString::Printf(TEXT("Skill Overlap Detected Pawn: %s"), *DetectedPawn->GetName()));
-				}
-			}
-		}
-	}
+	CreateSkillArea();
 }
-
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	bIsSkillCasting = false;
-	if (CurrentCombo == 0)
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+}
+
+void AWTCharacterBase::CreateSkillArea()
+{
+	if (SkillCollision)
 	{
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+		SkillCollision->DestroyComponent();
+	}
+
+	SkillCollision = NewObject<USphereComponent>(this, USphereComponent::StaticClass());
+	if (SkillCollision)
+	{
+		SkillCollision->RegisterComponent();
+		SkillCollision->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
+
+		SkillCollision->SetSphereRadius(SkillRangeRadius);
+		SkillCollision->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		SkillCollision->SetCollisionObjectType(ECC_WorldDynamic);
+		SkillCollision->SetCollisionResponseToAllChannels(ECR_Ignore);
+		SkillCollision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+
+		// 오버랩 이벤트 바인딩
+		SkillCollision->OnComponentBeginOverlap.AddDynamic(this, &AWTCharacterBase::OnSkillAreaOverlap);
+
+		// 5초 후 자동 삭제
+		GetWorldTimerManager().SetTimer(SkillDestroyTimerHandle, this, &AWTCharacterBase::DestroySkillArea, 5.0f, false);
+	}
+}
+
+void AWTCharacterBase::DestroySkillArea()
+{
+	if (SkillCollision)
+	{
+		SkillCollision->DestroyComponent();
+		SkillCollision = nullptr;
+	}
+}
+
+void AWTCharacterBase::OnSkillAreaOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+	bool bFromSweep, const FHitResult& SweepResult)
+{
+	APawn* DetectedPawn = Cast<APawn>(OtherActor);
+	if (DetectedPawn && DetectedPawn != this) // 자기 자신 제외
+	{
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green,
+				FString::Printf(TEXT("Skill Area Overlap Detected Pawn: %s"), *DetectedPawn->GetName()));
+		}
 	}
 }

@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "Interface/WTAnimationAttackInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
+#include "Components/SphereComponent.h"
+
 #include "WTCharacterBase.generated.h"
 
 UENUM()
@@ -59,21 +61,38 @@ protected:
 	virtual void AttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
-	// Skill Section
+// Skill Section
 protected:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
-	TObjectPtr<class UAnimMontage> SkillActionMontage;
+
+	virtual void SkillCommand();
+	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
+
+	void CreateSkillArea(); 
+	void DestroySkillArea(); 
+
+	UFUNCTION()
+	void OnSkillAreaOverlap(
+		UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult);
+
+protected:
 
 	bool bIsSkillCasting = false;
 
-	virtual void SkillCommand();
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
+	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
-	UFUNCTION()
-	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
-
-	// 스킬 영역 범위를 지정할 변수 (예: 300.f)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
+
+	UPROPERTY()
+	USphereComponent* SkillCollision;
+
+	FTimerHandle SkillDestroyTimerHandle;
 
 // Dead Section
 protected:
