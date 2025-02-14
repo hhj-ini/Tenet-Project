@@ -8,6 +8,9 @@ UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
 	MaxHp = 200.0f;
 	CurrentHp = MaxHp;
+
+	MaxMp = 100.0f;
+	CurrentMp = MaxMp;
 }
 
 
@@ -17,6 +20,7 @@ void UWTCharacterStatComponent::BeginPlay()
 	Super::BeginPlay();
 
 	SetHp(MaxHp);	
+	SetMp(MaxMp);
 }
 
 float UWTCharacterStatComponent::ApplyDamage(float InDamage)
@@ -38,5 +42,26 @@ void UWTCharacterStatComponent::SetHp(float NewHp)
 	CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, MaxHp);
 	
 	OnHpChanged.Broadcast(CurrentHp);
+}
+
+float UWTCharacterStatComponent::ConsumeMp(float MpCost)
+{
+	const float PrevMp = CurrentMp;
+	const float ActualConMp = FMath::Clamp<float>(MpCost, 0, MpCost);
+
+	SetHp(PrevMp - ActualConMp);
+	if (CurrentMp <= KINDA_SMALL_NUMBER)
+	{
+		OnMpZero.Broadcast();
+	}
+
+	return ActualConMp;
+}
+
+void UWTCharacterStatComponent::SetMp(float NewMp)
+{
+	CurrentMp = FMath::Clamp<float>(NewMp, 0.0f, MaxMp);
+
+	OnMpChanged.Broadcast(CurrentMp);
 }
 

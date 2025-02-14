@@ -9,19 +9,21 @@
 DECLARE_MULTICAST_DELEGATE(FOnHpZeroDelegate);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnHpChangedDelegate, float /*CurrentHp*/);
 
+DECLARE_MULTICAST_DELEGATE(FOnMpZeroDelegate);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMpChangedDelegate, float /*CurrentMp*/);
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class WTIIN_API UWTCharacterStatComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:	
-	// Sets default values for this component's properties
 	UWTCharacterStatComponent();
 
 protected:
-	// Called when the game starts
 	virtual void BeginPlay() override;
 
+// Hp Section
 public:
 	FOnHpZeroDelegate OnHpZero;
 	FOnHpChangedDelegate OnHpChanged;
@@ -38,5 +40,21 @@ protected:
 
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
 	float CurrentHp;
-		
+
+// Mp Section
+	FOnMpZeroDelegate OnMpZero;
+	FOnMpChangedDelegate OnMpChanged;
+
+	FORCEINLINE float GetMaxMp() { return MaxMp; }
+	FORCEINLINE float GetCurrentMp() { return CurrentMp; }
+	float ConsumeMp(float MpCost);
+
+protected:
+	void SetMp(float NewMp);
+
+	UPROPERTY(VisibleInstanceOnly, Category = Stat)
+	float MaxMp;
+
+	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
+	float CurrentMp;
 };
