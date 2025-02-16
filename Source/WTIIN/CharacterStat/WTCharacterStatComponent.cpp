@@ -9,8 +9,8 @@ UWTCharacterStatComponent::UWTCharacterStatComponent()
 	MaxHp = 200.0f;
 	CurrentHp = MaxHp;
 
-	MaxMp = 100.0f;
-	CurrentMp = MaxMp;
+	MaxEnergy = 100.0f;
+	CurrentEnergy = MaxEnergy;
 }
 
 
@@ -20,7 +20,7 @@ void UWTCharacterStatComponent::BeginPlay()
 	Super::BeginPlay();
 
 	SetHp(MaxHp);	
-	SetMp(MaxMp);
+	SetEnergy(MaxEnergy);
 }
 
 float UWTCharacterStatComponent::ApplyDamage(float InDamage)
@@ -44,24 +44,25 @@ void UWTCharacterStatComponent::SetHp(float NewHp)
 	OnHpChanged.Broadcast(CurrentHp);
 }
 
-float UWTCharacterStatComponent::ConsumeMp(float MpCost)
+float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
 {
-	const float PrevMp = CurrentMp;
-	const float ActualConMp = FMath::Clamp<float>(MpCost, 0, MpCost);
+	const float PrevMp = CurrentEnergy;
+	const float ActualConMp = FMath::Clamp<float>(EnergyCost, 0, EnergyCost);
 
 	SetHp(PrevMp - ActualConMp);
-	if (CurrentMp <= KINDA_SMALL_NUMBER)
+	if (CurrentEnergy <= KINDA_SMALL_NUMBER)
 	{
-		OnMpZero.Broadcast();
+		OnEnergyZero.Broadcast();
 	}
 
 	return ActualConMp;
 }
 
-void UWTCharacterStatComponent::SetMp(float NewMp)
+void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 {
-	CurrentMp = FMath::Clamp<float>(NewMp, 0.0f, MaxMp);
+	CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, MaxEnergy);
 
-	OnMpChanged.Broadcast(CurrentMp);
+	OnEnergyChanged.Broadcast(CurrentEnergy);
 }
 
+ 

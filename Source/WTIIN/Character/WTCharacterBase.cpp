@@ -13,6 +13,7 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"
+#include "UI/WTEnergyBarWidget.h"
 #include "Engine/Engine.h"
 
 
@@ -94,7 +95,7 @@ AWTCharacterBase::AWTCharacterBase()
 	Stat = CreateDefaultSubobject<UWTCharacterStatComponent>(TEXT("Stat"));
 
 	// Widget Component 
-	HpBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("Widget"));
+	HpBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("HpWidget"));
 	HpBar->SetupAttachment(GetMesh());
 	HpBar->SetRelativeLocation(FVector(0.0f, 0.0f, 180.0f));
 	static ConstructorHelpers::FClassFinder<UUserWidget> HpBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_HpBar.WBP_HpBar_C"));
@@ -104,6 +105,18 @@ AWTCharacterBase::AWTCharacterBase()
 		HpBar->SetWidgetSpace(EWidgetSpace::Screen);
 		HpBar->SetDrawSize(FVector2D(150.0f, 15.0f));
 		HpBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+
+	EnergyBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("EnergyWidget"));
+	EnergyBar->SetupAttachment(GetMesh());
+	EnergyBar->SetRelativeLocation(FVector(0.0f, 30.0f, 200.0f));
+	static ConstructorHelpers::FClassFinder<UUserWidget> EnergyBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_EnergyBar.WBP_EnergyBar_C"));
+	if (EnergyBarWidgetRef.Class)
+	{
+		EnergyBar->SetWidgetClass(EnergyBarWidgetRef.Class);
+		EnergyBar->SetWidgetSpace(EWidgetSpace::Screen);
+		EnergyBar->SetDrawSize(FVector2D(150.0f, 15.0f));
+		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 }
 

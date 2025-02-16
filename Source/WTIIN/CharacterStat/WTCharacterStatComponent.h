@@ -9,8 +9,8 @@
 DECLARE_MULTICAST_DELEGATE(FOnHpZeroDelegate);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnHpChangedDelegate, float /*CurrentHp*/);
 
-DECLARE_MULTICAST_DELEGATE(FOnMpZeroDelegate);
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnMpChangedDelegate, float /*CurrentMp*/);
+DECLARE_MULTICAST_DELEGATE(FOnEnergyZeroDelegate);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnEnergyChangedDelegate, float /*CurrentEnergy*/);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class WTIIN_API UWTCharacterStatComponent : public UActorComponent
@@ -41,20 +41,20 @@ protected:
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
 	float CurrentHp;
 
-// Mp Section
-	FOnMpZeroDelegate OnMpZero;
-	FOnMpChangedDelegate OnMpChanged;
+// Energy Section
+	FOnEnergyZeroDelegate OnEnergyZero;
+	FOnEnergyChangedDelegate OnEnergyChanged;
 
-	FORCEINLINE float GetMaxMp() { return MaxMp; }
-	FORCEINLINE float GetCurrentMp() { return CurrentMp; }
-	float ConsumeMp(float MpCost);
+	FORCEINLINE float GetMaxEnergy() { return MaxEnergy; }
+	FORCEINLINE float GetCurrentEnergy() { return CurrentEnergy; }
+	float ConsumeEnergy(float EnergyCost);
 
 protected:
-	void SetMp(float NewMp);
+	void SetEnergy(float NewEnergy);
 
 	UPROPERTY(VisibleInstanceOnly, Category = Stat)
-	float MaxMp;
+	float MaxEnergy;
 
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
-	float CurrentMp;
+	float CurrentEnergy;
 };
