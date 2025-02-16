@@ -95,9 +95,14 @@ AWTCharacterBase::AWTCharacterBase()
 	Stat = CreateDefaultSubobject<UWTCharacterStatComponent>(TEXT("Stat"));
 
 	// Widget Component 
+	WidgetContainer = CreateDefaultSubobject<USceneComponent>(TEXT("WidgetContainer"));
+	WidgetContainer->SetupAttachment(GetMesh());
+	WidgetContainer->SetRelativeLocation(FVector(0.f, 0.f, 180.f)); 
+	WidgetContainer->SetAbsolute(false, true, false);
+
 	HpBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("HpWidget"));
-	HpBar->SetupAttachment(GetMesh());
-	HpBar->SetRelativeLocation(FVector(0.0f, 0.0f, 180.0f));
+	HpBar->SetupAttachment(WidgetContainer);
+	HpBar->SetRelativeLocation(FVector(40.f, 0.f, 0.f));
 	static ConstructorHelpers::FClassFinder<UUserWidget> HpBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_HpBar.WBP_HpBar_C"));
 	if (HpBarWidgetRef.Class)
 	{
@@ -108,8 +113,8 @@ AWTCharacterBase::AWTCharacterBase()
 	}
 
 	EnergyBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("EnergyWidget"));
-	EnergyBar->SetupAttachment(GetMesh());
-	EnergyBar->SetRelativeLocation(FVector(0.0f, 30.0f, 200.0f));
+	EnergyBar->SetupAttachment(WidgetContainer);
+	EnergyBar->SetRelativeLocation(FVector(20.f, 0.f, 0.f));
 	static ConstructorHelpers::FClassFinder<UUserWidget> EnergyBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_EnergyBar.WBP_EnergyBar_C"));
 	if (EnergyBarWidgetRef.Class)
 	{

@@ -94,6 +94,10 @@ protected:
 
 // UI Widget Section
 protected:
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI") 
+	USceneComponent* WidgetContainer;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWidgetComponent> HpBar;
 
