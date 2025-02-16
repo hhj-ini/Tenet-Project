@@ -150,20 +150,17 @@ void AWTCharacterBase::ProcessComboCommand()
 		return;
 	}
 
-	// 첫번째 공격은 항상 실행
 	if (CurrentCombo == 0)
 	{
 		ComboActionBegin();
 		return;
 	}
 
-	// 콤보 공격 옵션이 비활성화된 경우, 추가 콤보 입력은 무시
 	if (!bEnableComboAttack)
 	{
 		return;
 	}
 
-	// 기존 콤보 연결 로직
 	if (!ComboTimerHandle.IsValid())
 	{
 		HasNextComboCommand = false;
@@ -200,7 +197,6 @@ void AWTCharacterBase::ComboActionEnd(UAnimMontage* TargetMontage, bool IsProper
 	ensure(CurrentCombo != 0);
 	CurrentCombo = 0;
 
-	// 스킬 시전 중이 아니라면 이동 모드를 복원합니다.
 	if (!bIsSkillCasting)
 	{
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
@@ -297,6 +293,14 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		HpBarWidget->UpdateHpBar(Stat->GetCurrentHp());
 		Stat->OnHpChanged.AddUObject(HpBarWidget, &UWTHpBarWidget::UpdateHpBar);
 	}
+
+	UWTEnergyBarWidget* EnergyBarWidget = Cast<UWTEnergyBarWidget>(InUserWidget);
+	if (EnergyBarWidget)
+	{
+		EnergyBarWidget->SetMaxEnergy(Stat->GetMaxEnergy());
+		EnergyBarWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
+		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
+	}
 }
 
 void AWTCharacterBase::SkillCommand()
@@ -305,6 +309,13 @@ void AWTCharacterBase::SkillCommand()
 	{
 		return;
 	}
+
+	if (Stat->GetCurrentEnergy() < 20.0f)
+	{
+		return;
+	}
+
+	float Consumed = ConsumeSkillEnergy(20.0f);
 
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	bIsSkillCasting = true;
@@ -351,4 +362,8 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	bIsSkillCasting = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+}
+
+float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) { 
+	return Stat->ConsumeEnergy(EnergyCost); 
 }

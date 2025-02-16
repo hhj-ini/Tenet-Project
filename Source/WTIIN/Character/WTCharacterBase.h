@@ -77,6 +77,8 @@ protected:
 
 	FTimerHandle SkillDestroyTimerHandle;
 
+	float ConsumeSkillEnergy(float EnergyCost);
+
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))

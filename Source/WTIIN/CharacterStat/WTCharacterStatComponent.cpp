@@ -2,11 +2,13 @@
 
 
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "TimerManager.h"
+#include "Engine/World.h"
 
 // Sets default values for this component's properties
 UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
-	MaxHp = 200.0f;
+	MaxHp = 100.0f;
 	CurrentHp = MaxHp;
 
 	MaxEnergy = 100.0f;
@@ -21,6 +23,11 @@ void UWTCharacterStatComponent::BeginPlay()
 
 	SetHp(MaxHp);	
 	SetEnergy(MaxEnergy);
+
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().SetTimer(EnergyRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateEnergy, 1.0f, true);
+	}
 }
 
 float UWTCharacterStatComponent::ApplyDamage(float InDamage)
@@ -47,15 +54,15 @@ void UWTCharacterStatComponent::SetHp(float NewHp)
 float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
 {
 	const float PrevMp = CurrentEnergy;
-	const float ActualConMp = FMath::Clamp<float>(EnergyCost, 0, EnergyCost);
+	const float ActualConsumedEnergy = FMath::Clamp<float>(EnergyCost, 0, EnergyCost);
 
-	SetHp(PrevMp - ActualConMp);
-	if (CurrentEnergy <= KINDA_SMALL_NUMBER)
+	SetEnergy(PrevMp - ActualConsumedEnergy);
+	/*if (CurrentEnergy <= KINDA_SMALL_NUMBER)
 	{
 		OnEnergyZero.Broadcast();
-	}
+	}*/
 
-	return ActualConMp;
+	return ActualConsumedEnergy;
 }
 
 void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
@@ -63,6 +70,13 @@ void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 	CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, MaxEnergy);
 
 	OnEnergyChanged.Broadcast(CurrentEnergy);
+}
+
+void UWTCharacterStatComponent::RegenerateEnergy()
+{
+	if (CurrentEnergy < MaxEnergy) {
+		SetEnergy(CurrentEnergy + 5.0f);
+	}
 }
 
  

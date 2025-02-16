@@ -42,6 +42,7 @@ protected:
 	float CurrentHp;
 
 // Energy Section
+public:
 	FOnEnergyZeroDelegate OnEnergyZero;
 	FOnEnergyChangedDelegate OnEnergyChanged;
 
@@ -57,4 +58,7 @@ protected:
 
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
 	float CurrentEnergy;
+
+	void RegenerateEnergy();
+	FTimerHandle EnergyRecoveryTimerHandle;
 };
