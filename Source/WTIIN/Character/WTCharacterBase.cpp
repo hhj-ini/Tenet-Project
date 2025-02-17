@@ -129,6 +129,8 @@ void AWTCharacterBase::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
+	Stat->SetCharacter("Tabi");
+
 	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
 }
 
@@ -180,7 +182,7 @@ void AWTCharacterBase::ComboActionBegin()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// Animation Setting
-	const float AttackSpeedRate = 1.0f;
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackSpeed;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 
@@ -208,7 +210,7 @@ void AWTCharacterBase::SetComboCheckTimer()
 	int32 ComboIndex = CurrentCombo - 1;
 	ensure(ComboActionData->EffectiveFrameCount.IsValidIndex(ComboIndex));
 
-	const float AttackSpeedRate = 1.0f;
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackSpeed;
 	float ComboEffectiveTime = (ComboActionData->EffectiveFrameCount[ComboIndex] / ComboActionData->FrameRate) / AttackSpeedRate;
 	if (ComboEffectiveTime > 0.0f)
 	{
@@ -237,8 +239,8 @@ void AWTCharacterBase::AttackHitCheck()
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
 	const float AttackRange = 40.0f;
-	const float AttackRadius = 50.0f;
-	const float AttackDamage = 30.0f;
+	const float AttackRadius = Stat->GetAttackRadius();
+	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
 	const FVector End = Start + GetActorForwardVector() * AttackRange;
 
@@ -289,7 +291,7 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	UWTHpBarWidget* HpBarWidget = Cast<UWTHpBarWidget>(InUserWidget);
 	if (HpBarWidget)
 	{
-		HpBarWidget->SetMaxHp(Stat->GetMaxHp());
+		HpBarWidget->SetMaxHp(Stat->GetTotalStat().MaxHp);
 		HpBarWidget->UpdateHpBar(Stat->GetCurrentHp());
 		Stat->OnHpChanged.AddUObject(HpBarWidget, &UWTHpBarWidget::UpdateHpBar);
 	}
@@ -297,7 +299,7 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	UWTEnergyBarWidget* EnergyBarWidget = Cast<UWTEnergyBarWidget>(InUserWidget);
 	if (EnergyBarWidget)
 	{
-		EnergyBarWidget->SetMaxEnergy(Stat->GetMaxEnergy());
+		EnergyBarWidget->SetMaxEnergy(Stat->GetTotalStat().MaxEnergy);
 		EnergyBarWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
 		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
 	}
