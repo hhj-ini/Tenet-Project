@@ -283,7 +283,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 	AnimInstance->StopAllMontages(0.0f);
 	AnimInstance->Montage_Play(DeadMontage, 1.0f);
 }
-
+ 
 void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 {
 	UWTHpBarWidget* HpBarWidget = Cast<UWTHpBarWidget>(InUserWidget);
