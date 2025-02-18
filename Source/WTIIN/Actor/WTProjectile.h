@@ -46,7 +46,7 @@ private:
 private:
 	FVector InitialLocation;
 	float MaxRange;
-	float Damage;
+	float Damage = 30.f;
 
 	void CheckMovedDistance();
 };
