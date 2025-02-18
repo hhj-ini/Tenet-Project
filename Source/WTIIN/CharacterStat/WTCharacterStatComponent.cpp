@@ -1,22 +1,45 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "GameData/WTGameSingleton.h"
+#include "TimerManager.h"
+#include "Engine/World.h"
 
 // Sets default values for this component's properties
 UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
-	MaxHp = 200.0f;
-	CurrentHp = MaxHp;
+	AttackRadius = 50.0f;
+
+	bWantsInitializeComponent = true;
 }
 
-
-// Called when the game starts
-void UWTCharacterStatComponent::BeginPlay()
+void UWTCharacterStatComponent::InitializeComponent()
 {
-	Super::BeginPlay();
+	Super::InitializeComponent();
 
-	SetHp(MaxHp);	
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().SetTimer(EnergyRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateEnergy, 1.0f, true);
+	}
+}
+
+void UWTCharacterStatComponent::SetCharacter(FName CharName)
+{
+	if (!CharName.IsNone())
+	{
+		CharacterName = CharName;
+		FWTCharacterBaseStat LoadedStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
+		checkf(LoadedStat.MaxHp > 0.0f, TEXT("Character stat for %s is invalid!"), *CharacterName.ToString());
+		SetBaseStat(UWTGameSingleton::Get().GetCharacterStat(CharacterName));
+		SetHp(BaseStat.MaxHp);
+		SetEnergy(BaseStat.MaxEnergy);
+
+		UE_LOG(LogTemp, Log, TEXT("Character %s is successfully set."), *CharacterName.ToString());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CharacterName is not set in %s"), *GetOwner()->GetName());
+	}
 }
 
 float UWTCharacterStatComponent::ApplyDamage(float InDamage)
@@ -35,8 +58,37 @@ float UWTCharacterStatComponent::ApplyDamage(float InDamage)
 
 void UWTCharacterStatComponent::SetHp(float NewHp)
 {
-	CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, MaxHp);
-	
+	CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
+
 	OnHpChanged.Broadcast(CurrentHp);
 }
 
+float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
+{
+	const float PrevMp = CurrentEnergy;
+	const float ActualConsumedEnergy = FMath::Clamp<float>(EnergyCost, 0, EnergyCost);
+
+	SetEnergy(PrevMp - ActualConsumedEnergy);
+	/*if (CurrentEnergy <= KINDA_SMALL_NUMBER)
+	{
+		OnEnergyZero.Broadcast();
+	}*/
+
+	return ActualConsumedEnergy;
+}
+
+void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
+{
+	CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, BaseStat.MaxEnergy);
+
+	OnEnergyChanged.Broadcast(CurrentEnergy);
+}
+
+void UWTCharacterStatComponent::RegenerateEnergy()
+{
+	if (CurrentEnergy < BaseStat.MaxEnergy) {
+		SetEnergy(CurrentEnergy + 5.0f);
+	}
+}
+
+ 

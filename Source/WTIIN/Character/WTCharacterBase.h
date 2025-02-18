@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "Interface/WTAnimationAttackInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
+#include "Components/SphereComponent.h"
+
 #include "WTCharacterBase.generated.h"
 
 UENUM()
@@ -59,6 +61,24 @@ protected:
 	virtual void AttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
+// Skill Section
+protected:
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
+	TObjectPtr<class UAnimMontage> SkillActionMontage;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
+	float SkillRangeRadius = 300.0f;
+
+	virtual void SkillCommand();
+	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
+
+	bool bIsSkillCasting = false;
+
+	FTimerHandle SkillDestroyTimerHandle;
+
+	float ConsumeSkillEnergy(float EnergyCost);
+
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
@@ -76,8 +96,15 @@ protected:
 
 // UI Widget Section
 protected:
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI") 
+	USceneComponent* WidgetContainer;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWidgetComponent> HpBar;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UWidgetComponent> EnergyBar;
 
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
 
