@@ -107,7 +107,7 @@ void AWTCharacterPlayer::SetCharacterControl(ECharacterControlType NewCharacterC
 {
 	if (!IsLocallyControlled())
 	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s"), TEXT("SetCharacterControl - IsLocallyControlled is false"));
+		UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, TEXT("- IsLocallyControlled is false"));
 		return;
 	}
 
