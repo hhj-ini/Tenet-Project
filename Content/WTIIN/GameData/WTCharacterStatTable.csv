@@ -1,0 +1,8 @@
+﻿Name,MaxHP,MaxEnergy,AttackDamage,AttackSpeed,MovementSpeed,SkillCooldown
+Tabi,1200,70,300,0.6,500,10
+Rico,1300,70,400,0.8,500,10
+Sig,1000,70,200,1,500,10
+Mad,1200,60,370,0.8,500,10
+Descent,1200,60,300,0.8,500,10
+Force,1200,50,280,0.8,500,10
+Sley,1800,40,400,0.7,500,10

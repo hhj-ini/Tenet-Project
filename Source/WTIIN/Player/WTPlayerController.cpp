@@ -9,7 +9,4 @@ void AWTPlayerController::BeginPlay()
 
 	FInputModeGameOnly GameOnlyInputMode;
 	SetInputMode(GameOnlyInputMode);
-
-	// 민서 추가
-	// bShowMouseCursor = true;
 }
