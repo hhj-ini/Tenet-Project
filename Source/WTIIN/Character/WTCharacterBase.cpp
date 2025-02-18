@@ -134,6 +134,7 @@ void AWTCharacterBase::PostInitializeComponents()
 	if (!SelectedCharacter.IsNone())
 	{
 		Stat->SetCharacter(SelectedCharacter);
+		//GetCharacterMovement()->MaxWalkSpeed = Stat->GetTotalStat().MovementSpeed;
 	}
 
 	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
