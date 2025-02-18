@@ -66,4 +66,9 @@ protected:
 	ECharacterControlType CurrentCharacterControlType;
 
 	virtual void Attack();
+<<<<<<< HEAD
+
+	void Skill();
+=======
+>>>>>>> minseo
 };
