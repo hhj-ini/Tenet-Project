@@ -5,7 +5,6 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "WTCharacterControlData.h"
-#include "WTSkillArea.h"
 #include "Animation/AnimMontage.h"
 #include "WTComboActionData.h"
 #include "Physics/WTCollision.h"
@@ -13,9 +12,6 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"
-#include "UI/WTEnergyBarWidget.h"
-#include "Engine/Engine.h"
-
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -85,24 +81,13 @@ AWTCharacterBase::AWTCharacterBase()
 		DeadMontage = DeadMontageRef.Object;
 	}
 
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> SkillMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_Skill.AM_Skill'"));
-	if (SkillMontageRef.Object)
-	{
-		SkillActionMontage = SkillMontageRef.Object;
-	}
-
 	// Stat Component 
 	Stat = CreateDefaultSubobject<UWTCharacterStatComponent>(TEXT("Stat"));
 
 	// Widget Component 
-	WidgetContainer = CreateDefaultSubobject<USceneComponent>(TEXT("WidgetContainer"));
-	WidgetContainer->SetupAttachment(GetMesh());
-	WidgetContainer->SetRelativeLocation(FVector(0.f, 0.f, 180.f)); 
-	WidgetContainer->SetAbsolute(false, true, false);
-
-	HpBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("HpWidget"));
-	HpBar->SetupAttachment(WidgetContainer);
-	HpBar->SetRelativeLocation(FVector(40.f, 0.f, 0.f));
+	HpBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("Widget"));
+	HpBar->SetupAttachment(GetMesh());
+	HpBar->SetRelativeLocation(FVector(0.0f, 0.0f, 180.0f));
 	static ConstructorHelpers::FClassFinder<UUserWidget> HpBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_HpBar.WBP_HpBar_C"));
 	if (HpBarWidgetRef.Class)
 	{
@@ -111,25 +96,11 @@ AWTCharacterBase::AWTCharacterBase()
 		HpBar->SetDrawSize(FVector2D(150.0f, 15.0f));
 		HpBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
-
-	EnergyBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("EnergyWidget"));
-	EnergyBar->SetupAttachment(WidgetContainer);
-	EnergyBar->SetRelativeLocation(FVector(20.f, 0.f, 0.f));
-	static ConstructorHelpers::FClassFinder<UUserWidget> EnergyBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_EnergyBar.WBP_EnergyBar_C"));
-	if (EnergyBarWidgetRef.Class)
-	{
-		EnergyBar->SetWidgetClass(EnergyBarWidgetRef.Class);
-		EnergyBar->SetWidgetSpace(EWidgetSpace::Screen);
-		EnergyBar->SetDrawSize(FVector2D(150.0f, 15.0f));
-		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	}
 }
 
 void AWTCharacterBase::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
-
-	Stat->SetCharacter("Tabi");
 
 	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
 }
@@ -147,22 +118,20 @@ void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* Ch
 
 void AWTCharacterBase::ProcessComboCommand()
 {
-	if (bIsSkillCasting)
-	{
-		return;
-	}
-
+	// 첫번째 공격은 항상 실행
 	if (CurrentCombo == 0)
 	{
 		ComboActionBegin();
 		return;
 	}
 
+	// 콤보 공격 옵션이 비활성화된 경우, 추가 콤보 입력은 무시
 	if (!bEnableComboAttack)
 	{
 		return;
 	}
 
+	// 기존 콤보 연결 로직
 	if (!ComboTimerHandle.IsValid())
 	{
 		HasNextComboCommand = false;
@@ -182,7 +151,7 @@ void AWTCharacterBase::ComboActionBegin()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// Animation Setting
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackSpeed;
+	const float AttackSpeedRate = 1.0f;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 
@@ -198,11 +167,7 @@ void AWTCharacterBase::ComboActionEnd(UAnimMontage* TargetMontage, bool IsProper
 {
 	ensure(CurrentCombo != 0);
 	CurrentCombo = 0;
-
-	if (!bIsSkillCasting)
-	{
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-	}
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 }
 
 void AWTCharacterBase::SetComboCheckTimer()
@@ -210,7 +175,7 @@ void AWTCharacterBase::SetComboCheckTimer()
 	int32 ComboIndex = CurrentCombo - 1;
 	ensure(ComboActionData->EffectiveFrameCount.IsValidIndex(ComboIndex));
 
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackSpeed;
+	const float AttackSpeedRate = 1.0f;
 	float ComboEffectiveTime = (ComboActionData->EffectiveFrameCount[ComboIndex] / ComboActionData->FrameRate) / AttackSpeedRate;
 	if (ComboEffectiveTime > 0.0f)
 	{
@@ -239,8 +204,8 @@ void AWTCharacterBase::AttackHitCheck()
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
 	const float AttackRange = 40.0f;
-	const float AttackRadius = Stat->GetAttackRadius();
-	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+	const float AttackRadius = 50.0f;
+	const float AttackDamage = 30.0f;
 	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
 	const FVector End = Start + GetActorForwardVector() * AttackRange;
 
@@ -285,87 +250,16 @@ void AWTCharacterBase::PlayDeadAnimation()
 	AnimInstance->StopAllMontages(0.0f);
 	AnimInstance->Montage_Play(DeadMontage, 1.0f);
 }
- 
+
 void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 {
 	UWTHpBarWidget* HpBarWidget = Cast<UWTHpBarWidget>(InUserWidget);
 	if (HpBarWidget)
 	{
-		HpBarWidget->SetMaxHp(Stat->GetTotalStat().MaxHp);
+		HpBarWidget->SetMaxHp(Stat->GetMaxHp());
 		HpBarWidget->UpdateHpBar(Stat->GetCurrentHp());
 		Stat->OnHpChanged.AddUObject(HpBarWidget, &UWTHpBarWidget::UpdateHpBar);
 	}
-
-	UWTEnergyBarWidget* EnergyBarWidget = Cast<UWTEnergyBarWidget>(InUserWidget);
-	if (EnergyBarWidget)
-	{
-		EnergyBarWidget->SetMaxEnergy(Stat->GetTotalStat().MaxEnergy);
-		EnergyBarWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
-		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
-	}
 }
 
-void AWTCharacterBase::SkillCommand()
-{
-	if (bIsSkillCasting)
-	{
-		return;
-	}
 
-	if (Stat->GetCurrentEnergy() < 20.0f)
-	{
-		return;
-	}
-
-	float Consumed = ConsumeSkillEnergy(20.0f);
-
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	bIsSkillCasting = true;
-
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
-	{
-		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-		FOnMontageEnded EndDelegate;
-		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
-		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
-	}
-
-	if (GetWorld())
-	{
-		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
-			nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
-		);
-
-		if (!BaseMaterial)
-		{
-			UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
-			return;
-		}
-
-		float DesiredRadius = 400.f;
-		float DesiredLifeTime = 6.f;
-		FName DesiredEffect = "Debug"; 
-
-		FVector SpawnLocation = GetActorLocation();
-		FRotator SpawnRotation = GetActorRotation();
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = this;
-
-		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
-		if (SkillAreaActor)
-		{
-			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
-		}
-	}
-}
-
-void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
-{
-	bIsSkillCasting = false;
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-}
-
-float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) { 
-	return Stat->ConsumeEnergy(EnergyCost); 
-}
