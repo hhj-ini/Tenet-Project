@@ -23,21 +23,23 @@ void UWTCharacterStatComponent::InitializeComponent()
 	}
 }
 
-void UWTCharacterStatComponent::SetCharacter(FName CharName) 
-{ 
-	if (!CharName.IsNone()) 
-	{ 
-		CharacterName = CharName; 
+void UWTCharacterStatComponent::SetCharacter(FName CharName)
+{
+	if (!CharName.IsNone())
+	{
+		CharacterName = CharName;
 		FWTCharacterBaseStat LoadedStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
 		checkf(LoadedStat.MaxHp > 0.0f, TEXT("Character stat for %s is invalid!"), *CharacterName.ToString());
-		SetBaseStat(UWTGameSingleton::Get().GetCharacterStat(CharacterName)); 
+		SetBaseStat(UWTGameSingleton::Get().GetCharacterStat(CharacterName));
 		SetHp(BaseStat.MaxHp);
 		SetEnergy(BaseStat.MaxEnergy);
-	} 
-	else 
-	{ 
-		UE_LOG(LogTemp, Warning, TEXT("CharacterName is not set in %s"), *GetOwner()->GetName()); 
-	} 
+
+		UE_LOG(LogTemp, Log, TEXT("Character %s is successfully set."), *CharacterName.ToString());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CharacterName is not set in %s"), *GetOwner()->GetName());
+	}
 }
 
 float UWTCharacterStatComponent::ApplyDamage(float InDamage)
