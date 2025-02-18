@@ -25,7 +25,7 @@ void AWTCharacterPlayerRanged::Attack()
 			ProjectileSpawnPoint->GetComponentLocation(),
 			ProjectileSpawnPoint->GetComponentRotation());
 
-		if (SpawnedProjectile)
+		if (SpawnedProjectile) 
 		{
 			SpawnedProjectile->SetOwner(this);
 		}
