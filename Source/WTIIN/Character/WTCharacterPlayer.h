@@ -65,5 +65,5 @@ protected:
 
 	ECharacterControlType CurrentCharacterControlType;
 
-	virtual void Attack();
+	void Attack();
 };
