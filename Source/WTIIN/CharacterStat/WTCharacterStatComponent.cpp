@@ -8,7 +8,6 @@
 // Sets default values for this component's properties
 UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
-	AttackRange = 10.0f;
 
 	bWantsInitializeComponent = true;
 }
