@@ -24,5 +24,7 @@ AWTGameMode::AWTGameMode()
 	{
 		PlayerControllerClass = PlayerControllerClassRef.Class;
 	}
+
+	
 }
  

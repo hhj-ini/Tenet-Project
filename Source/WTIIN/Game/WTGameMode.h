@@ -18,4 +18,6 @@ class WTIIN_API AWTGameMode : public AGameModeBase
 public:
 	AWTGameMode();
 	
+	
+
 };

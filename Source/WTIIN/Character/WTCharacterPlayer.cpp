@@ -8,6 +8,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "WTCharacterControlData.h"
+#include "WTIIN.h"
 
 AWTCharacterPlayer::AWTCharacterPlayer()
 {
@@ -104,6 +105,12 @@ void AWTCharacterPlayer::ChangeCharacterControl()
 
 void AWTCharacterPlayer::SetCharacterControl(ECharacterControlType NewCharacterControlType)
 {
+	if (!IsLocallyControlled())
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s"), TEXT("SetCharacterControl - IsLocallyControlled is false"));
+		return;
+	}
+
 	UWTCharacterControlData* NewCharacterControl = CharacterControlManager[NewCharacterControlType];
 	check(NewCharacterControl);
 
