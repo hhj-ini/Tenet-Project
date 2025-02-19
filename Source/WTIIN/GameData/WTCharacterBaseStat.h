@@ -56,16 +56,17 @@ public:
 
 	FWTCharacterBaseStat operator+(const FWTCharacterBaseStat& Other) const
 	{
+		const float* const ThisPtr = reinterpret_cast<const float* const>(this);
+		const float* const OtherPtr = reinterpret_cast<const float* const>(&Other);
+
 		FWTCharacterBaseStat Result;
-		Result.MaxHp = this->MaxHp + Other.MaxHp;
-		Result.AutoGenHp = this->AutoGenHp + Other.AutoGenHp;
-		Result.AttackDamage = this->AttackDamage + Other.AttackDamage;
-		Result.AttackSpeed = this->AttackSpeed + Other.AttackSpeed;
-		Result.MovementSpeed = this->MovementSpeed + Other.MovementSpeed;
-		Result.MaxEnergy = this->MaxEnergy + Other.MaxEnergy;
-		Result.HitEnergy = this->HitEnergy + Other.HitEnergy;
-		Result.AutoGenEnergy = this->AutoGenEnergy + Other.AutoGenEnergy;
-		Result.SkillCooldown = this->SkillCooldown + Other.SkillCooldown;
+		float* ResultPtr = reinterpret_cast<float*>(&Result);
+		int32 StatNum = sizeof(FWTCharacterBaseStat) / sizeof(float);
+		for (int32 i = 0; i < StatNum; i++)
+		{
+			ResultPtr[i] = ThisPtr[i] + OtherPtr[i];
+		}
+
 		return Result;
 	}
 };

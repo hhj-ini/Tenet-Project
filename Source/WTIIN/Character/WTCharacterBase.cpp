@@ -124,6 +124,7 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
+	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
 }
 
@@ -131,14 +132,14 @@ void AWTCharacterBase::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
+	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
+	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
+
+
 	if (!SelectedCharacter.IsNone())
 	{
 		Stat->SetCharacter(SelectedCharacter);
-		//GetCharacterMovement()->MaxWalkSpeed = Stat->GetTotalStat().MovementSpeed;
 	}
-
-	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
-	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
 }
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)

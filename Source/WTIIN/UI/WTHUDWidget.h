@@ -21,6 +21,7 @@ public:
 public:
 	void UpdateStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat);
 	void UpdateHpBar(float NewCurrentHp);
+	void UpdateEnergyBar(float NewCurrentEnergy);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -28,6 +29,9 @@ protected:
 protected:
 	UPROPERTY()
 	TObjectPtr<class UWTHpBarWidget> HpBar;
+
+	UPROPERTY()
+	TObjectPtr<class UWTEnergyBarWidget> EnergyBar;
 
 	UPROPERTY()
 	TObjectPtr<class UWTCharacterStatWidget> CharacterStat;
