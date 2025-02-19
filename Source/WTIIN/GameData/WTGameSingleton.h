@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
 #include "GameData/WTCharacterBaseStat.h"
+#include "GameData/WTMeleeCharacterStat.h"
+#include "GameData/WTRangedCharacterStat.h"
 #include "WTGameSingleton.generated.h"
 
 DECLARE_LOG_CATEGORY_EXTERN(LogWTGameSingleton, Error, All);
@@ -19,17 +21,43 @@ public:
 	UWTGameSingleton();
 	static UWTGameSingleton& Get();
 
-	// 캐릭터 이름을 Key로 스텟 데이터를 가져오는 함수
+	// 공통 스탯 접근 함수
 	FORCEINLINE FWTCharacterBaseStat GetCharacterStat(const FName& InCharacterName) const
 	{
-		if (const FWTCharacterBaseStat* FoundStat = CharacterBaseStatMap.Find(InCharacterName))
+		if (const FWTCharacterBaseStat* Found = CharacterBaseStatMap.Find(InCharacterName))
 		{
-			return *FoundStat;
+			return *Found;
 		}
 		return FWTCharacterBaseStat();
 	}
 
+	// 근접 전용 스탯 접근 함수
+	FORCEINLINE FWTMeleeCharacterStat GetMeleeCharacterStat(const FName& InCharacterName) const
+	{
+		if (const FWTMeleeCharacterStat* Found = MeleeCharacterStatMap.Find(InCharacterName))
+		{
+			return *Found;
+		}
+		return FWTMeleeCharacterStat();
+	}
+
+	// 원거리 전용 스탯 접근 함수
+	FORCEINLINE FWTRangedCharacterStat GetRangedCharacterStat(const FName& InCharacterName) const
+	{
+		if (const FWTRangedCharacterStat* Found = RangedCharacterStatMap.Find(InCharacterName))
+		{
+			return *Found;
+		}
+		return FWTRangedCharacterStat();
+	}
+
 private:
-	// DataTable에서 읽어온 캐릭터 스텟 데이터를 이름(Key)와 함께 저장
+	// 공통 스탯 저장 (모든 캐릭터의 기본 스탯) 
 	TMap<FName, FWTCharacterBaseStat> CharacterBaseStatMap;
+
+	// 근접 캐릭터 특화 스탯 저장 
+	TMap<FName, FWTMeleeCharacterStat> MeleeCharacterStatMap; 
+
+	// 원거리 캐릭터 특화 스탯 저장 
+	TMap<FName, FWTRangedCharacterStat> RangedCharacterStatMap; 
 };

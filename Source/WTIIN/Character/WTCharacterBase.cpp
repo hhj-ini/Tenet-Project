@@ -123,15 +123,22 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetDrawSize(FVector2D(150.0f, 15.0f));
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
+
+	SelectedCharacter = FName("Tabi");
 }
 
 void AWTCharacterBase::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
-	Stat->SetCharacter("Tabi");
+	if (!SelectedCharacter.IsNone())
+	{
+		Stat->SetCharacter(SelectedCharacter);
+		//GetCharacterMovement()->MaxWalkSpeed = Stat->GetTotalStat().MovementSpeed;
+	}
 
 	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
+	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
 }
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
@@ -368,4 +375,10 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 
 float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) { 
 	return Stat->ConsumeEnergy(EnergyCost); 
+}
+
+void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)
+{
+	float MovementSpeed = (BaseStat + ModifierStat).MovementSpeed;
+	GetCharacterMovement()->MaxWalkSpeed = MovementSpeed;
 }

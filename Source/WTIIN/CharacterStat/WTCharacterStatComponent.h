@@ -48,6 +48,7 @@ public:
 	FORCEINLINE float GetCurrentEnergy() { return CurrentEnergy; }
 
 	FORCEINLINE float GetAttackRadius() const { return AttackRadius; }
+	FORCEINLINE float GetAttackRange() const { return AttackRadius; }
 
 	float ApplyDamage(float InDamage);
 	float ConsumeEnergy(float EnergyCost);
@@ -58,7 +59,7 @@ protected:
 	void SetEnergy(float NewEnergy);
 
 	// 캐릭터 식별자 (DataTable의 Row Key로 사용)
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat)
+	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
 	FName CharacterName;
 
 	// 현재 체력 및 에너지
@@ -68,9 +69,12 @@ protected:
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
 	float CurrentEnergy;
 
-	// AttackRadius 및 기타 스텟
+	// 공격 사거리 스텟
 	UPROPERTY(VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	float AttackRadius;
+
+	UPROPERTY(VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
+	float AttackRange;
 
 	// 기본 스텟과 수정 스텟 (싱글톤에서 불러온 데이터를 기반으로 초기화)
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))

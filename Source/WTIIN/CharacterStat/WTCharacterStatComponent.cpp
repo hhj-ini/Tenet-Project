@@ -8,7 +8,6 @@
 // Sets default values for this component's properties
 UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
-	AttackRadius = 50.0f;
 
 	bWantsInitializeComponent = true;
 }
@@ -23,21 +22,37 @@ void UWTCharacterStatComponent::InitializeComponent()
 	}
 }
 
-void UWTCharacterStatComponent::SetCharacter(FName CharName) 
-{ 
-	if (!CharName.IsNone()) 
-	{ 
+void UWTCharacterStatComponent::SetCharacter(FName CharName) {
+	if (!CharName.IsNone()) {
 		CharacterName = CharName; 
-		FWTCharacterBaseStat LoadedStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
-		checkf(LoadedStat.MaxHp > 0.0f, TEXT("Character stat for %s is invalid!"), *CharacterName.ToString());
-		SetBaseStat(UWTGameSingleton::Get().GetCharacterStat(CharacterName)); 
-		SetHp(BaseStat.MaxHp);
-		SetEnergy(BaseStat.MaxEnergy);
-	} 
-	else 
-	{ 
-		UE_LOG(LogTemp, Warning, TEXT("CharacterName is not set in %s"), *GetOwner()->GetName()); 
-	} 
+		// 공통 스탯을 먼저 불러옴 
+		FWTCharacterBaseStat CommonStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName); 
+		checkf(CommonStat.MaxHp > 0.0f, TEXT("Character stat for %s is invalid!"), *CharacterName.ToString()); SetBaseStat(CommonStat);
+			// AttackTypeFlag에 따라 특화 스탯을 불러와 병합
+			if (CommonStat.AttackTypeFlag == 0.0f) // 근접 캐릭터인 경우
+			{
+				FWTMeleeCharacterStat MeleeStat = UWTGameSingleton::Get().GetMeleeCharacterStat(CharacterName);
+				AttackRadius = MeleeStat.MeleeAttackRange;
+			}
+			else if (CommonStat.AttackTypeFlag == 1.0f) // 원거리 캐릭터인 경우
+			{
+				FWTRangedCharacterStat RangedStat = UWTGameSingleton::Get().GetRangedCharacterStat(CharacterName);
+				AttackRange = RangedStat.RangedAttackRange;
+			}
+			else
+			{
+				// 기본값 사용 또는 오류 처리
+			}
+
+		SetHp(CommonStat.MaxHp);
+		SetEnergy(CommonStat.MaxEnergy);
+
+		UE_LOG(LogTemp, Log, TEXT("Character %s is successfully set."), *CharacterName.ToString());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CharacterName is not set in %s"), *GetOwner()->GetName());
+	}
 }
 
 float UWTCharacterStatComponent::ApplyDamage(float InDamage)

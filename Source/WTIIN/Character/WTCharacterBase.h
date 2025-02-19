@@ -7,6 +7,7 @@
 #include "Interface/WTAnimationAttackInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Components/SphereComponent.h"
+#include "GameData/WTCharacterBaseStat.h"
 
 #include "WTCharacterBase.generated.h"
 
@@ -91,8 +92,14 @@ protected:
 
 // Stat Section
 protected:
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Character")
+	FName SelectedCharacter;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWTCharacterStatComponent> Stat;
+
+	void ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat);
 
 // UI Widget Section
 protected:
