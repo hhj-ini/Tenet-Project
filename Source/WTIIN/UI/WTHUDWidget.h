@@ -22,6 +22,8 @@ public:
 	void UpdateStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat);
 	void UpdateHpBar(float NewCurrentHp);
 	void UpdateEnergyBar(float NewCurrentEnergy);
+	void UpdateSkillCooldown(float RemainingTime);
+	void SetSkillCooldownMax(float MaxCooldown);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -35,5 +37,8 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<class UWTCharacterStatWidget> CharacterStat;
+
+	UPROPERTY()
+	TObjectPtr<class UWTSkillCooldownWidget> SkillCooldown;
 	
 };

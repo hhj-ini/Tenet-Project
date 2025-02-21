@@ -11,6 +11,10 @@
 
 #include "WTCharacterBase.generated.h"
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSkillCooldownStartedDelegate, float /*TotalCooldown*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSkillCooldownUpdatedDelegate, float /*RemainingTime*/);
+DECLARE_MULTICAST_DELEGATE(FOnSkillCooldownFinishedDelegate);
+
 UENUM()
 enum class ECharacterControlType : uint8
 {
@@ -28,6 +32,10 @@ public:
 	AWTCharacterBase();
 
 	virtual void PostInitializeComponents() override;
+
+	FOnSkillCooldownStartedDelegate OnSkillCooldownStarted;
+	FOnSkillCooldownUpdatedDelegate  OnSkillCooldownUpdated;
+	FOnSkillCooldownFinishedDelegate OnSkillCooldownFinished;
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
@@ -71,14 +79,16 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
 
-	virtual void SkillCommand();
+	virtual void AreaSkillCommand();
 	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
 
 	bool bIsSkillCasting = false;
 
-	FTimerHandle SkillDestroyTimerHandle;
-
 	float ConsumeSkillEnergy(float EnergyCost);
+
+	FTimerHandle SkillDestroyTimerHandle;
+	FTimerHandle SkillCooldownHandle;
+	bool bIsSkillOnCooldown = false;
 
 // Dead Section
 protected:
@@ -114,5 +124,13 @@ protected:
 	TObjectPtr<class UWidgetComponent> EnergyBar;
 
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
+
+	float SkillCooldownTotal;
+	float SkillCooldownStartTime;
+	FTimerHandle SkillCooldownUpdateTimerHandle;
+
+	void StartSkillCooldown();
+	void UpdateSkillCooldownWidget();
+	void OnSkillCooldownComplete();
 
 };

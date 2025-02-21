@@ -19,6 +19,7 @@ void UWTCharacterStatComponent::InitializeComponent()
 	if (GetWorld())
 	{
 		GetWorld()->GetTimerManager().SetTimer(EnergyRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateEnergy, 1.0f, true);
+		GetWorld()->GetTimerManager().SetTimer(HpRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateHp, 1.0f, true);
 	}
 }
 
@@ -101,6 +102,14 @@ void UWTCharacterStatComponent::RegenerateEnergy()
 {
 	if (CurrentEnergy < BaseStat.MaxEnergy) {
 		SetEnergy(CurrentEnergy + BaseStat.AutoGenEnergy);
+	}
+}
+
+void UWTCharacterStatComponent::RegenerateHp()
+{
+	if (CurrentHp < BaseStat.MaxHp)
+	{
+		SetHp(CurrentHp + BaseStat.AutoGenHp);
 	}
 }
 

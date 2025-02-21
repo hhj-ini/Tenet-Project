@@ -313,19 +313,19 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	}
 }
 
-void AWTCharacterBase::SkillCommand()
+void AWTCharacterBase::AreaSkillCommand()
 {
-	if (bIsSkillCasting)
+	if (bIsSkillCasting || bIsSkillOnCooldown)
 	{
 		return;
 	}
 
-	if (Stat->GetCurrentEnergy() < 20.0f)
+	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
 	{
 		return;
 	}
 
-	float Consumed = ConsumeSkillEnergy(20.0f);
+	float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
 
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	bIsSkillCasting = true;
@@ -372,6 +372,47 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	bIsSkillCasting = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+
+	StartSkillCooldown();
+}
+
+void AWTCharacterBase::StartSkillCooldown()
+{
+	bIsSkillOnCooldown = true;
+	if (GetWorld())
+	{
+		float TotalCooldown = Stat->GetTotalStat().SkillCooldown;
+		
+		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, TotalCooldown, false);
+		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), TotalCooldown);
+
+		OnSkillCooldownStarted.Broadcast(TotalCooldown);
+
+		SkillCooldownTotal = TotalCooldown;
+		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
+		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
+	}
+}
+
+void AWTCharacterBase::UpdateSkillCooldownWidget()
+{
+	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
+	float Remaining = FMath::Max(SkillCooldownTotal - Elapsed, 0.f);
+
+	OnSkillCooldownUpdated.Broadcast(Remaining);
+
+	if (Remaining <= 0.f)
+	{
+		GetWorld()->GetTimerManager().ClearTimer(SkillCooldownUpdateTimerHandle);
+	}
+}
+
+void AWTCharacterBase::OnSkillCooldownComplete()
+{
+	bIsSkillOnCooldown = false;
+	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
+
+	OnSkillCooldownFinished.Broadcast();
 }
 
 float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) { 

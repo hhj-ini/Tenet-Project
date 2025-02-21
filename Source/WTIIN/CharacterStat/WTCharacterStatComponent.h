@@ -53,6 +53,8 @@ public:
 	float ApplyDamage(float InDamage);
 	float ConsumeEnergy(float EnergyCost);
 	void RegenerateEnergy();
+	void RegenerateHp();
+	void StartSkillCooldown();
 
 protected:
 	void SetHp(float NewHp);
@@ -84,4 +86,6 @@ protected:
 	FWTCharacterBaseStat ModifierStat;
 
 	FTimerHandle EnergyRecoveryTimerHandle;
+	FTimerHandle HpRecoveryTimerHandle;
+
 };

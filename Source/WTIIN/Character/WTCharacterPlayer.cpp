@@ -189,7 +189,7 @@ void AWTCharacterPlayer::Attack()
 
 void AWTCharacterPlayer::Skill()
 {
-	SkillCommand();
+	AreaSkillCommand();
 }
 
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
@@ -203,5 +203,6 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 		Stat->OnStatChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateStat);
 		Stat->OnHpChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateHpBar);
 		Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);
+
 	}
 }

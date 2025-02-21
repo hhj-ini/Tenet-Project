@@ -26,41 +26,41 @@ UWTGameSingleton::UWTGameSingleton()
 		UE_LOG(LogWTGameSingleton, Error, TEXT("Failed to load Base Stat DataTable"));
 	}
 
-	// 근접 특화 스탯 테이블 로드
-	static ConstructorHelpers::FObjectFinder<UDataTable> MeleeTableRef(TEXT("/Script/Engine.DataTable'/Game/WTIIN/GameData/WTMeleeStatTable.WTMeleeStatTable'"));
-	if (MeleeTableRef.Succeeded() && MeleeTableRef.Object)
-	{
-		const UDataTable* DataTable = MeleeTableRef.Object;
-		for (const TPair<FName, uint8*>& RowPair : DataTable->GetRowMap())
-		{
-			if (FWTMeleeCharacterStat* Stat = DataTable->FindRow<FWTMeleeCharacterStat>(RowPair.Key, ContextString, false))
-			{
-				MeleeCharacterStatMap.Add(RowPair.Key, *Stat);
-			}
-		}
-	}
-	else
-	{
-		UE_LOG(LogWTGameSingleton, Error, TEXT("Failed to load Melee Stat DataTable"));
-	}
+	//// 근접 특화 스탯 테이블 로드
+	//static ConstructorHelpers::FObjectFinder<UDataTable> MeleeTableRef(TEXT("/Script/Engine.DataTable'/Game/WTIIN/GameData/WTMeleeStatTable.WTMeleeStatTable'"));
+	//if (MeleeTableRef.Succeeded() && MeleeTableRef.Object)
+	//{
+	//	const UDataTable* DataTable = MeleeTableRef.Object;
+	//	for (const TPair<FName, uint8*>& RowPair : DataTable->GetRowMap())
+	//	{
+	//		if (FWTMeleeCharacterStat* Stat = DataTable->FindRow<FWTMeleeCharacterStat>(RowPair.Key, ContextString, false))
+	//		{
+	//			MeleeCharacterStatMap.Add(RowPair.Key, *Stat);
+	//		}
+	//	}
+	//}
+	//else
+	//{
+	//	UE_LOG(LogWTGameSingleton, Error, TEXT("Failed to load Melee Stat DataTable"));
+	//}
 
-	// 원거리 특화 스탯 테이블 로드
-	static ConstructorHelpers::FObjectFinder<UDataTable> RangedTableRef(TEXT("/Script/Engine.DataTable'/Game/WTIIN/GameData/WTCRangedStatTable.WTCRangedStatTable'"));
-	if (RangedTableRef.Succeeded() && RangedTableRef.Object)
-	{
-		const UDataTable* DataTable = RangedTableRef.Object;
-		for (const TPair<FName, uint8*>& RowPair : DataTable->GetRowMap())
-		{
-			if (FWTRangedCharacterStat* Stat = DataTable->FindRow<FWTRangedCharacterStat>(RowPair.Key, ContextString, false))
-			{
-				RangedCharacterStatMap.Add(RowPair.Key, *Stat);
-			}
-		}
-	}
-	else
-	{
-		UE_LOG(LogWTGameSingleton, Error, TEXT("Failed to load Ranged Stat DataTable"));
-	}
+	//// 원거리 특화 스탯 테이블 로드
+	//static ConstructorHelpers::FObjectFinder<UDataTable> RangedTableRef(TEXT("/Script/Engine.DataTable'/Game/WTIIN/GameData/WTCRangedStatTable.WTCRangedStatTable'"));
+	//if (RangedTableRef.Succeeded() && RangedTableRef.Object)
+	//{
+	//	const UDataTable* DataTable = RangedTableRef.Object;
+	//	for (const TPair<FName, uint8*>& RowPair : DataTable->GetRowMap())
+	//	{
+	//		if (FWTRangedCharacterStat* Stat = DataTable->FindRow<FWTRangedCharacterStat>(RowPair.Key, ContextString, false))
+	//		{
+	//			RangedCharacterStatMap.Add(RowPair.Key, *Stat);
+	//		}
+	//	}
+	//}
+	//else
+	//{
+	//	UE_LOG(LogWTGameSingleton, Error, TEXT("Failed to load Ranged Stat DataTable"));
+	//}
 }
 
 UWTGameSingleton& UWTGameSingleton::Get()

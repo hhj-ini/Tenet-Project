@@ -6,6 +6,7 @@
 #include "WTHpBarWidget.h"
 #include "WTEnergyBarWidget.h"
 #include "WTCharacterStatWidget.h"
+#include "UI/WTSkillCooldownWidget.h"
 
 UWTHUDWidget::UWTHUDWidget(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
 {
@@ -28,6 +29,22 @@ void UWTHUDWidget::UpdateHpBar(float NewCurrentHp)
 void UWTHUDWidget::UpdateEnergyBar(float NewCurrentEnergy)
 {
 	EnergyBar->UpdateEnergyBar(NewCurrentEnergy);
+}
+
+void UWTHUDWidget::SetSkillCooldownMax(float MaxCooldown)
+{
+	if (SkillCooldown)
+	{
+		SkillCooldown->SetMaxCooldown(MaxCooldown);
+	}
+}
+
+void UWTHUDWidget::UpdateSkillCooldown(float RemainingTime)
+{
+	if (SkillCooldown)
+	{
+		SkillCooldown->UpdateCooldown(RemainingTime);
+	}
 }
 
 void UWTHUDWidget::NativeConstruct()
