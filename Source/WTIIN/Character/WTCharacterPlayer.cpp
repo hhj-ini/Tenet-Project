@@ -199,7 +199,7 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 		InHUDWidget->UpdateStat(Stat->GetBaseStat(), Stat->GetModifierStat());
 		InHUDWidget->UpdateHpBar(Stat->GetCurrentHp());
 		InHUDWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
-
+		   
 		Stat->OnStatChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateStat);
 		Stat->OnHpChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateHpBar);
 		Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);

@@ -31,13 +31,13 @@ void UWTCharacterStatComponent::SetCharacter(FName CharName) {
 			// AttackTypeFlag에 따라 특화 스탯을 불러와 병합
 			if (CommonStat.AttackTypeFlag == 0.0f) // 근접 캐릭터인 경우
 			{
-				FWTMeleeCharacterStat MeleeStat = UWTGameSingleton::Get().GetMeleeCharacterStat(CharacterName);
-				AttackRadius = MeleeStat.MeleeAttackRange;
+				FWTCharacterBaseStat MeleeStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
+				AttackRadius = MeleeStat.AttackRange;
 			}
 			else if (CommonStat.AttackTypeFlag == 1.0f) // 원거리 캐릭터인 경우
 			{
-				FWTRangedCharacterStat RangedStat = UWTGameSingleton::Get().GetRangedCharacterStat(CharacterName);
-				AttackRange = RangedStat.RangedAttackRange;
+				FWTCharacterBaseStat RangedStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
+				AttackRange = RangedStat.AttackRange;
 			}
 			else
 			{
@@ -100,7 +100,7 @@ void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 void UWTCharacterStatComponent::RegenerateEnergy()
 {
 	if (CurrentEnergy < BaseStat.MaxEnergy) {
-		SetEnergy(CurrentEnergy + 5.0f);
+		SetEnergy(CurrentEnergy + BaseStat.AutoGenEnergy);
 	}
 }
 

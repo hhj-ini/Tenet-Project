@@ -20,6 +20,7 @@ public:
 		, HitEnergy(0.0f)
 		, AutoGenEnergy(0.0f)
 		, SkillCooldown(0.0f)
+		, AttackRange(0.0f)
 		, AttackTypeFlag(0.0f)
 	{
 	}
@@ -50,6 +51,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
 	float SkillCooldown;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
+	float AttackRange;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
 	float AttackTypeFlag; // 0 - melee, 1 - ranged
