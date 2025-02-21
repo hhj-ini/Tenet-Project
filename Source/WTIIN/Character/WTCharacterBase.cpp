@@ -153,6 +153,16 @@ void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* Ch
 	GetCharacterMovement()->RotationRate = CharacterControlData->RotationRate;
 }
 
+void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)
+{
+	float MovementSpeed = (BaseStat + ModifierStat).MovementSpeed;
+	GetCharacterMovement()->MaxWalkSpeed = MovementSpeed;
+}
+
+//========================================================================================================================
+// Melee Attack Section
+//========================================================================================================================
+
 void AWTCharacterBase::ProcessComboCommand()
 {
 	if (bIsSkillCasting)
@@ -246,7 +256,7 @@ void AWTCharacterBase::AttackHitCheck()
 	FHitResult OutHitResult;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
-	const float AttackRange = 40.0f;
+	const float AttackRange = Stat->GetTotalStat().AttackRange;
 	const float AttackRadius = Stat->GetAttackRadius();
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
@@ -278,40 +288,14 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 
 	return DamageAmount;
 }
+//========================================================================================================================
+// Ranged Attack Section
+//========================================================================================================================
 
-void AWTCharacterBase::SetDead()
-{
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	PlayDeadAnimation();
-	SetActorEnableCollision(false);
-	HpBar->SetHiddenInGame(true);
-}
 
-void AWTCharacterBase::PlayDeadAnimation()
-{
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	AnimInstance->StopAllMontages(0.0f);
-	AnimInstance->Montage_Play(DeadMontage, 1.0f);
-}
- 
-void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
-{
-	UWTHpBarWidget* HpBarWidget = Cast<UWTHpBarWidget>(InUserWidget);
-	if (HpBarWidget)
-	{
-		HpBarWidget->SetMaxHp(Stat->GetTotalStat().MaxHp);
-		HpBarWidget->UpdateHpBar(Stat->GetCurrentHp());
-		Stat->OnHpChanged.AddUObject(HpBarWidget, &UWTHpBarWidget::UpdateHpBar);
-	}
-
-	UWTEnergyBarWidget* EnergyBarWidget = Cast<UWTEnergyBarWidget>(InUserWidget);
-	if (EnergyBarWidget)
-	{
-		EnergyBarWidget->SetMaxEnergy(Stat->GetTotalStat().MaxEnergy);
-		EnergyBarWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
-		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
-	}
-}
+//========================================================================================================================
+// Skill Section
+//========================================================================================================================
 
 void AWTCharacterBase::AreaSkillCommand()
 {
@@ -353,7 +337,7 @@ void AWTCharacterBase::AreaSkillCommand()
 
 		float DesiredRadius = 400.f;
 		float DesiredLifeTime = 6.f;
-		FName DesiredEffect = "Debug"; 
+		FName DesiredEffect = "Debug";
 
 		FVector SpawnLocation = GetActorLocation();
 		FRotator SpawnRotation = GetActorRotation();
@@ -382,7 +366,7 @@ void AWTCharacterBase::StartSkillCooldown()
 	if (GetWorld())
 	{
 		float TotalCooldown = Stat->GetTotalStat().SkillCooldown;
-		
+
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, TotalCooldown, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), TotalCooldown);
 
@@ -391,6 +375,60 @@ void AWTCharacterBase::StartSkillCooldown()
 		SkillCooldownTotal = TotalCooldown;
 		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
+	}
+}
+
+void AWTCharacterBase::OnSkillCooldownComplete()
+{
+	bIsSkillOnCooldown = false;
+	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
+
+	OnSkillCooldownFinished.Broadcast();
+}
+
+float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) {
+	return Stat->ConsumeEnergy(EnergyCost);
+}
+
+//========================================================================================================================
+// Dead Section
+//========================================================================================================================
+
+void AWTCharacterBase::SetDead()
+{
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	PlayDeadAnimation();
+	SetActorEnableCollision(false);
+	HpBar->SetHiddenInGame(true);
+}
+
+void AWTCharacterBase::PlayDeadAnimation()
+{
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	AnimInstance->StopAllMontages(0.0f);
+	AnimInstance->Montage_Play(DeadMontage, 1.0f);
+}
+
+//========================================================================================================================
+// Widget Section
+//========================================================================================================================
+ 
+void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
+{
+	UWTHpBarWidget* HpBarWidget = Cast<UWTHpBarWidget>(InUserWidget);
+	if (HpBarWidget)
+	{
+		HpBarWidget->SetMaxHp(Stat->GetTotalStat().MaxHp);
+		HpBarWidget->UpdateHpBar(Stat->GetCurrentHp());
+		Stat->OnHpChanged.AddUObject(HpBarWidget, &UWTHpBarWidget::UpdateHpBar);
+	}
+
+	UWTEnergyBarWidget* EnergyBarWidget = Cast<UWTEnergyBarWidget>(InUserWidget);
+	if (EnergyBarWidget)
+	{
+		EnergyBarWidget->SetMaxEnergy(Stat->GetTotalStat().MaxEnergy);
+		EnergyBarWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
+		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
 	}
 }
 
@@ -405,22 +443,4 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 	{
 		GetWorld()->GetTimerManager().ClearTimer(SkillCooldownUpdateTimerHandle);
 	}
-}
-
-void AWTCharacterBase::OnSkillCooldownComplete()
-{
-	bIsSkillOnCooldown = false;
-	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
-
-	OnSkillCooldownFinished.Broadcast();
-}
-
-float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) { 
-	return Stat->ConsumeEnergy(EnergyCost); 
-}
-
-void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)
-{
-	float MovementSpeed = (BaseStat + ModifierStat).MovementSpeed;
-	GetCharacterMovement()->MaxWalkSpeed = MovementSpeed;
 }

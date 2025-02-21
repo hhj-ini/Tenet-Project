@@ -38,7 +38,4 @@ protected:
 	UPROPERTY()
 	TObjectPtr<class UWTCharacterStatWidget> CharacterStat;
 
-	UPROPERTY()
-	TObjectPtr<class UWTSkillCooldownWidget> SkillCooldown;
-	
 };

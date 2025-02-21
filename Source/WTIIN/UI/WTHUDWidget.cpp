@@ -31,22 +31,6 @@ void UWTHUDWidget::UpdateEnergyBar(float NewCurrentEnergy)
 	EnergyBar->UpdateEnergyBar(NewCurrentEnergy);
 }
 
-void UWTHUDWidget::SetSkillCooldownMax(float MaxCooldown)
-{
-	if (SkillCooldown)
-	{
-		SkillCooldown->SetMaxCooldown(MaxCooldown);
-	}
-}
-
-void UWTHUDWidget::UpdateSkillCooldown(float RemainingTime)
-{
-	if (SkillCooldown)
-	{
-		SkillCooldown->UpdateCooldown(RemainingTime);
-	}
-}
-
 void UWTHUDWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
