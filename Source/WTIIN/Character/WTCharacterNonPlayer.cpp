@@ -2,6 +2,7 @@
 
 
 #include "Character/WTCharacterNonPlayer.h"
+#include "CharacterStat/WTCharacterStatComponent.h"
 
 AWTCharacterNonPlayer::AWTCharacterNonPlayer()
 {
@@ -13,13 +14,11 @@ void AWTCharacterNonPlayer::SetDead()
 {
 	Super::SetDead();
 
-	TWeakObjectPtr<AWTCharacterNonPlayer> WeakThis(this);
-
 	FTimerHandle DeadTimerHandle;
 	GetWorld()->GetTimerManager().SetTimer(DeadTimerHandle, FTimerDelegate::CreateLambda(
-		[WeakThis]()
+		[&]()
 		{
-			if (WeakThis.IsValid()) { WeakThis->Destroy(); }
+			Destroy();
 		}
 	), DeadEventDelayTime, false);
 }

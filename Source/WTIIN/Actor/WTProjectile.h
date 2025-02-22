@@ -20,8 +20,8 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	virtual void SetMaxRange(float _Range) override;
-	virtual void SetDamage(float _Damage) override;
+	virtual void SetMaxRange(float Range) override;
+	virtual void SetDamage(float Damage) override;
 
 	FVector InitialVelocity;
 
@@ -35,7 +35,7 @@ private:
 private:
 	FVector InitialLocation;
 	float MaxRange;
-	float Damage;
+	float ProjDamage;
 
 	void CheckMovedDistance();
 };

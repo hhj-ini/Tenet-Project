@@ -486,7 +486,14 @@ void AWTCharacterBase::SetDead()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	PlayDeadAnimation();
 	SetActorEnableCollision(false);
-	HpBar->SetHiddenInGame(true);
+	if (HpBar)
+	{
+		HpBar->SetHiddenInGame(true);
+	}
+	if (EnergyBar)
+	{
+		EnergyBar->SetHiddenInGame(true);
+	}
 }
 
 void AWTCharacterBase::PlayDeadAnimation()

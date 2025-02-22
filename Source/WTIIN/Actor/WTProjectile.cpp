@@ -49,7 +49,7 @@ void AWTProjectile::Tick(float DeltaTime)
 		{
 			if (UWTCharacterStatComponent* StatComp = HitResult.GetActor()->FindComponentByClass<UWTCharacterStatComponent>())
 			{
-				StatComp->ApplyDamage(Damage);
+				StatComp->ApplyDamage(ProjDamage);
 			}
 		}
 		Destroy();
@@ -66,10 +66,10 @@ void AWTProjectile::SetMaxRange(float Range)
 	UE_LOG(LogTemp, Warning, TEXT("Projectile Range: %f"), MaxRange);
 }
 
-void AWTProjectile::SetDamage(float _Damage)
+void AWTProjectile::SetDamage(float damage)
 {
-	Damage = _Damage;
-	UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), Damage);
+	ProjDamage = damage;
+	UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), ProjDamage);
 }
 
 void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
@@ -80,7 +80,7 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPri
 	{
 		if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
 		{
-			StatComp->ApplyDamage(Damage);
+			StatComp->ApplyDamage(ProjDamage);
 		}
 		Destroy();
 	}
