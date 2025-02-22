@@ -38,6 +38,8 @@ public:
 	FOnSkillCooldownUpdatedDelegate  OnSkillCooldownUpdated;
 	FOnSkillCooldownFinishedDelegate OnSkillCooldownFinished;
 
+	virtual void Skill();
+
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 
@@ -94,22 +96,35 @@ protected:
 // Skill Section
 protected:
 
+	virtual void ExecuteSkill();
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
 
-	virtual void AreaSkillCommand();
+	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)
 	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
 
+	// 스킬 캐스팅 상태 플래그
 	bool bIsSkillCasting = false;
 
+	// 에너지 소모 관련 함수 (필요시)
 	float ConsumeSkillEnergy(float EnergyCost);
-
 	FTimerHandle SkillDestroyTimerHandle;
+
+	// Skill Cooldown 관련 멤버 및 함수
+	void ApplySkillCooldown(float CooldownTime);
+	virtual void StartSkillCooldown();
+	void UpdateSkillCooldownWidget();
+	void OnSkillCooldownComplete();
+
 	FTimerHandle SkillCooldownHandle;
 	bool bIsSkillOnCooldown = false;
+	float SkillCooldownTotal;
+	float SkillCooldownStartTime;
+	FTimerHandle SkillCooldownUpdateTimerHandle;
 
 // Dead Section
 protected:
@@ -145,13 +160,5 @@ protected:
 	TObjectPtr<class UWidgetComponent> EnergyBar;
 
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
-
-	float SkillCooldownTotal;
-	float SkillCooldownStartTime;
-	FTimerHandle SkillCooldownUpdateTimerHandle;
-
-	void StartSkillCooldown();
-	void UpdateSkillCooldownWidget();
-	void OnSkillCooldownComplete();
 
 };

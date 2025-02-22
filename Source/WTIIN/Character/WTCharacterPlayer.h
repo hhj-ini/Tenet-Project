@@ -71,7 +71,7 @@ protected:
 
 	virtual void Attack();
 
-	virtual void Skill();
+	virtual void Skill() override;
 
 // UI Section
 protected:

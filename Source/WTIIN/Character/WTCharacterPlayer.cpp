@@ -185,12 +185,12 @@ void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 void AWTCharacterPlayer::Attack()
 {
 	//ProcessComboCommand();
-	LinearProjectileAttack();
+	AWTCharacterBase::LinearProjectileAttack();
 }
 
 void AWTCharacterPlayer::Skill()
 {
-	AreaSkillCommand();
+	AWTCharacterBase::Skill();
 }
 
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)

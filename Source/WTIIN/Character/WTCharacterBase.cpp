@@ -384,23 +384,28 @@ void AWTCharacterBase::ResetRangedAttack()
 // Skill Section
 //========================================================================================================================
 
-void AWTCharacterBase::AreaSkillCommand()
+void AWTCharacterBase::Skill()
 {
+	// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
 	if (bIsSkillCasting || bIsSkillOnCooldown)
 	{
 		return;
 	}
 
+	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
 	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
 	{
 		return;
 	}
 
+	// 에너지 소모
 	float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
 
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	// 스킬 캐스팅 상태로 전환 및 이동 정지
 	bIsSkillCasting = true;
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
+	// 스킬 애니메이션 재생
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
@@ -410,6 +415,13 @@ void AWTCharacterBase::AreaSkillCommand()
 		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 	}
 
+	// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
+	ExecuteSkill();
+}
+
+void AWTCharacterBase::ExecuteSkill()
+{
+	// AreaSkill
 	if (GetWorld())
 	{
 		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
@@ -444,32 +456,31 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 	bIsSkillCasting = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
+	// 스킬 쿨타임 적용 (기본 스탯의 값 사용)
 	StartSkillCooldown();
 }
 
-void AWTCharacterBase::StartSkillCooldown()
-{
+void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) {
 	bIsSkillOnCooldown = true;
-	if (GetWorld())
-	{
-		float TotalCooldown = Stat->GetTotalStat().SkillCooldown;
-
-		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, TotalCooldown, false);
-		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), TotalCooldown);
-
-		OnSkillCooldownStarted.Broadcast(TotalCooldown);
-
-		SkillCooldownTotal = TotalCooldown;
+	if (GetWorld()) {
+		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
+		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
+		OnSkillCooldownStarted.Broadcast(CooldownTime);
+		SkillCooldownTotal = CooldownTime;
 		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
 	}
+}
+
+void AWTCharacterBase::StartSkillCooldown() {
+	float DefaultCooldown = Stat->GetTotalStat().SkillCooldown;
+	ApplySkillCooldown(DefaultCooldown);
 }
 
 void AWTCharacterBase::OnSkillCooldownComplete()
 {
 	bIsSkillOnCooldown = false;
 	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
-
 	OnSkillCooldownFinished.Broadcast();
 }
 
