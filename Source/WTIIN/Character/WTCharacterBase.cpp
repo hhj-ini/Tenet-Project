@@ -333,6 +333,15 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 
 void AWTCharacterBase::LinearProjectileAttack()
 {
+	// 공격 간격이 끝나지 않았으면 공격 실행하지 않음
+	if (!bCanRangedAttack)
+	{
+		return;
+	}
+
+	// 공격 실행 시 플래그 false로 변경
+	bCanRangedAttack = false;
+
 	if (ProjectileClass)
 	{
 		FActorSpawnParameters SpawnParams;
@@ -357,8 +366,18 @@ void AWTCharacterBase::LinearProjectileAttack()
 			}
 		}
 	}
+
+	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().SetTimer(RangedAttackCooldownHandle, this, &AWTCharacterBase::ResetRangedAttack, AttackDelay, false);
+	}
 }
 
+void AWTCharacterBase::ResetRangedAttack()
+{
+	bCanRangedAttack = true;
+}
 
 
 //========================================================================================================================

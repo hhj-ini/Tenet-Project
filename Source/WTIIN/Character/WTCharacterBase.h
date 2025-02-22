@@ -86,6 +86,11 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
 	TSubclassOf<AActor> ProjectileClass;
 
+	bool bCanRangedAttack = true;
+	FTimerHandle RangedAttackCooldownHandle;
+
+	void ResetRangedAttack();
+
 // Skill Section
 protected:
 
