@@ -14,7 +14,7 @@ public:
 		: MaxHp(0.0f)
 		, AutoGenHp(0.0f)
 		, AttackDamage(0.0f)
-		, AttackSpeed(0.0f)
+		, AttackDelay(0.0f)
 		, MovementSpeed(0.0f)
 		, MaxEnergy(0.0f)
 		, HitEnergy(0.0f)
@@ -35,7 +35,7 @@ public:
 	float AttackDamage;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
-	float AttackSpeed;
+	float AttackDelay;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
 	float MovementSpeed;

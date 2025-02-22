@@ -14,6 +14,8 @@
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"
 #include "UI/WTEnergyBarWidget.h"
+#include "Interface/WTProjectileInterface.h"
+#include "EnhancedInputComponent.h"
 #include "Engine/Engine.h"
 
 
@@ -124,6 +126,17 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
+	// Projectile Component
+	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Script/Engine.Blueprint'/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile'"));
+	if (ProjectileBPClass.Class != nullptr)
+	{
+		ProjectileClass = ProjectileBPClass.Class;
+	}
+
+	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
+	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
+	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
+
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
 }
@@ -200,7 +213,7 @@ void AWTCharacterBase::ComboActionBegin()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// Animation Setting
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackSpeed;
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 
@@ -228,7 +241,7 @@ void AWTCharacterBase::SetComboCheckTimer()
 	int32 ComboIndex = CurrentCombo - 1;
 	ensure(ComboActionData->EffectiveFrameCount.IsValidIndex(ComboIndex));
 
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackSpeed;
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay;
 	float ComboEffectiveTime = (ComboActionData->EffectiveFrameCount[ComboIndex] / ComboActionData->FrameRate) / AttackSpeedRate;
 	if (ComboEffectiveTime > 0.0f)
 	{
@@ -291,6 +304,61 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 //========================================================================================================================
 // Ranged Attack Section
 //========================================================================================================================
+
+FVector AWTCharacterBase::GetProjectileSpawnLocation() const
+{
+	float CapsuleRadius = GetCapsuleComponent()->GetScaledCapsuleRadius();
+	float ExtraOffset = 30.0f; // 캐릭터 캡슐 내부에서 스폰되면 충돌 문제가 있으므로 추가 오프셋 적용
+	FVector SpawnOffset = GetActorForwardVector() * (CapsuleRadius + ExtraOffset);
+	return ProjectileSpawnPoint->GetComponentLocation() + SpawnOffset;
+}
+
+void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
+{
+	if (!Projectile) return;
+
+	Projectile->SetOwner(this);
+
+	// IWTProjectileInterface를 통해 데미지와 최대 범위를 설정
+	if (IWTProjectileInterface* ProjectileInterface = Cast<IWTProjectileInterface>(Projectile))
+	{
+		ProjectileInterface->SetMaxRange(Stat->GetTotalStat().AttackRange * 100);
+		ProjectileInterface->SetDamage(Stat->GetTotalStat().AttackDamage);
+	}
+
+	// 발사체의 초기 속도 설정 
+	float Speed = 1000.0f;
+	Projectile->InitialVelocity = GetActorForwardVector() * Speed;
+}
+
+void AWTCharacterBase::LinearProjectileAttack()
+{
+	if (ProjectileClass)
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		FVector SpawnLocation = GetProjectileSpawnLocation();
+
+		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+			ProjectileClass,
+			SpawnLocation,
+			GetActorRotation(),
+			SpawnParams
+		);
+
+		if (SpawnedProjectile)
+		{
+			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+			if (MyProjectile)
+			{
+				ConfigureProjectile(MyProjectile);
+			}
+		}
+	}
+}
+
 
 
 //========================================================================================================================

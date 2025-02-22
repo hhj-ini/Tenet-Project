@@ -8,6 +8,7 @@
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Components/SphereComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
+#include "Actor/WTProjectile.h"
 
 #include "WTCharacterBase.generated.h"
 
@@ -69,6 +70,21 @@ protected:
 protected:
 	virtual void AttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
+
+// Rnaged Attack Section
+protected:
+	virtual void LinearProjectileAttack();
+
+	virtual FVector GetProjectileSpawnLocation() const;
+
+	virtual void ConfigureProjectile(AWTProjectile* Projectile);
+
+protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Projectile")
+	TObjectPtr<USceneComponent> ProjectileSpawnPoint;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
+	TSubclassOf<AActor> ProjectileClass;
 
 // Skill Section
 protected:
