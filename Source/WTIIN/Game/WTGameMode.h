@@ -22,20 +22,15 @@ protected:
 	void BeginPlay();
 
 	// Timer section
-	TSubclassOf<UUserWidget> TimerWidgetClass;
-	UUserWidget* TimerWidget;
+	TSubclassOf<UUserWidget> TopBarWidgetClass;
+	class UWTTopBar* TopBarWidget;
 
 	FTimerHandle TimerHandle;
-	float RemainedTime = 180.f;
-	uint8 bIsTimerRunning : 1;
+	float TotalTime = 0.f;
 
-	UFUNCTION()
 	void StartTimer();
-	UFUNCTION()
 	void UpdateTimer();
-	UFUNCTION()
 	void StopTimer();
-	UFUNCTION()
 	void ChangeTimerText();
 
 	FText CreateTimerText(const float& seconds);
