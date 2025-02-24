@@ -139,6 +139,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
+	bEnableComboAttack = false;
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -213,7 +214,8 @@ void AWTCharacterBase::ComboActionBegin()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// Animation Setting
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay;
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 
@@ -273,7 +275,8 @@ void AWTCharacterBase::MeleeAttackHitCheck()
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 
 	// 공격 시작 위치: 캡슐 앞쪽으로 오프셋 적용
-	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
+	const float ExtraForwardOffset = 50.f;
+	const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
 	// 박스의 중앙을 캐릭터 앞쪽 공격 범위 중간에 배치 (조정 가능)
 	FVector BoxCenter = Start + GetActorForwardVector() * (AttackRange * 0.5f);
 
