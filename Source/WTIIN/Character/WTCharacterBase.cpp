@@ -435,7 +435,6 @@ void AWTCharacterBase::Skill()
 
 void AWTCharacterBase::ExecuteSkill()
 {
-	// AreaSkill
 	if (GetWorld())
 	{
 		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
@@ -448,16 +447,18 @@ void AWTCharacterBase::ExecuteSkill()
 			return;
 		}
 
-		float DesiredRadius = 400.f;
-		float DesiredLifeTime = 6.f;
-		FName DesiredEffect = "Debug";
+		float DesiredRadius = GetSkillAreaRadius();
+		float DesiredLifeTime = GetSkillAreaLifeTime();
+		FName DesiredEffect = GetSkillAreaEffectType();
 
 		FVector SpawnLocation = GetActorLocation();
 		FRotator SpawnRotation = GetActorRotation();
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
 
-		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
+		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(
+			AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
+		);
 		if (SkillAreaActor)
 		{
 			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);

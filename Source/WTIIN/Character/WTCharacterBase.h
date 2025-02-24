@@ -100,7 +100,13 @@ protected:
 
 // Skill Section
 protected:
+	// 스킬 영역 관련 파라미터 (반지름, 지속시간, 효과 타입)
+	// 기본 영역 반지름 400 (즉, 지름 8m), 지속시간 6초, 효과 타입 "Freeze"
+	virtual float GetSkillAreaRadius() const { return 400.f; }
+	virtual float GetSkillAreaLifeTime() const { return 6.f; }
+	virtual FName GetSkillAreaEffectType() const { return FName("Freeze"); }
 
+	// 스킬 효과 실행: 영역 액터를 생성하여 해당 영역에 효과를 부여합니다.
 	virtual void ExecuteSkill();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
