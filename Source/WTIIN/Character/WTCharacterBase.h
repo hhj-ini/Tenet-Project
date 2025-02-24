@@ -8,6 +8,7 @@
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Components/SphereComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
+#include "CharacterStat/WTCharacterStatComponent.h"
 #include "Actor/WTProjectile.h"
 
 #include "WTCharacterBase.generated.h"
@@ -70,6 +71,10 @@ protected:
 
 // Attack Hit Section
 protected:
+	virtual float GetMeleeAttackExtraForwardOffset() const { return 50.f; }
+	virtual float GetMeleeAttackBoxCenterOffset() const { return Stat->GetTotalStat().AttackRange * 0.5f; }
+	virtual FVector GetMeleeAttackBoxHalfExtent() const { return FVector(50.f, 50.f, 50.f); }
+
 	virtual void MeleeAttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
