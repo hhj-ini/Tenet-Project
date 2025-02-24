@@ -264,32 +264,42 @@ void AWTCharacterBase::ComboCheck()
 	}
 }
 
-void AWTCharacterBase::AttackHitCheck()
+void AWTCharacterBase::MeleeAttackHitCheck()
 {
 	FHitResult OutHitResult;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
 	const float AttackRange = Stat->GetTotalStat().AttackRange;
-	const float AttackRadius = Stat->GetAttackRadius();
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
-	const FVector End = Start + GetActorForwardVector() * AttackRange;
 
-	bool HitDetected = GetWorld()->SweepSingleByChannel(OutHitResult, Start, End, FQuat::Identity, CCHANNEL_ABACTION, FCollisionShape::MakeSphere(AttackRadius), Params);
-	if (HitDetected)
+	// 공격 시작 위치: 캡슐 앞쪽으로 오프셋 적용
+	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
+	// 박스의 중앙을 캐릭터 앞쪽 공격 범위 중간에 배치 (조정 가능)
+	FVector BoxCenter = Start + GetActorForwardVector() * (AttackRange * 0.5f);
+
+	// 1x1m 박스를 만들기 위해 각 축에 대해 50cm(반치수)를 사용
+	FVector BoxHalfExtent(50.f, 50.f, 50.f);
+	FQuat Rotation = GetActorRotation().Quaternion(); // 공격 방향에 맞게 회전 적용
+
+	bool HitDetected = GetWorld()->SweepSingleByChannel(
+		OutHitResult,
+		BoxCenter,
+		BoxCenter, // 시작과 끝을 동일하게 하여 고정된 박스 검사 수행
+		Rotation,
+		CCHANNEL_ABACTION,
+		FCollisionShape::MakeBox(BoxHalfExtent),
+		Params
+	);
+
+	if (HitDetected && OutHitResult.GetActor())
 	{
 		FDamageEvent DamageEvent;
 		OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
 	}
 
 #if ENABLE_DRAW_DEBUG
-
-	FVector CapsuleOrigin = Start + (End - Start) * 0.5f;
-	float CapsuleHalfHeight = AttackRange * 0.5f;
 	FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
-
-	DrawDebugCapsule(GetWorld(), CapsuleOrigin, CapsuleHalfHeight, AttackRadius, FRotationMatrix::MakeFromZ(GetActorForwardVector()).ToQuat(), DrawColor, false, 5.0f);
-
+	DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
 #endif
 }
 
