@@ -8,7 +8,7 @@
 // Sets default values for this component's properties
 UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
-
+	AttackRadius = 40.0f;
 	bWantsInitializeComponent = true;
 }
 
@@ -19,25 +19,26 @@ void UWTCharacterStatComponent::InitializeComponent()
 	if (GetWorld())
 	{
 		GetWorld()->GetTimerManager().SetTimer(EnergyRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateEnergy, 1.0f, true);
+		GetWorld()->GetTimerManager().SetTimer(HpRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateHp, 1.0f, true);
 	}
 }
 
 void UWTCharacterStatComponent::SetCharacter(FName CharName) {
 	if (!CharName.IsNone()) {
 		CharacterName = CharName; 
-		// 공통 스탯을 먼저 불러옴 
+		
 		FWTCharacterBaseStat CommonStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName); 
 		checkf(CommonStat.MaxHp > 0.0f, TEXT("Character stat for %s is invalid!"), *CharacterName.ToString()); SetBaseStat(CommonStat);
 			// AttackTypeFlag에 따라 특화 스탯을 불러와 병합
 			if (CommonStat.AttackTypeFlag == 0.0f) // 근접 캐릭터인 경우
 			{
-				FWTMeleeCharacterStat MeleeStat = UWTGameSingleton::Get().GetMeleeCharacterStat(CharacterName);
-				AttackRadius = MeleeStat.MeleeAttackRange;
+				FWTCharacterBaseStat MeleeStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
+				AttackRange = MeleeStat.AttackRange;
 			}
 			else if (CommonStat.AttackTypeFlag == 1.0f) // 원거리 캐릭터인 경우
 			{
-				FWTRangedCharacterStat RangedStat = UWTGameSingleton::Get().GetRangedCharacterStat(CharacterName);
-				AttackRange = RangedStat.RangedAttackRange;
+				FWTCharacterBaseStat RangedStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
+				AttackRange = RangedStat.AttackRange;
 			}
 			else
 			{
@@ -100,7 +101,15 @@ void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 void UWTCharacterStatComponent::RegenerateEnergy()
 {
 	if (CurrentEnergy < BaseStat.MaxEnergy) {
-		SetEnergy(CurrentEnergy + 5.0f);
+		SetEnergy(CurrentEnergy + BaseStat.AutoGenEnergy);
+	}
+}
+
+void UWTCharacterStatComponent::RegenerateHp()
+{
+	if (CurrentHp < BaseStat.MaxHp)
+	{
+		SetHp(CurrentHp + BaseStat.AutoGenHp);
 	}
 }
 

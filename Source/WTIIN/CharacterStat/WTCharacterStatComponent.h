@@ -48,11 +48,12 @@ public:
 	FORCEINLINE float GetCurrentEnergy() { return CurrentEnergy; }
 
 	FORCEINLINE float GetAttackRadius() const { return AttackRadius; }
-	FORCEINLINE float GetAttackRange() const { return AttackRadius; }
+	FORCEINLINE float GetAttackRange() const { return AttackRange; }
 
 	float ApplyDamage(float InDamage);
 	float ConsumeEnergy(float EnergyCost);
 	void RegenerateEnergy();
+	void RegenerateHp();
 
 protected:
 	void SetHp(float NewHp);
@@ -84,4 +85,6 @@ protected:
 	FWTCharacterBaseStat ModifierStat;
 
 	FTimerHandle EnergyRecoveryTimerHandle;
+	FTimerHandle HpRecoveryTimerHandle;
+
 };

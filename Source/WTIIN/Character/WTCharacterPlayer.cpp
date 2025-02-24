@@ -9,6 +9,9 @@
 #include "EnhancedInputSubsystems.h"
 #include "WTCharacterControlData.h"
 #include "WTIIN.h"
+#include "UI/WTHUDWidget.h"
+#include "CharacterStat/WTCharacterStatComponent.h"
+
 
 AWTCharacterPlayer::AWTCharacterPlayer()
 {
@@ -189,10 +192,26 @@ void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::Attack()
 {
-	ProcessComboCommand();
+	ProcessComboCommand();   
+	//LinearProjectileAttack();
 }
 
 void AWTCharacterPlayer::Skill()
 {
-	SkillCommand();
+	AWTCharacterBase::Skill();
+}
+
+void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
+{
+	if (InHUDWidget)
+	{
+		InHUDWidget->UpdateStat(Stat->GetBaseStat(), Stat->GetModifierStat());
+		InHUDWidget->UpdateHpBar(Stat->GetCurrentHp());
+		InHUDWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
+		   
+		Stat->OnStatChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateStat);
+		Stat->OnHpChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateHpBar);
+		Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);
+
+	}
 }

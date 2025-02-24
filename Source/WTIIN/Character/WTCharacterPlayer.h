@@ -5,13 +5,14 @@
 #include "CoreMinimal.h"
 #include "Character/WTCharacterBase.h"
 #include "InputActionValue.h"
+#include "Interface/WTCharacterHUDInterface.h"
 #include "WTCharacterPlayer.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API AWTCharacterPlayer : public AWTCharacterBase
+class WTIIN_API AWTCharacterPlayer : public AWTCharacterBase, public IWTCharacterHUDInterface
 {
 	GENERATED_BODY()
 	
@@ -70,5 +71,9 @@ protected:
 
 	virtual void Attack();
 
-	virtual void Skill();
+	virtual void Skill() override;
+
+// UI Section
+protected:
+	virtual void SetupHUDWidget(class UWTHUDWidget* InHUDWidget) override;
 };

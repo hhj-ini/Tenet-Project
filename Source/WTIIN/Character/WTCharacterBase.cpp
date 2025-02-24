@@ -5,7 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "WTCharacterControlData.h"
-#include "WTSkillArea.h"
+#include "Actor/WTSkillArea.h"
 #include "Animation/AnimMontage.h"
 #include "WTComboActionData.h"
 #include "Physics/WTCollision.h"
@@ -14,6 +14,8 @@
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"
 #include "UI/WTEnergyBarWidget.h"
+#include "Interface/WTProjectileInterface.h"
+#include "EnhancedInputComponent.h"
 #include "Engine/Engine.h"
 
 
@@ -124,6 +126,18 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
+	// Projectile Component
+	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Script/Engine.Blueprint'/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile'"));
+	if (ProjectileBPClass.Class != nullptr)
+	{
+		ProjectileClass = ProjectileBPClass.Class;
+	}
+
+	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
+	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
+	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
+
+	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
 }
 
@@ -131,14 +145,14 @@ void AWTCharacterBase::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
+	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
+	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
+
+
 	if (!SelectedCharacter.IsNone())
 	{
 		Stat->SetCharacter(SelectedCharacter);
-		//GetCharacterMovement()->MaxWalkSpeed = Stat->GetTotalStat().MovementSpeed;
 	}
-
-	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
-	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
 }
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
@@ -151,6 +165,16 @@ void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* Ch
 	GetCharacterMovement()->bUseControllerDesiredRotation = CharacterControlData->bUseControllerDesiredRotation;
 	GetCharacterMovement()->RotationRate = CharacterControlData->RotationRate;
 }
+
+void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)
+{
+	float MovementSpeed = (BaseStat + ModifierStat).MovementSpeed;
+	GetCharacterMovement()->MaxWalkSpeed = MovementSpeed;
+}
+
+//========================================================================================================================
+// Melee Attack Section
+//========================================================================================================================
 
 void AWTCharacterBase::ProcessComboCommand()
 {
@@ -189,7 +213,7 @@ void AWTCharacterBase::ComboActionBegin()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// Animation Setting
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackSpeed;
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 
@@ -217,7 +241,7 @@ void AWTCharacterBase::SetComboCheckTimer()
 	int32 ComboIndex = CurrentCombo - 1;
 	ensure(ComboActionData->EffectiveFrameCount.IsValidIndex(ComboIndex));
 
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackSpeed;
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay;
 	float ComboEffectiveTime = (ComboActionData->EffectiveFrameCount[ComboIndex] / ComboActionData->FrameRate) / AttackSpeedRate;
 	if (ComboEffectiveTime > 0.0f)
 	{
@@ -240,32 +264,42 @@ void AWTCharacterBase::ComboCheck()
 	}
 }
 
-void AWTCharacterBase::AttackHitCheck()
+void AWTCharacterBase::MeleeAttackHitCheck()
 {
 	FHitResult OutHitResult;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
-	const float AttackRange = 40.0f;
-	const float AttackRadius = Stat->GetAttackRadius();
+	const float AttackRange = Stat->GetTotalStat().AttackRange;
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
-	const FVector End = Start + GetActorForwardVector() * AttackRange;
 
-	bool HitDetected = GetWorld()->SweepSingleByChannel(OutHitResult, Start, End, FQuat::Identity, CCHANNEL_ABACTION, FCollisionShape::MakeSphere(AttackRadius), Params);
-	if (HitDetected)
+	// 공격 시작 위치: 캡슐 앞쪽으로 오프셋 적용
+	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
+	// 박스의 중앙을 캐릭터 앞쪽 공격 범위 중간에 배치 (조정 가능)
+	FVector BoxCenter = Start + GetActorForwardVector() * (AttackRange * 0.5f);
+
+	// 1x1m 박스를 만들기 위해 각 축에 대해 50cm(반치수)를 사용
+	FVector BoxHalfExtent(50.f, 50.f, 50.f);
+	FQuat Rotation = GetActorRotation().Quaternion(); // 공격 방향에 맞게 회전 적용
+
+	bool HitDetected = GetWorld()->SweepSingleByChannel(
+		OutHitResult,
+		BoxCenter,
+		BoxCenter, // 시작과 끝을 동일하게 하여 고정된 박스 검사 수행
+		Rotation,
+		CCHANNEL_ABACTION,
+		FCollisionShape::MakeBox(BoxHalfExtent),
+		Params
+	);
+
+	if (HitDetected && OutHitResult.GetActor())
 	{
 		FDamageEvent DamageEvent;
 		OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
 	}
 
 #if ENABLE_DRAW_DEBUG
-
-	FVector CapsuleOrigin = Start + (End - Start) * 0.5f;
-	float CapsuleHalfHeight = AttackRange * 0.5f;
 	FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
-
-	DrawDebugCapsule(GetWorld(), CapsuleOrigin, CapsuleHalfHeight, AttackRadius, FRotationMatrix::MakeFromZ(GetActorForwardVector()).ToQuat(), DrawColor, false, 5.0f);
-
+	DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
 #endif
 }
 
@@ -277,13 +311,211 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 
 	return DamageAmount;
 }
+//========================================================================================================================
+// Ranged Attack Section
+//========================================================================================================================
+
+FVector AWTCharacterBase::GetProjectileSpawnLocation() const
+{
+	float CapsuleRadius = GetCapsuleComponent()->GetScaledCapsuleRadius();
+	float ExtraOffset = 30.0f; // 캐릭터 캡슐 내부에서 스폰되면 충돌 문제가 있으므로 추가 오프셋 적용
+	FVector SpawnOffset = GetActorForwardVector() * (CapsuleRadius + ExtraOffset);
+	return ProjectileSpawnPoint->GetComponentLocation() + SpawnOffset;
+}
+
+void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
+{
+	if (!Projectile) return;
+
+	Projectile->SetOwner(this);
+
+	// IWTProjectileInterface를 통해 데미지와 최대 범위를 설정
+	if (IWTProjectileInterface* ProjectileInterface = Cast<IWTProjectileInterface>(Projectile))
+	{
+		ProjectileInterface->SetMaxRange(Stat->GetTotalStat().AttackRange * 100);
+		ProjectileInterface->SetDamage(Stat->GetTotalStat().AttackDamage);
+	}
+
+	// 발사체의 초기 속도 설정  
+	     
+	float ProjectileSpeed = 1000.0f;
+	Projectile->InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
+}
+
+void AWTCharacterBase::LinearProjectileAttack()
+{
+	// 공격 간격이 끝나지 않았으면 공격 실행하지 않음
+	if (!bCanRangedAttack)
+	{
+		return;
+	}
+
+	// 공격 실행 시 플래그 false로 변경
+	bCanRangedAttack = false;
+
+	if (ProjectileClass)
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		FVector SpawnLocation = GetProjectileSpawnLocation();
+
+		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+			ProjectileClass,
+			SpawnLocation,
+			GetActorRotation(),
+			SpawnParams
+		);
+
+		if (SpawnedProjectile)
+		{
+			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+			if (MyProjectile)
+			{
+				ConfigureProjectile(MyProjectile);
+			}
+		}
+	}
+
+	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().SetTimer(RangedAttackCooldownHandle, this, &AWTCharacterBase::ResetRangedAttack, AttackDelay, false);
+	}
+}
+
+void AWTCharacterBase::ResetRangedAttack()
+{
+	bCanRangedAttack = true;
+}
+
+
+//========================================================================================================================
+// Skill Section
+//========================================================================================================================
+
+void AWTCharacterBase::Skill()
+{
+	// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
+	if (bIsSkillCasting || bIsSkillOnCooldown)
+	{
+		return;
+	}
+
+	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
+	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
+	{
+		return;
+	}
+
+	// 에너지 소모
+	float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
+
+	// 스킬 캐스팅 상태로 전환 및 이동 정지
+	bIsSkillCasting = true;
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+	// 스킬 애니메이션 재생
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	if (AnimInstance && SkillActionMontage)
+	{
+		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+		FOnMontageEnded EndDelegate;
+		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
+		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
+	}
+
+	// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
+	ExecuteSkill();
+}
+
+void AWTCharacterBase::ExecuteSkill()
+{
+	// AreaSkill
+	if (GetWorld())
+	{
+		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
+			nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
+		);
+
+		if (!BaseMaterial)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
+			return;
+		}
+
+		float DesiredRadius = 400.f;
+		float DesiredLifeTime = 6.f;
+		FName DesiredEffect = "Debug";
+
+		FVector SpawnLocation = GetActorLocation();
+		FRotator SpawnRotation = GetActorRotation();
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+
+		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
+		if (SkillAreaActor)
+		{
+			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
+		}
+	}
+}
+
+void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
+{
+	bIsSkillCasting = false;
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+
+	// 스킬 쿨타임 적용 (기본 스탯의 값 사용)
+	StartSkillCooldown();
+}
+
+void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) {
+	bIsSkillOnCooldown = true;
+	if (GetWorld()) {
+		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
+		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
+		OnSkillCooldownStarted.Broadcast(CooldownTime);
+		SkillCooldownTotal = CooldownTime;
+		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
+		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
+	}
+}
+
+void AWTCharacterBase::StartSkillCooldown() {
+	float DefaultCooldown = Stat->GetTotalStat().SkillCooldown;
+	ApplySkillCooldown(DefaultCooldown);
+}
+
+void AWTCharacterBase::OnSkillCooldownComplete()
+{
+	bIsSkillOnCooldown = false;
+	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
+	OnSkillCooldownFinished.Broadcast();
+}
+
+float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) {
+	return Stat->ConsumeEnergy(EnergyCost);
+}
+
+//========================================================================================================================
+// Dead Section
+//========================================================================================================================
 
 void AWTCharacterBase::SetDead()
 {
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	PlayDeadAnimation();
 	SetActorEnableCollision(false);
-	HpBar->SetHiddenInGame(true);
+	if (HpBar)
+	{
+		HpBar->SetHiddenInGame(true);
+	}
+	if (EnergyBar)
+	{
+		EnergyBar->SetHiddenInGame(true);
+	}
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -292,6 +524,10 @@ void AWTCharacterBase::PlayDeadAnimation()
 	AnimInstance->StopAllMontages(0.0f);
 	AnimInstance->Montage_Play(DeadMontage, 1.0f);
 }
+
+//========================================================================================================================
+// Widget Section
+//========================================================================================================================
  
 void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 {
@@ -312,73 +548,15 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	}
 }
 
-void AWTCharacterBase::SkillCommand()
+void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
-	if (bIsSkillCasting)
+	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
+	float Remaining = FMath::Max(SkillCooldownTotal - Elapsed, 0.f);
+
+	OnSkillCooldownUpdated.Broadcast(Remaining);
+
+	if (Remaining <= 0.f)
 	{
-		return;
+		GetWorld()->GetTimerManager().ClearTimer(SkillCooldownUpdateTimerHandle);
 	}
-
-	if (Stat->GetCurrentEnergy() < 20.0f)
-	{
-		return;
-	}
-
-	float Consumed = ConsumeSkillEnergy(20.0f);
-
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	bIsSkillCasting = true;
-
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
-	{
-		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-		FOnMontageEnded EndDelegate;
-		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
-		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
-	}
-
-	if (GetWorld())
-	{
-		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
-			nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
-		);
-
-		if (!BaseMaterial)
-		{
-			UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
-			return;
-		}
-
-		float DesiredRadius = 400.f;
-		float DesiredLifeTime = 6.f;
-		FName DesiredEffect = "Debug"; 
-
-		FVector SpawnLocation = GetActorLocation();
-		FRotator SpawnRotation = GetActorRotation();
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = this;
-
-		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
-		if (SkillAreaActor)
-		{
-			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
-		}
-	}
-}
-
-void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
-{
-	bIsSkillCasting = false;
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-}
-
-float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) { 
-	return Stat->ConsumeEnergy(EnergyCost); 
-}
-
-void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)
-{
-	float MovementSpeed = (BaseStat + ModifierStat).MovementSpeed;
-	GetCharacterMovement()->MaxWalkSpeed = MovementSpeed;
 }

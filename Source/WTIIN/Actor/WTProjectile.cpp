@@ -1,35 +1,31 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "Actor/WTProjectile.h"
-#include "GameFramework/ProjectileMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
-#include "Character/WTCharacterPlayerRanged.h"
 #include "Interface/WTProjectileInterface.h"
-
+#include "CharacterStat/WTCharacterStatComponent.h"
+#include "Components/CapsuleComponent.h"
 
 // Sets default values
 AWTProjectile::AWTProjectile()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
+	// Mesh 생성 및 Root 설정
 	ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>("Projectile Mesh");
 	RootComponent = ProjectileMesh;
-
-	ProjectileMovementComponent = CreateDefaultSubobject<UProjectileMovementComponent>("Projectile Movement Component");
-	ProjectileMovementComponent->InitialSpeed = ProjectileInitialSpeed;
-	ProjectileMovementComponent->MaxSpeed = ProjectileMaxSpeed;
-	ProjectileMovementComponent->ProjectileGravityScale = 0.f;
 }
 
 // Called when the game starts or when spawned
 void AWTProjectile::BeginPlay()
 {
-	AActor::BeginPlay();
+	Super::BeginPlay();
+
+	AActor* MyOwner = GetOwner();
+	if (MyOwner)
+	{
+		ProjectileMesh->IgnoreActorWhenMoving(MyOwner, true);
+	}
 
 	InitialLocation = GetActorLocation();
-
 	ProjectileMesh->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
 	UE_LOG(LogTemp, Warning, TEXT("Projectile Spawned"));
 }
@@ -37,10 +33,32 @@ void AWTProjectile::BeginPlay()
 // Called every frame
 void AWTProjectile::Tick(float DeltaTime)
 {
-	AActor::Tick(DeltaTime);
+	Super::Tick(DeltaTime);
+
+	FVector CurrentLocation = GetActorLocation();
+	FVector NewLocation = CurrentLocation + InitialVelocity * DeltaTime;
+
+	FHitResult HitResult;
+	// Sweep 옵션을 사용하여 이동 경로상의 충돌 검사
+	SetActorLocation(NewLocation, true, &HitResult);
+
+	if (HitResult.bBlockingHit)
+	{
+		AActor* MyOwner = GetOwner();
+		if (HitResult.GetActor() && HitResult.GetActor() != this && HitResult.GetActor() != MyOwner)
+		{
+			if (UWTCharacterStatComponent* StatComp = HitResult.GetActor()->FindComponentByClass<UWTCharacterStatComponent>())
+			{
+				StatComp->ApplyDamage(ProjDamage);
+			}
+		}
+		Destroy();
+		return;
+	}
 
 	CheckMovedDistance();
 }
+
 
 void AWTProjectile::SetMaxRange(float Range)
 {
@@ -48,20 +66,22 @@ void AWTProjectile::SetMaxRange(float Range)
 	UE_LOG(LogTemp, Warning, TEXT("Projectile Range: %f"), MaxRange);
 }
 
-void AWTProjectile::SetDamage(float _Damage)
+void AWTProjectile::SetDamage(float damage)
 {
-	Damage = _Damage;
-	UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), Damage);
-
+	ProjDamage = damage;
+	UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), ProjDamage);
 }
 
 void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
 	AActor* MyOwner = GetOwner();
 
-	if (OtherActor && OtherActor != this && OtherActor != GetOwner())
+	if (OtherActor && OtherActor != this && OtherActor != MyOwner)
 	{
-		UGameplayStatics::ApplyDamage(OtherActor, Damage, MyOwner->GetInstigatorController(), this, UDamageType::StaticClass());
+		if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+		{
+			StatComp->ApplyDamage(ProjDamage);
+		}
 		Destroy();
 	}
 }
@@ -74,4 +94,3 @@ void AWTProjectile::CheckMovedDistance()
 		Destroy();
 	}
 }
-

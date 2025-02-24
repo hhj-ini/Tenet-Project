@@ -18,6 +18,22 @@ class WTIIN_API AWTGameMode : public AGameModeBase
 public:
 	AWTGameMode();
 	
-	
+
+protected:
+	void BeginPlay();
+
+	// Timer section
+	TSubclassOf<UUserWidget> TopBarWidgetClass;
+	class UWTTopBar* TopBarWidget;
+
+	FTimerHandle TimerHandle;
+	float TotalTime = 0.f;
+
+	void StartTimer();
+	void UpdateTimer();
+	void StopTimer();
+	void ChangeTimerText();
+
+	FText CreateTimerText(const float& seconds);
 
 };

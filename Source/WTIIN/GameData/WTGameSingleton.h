@@ -31,33 +31,33 @@ public:
 		return FWTCharacterBaseStat();
 	}
 
-	// 근접 전용 스탯 접근 함수
-	FORCEINLINE FWTMeleeCharacterStat GetMeleeCharacterStat(const FName& InCharacterName) const
-	{
-		if (const FWTMeleeCharacterStat* Found = MeleeCharacterStatMap.Find(InCharacterName))
-		{
-			return *Found;
-		}
-		return FWTMeleeCharacterStat();
-	}
+	//// 근접 전용 스탯 접근 함수
+	//FORCEINLINE FWTMeleeCharacterStat GetMeleeCharacterStat(const FName& InCharacterName) const
+	//{
+	//	if (const FWTMeleeCharacterStat* Found = MeleeCharacterStatMap.Find(InCharacterName))
+	//	{
+	//		return *Found;
+	//	}
+	//	return FWTMeleeCharacterStat();
+	//}
 
-	// 원거리 전용 스탯 접근 함수
-	FORCEINLINE FWTRangedCharacterStat GetRangedCharacterStat(const FName& InCharacterName) const
-	{
-		if (const FWTRangedCharacterStat* Found = RangedCharacterStatMap.Find(InCharacterName))
-		{
-			return *Found;
-		}
-		return FWTRangedCharacterStat();
-	}
+	//// 원거리 전용 스탯 접근 함수
+	//FORCEINLINE FWTRangedCharacterStat GetRangedCharacterStat(const FName& InCharacterName) const
+	//{
+	//	if (const FWTRangedCharacterStat* Found = RangedCharacterStatMap.Find(InCharacterName))
+	//	{
+	//		return *Found;
+	//	}
+	//	return FWTRangedCharacterStat();
+	//}
 
 private:
 	// 공통 스탯 저장 (모든 캐릭터의 기본 스탯) 
 	TMap<FName, FWTCharacterBaseStat> CharacterBaseStatMap;
 
-	// 근접 캐릭터 특화 스탯 저장 
-	TMap<FName, FWTMeleeCharacterStat> MeleeCharacterStatMap; 
+	//// 근접 캐릭터 특화 스탯 저장 
+	//TMap<FName, FWTMeleeCharacterStat> MeleeCharacterStatMap; 
 
-	// 원거리 캐릭터 특화 스탯 저장 
-	TMap<FName, FWTRangedCharacterStat> RangedCharacterStatMap; 
+	//// 원거리 캐릭터 특화 스탯 저장 
+	//TMap<FName, FWTRangedCharacterStat> RangedCharacterStatMap; 
 };

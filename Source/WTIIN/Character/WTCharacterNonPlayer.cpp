@@ -2,9 +2,12 @@
 
 
 #include "Character/WTCharacterNonPlayer.h"
+#include "CharacterStat/WTCharacterStatComponent.h"
 
 AWTCharacterNonPlayer::AWTCharacterNonPlayer()
 {
+	// 현재 디버그용 캐릭터 선택
+	SelectedCharacter = FName("Tabi");
 }
 
 void AWTCharacterNonPlayer::SetDead()

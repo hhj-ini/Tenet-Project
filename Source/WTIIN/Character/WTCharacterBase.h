@@ -8,8 +8,13 @@
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Components/SphereComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
+#include "Actor/WTProjectile.h"
 
 #include "WTCharacterBase.generated.h"
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSkillCooldownStartedDelegate, float /*TotalCooldown*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSkillCooldownUpdatedDelegate, float /*RemainingTime*/);
+DECLARE_MULTICAST_DELEGATE(FOnSkillCooldownFinishedDelegate);
 
 UENUM()
 enum class ECharacterControlType : uint8
@@ -28,6 +33,12 @@ public:
 	AWTCharacterBase();
 
 	virtual void PostInitializeComponents() override;
+
+	FOnSkillCooldownStartedDelegate OnSkillCooldownStarted;
+	FOnSkillCooldownUpdatedDelegate  OnSkillCooldownUpdated;
+	FOnSkillCooldownFinishedDelegate OnSkillCooldownFinished;
+
+	virtual void Skill();
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
@@ -59,11 +70,33 @@ protected:
 
 // Attack Hit Section
 protected:
-	virtual void AttackHitCheck() override;
+	virtual void MeleeAttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
+
+// Rnaged Attack Section
+protected:
+	virtual void LinearProjectileAttack();
+
+	virtual FVector GetProjectileSpawnLocation() const;
+
+	virtual void ConfigureProjectile(AWTProjectile* Projectile);
+
+protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Projectile")
+	TObjectPtr<USceneComponent> ProjectileSpawnPoint;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
+	TSubclassOf<AActor> ProjectileClass;
+
+	bool bCanRangedAttack = true;
+	FTimerHandle RangedAttackCooldownHandle;
+
+	void ResetRangedAttack();
 
 // Skill Section
 protected:
+
+	virtual void ExecuteSkill();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
@@ -71,14 +104,27 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
 
-	virtual void SkillCommand();
+	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)
 	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
 
+	// 스킬 캐스팅 상태 플래그
 	bool bIsSkillCasting = false;
 
+	// 에너지 소모 관련 함수 (필요시)
+	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-	float ConsumeSkillEnergy(float EnergyCost);
+	// Skill Cooldown 관련 멤버 및 함수
+	void ApplySkillCooldown(float CooldownTime);
+	virtual void StartSkillCooldown();
+	void UpdateSkillCooldownWidget();
+	void OnSkillCooldownComplete();
+
+	FTimerHandle SkillCooldownHandle;
+	bool bIsSkillOnCooldown = false;
+	float SkillCooldownTotal;
+	float SkillCooldownStartTime;
+	FTimerHandle SkillCooldownUpdateTimerHandle;
 
 // Dead Section
 protected:

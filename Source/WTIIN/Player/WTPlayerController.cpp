@@ -2,6 +2,16 @@
 
 
 #include "Player/WTPlayerController.h"
+#include "UI/WTHUDWidget.h"
+
+AWTPlayerController::AWTPlayerController()
+{
+	static ConstructorHelpers::FClassFinder<UWTHUDWidget> WTHUDWidgetRef(TEXT("/Game/WTIIN/UI/WBP_WTHUD.WBP_WTHUD_C"));
+	if (WTHUDWidgetRef.Class)
+	{
+		WTHUDWidgetClass = WTHUDWidgetRef.Class;
+	}
+}
 
 void AWTPlayerController::BeginPlay()
 {
@@ -9,4 +19,10 @@ void AWTPlayerController::BeginPlay()
 
 	FInputModeGameOnly GameOnlyInputMode;
 	SetInputMode(GameOnlyInputMode);
+
+	WTHUDWidget = CreateWidget<UWTHUDWidget>(this, WTHUDWidgetClass);
+	if (WTHUDWidget)
+	{
+		WTHUDWidget->AddToViewport();
+	}
 }

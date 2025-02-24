@@ -22,6 +22,6 @@ class WTIIN_API IWTProjectileInterface
 
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
-	virtual void SetMaxRange(float _Range) = 0;
-	virtual void SetDamage(float _Damage) = 0;
+	virtual void SetMaxRange(float Range) = 0;
+	virtual void SetDamage(float Damage) = 0;
 };

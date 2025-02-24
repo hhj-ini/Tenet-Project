@@ -14,12 +14,13 @@ public:
 		: MaxHp(0.0f)
 		, AutoGenHp(0.0f)
 		, AttackDamage(0.0f)
-		, AttackSpeed(0.0f)
+		, AttackDelay(0.0f)
 		, MovementSpeed(0.0f)
 		, MaxEnergy(0.0f)
 		, HitEnergy(0.0f)
 		, AutoGenEnergy(0.0f)
 		, SkillCooldown(0.0f)
+		, AttackRange(0.0f)
 		, AttackTypeFlag(0.0f)
 	{
 	}
@@ -34,7 +35,7 @@ public:
 	float AttackDamage;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
-	float AttackSpeed;
+	float AttackDelay;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
 	float MovementSpeed;
@@ -52,20 +53,24 @@ public:
 	float SkillCooldown;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
+	float AttackRange;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Stat)
 	float AttackTypeFlag; // 0 - melee, 1 - ranged
 
 	FWTCharacterBaseStat operator+(const FWTCharacterBaseStat& Other) const
 	{
+		const float* const ThisPtr = reinterpret_cast<const float* const>(this);
+		const float* const OtherPtr = reinterpret_cast<const float* const>(&Other);
+
 		FWTCharacterBaseStat Result;
-		Result.MaxHp = this->MaxHp + Other.MaxHp;
-		Result.AutoGenHp = this->AutoGenHp + Other.AutoGenHp;
-		Result.AttackDamage = this->AttackDamage + Other.AttackDamage;
-		Result.AttackSpeed = this->AttackSpeed + Other.AttackSpeed;
-		Result.MovementSpeed = this->MovementSpeed + Other.MovementSpeed;
-		Result.MaxEnergy = this->MaxEnergy + Other.MaxEnergy;
-		Result.HitEnergy = this->HitEnergy + Other.HitEnergy;
-		Result.AutoGenEnergy = this->AutoGenEnergy + Other.AutoGenEnergy;
-		Result.SkillCooldown = this->SkillCooldown + Other.SkillCooldown;
+		float* ResultPtr = reinterpret_cast<float*>(&Result);
+		int32 StatNum = sizeof(FWTCharacterBaseStat) / sizeof(float);
+		for (int32 i = 0; i < StatNum; i++)
+		{
+			ResultPtr[i] = ThisPtr[i] + OtherPtr[i];
+		}
+
 		return Result;
 	}
 };

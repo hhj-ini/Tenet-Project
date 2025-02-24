@@ -7,8 +7,6 @@
 
 AWTCharacterPlayerRanged::AWTCharacterPlayerRanged()
 {
-	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>("Projectile Spawn Point");
-	ProjectileSpawnPoint->SetupAttachment(RootComponent);
 }
 
 void AWTCharacterPlayerRanged::BeginPlay()
@@ -19,23 +17,6 @@ void AWTCharacterPlayerRanged::BeginPlay()
 
 void AWTCharacterPlayerRanged::Attack()
 {
-	if (ProjectileClass)
-	{
-		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(ProjectileClass,
-			ProjectileSpawnPoint->GetComponentLocation(),
-			ProjectileSpawnPoint->GetComponentRotation());
-
-		if (SpawnedProjectile) 
-		{
-			SpawnedProjectile->SetOwner(this);
-		}
-
-		IWTProjectileInterface* ProjectileInterface = Cast<IWTProjectileInterface>(SpawnedProjectile);
-		if (ProjectileInterface)
-		{
-			// ìŠ¤íƒ¯ ì»´í¬ë„ŒíŠ¸ êµ¬í˜„ í›„ì— ìˆ˜ì •
-			ProjectileInterface->SetMaxRange(MaxRange);
-			ProjectileInterface->SetDamage(30.f);
-		}
-	}
+	// ±ÙÁ¢°ø°Ý Àü¿ë ·ÎÁ÷À» È£Ãâ
+	LinearProjectileAttack();
 }
