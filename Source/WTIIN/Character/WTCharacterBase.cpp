@@ -326,7 +326,8 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 		ProjectileInterface->SetDamage(Stat->GetTotalStat().AttackDamage);
 	}
 
-	// 발사체의 초기 속도 설정 
+	// 발사체의 초기 속도 설정  
+	     
 	float ProjectileSpeed = 1000.0f;
 	Projectile->InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
 }

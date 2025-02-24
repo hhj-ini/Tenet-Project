@@ -184,7 +184,7 @@ void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::Attack()
 {
-	ProcessComboCommand();
+	ProcessComboCommand();   
 	//LinearProjectileAttack();
 }
 

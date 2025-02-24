@@ -17,9 +17,10 @@ class WTIIN_API AWTCharacterPlayerRanged : public AWTCharacterPlayer
 public:
 	AWTCharacterPlayerRanged();
 
+protected:
 	void BeginPlay();
 
-protected:
+public:
 
-	void Attack() override;
+	virtual void Attack() override;
 };
