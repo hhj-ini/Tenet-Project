@@ -19,6 +19,7 @@
 #include "Engine/Engine.h"
 
 
+
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
 {
@@ -155,6 +156,7 @@ void AWTCharacterBase::PostInitializeComponents()
 	}
 }
 
+
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
 {
 	// Pawn
@@ -173,7 +175,7 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 }
 
 //========================================================================================================================
-// Melee Attack Section
+// Melee Attack Section 
 //========================================================================================================================
 
 void AWTCharacterBase::ProcessComboCommand()
