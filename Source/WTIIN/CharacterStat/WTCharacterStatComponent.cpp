@@ -13,6 +13,8 @@ UWTCharacterStatComponent::UWTCharacterStatComponent()
 	AttackRadius = 40.0f;
 	bWantsInitializeComponent = true;
 
+	// 리플리케이션 설정 
+	SetIsReplicatedByDefault(true);
 
 }
 
@@ -26,8 +28,6 @@ void UWTCharacterStatComponent::InitializeComponent()
 		GetWorld()->GetTimerManager().SetTimer(HpRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateHp, 1.0f, true);
 	}
 
-	// 리플리케이션 설정
-	SetIsReplicated(true);
 }
 
 // 리플리케이션 등록 함수

@@ -11,6 +11,7 @@
 #include "WTIIN.h"
 #include "UI/WTHUDWidget.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "Net/UnrealNetwork.h"
 
 
 AWTCharacterPlayer::AWTCharacterPlayer()
@@ -69,6 +70,8 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 	}
 
 	CurrentCharacterControlType = ECharacterControlType::Top;
+
+	bCanAttack = true;
 }
 
 void AWTCharacterPlayer::BeginPlay()
@@ -92,6 +95,14 @@ void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* Player
 	EnhancedInputComponent->BindAction(TopMoveAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::TopMove);
 	EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Attack);
 	EnhancedInputComponent->BindAction(SkillAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Skill);
+}
+
+// 리플리케이션 등록 함수
+void AWTCharacterPlayer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AWTCharacterPlayer, bCanAttack);
 }
 
 void AWTCharacterPlayer::ChangeCharacterControl()
@@ -192,7 +203,10 @@ void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::Attack()
 {
-	ProcessComboCommand();   
+	if (bCanAttack)
+	{
+		ServerRPCAttack();
+	}
 	//LinearProjectileAttack();
 }
 
@@ -214,4 +228,24 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 		Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);
 
 	}
+}
+
+
+
+//========================================================================================================================
+// Attack Replication Section / 공격 리플리케이션 섹션
+//========================================================================================================================
+bool AWTCharacterPlayer::ServerRPCAttack_Validate()
+{
+	return true;
+}
+
+void AWTCharacterPlayer::ServerRPCAttack_Implementation()
+{
+	ProcessComboCommand();
+}
+
+void AWTCharacterPlayer::OnRep_CanAttack()
+{
+
 }

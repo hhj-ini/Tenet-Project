@@ -25,6 +25,8 @@ protected:
 public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 // Character Control Section
 protected:
 	void ChangeCharacterControl();
@@ -76,4 +78,16 @@ protected:
 // UI Section
 protected:
 	virtual void SetupHUDWidget(class UWTHUDWidget* InHUDWidget) override;
+
+// Attack Replecation Section / 공격 리플리케이션 섹션
+protected:
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCAttack();
+
+	// 공격 가능 변수
+	UPROPERTY(ReplicatedUsing = OnRep_CanAttack)
+	uint8 bCanAttack : 1;
+
+	UFUNCTION()
+	void OnRep_CanAttack();
 };
