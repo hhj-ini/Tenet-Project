@@ -2,7 +2,6 @@
 	"BuildId": "37670630",
 	"Modules": 
 	{
-		"ArenaBattle": "UnrealEditor-ArenaBattle.dll",
 		"WTIIN": "UnrealEditor-WTIIN.dll"
 	}
 }
