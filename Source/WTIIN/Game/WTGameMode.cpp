@@ -4,7 +4,7 @@
 #include "Game/WTGameMode.h"
 #include "WTGameMode.h"
 #include "Blueprint/UserWidget.h"
-#include "UI/WTTimerWidget.h"
+#include "UI/WTTopBar.h"
 
 AWTGameMode::AWTGameMode()
 {
@@ -28,9 +28,9 @@ AWTGameMode::AWTGameMode()
 	}
 
 	// Timer section
-	static ConstructorHelpers::FClassFinder<UUserWidget> TimerWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_Timer.WBP_Timer_C"));
-	check(TimerWidgetClassRef.Class);
-	TimerWidgetClass = TimerWidgetClassRef.Class;
+	static ConstructorHelpers::FClassFinder<UUserWidget> TopBarWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_TopBar.WBP_TopBar_C"));
+	check(TopBarWidgetClassRef.Class);
+	TopBarWidgetClass = TopBarWidgetClassRef.Class;
 }
 
 void AWTGameMode::BeginPlay()
@@ -42,38 +42,43 @@ void AWTGameMode::BeginPlay()
 
 void AWTGameMode::StartTimer()
 {
-	if (TimerWidgetClass && !TimerWidget)
+	if (TopBarWidgetClass && !TopBarWidget)
 	{
 		APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
 		ensure(PlayerController);
 
 		if (PlayerController)
 		{
-			TimerWidget = CreateWidget<UUserWidget>(PlayerController, TimerWidgetClass);
-			if (TimerWidget && TimerWidget->IsA<UWTTimerWidget>())
+			TopBarWidget = CreateWidget<UWTTopBar>(PlayerController, TopBarWidgetClass);
+			if (TopBarWidget)
 			{
-				TimerWidget->AddToViewport();
+				TopBarWidget->AddToViewport();
 			}
 		}
 	}
-
-	bIsTimerRunning = true;
 	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &AWTGameMode::UpdateTimer, 1.0f, true);
 	ChangeTimerText();
 }
 
 void AWTGameMode::StopTimer()
 {
-	bIsTimerRunning = false;
 	GetWorld()->GetTimerManager().ClearTimer(TimerHandle);
 }
 
 void AWTGameMode::ChangeTimerText()
 {
-	UWTTimerWidget* CastTimerWidget = Cast<UWTTimerWidget>(TimerWidget);
-	if (CastTimerWidget)
+	if (TotalTime >= 120.f && TotalTime < 121.f)
 	{
-		CastTimerWidget->UpdateTimerText(CreateTimerText(RemainedTime));
+		TopBarWidget->SetTimerTextColor(FLinearColor::Yellow);
+	}
+	else if (TotalTime >= 180.f && TotalTime < 181.f)
+	{
+		TopBarWidget->SetTimerTextColor(FLinearColor::Red);
+	}
+
+	if (TopBarWidget)
+	{
+		TopBarWidget->SetTimerText(CreateTimerText(TotalTime));
 	}
 }
 
@@ -88,15 +93,14 @@ FText AWTGameMode::CreateTimerText(const float& seconds)
 
 void AWTGameMode::UpdateTimer()
 {
-	if (bIsTimerRunning)
+	if (TopBarWidget)
 	{
-		RemainedTime -= 1.0f;
+		TotalTime += 1.0f;
 		
-		if (RemainedTime <= 0)
+		if (TotalTime >= 210.f)
 		{
 			StopTimer();
-			RemainedTime = 0;
-
+			TotalTime = 0;
 			// 게임 종료 처리
 		}
 		// UI 업데이트 처리
