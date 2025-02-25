@@ -212,7 +212,9 @@ void AWTCharacterPlayer::Attack()
 
 void AWTCharacterPlayer::Skill()
 {
-	AWTCharacterBase::Skill();
+	ServerRPCSkill();
+	AWTCharacterBase::PlaySkillAnimation();
+	//AWTCharacterBase::Skill();
 }
 
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
@@ -243,6 +245,18 @@ bool AWTCharacterPlayer::ServerRPCAttack_Validate()
 void AWTCharacterPlayer::ServerRPCAttack_Implementation()
 {
 	ProcessComboCommand();
+}
+
+bool AWTCharacterPlayer::ServerRPCSkill_Validate()
+{
+	return true;
+}
+
+void AWTCharacterPlayer::ServerRPCSkill_Implementation()
+{
+	AWTCharacterBase::Skill();
+
+
 }
 
 void AWTCharacterPlayer::OnRep_CanAttack()

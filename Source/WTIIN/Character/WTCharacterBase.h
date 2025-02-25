@@ -41,6 +41,9 @@ public:
 
 	virtual void Skill();
 
+	// 스킬 애니메이션 재생 함수
+	void PlaySkillAnimation();
+
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 
@@ -172,4 +175,9 @@ protected:
 
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
 
+
+// Replecation Section
+protected:
+	UFUNCTION(Client, Unreliable)
+	void ClientRPCPlayAnimation(AWTCharacterBase* CharacterToPlay);
 };

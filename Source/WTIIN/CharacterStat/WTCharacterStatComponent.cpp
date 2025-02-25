@@ -95,6 +95,7 @@ void UWTCharacterStatComponent::SetHp(float NewHp)
 
 float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
 {
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - EnergyCost : %f"), Log_GetFuncName, EnergyCost);
 	const float PrevMp = CurrentEnergy;
 	const float ActualConsumedEnergy = FMath::Clamp<float>(EnergyCost, 0, EnergyCost);
 
@@ -144,4 +145,9 @@ void UWTCharacterStatComponent::OnRep_CurrentHp()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, TEXT("OnRep_CurrentHp"));
 	//OnHpChanged.Broadcast(CurrentHp);
+}
+
+void UWTCharacterStatComponent::OnRep_CurrentEnergy()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, TEXT("OnRep_CurrentEnergy"));
 }

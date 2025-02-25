@@ -17,7 +17,7 @@
 #include "Interface/WTProjectileInterface.h"
 #include "EnhancedInputComponent.h"
 #include "Engine/Engine.h"
-
+#include "EngineUtils.h"
 
 
 // Sets default values
@@ -425,6 +425,36 @@ void AWTCharacterBase::Skill()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// 스킬 애니메이션 재생
+	//UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	//if (AnimInstance && SkillActionMontage)
+	//{
+	//	AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+	//	FOnMontageEnded EndDelegate;
+	//	EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
+	//	AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
+	//}
+
+
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		if (PlayerController && GetController() != PlayerController)
+		{
+			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+			if (OtherPlayer)
+			{
+				OtherPlayer->ClientRPCPlayAnimation(this);
+			}
+		}
+	}
+
+
+	// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
+	ExecuteSkill();
+}
+
+// 스킬 애니메이션 재생 함수 
+void AWTCharacterBase::PlaySkillAnimation()
+{
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
@@ -433,9 +463,6 @@ void AWTCharacterBase::Skill()
 		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
 		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 	}
-
-	// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
-	ExecuteSkill();
 }
 
 void AWTCharacterBase::ExecuteSkill()
@@ -557,6 +584,8 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	}
 }
 
+
+
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -568,4 +597,14 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 	{
 		GetWorld()->GetTimerManager().ClearTimer(SkillCooldownUpdateTimerHandle);
 	}
+}
+
+
+//========================================================================================================================
+// Replecation Section / 리플리케이션 섹션
+//========================================================================================================================
+
+void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
+{
+	CharacterToPlay->PlaySkillAnimation();
 }

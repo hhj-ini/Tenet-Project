@@ -84,6 +84,9 @@ protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCAttack();
 
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSkill();
+
 	// 공격 가능 변수
 	UPROPERTY(ReplicatedUsing = OnRep_CanAttack)
 	uint8 bCanAttack : 1;
