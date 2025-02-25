@@ -140,6 +140,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
+	bEnableComboAttack = false;
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -215,7 +216,8 @@ void AWTCharacterBase::ComboActionBegin()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// Animation Setting
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay;
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 
@@ -273,22 +275,23 @@ void AWTCharacterBase::MeleeAttackHitCheck()
 		FHitResult OutHitResult;
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
-		const float AttackRange = Stat->GetTotalStat().AttackRange;
 		const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 
-		// 공격 시작 위치: 캡슐 앞쪽으로 오프셋 적용
-		const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
-		// 박스의 중앙을 캐릭터 앞쪽 공격 범위 중간에 배치 (조정 가능)
-		FVector BoxCenter = Start + GetActorForwardVector() * (AttackRange * 0.5f);
+		// 가상 함수를 사용해 공격 시작 위치 계산
+		const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
+		const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
 
-		// 1x1m 박스를 만들기 위해 각 축에 대해 50cm(반치수)를 사용
-		FVector BoxHalfExtent(50.f, 50.f, 50.f);
-		FQuat Rotation = GetActorRotation().Quaternion(); // 공격 방향에 맞게 회전 적용
+		// 박스의 중심은 Start에서 전방으로 오프셋(가상 함수로 반환된 값)만큼 이동
+		FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
+
+		// 가상 함수를 사용해 박스 크기 결정 (기본 1x1m)
+		FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
+		FQuat Rotation = GetActorRotation().Quaternion();
 
 		bool HitDetected = GetWorld()->SweepSingleByChannel(
 			OutHitResult,
 			BoxCenter,
-			BoxCenter, // 시작과 끝을 동일하게 하여 고정된 박스 검사 수행
+			BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
 			Rotation,
 			CCHANNEL_ABACTION,
 			FCollisionShape::MakeBox(BoxHalfExtent),
@@ -437,7 +440,6 @@ void AWTCharacterBase::Skill()
 
 void AWTCharacterBase::ExecuteSkill()
 {
-	// AreaSkill
 	if (GetWorld())
 	{
 		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
@@ -450,16 +452,18 @@ void AWTCharacterBase::ExecuteSkill()
 			return;
 		}
 
-		float DesiredRadius = 400.f;
-		float DesiredLifeTime = 6.f;
-		FName DesiredEffect = "Debug";
+		float DesiredRadius = GetSkillAreaRadius();
+		float DesiredLifeTime = GetSkillAreaLifeTime();
+		FName DesiredEffect = GetSkillAreaEffectType();
 
 		FVector SpawnLocation = GetActorLocation();
 		FRotator SpawnRotation = GetActorRotation();
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
 
-		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
+		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(
+			AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
+		);
 		if (SkillAreaActor)
 		{
 			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);

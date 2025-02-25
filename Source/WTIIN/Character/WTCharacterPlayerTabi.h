@@ -6,9 +6,6 @@
 #include "Character/WTCharacterPlayerMelee.h"
 #include "WTCharacterPlayerTabi.generated.h"
 
-/**
- * 
- */
 UCLASS()
 class WTIIN_API AWTCharacterPlayerTabi : public AWTCharacterPlayerMelee
 {
@@ -18,9 +15,10 @@ public:
 	AWTCharacterPlayerTabi();
 
 protected:
-	void BeginPlay();
-
-public:
-
+	virtual void BeginPlay() override;
 	virtual void Attack() override;
+
+	// 근접 공격 관련 파라미터를 재정의하여 3x3m 범위 적용
+	virtual float GetMeleeAttackBoxCenterOffset() const override { return 150.f; } // 박스 중심을 150 유닛 전방으로 이동
+	virtual FVector GetMeleeAttackBoxHalfExtent() const override { return FVector(150.f, 150.f, 150.f); } // 3x3m 박스 (반치수)
 };

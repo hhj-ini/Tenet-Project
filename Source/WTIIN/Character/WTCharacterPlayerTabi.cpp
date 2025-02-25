@@ -1,7 +1,10 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
 #include "WTCharacterPlayerTabi.h"
+#include "Engine/Engine.h"
+#include "DrawDebugHelpers.h"
+#include "CharacterStat/WTCharacterStatComponent.h"
+#include "Components/CapsuleComponent.h"
 
 AWTCharacterPlayerTabi::AWTCharacterPlayerTabi()
 {
@@ -15,4 +18,6 @@ void AWTCharacterPlayerTabi::BeginPlay()
 
 void AWTCharacterPlayerTabi::Attack()
 {
+	// 기본 근접 공격 로직 호출
+	ProcessComboCommand();
 }
