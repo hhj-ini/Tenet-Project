@@ -16,7 +16,7 @@
 #include "UI/WTEnergyBarWidget.h"
 #include "Interface/WTProjectileInterface.h"
 #include "EnhancedInputComponent.h"
-#include "Engine/Engine.h"
+#include "Engine/Engine.h" 
 
 
 
@@ -344,8 +344,7 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 		ProjectileInterface->SetDamage(Stat->GetTotalStat().AttackDamage);
 	}
 
-	// 발사체의 초기 속도 설정  
-	     
+	// 발사체의 초기 속도 설정       
 	float ProjectileSpeed = 1000.0f;
 	Projectile->InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
 }
@@ -464,6 +463,7 @@ void AWTCharacterBase::ExecuteSkill()
 		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(
 			AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
 		);
+
 		if (SkillAreaActor)
 		{
 			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
@@ -480,9 +480,12 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 	StartSkillCooldown();
 }
 
-void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) {
+void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) 
+{
 	bIsSkillOnCooldown = true;
-	if (GetWorld()) {
+
+	if (GetWorld()) 
+	{
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
 		OnSkillCooldownStarted.Broadcast(CooldownTime);
@@ -492,7 +495,8 @@ void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) {
 	}
 }
 
-void AWTCharacterBase::StartSkillCooldown() {
+void AWTCharacterBase::StartSkillCooldown() 
+{
 	float DefaultCooldown = Stat->GetTotalStat().SkillCooldown;
 	ApplySkillCooldown(DefaultCooldown);
 }
@@ -504,7 +508,8 @@ void AWTCharacterBase::OnSkillCooldownComplete()
 	OnSkillCooldownFinished.Broadcast();
 }
 
-float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) {
+float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) 
+{
 	return Stat->ConsumeEnergy(EnergyCost);
 }
 
