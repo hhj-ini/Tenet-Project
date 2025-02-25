@@ -27,6 +27,7 @@ AWTGameMode::AWTGameMode()
 		PlayerControllerClass = PlayerControllerClassRef.Class;
 	}
 
+
 	// Timer section
 	static ConstructorHelpers::FClassFinder<UUserWidget> TopBarWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_TopBar.WBP_TopBar_C"));
 	check(TopBarWidgetClassRef.Class);
@@ -106,5 +107,6 @@ void AWTGameMode::UpdateTimer()
 		// UI 업데이트 처리
 		ChangeTimerText();
 	}
+
 }
  

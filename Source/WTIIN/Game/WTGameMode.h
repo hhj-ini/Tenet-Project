@@ -18,6 +18,7 @@ class WTIIN_API AWTGameMode : public AGameModeBase
 public:
 	AWTGameMode();
 	
+
 protected:
 	void BeginPlay();
 
@@ -34,4 +35,5 @@ protected:
 	void ChangeTimerText();
 
 	FText CreateTimerText(const float& seconds);
+
 };
