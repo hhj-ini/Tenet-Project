@@ -8,8 +8,11 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "WTCharacterControlData.h"
+#include "WTIIN.h"
 #include "UI/WTHUDWidget.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "Net/UnrealNetwork.h"
+
 
 AWTCharacterPlayer::AWTCharacterPlayer()
 {
@@ -67,6 +70,8 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 	}
 
 	CurrentCharacterControlType = ECharacterControlType::Top;
+
+	bCanAttack = true;
 }
 
 void AWTCharacterPlayer::BeginPlay()
@@ -92,6 +97,14 @@ void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* Player
 	EnhancedInputComponent->BindAction(SkillAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Skill);
 }
 
+// 리플리케이션 등록 함수
+void AWTCharacterPlayer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AWTCharacterPlayer, bCanAttack);
+}
+
 void AWTCharacterPlayer::ChangeCharacterControl()
 {
 	if (CurrentCharacterControlType == ECharacterControlType::Top)
@@ -106,6 +119,12 @@ void AWTCharacterPlayer::ChangeCharacterControl()
 
 void AWTCharacterPlayer::SetCharacterControl(ECharacterControlType NewCharacterControlType)
 {
+	if (!IsLocallyControlled())
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, TEXT("- IsLocallyControlled is false"));
+		return;
+	}
+
 	UWTCharacterControlData* NewCharacterControl = CharacterControlManager[NewCharacterControlType];
 	check(NewCharacterControl);
 
@@ -184,8 +203,11 @@ void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::Attack()
 {
-	//ProcessComboCommand();
-	AWTCharacterBase::LinearProjectileAttack();
+	if (bCanAttack)
+	{
+		ServerRPCAttack();
+	}
+	//LinearProjectileAttack();
 }
 
 void AWTCharacterPlayer::Skill()
@@ -206,4 +228,24 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 		Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);
 
 	}
+}
+
+
+
+//========================================================================================================================
+// Attack Replication Section / 공격 리플리케이션 섹션
+//========================================================================================================================
+bool AWTCharacterPlayer::ServerRPCAttack_Validate()
+{
+	return true;
+}
+
+void AWTCharacterPlayer::ServerRPCAttack_Implementation()
+{
+	ProcessComboCommand();
+}
+
+void AWTCharacterPlayer::OnRep_CanAttack()
+{
+
 }

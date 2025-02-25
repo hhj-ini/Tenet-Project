@@ -13,5 +13,13 @@ UCLASS()
 class WTIIN_API AWTCharacterPlayerMelee : public AWTCharacterPlayer
 {
 	GENERATED_BODY()
-	
+
+public:
+	AWTCharacterPlayerMelee();
+
+protected:
+	void BeginPlay();
+
+public:
+	virtual void Attack() override;
 };

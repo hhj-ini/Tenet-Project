@@ -1,3 +1,4 @@
+// WTSkillArea.cpp
 #include "WTSkillArea.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -5,7 +6,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "GameFramework/Character.h"
 #include "Engine/Engine.h"
-
+#include "Actor/WTFreezeSkillEffect.h" // 디폴트 효과 헤더
 
 AWTSkillArea::AWTSkillArea()
 {
@@ -36,6 +37,7 @@ AWTSkillArea::AWTSkillArea()
 	SkillRadius = 300.f;
 	LifeTime = 5.f;
 	EffectType = "None";
+	bDebugEnabled = true;
 }
 
 void AWTSkillArea::BeginPlay()
@@ -43,7 +45,10 @@ void AWTSkillArea::BeginPlay()
 	Super::BeginPlay();
 	SetLifeSpan(LifeTime);
 
-	GetWorldTimerManager().SetTimer(PlayerDetectionTimer, this, &AWTSkillArea::PrintDetectedPlayers, 1.0f, true);
+	if (bDebugEnabled)
+	{
+		GetWorldTimerManager().SetTimer(PlayerDetectionTimer, this, &AWTSkillArea::PrintDetectedPlayers, 1.0f, true);
+	}
 }
 
 void AWTSkillArea::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -55,7 +60,6 @@ void AWTSkillArea::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AWTSkillArea::PrintDetectedPlayers()
 {
 	DetectionCount++;
-
 	DetectedActors.Remove(nullptr);
 
 	FString DetectedList;
@@ -69,7 +73,7 @@ void AWTSkillArea::PrintDetectedPlayers()
 		DetectedList += Actor->GetName() + TEXT(", ");
 	}
 
-	if (GEngine)
+	if (bDebugEnabled && GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 1.1f, FColor::Green,
 			FString::Printf(TEXT("[%d] Detected Players: %s"), DetectionCount, *DetectedList));
@@ -93,7 +97,26 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 		BaseVisualComponent->SetMaterial(0, DynamicMaterial);
 	}
 
-	if (GEngine)
+	// 만약 SkillEffectClasses가 비어있다면 디폴트 Freeze 효과를 추가
+	if (SkillEffectClasses.Num() == 0)
+	{
+		SkillEffectClasses.Add(UWTFreezeSkillEffect::StaticClass());
+	}
+
+	// 각 효과 클래스로부터 인스턴스를 생성
+	for (TSubclassOf<UWTSkillStatusEffect> EffectClass : SkillEffectClasses)
+	{
+		if (EffectClass)
+		{
+			UWTSkillStatusEffect* EffectInstance = NewObject<UWTSkillStatusEffect>(this, EffectClass);
+			if (EffectInstance)
+			{
+				SkillEffects.Add(EffectInstance);
+			}
+		}
+	}
+
+	if (bDebugEnabled && GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue,
 			FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f"), SkillRadius, LifeTime));
@@ -106,7 +129,16 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 {
 	DetectedActors.Add(OtherActor);
 
-	if (GEngine)
+	// 영역에 들어온 대상에 대해 모든 효과를 적용
+	for (UWTSkillStatusEffect* Effect : SkillEffects)
+	{
+		if (Effect)
+		{
+			Effect->ApplyEffect(OtherActor);
+		}
+	}
+
+	if (bDebugEnabled && GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
 			FString::Printf(TEXT("%s entered the skill area."), *OtherActor->GetName()));
@@ -118,9 +150,18 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 {
 	DetectedActors.Remove(OtherActor);
 
-	if (GEngine)
+	// 영역을 벗어나는 대상에 대해 모든 효과를 제거
+	for (UWTSkillStatusEffect* Effect : SkillEffects)
+	{
+		if (Effect)
+		{
+			Effect->RemoveEffect(OtherActor);
+		}
+	}
+
+	if (bDebugEnabled && GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
-			FString::Printf(TEXT("%s leaved the skill area."), *OtherActor->GetName()));
+			FString::Printf(TEXT("%s left the skill area."), *OtherActor->GetName()));
 	}
 }

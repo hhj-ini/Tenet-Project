@@ -19,6 +19,7 @@
 #include "Engine/Engine.h"
 
 
+
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
 {
@@ -139,6 +140,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
+	bEnableComboAttack = false;
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -154,6 +156,7 @@ void AWTCharacterBase::PostInitializeComponents()
 		Stat->SetCharacter(SelectedCharacter);
 	}
 }
+
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
 {
@@ -173,7 +176,7 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 }
 
 //========================================================================================================================
-// Melee Attack Section
+// Melee Attack Section 
 //========================================================================================================================
 
 void AWTCharacterBase::ProcessComboCommand()
@@ -213,7 +216,8 @@ void AWTCharacterBase::ComboActionBegin()
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// Animation Setting
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay;
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 
@@ -264,33 +268,47 @@ void AWTCharacterBase::ComboCheck()
 	}
 }
 
-void AWTCharacterBase::AttackHitCheck()
+void AWTCharacterBase::MeleeAttackHitCheck()
 {
-	FHitResult OutHitResult;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
-
-	const float AttackRange = Stat->GetTotalStat().AttackRange;
-	const float AttackRadius = Stat->GetAttackRadius();
-	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-	const FVector Start = GetActorLocation() + GetActorForwardVector() * GetCapsuleComponent()->GetScaledCapsuleRadius();
-	const FVector End = Start + GetActorForwardVector() * AttackRange;
-
-	bool HitDetected = GetWorld()->SweepSingleByChannel(OutHitResult, Start, End, FQuat::Identity, CCHANNEL_ABACTION, FCollisionShape::MakeSphere(AttackRadius), Params);
-	if (HitDetected)
+	if (HasAuthority())		// 서버에서만 충돌 검사
 	{
-		FDamageEvent DamageEvent;
-		OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
-	}
+		FHitResult OutHitResult;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
+
+		const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+
+		// 가상 함수를 사용해 공격 시작 위치 계산
+		const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
+		const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
+
+		// 박스의 중심은 Start에서 전방으로 오프셋(가상 함수로 반환된 값)만큼 이동
+		FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
+
+		// 가상 함수를 사용해 박스 크기 결정 (기본 1x1m)
+		FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
+		FQuat Rotation = GetActorRotation().Quaternion();
+
+		bool HitDetected = GetWorld()->SweepSingleByChannel(
+			OutHitResult,
+			BoxCenter,
+			BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
+			Rotation,
+			CCHANNEL_ABACTION,
+			FCollisionShape::MakeBox(BoxHalfExtent),
+			Params
+		);
+
+		if (HitDetected && OutHitResult.GetActor())
+		{
+			FDamageEvent DamageEvent;
+			OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+		}
 
 #if ENABLE_DRAW_DEBUG
-
-	FVector CapsuleOrigin = Start + (End - Start) * 0.5f;
-	float CapsuleHalfHeight = AttackRange * 0.5f;
-	FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
-
-	DrawDebugCapsule(GetWorld(), CapsuleOrigin, CapsuleHalfHeight, AttackRadius, FRotationMatrix::MakeFromZ(GetActorForwardVector()).ToQuat(), DrawColor, false, 5.0f);
-
+		FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
+		DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
 #endif
+	}
 }
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
@@ -326,9 +344,10 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 		ProjectileInterface->SetDamage(Stat->GetTotalStat().AttackDamage);
 	}
 
-	// 발사체의 초기 속도 설정 
-	float Speed = 1000.0f;
-	Projectile->InitialVelocity = GetActorForwardVector() * Speed;
+	// 발사체의 초기 속도 설정  
+	     
+	float ProjectileSpeed = 1000.0f;
+	Projectile->InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
 }
 
 void AWTCharacterBase::LinearProjectileAttack()
@@ -421,7 +440,6 @@ void AWTCharacterBase::Skill()
 
 void AWTCharacterBase::ExecuteSkill()
 {
-	// AreaSkill
 	if (GetWorld())
 	{
 		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
@@ -434,16 +452,18 @@ void AWTCharacterBase::ExecuteSkill()
 			return;
 		}
 
-		float DesiredRadius = 400.f;
-		float DesiredLifeTime = 6.f;
-		FName DesiredEffect = "Debug";
+		float DesiredRadius = GetSkillAreaRadius();
+		float DesiredLifeTime = GetSkillAreaLifeTime();
+		FName DesiredEffect = GetSkillAreaEffectType();
 
 		FVector SpawnLocation = GetActorLocation();
 		FRotator SpawnRotation = GetActorRotation();
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
 
-		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
+		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(
+			AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
+		);
 		if (SkillAreaActor)
 		{
 			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
