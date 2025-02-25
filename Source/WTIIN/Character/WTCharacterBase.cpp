@@ -17,7 +17,8 @@
 #include "Interface/WTProjectileInterface.h"
 #include "EnhancedInputComponent.h"
 #include "Engine/Engine.h"
-#include "EngineUtils.h"
+#include "EngineUtils.h"	// Ranged - for 사용
+#include "WTIIN.h"			// 로그
 
 
 // Sets default values
@@ -410,23 +411,27 @@ void AWTCharacterBase::Skill()
 		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
 		if (bIsSkillCasting || bIsSkillOnCooldown)
 		{
+			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillColldown"));
 			return;
 		}
 
 		// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
 		if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
 		{
+			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Low Energy"));
 			return;
 		}
 
 		// 에너지 소모
 		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
 
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - complete Consume Energy"), Log_GetFuncName);
+
 		// 스킬 캐스팅 상태로 전환 및 이동 정지
 		bIsSkillCasting = true;
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-		// 스킬 애니메이션 재생
+		// 스킬 애니메이션 재생 -> 함수로 따로 빼둠.
 		//UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		//if (AnimInstance && SkillActionMontage)
 		//{
@@ -435,6 +440,8 @@ void AWTCharacterBase::Skill()
 		//	EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
 		//	AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 		//}
+
+		PlaySkillAnimation();	// 서버에서 델리게이트 실행하기 위함.
 
 		// 애니메이션 동기화
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
@@ -453,12 +460,13 @@ void AWTCharacterBase::Skill()
 		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
 		ExecuteSkill();
 	}
-	
+
 }
 
 // 스킬 애니메이션 재생 함수 
 void AWTCharacterBase::PlaySkillAnimation()
 {
+	
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
