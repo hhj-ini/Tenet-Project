@@ -402,6 +402,7 @@ void AWTCharacterBase::ResetRangedAttack()
 // Skill Section
 //========================================================================================================================
 
+// 스킬 기본 로직
 void AWTCharacterBase::Skill()
 {
 	// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
@@ -437,15 +438,17 @@ void AWTCharacterBase::Skill()
 
 void AWTCharacterBase::SkillHitCheck()
 {
-	// 스킬 캐스팅 중일 때에만 스킬 효과를 실행합니다.
+	// 스킬 캐스팅 중일 때(= 적절히 스킬이 수행되었을 때)
 	if (bIsSkillCasting)
 	{
+		// 스킬 효과를 실행
 		ExecuteSkill();
 	}
 }
 
 void AWTCharacterBase::ExecuteSkill()
 {
+	// 실제 구현할 스킬 효과를 담는 함수
 	if (GetWorld())
 	{
 		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
@@ -480,6 +483,7 @@ void AWTCharacterBase::ExecuteSkill()
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
+	// 스킬 애니메이션이 끝났으면
 	bIsSkillCasting = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
@@ -489,10 +493,12 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 
 void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) 
 {
+	// 스킬 쿨타임 중으로 전환
 	bIsSkillOnCooldown = true;
 
 	if (GetWorld()) 
 	{
+		// 쿨타임 타이머 시작
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
 		OnSkillCooldownStarted.Broadcast(CooldownTime);
@@ -510,9 +516,10 @@ void AWTCharacterBase::StartSkillCooldown()
 
 void AWTCharacterBase::OnSkillCooldownComplete()
 {
-	bIsSkillOnCooldown = false;
+	// 스킬 쿨타임이 끝났으면
+	bIsSkillOnCooldown = false; 
 	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
-	OnSkillCooldownFinished.Broadcast();
+	OnSkillCooldownFinished.Broadcast(); // 쿨타임이 끝남을 알림
 }
 
 float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) 
