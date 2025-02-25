@@ -433,8 +433,15 @@ void AWTCharacterBase::Skill()
 		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 	}
 
-	// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
-	ExecuteSkill();
+}
+
+void AWTCharacterBase::SkillHitCheck()
+{
+	// 스킬 캐스팅 중일 때에만 스킬 효과를 실행합니다.
+	if (bIsSkillCasting)
+	{
+		ExecuteSkill();
+	}
 }
 
 void AWTCharacterBase::ExecuteSkill()

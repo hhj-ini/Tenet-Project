@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Interface/WTAnimationAttackInterface.h"
+#include "Interface/WTAnimationSkillInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Components/SphereComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
@@ -25,7 +26,7 @@ enum class ECharacterControlType : uint8
 };
 
 UCLASS()
-class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTCharacterWidgetInterface
+class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTAnimationSkillInterface, public IWTCharacterWidgetInterface
 {
 	GENERATED_BODY()
 
@@ -108,6 +109,9 @@ protected:
 
 	// 스킬 효과 실행: 영역 액터를 생성하여 해당 영역에 효과를 부여합니다.
 	virtual void ExecuteSkill();
+
+	// 애님 노티파이 함수
+	virtual void SkillHitCheck() override;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
