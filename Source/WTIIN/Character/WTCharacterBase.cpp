@@ -405,51 +405,55 @@ void AWTCharacterBase::ResetRangedAttack()
 
 void AWTCharacterBase::Skill()
 {
-	// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
-	if (bIsSkillCasting || bIsSkillOnCooldown)
+	if (HasAuthority())
 	{
-		return;
-	}
-
-	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
-	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
-	{
-		return;
-	}
-
-	// 에너지 소모
-	float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
-
-	// 스킬 캐스팅 상태로 전환 및 이동 정지
-	bIsSkillCasting = true;
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-
-	// 스킬 애니메이션 재생
-	//UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	//if (AnimInstance && SkillActionMontage)
-	//{
-	//	AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-	//	FOnMontageEnded EndDelegate;
-	//	EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
-	//	AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
-	//}
-
-
-	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
-	{
-		if (PlayerController && GetController() != PlayerController)
+		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
+		if (bIsSkillCasting || bIsSkillOnCooldown)
 		{
-			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-			if (OtherPlayer)
+			return;
+		}
+
+		// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
+		if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
+		{
+			return;
+		}
+
+		// 에너지 소모
+		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
+
+		// 스킬 캐스팅 상태로 전환 및 이동 정지
+		bIsSkillCasting = true;
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+		// 스킬 애니메이션 재생
+		//UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		//if (AnimInstance && SkillActionMontage)
+		//{
+		//	AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+		//	FOnMontageEnded EndDelegate;
+		//	EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
+		//	AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
+		//}
+
+		// 애니메이션 동기화
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			if (PlayerController && GetController() != PlayerController)
 			{
-				OtherPlayer->ClientRPCPlayAnimation(this);
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCPlayAnimation(this);
+				}
 			}
 		}
+
+
+		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
+		ExecuteSkill();
 	}
-
-
-	// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
-	ExecuteSkill();
+	
 }
 
 // 스킬 애니메이션 재생 함수 
@@ -497,6 +501,7 @@ void AWTCharacterBase::ExecuteSkill()
 		}
 	}
 }
+
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {

@@ -255,8 +255,6 @@ bool AWTCharacterPlayer::ServerRPCSkill_Validate()
 void AWTCharacterPlayer::ServerRPCSkill_Implementation()
 {
 	AWTCharacterBase::Skill();
-
-
 }
 
 void AWTCharacterPlayer::OnRep_CanAttack()

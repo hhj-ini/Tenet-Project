@@ -112,6 +112,7 @@ protected:
 	// 스킬 효과 실행: 영역 액터를 생성하여 해당 영역에 효과를 부여합니다.
 	virtual void ExecuteSkill();
 
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 

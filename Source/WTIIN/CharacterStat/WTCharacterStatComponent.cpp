@@ -37,6 +37,7 @@ void UWTCharacterStatComponent::GetLifetimeReplicatedProps(TArray<FLifetimePrope
 
 	DOREPLIFETIME(UWTCharacterStatComponent, BaseStat);
 	DOREPLIFETIME(UWTCharacterStatComponent, CurrentHp);
+	DOREPLIFETIME(UWTCharacterStatComponent, CurrentEnergy);
 }
 
 void UWTCharacterStatComponent::SetCharacter(FName CharName) {
