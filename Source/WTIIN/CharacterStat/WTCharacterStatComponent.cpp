@@ -4,12 +4,18 @@
 #include "GameData/WTGameSingleton.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
+#include "Net/UnrealNetwork.h"
+#include "WTIIN.h"
 
 // Sets default values for this component's properties
 UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
 	AttackRadius = 40.0f;
 	bWantsInitializeComponent = true;
+
+	// 리플리케이션 설정 
+	SetIsReplicatedByDefault(true);
+
 }
 
 void UWTCharacterStatComponent::InitializeComponent()
@@ -21,6 +27,16 @@ void UWTCharacterStatComponent::InitializeComponent()
 		GetWorld()->GetTimerManager().SetTimer(EnergyRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateEnergy, 1.0f, true);
 		GetWorld()->GetTimerManager().SetTimer(HpRecoveryTimerHandle, this, &UWTCharacterStatComponent::RegenerateHp, 1.0f, true);
 	}
+
+}
+
+// 리플리케이션 등록 함수
+void UWTCharacterStatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(UWTCharacterStatComponent, BaseStat);
+	DOREPLIFETIME(UWTCharacterStatComponent, CurrentHp);
 }
 
 void UWTCharacterStatComponent::SetCharacter(FName CharName) {
@@ -98,6 +114,8 @@ void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 	OnEnergyChanged.Broadcast(CurrentEnergy);
 }
 
+
+
 void UWTCharacterStatComponent::RegenerateEnergy()
 {
 	if (CurrentEnergy < BaseStat.MaxEnergy) {
@@ -113,4 +131,17 @@ void UWTCharacterStatComponent::RegenerateHp()
 	}
 }
 
- 
+
+//========================================================================================================================
+// Stat Replicate Section / 스탯 리플리케이트 섹션
+//======================================================================================================================== 
+void UWTCharacterStatComponent::OnRep_BaseStat()
+{
+
+}
+
+void UWTCharacterStatComponent::OnRep_CurrentHp()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, TEXT("OnRep_CurrentHp"));
+	//OnHpChanged.Broadcast(CurrentHp);
+}

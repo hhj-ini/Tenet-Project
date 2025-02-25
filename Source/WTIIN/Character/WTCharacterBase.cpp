@@ -19,6 +19,7 @@
 #include "Engine/Engine.h"
 
 
+
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
 {
@@ -156,6 +157,7 @@ void AWTCharacterBase::PostInitializeComponents()
 	}
 }
 
+
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
 {
 	// Pawn
@@ -174,7 +176,7 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 }
 
 //========================================================================================================================
-// Melee Attack Section
+// Melee Attack Section 
 //========================================================================================================================
 
 void AWTCharacterBase::ProcessComboCommand()
@@ -268,42 +270,45 @@ void AWTCharacterBase::ComboCheck()
 
 void AWTCharacterBase::MeleeAttackHitCheck()
 {
-	FHitResult OutHitResult;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
-
-	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-
-	// 가상 함수를 사용해 공격 시작 위치 계산
-	const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
-	const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
-
-	// 박스의 중심은 Start에서 전방으로 오프셋(가상 함수로 반환된 값)만큼 이동
-	FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
-
-	// 가상 함수를 사용해 박스 크기 결정 (기본 1x1m)
-	FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
-	FQuat Rotation = GetActorRotation().Quaternion();
-
-	bool HitDetected = GetWorld()->SweepSingleByChannel(
-		OutHitResult,
-		BoxCenter,
-		BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
-		Rotation,
-		CCHANNEL_ABACTION,
-		FCollisionShape::MakeBox(BoxHalfExtent),
-		Params
-	);
-
-	if (HitDetected && OutHitResult.GetActor())
+	if (HasAuthority())		// 서버에서만 충돌 검사
 	{
-		FDamageEvent DamageEvent;
-		OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
-	}
+		FHitResult OutHitResult;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
+
+		const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+
+		// 가상 함수를 사용해 공격 시작 위치 계산
+		const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
+		const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
+
+		// 박스의 중심은 Start에서 전방으로 오프셋(가상 함수로 반환된 값)만큼 이동
+		FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
+
+		// 가상 함수를 사용해 박스 크기 결정 (기본 1x1m)
+		FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
+		FQuat Rotation = GetActorRotation().Quaternion();
+
+		bool HitDetected = GetWorld()->SweepSingleByChannel(
+			OutHitResult,
+			BoxCenter,
+			BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
+			Rotation,
+			CCHANNEL_ABACTION,
+			FCollisionShape::MakeBox(BoxHalfExtent),
+			Params
+		);
+
+		if (HitDetected && OutHitResult.GetActor())
+		{
+			FDamageEvent DamageEvent;
+			OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+		}
 
 #if ENABLE_DRAW_DEBUG
-	FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
-	DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
+		FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
+		DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
 #endif
+	}
 }
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)

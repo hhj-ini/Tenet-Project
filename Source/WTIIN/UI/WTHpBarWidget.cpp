@@ -24,7 +24,7 @@ void UWTHpBarWidget::NativeConstruct()
 	}
 }
 
-void UWTHpBarWidget::UpdateHpBar(float NewCurrentHp)
+void UWTHpBarWidget::UpdateHpBar(float NewCurrentHp) // Hp 새로 세팅
 {
 	ensure(MaxHp > 0.0f);
 	if (HpProgressBar)

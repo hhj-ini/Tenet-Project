@@ -17,12 +17,16 @@ void AWTPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	FInputModeGameOnly GameOnlyInputMode;
-	SetInputMode(GameOnlyInputMode);
-
-	WTHUDWidget = CreateWidget<UWTHUDWidget>(this, WTHUDWidgetClass);
-	if (WTHUDWidget)
+	if (IsLocalController())
 	{
-		WTHUDWidget->AddToViewport();
+		FInputModeGameOnly GameOnlyInputMode;
+		SetInputMode(GameOnlyInputMode);
+
+		WTHUDWidget = CreateWidget<UWTHUDWidget>(this, WTHUDWidgetClass);
+		if (WTHUDWidget)
+		{
+			WTHUDWidget->AddToViewport();
+		}
 	}
+	
 }
