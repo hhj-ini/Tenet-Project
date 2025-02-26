@@ -23,6 +23,27 @@ AWTRespawnCircle::AWTRespawnCircle()
         MeshComp->SetRelativeLocation(FVector(0.f, 0.f, 10.f));
         MeshComp->SetRelativeScale3D(FVector(0.5f));
     }
+
+    UMaterialInterface* MaterialInstance = LoadObject<UMaterialInstance>(
+        nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
+    );
+
+    if (MaterialInstance)
+    {
+        UMaterialInstanceDynamic* DynMat = UMaterialInstanceDynamic::Create(MaterialInstance, this);
+        if (DynMat)
+        {
+        
+            DynMat->SetScalarParameterValue(FName("Opacity"), 3.0f);
+            DynMat->SetVectorParameterValue(FName("Areacolor"), FLinearColor(1.0f, 0.5f, 0.0f, 1.0f));
+            // 동적 머티리얼을 메쉬에 적용
+            if (MeshComp)
+            {
+                MeshComp->SetMaterial(0, DynMat);
+            }
+        }
+    }
+
 }
 
 void AWTRespawnCircle::BeginPlay()
