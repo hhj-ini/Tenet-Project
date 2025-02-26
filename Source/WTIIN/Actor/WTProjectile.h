@@ -25,14 +25,14 @@ public:
 
 	FVector InitialVelocity;
 
-private:
+protected:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> ProjectileMesh;
 
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
-private:
+protected:
 	FVector InitialLocation;
 	float MaxRange;
 	float ProjDamage;
