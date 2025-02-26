@@ -411,7 +411,7 @@ void AWTCharacterBase::Skill()
 		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
 		if (bIsSkillCasting || bIsSkillOnCooldown)
 		{
-			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillColldown"));
+			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillCooldown"));
 			return;
 		}
 
@@ -441,7 +441,7 @@ void AWTCharacterBase::Skill()
 		//	AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 		//}
 
-		PlaySkillAnimation();	// 서버에서 델리게이트 실행하기 위함.
+		//PlaySkillAnimation();	// 서버에서 델리게이트 실행하기 위함.
 
 		// 애니메이션 동기화
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
@@ -466,7 +466,6 @@ void AWTCharacterBase::Skill()
 // 스킬 애니메이션 재생 함수 
 void AWTCharacterBase::PlaySkillAnimation()
 {
-	
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
@@ -619,5 +618,10 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 
 void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
-	CharacterToPlay->PlaySkillAnimation();
+	//CharacterToPlay->PlaySkillAnimation();
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && SkillActionMontage)
+	{
+		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+	}
 }
