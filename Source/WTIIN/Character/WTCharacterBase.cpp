@@ -458,11 +458,7 @@ void AWTCharacterBase::Skill()
 			}
 		}
 
-
-		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
-		//ExecuteSkill();
 	}
-
 }
 
 // 스킬 애니메이션 재생 함수 
@@ -507,7 +503,7 @@ void AWTCharacterBase::ExecuteSkill()
 
 		float DesiredRadius = GetSkillAreaRadius();
 		float DesiredLifeTime = GetSkillAreaLifeTime();
-		FName DesiredEffect = GetSkillAreaEffectType();
+		FName DesiredEffect = GetSkillAreaEffectType();  
 
 		FVector SpawnLocation = GetActorLocation();
 		FRotator SpawnRotation = GetActorRotation();
