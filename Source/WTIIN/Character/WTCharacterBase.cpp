@@ -460,7 +460,7 @@ void AWTCharacterBase::Skill()
 
 
 		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
-		ExecuteSkill();
+		//ExecuteSkill();
 	}
 
 }
@@ -524,7 +524,6 @@ void AWTCharacterBase::ExecuteSkill()
 		}
 	}
 }
-
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
@@ -620,8 +619,6 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
 	}
 }
-
-
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
