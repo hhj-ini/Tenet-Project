@@ -9,7 +9,6 @@ AWTProjectile::AWTProjectile()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	// Mesh ª˝º∫ π◊ Root º≥¡§
 	ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>("Projectile Mesh");
 	RootComponent = ProjectileMesh;
 }
@@ -39,8 +38,8 @@ void AWTProjectile::Tick(float DeltaTime)
 	FVector NewLocation = CurrentLocation + InitialVelocity * DeltaTime;
 
 	FHitResult HitResult;
-	// Sweep ø…º«¿ª ªÁøÎ«œø© ¿Ãµø ∞Ê∑ŒªÛ¿« √Êµπ ∞ÀªÁ
-	SetActorLocation(NewLocation, true, &HitResult);
+	// Ïù¥Îèô Ï†úÏô∏
+	// SetActorLocation(NewLocation, true, &HitResult);
 
 	if (HitResult.bBlockingHit)
 	{
@@ -66,9 +65,9 @@ void AWTProjectile::SetMaxRange(float Range)
 	UE_LOG(LogTemp, Warning, TEXT("Projectile Range: %f"), MaxRange);
 }
 
-void AWTProjectile::SetDamage(float damage)
+void AWTProjectile::SetDamage(float Damage)
 {
-	ProjDamage = damage;
+	ProjDamage = Damage;
 	UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), ProjDamage);
 }
 
