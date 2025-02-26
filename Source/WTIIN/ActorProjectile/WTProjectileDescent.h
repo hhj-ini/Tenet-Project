@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Actor/WTProjectile.h"
+#include "ActorProjectile/WTProjectile.h"
 #include "WTProjectileDescent.generated.h"
 
 /**

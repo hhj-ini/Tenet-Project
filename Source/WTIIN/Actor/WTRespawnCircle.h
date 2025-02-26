@@ -20,6 +20,8 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FOnRespawnCircleExpired OnExpired;
 
+
+
 protected:
 	virtual void BeginPlay() override;
 

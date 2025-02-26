@@ -1,6 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-#include "WTCharacterPlayerTabi.h"
+#include "CharacterPlayable/WTCharacterPlayerTabi.h"
 #include "Engine/Engine.h"
 #include "DrawDebugHelpers.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
