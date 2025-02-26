@@ -6,12 +6,23 @@
 
 AWTRespawnCircle::AWTRespawnCircle()
 {
-    PrimaryActorTick.bCanEverTick = false;
 
     SphereComponent = CreateDefaultSubobject<USphereComponent>(TEXT("SphereComponent"));
     RootComponent = SphereComponent;
-    SphereComponent->InitSphereRadius(100.f); // 원하는 반지름으로 조절
-    SphereComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision); // 충돌 비활성화
+    SphereComponent->InitSphereRadius(50.f);
+    SphereComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    UStaticMeshComponent* MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
+    MeshComp->SetupAttachment(RootComponent);
+    MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if (MeshAsset.Succeeded())
+    {
+        MeshComp->SetStaticMesh(MeshAsset.Object);
+        MeshComp->SetRelativeLocation(FVector(0.f, 0.f, 10.f));
+        MeshComp->SetRelativeScale3D(FVector(0.5f));
+    }
 }
 
 void AWTRespawnCircle::BeginPlay()
