@@ -18,7 +18,7 @@ void AWTRespawnCircle::BeginPlay()
 {
     Super::BeginPlay();
     // 10초 후 자동 소멸
-    SetLifeSpan(10.f);
+    SetLifeSpan(5.f);
 }
 
 void AWTRespawnCircle::Destroyed()
