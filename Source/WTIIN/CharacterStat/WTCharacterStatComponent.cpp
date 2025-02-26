@@ -120,8 +120,15 @@ void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 
 void UWTCharacterStatComponent::RegenerateEnergy()
 {
-	if (CurrentEnergy < BaseStat.MaxEnergy) {
-		SetEnergy(CurrentEnergy + BaseStat.AutoGenEnergy);
+	if (GetOwner()->HasAuthority())
+	{
+		if (CurrentEnergy < BaseStat.MaxEnergy) {
+			SetEnergy(CurrentEnergy + BaseStat.AutoGenEnergy);
+		}
+	}
+	else
+	{
+		SetEnergy(CurrentEnergy);
 	}
 }
 
