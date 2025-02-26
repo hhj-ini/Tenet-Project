@@ -89,9 +89,12 @@ float UWTCharacterStatComponent::ApplyDamage(float InDamage)
 
 void UWTCharacterStatComponent::SetHp(float NewHp)
 {
-	CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
-
-	OnHpChanged.Broadcast(CurrentHp);
+	if (GetOwner()->HasAuthority())
+	{	// 체력 변경은 서버에서만
+		CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
+		return;
+	}
+	OnHpChanged.Broadcast(CurrentHp);	// 위젯 관련 로직은 클라이언트에서만
 }
 
 float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
@@ -111,9 +114,12 @@ float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
 
 void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 {
-	CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, BaseStat.MaxEnergy);
-
-	OnEnergyChanged.Broadcast(CurrentEnergy);
+	if (!GetOwner()->HasAuthority())
+	{	// 위젯 관련 로직은 클라이언트에서만
+		OnEnergyChanged.Broadcast(CurrentEnergy);
+		return;
+	}
+	CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, BaseStat.MaxEnergy);	// 에너지 변경은 서버에서만
 }
 
 
@@ -134,9 +140,16 @@ void UWTCharacterStatComponent::RegenerateEnergy()
 
 void UWTCharacterStatComponent::RegenerateHp()
 {
-	if (CurrentHp < BaseStat.MaxHp)
+	if (GetOwner()->HasAuthority())
 	{
-		SetHp(CurrentHp + BaseStat.AutoGenHp);
+		if (CurrentHp < BaseStat.MaxHp)
+		{
+			SetHp(CurrentHp + BaseStat.AutoGenHp);
+		}
+	}
+	else
+	{
+		SetHp(CurrentHp);
 	}
 }
 
