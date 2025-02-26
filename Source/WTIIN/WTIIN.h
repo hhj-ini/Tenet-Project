@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 
 #define Log_GetFuncName ANSI_TO_TCHAR(__FUNCTION__)
+#define Log_GetLocalRole *(UEnum::GetValueAsString(TEXT("Engine.ENetRole"), GetLocalRole()))
 
 
 DECLARE_LOG_CATEGORY_EXTERN(LogWTNetwork, Log, All);

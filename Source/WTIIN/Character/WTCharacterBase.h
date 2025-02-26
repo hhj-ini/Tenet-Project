@@ -48,6 +48,9 @@ public:
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 
+	// 리플리케이션 등록 함수
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 	UPROPERTY(EditAnywhere, Category = CharacterControl, Meta = (AllowPrivateAccess = "true"))
 	TMap<ECharacterControlType, class UWTCharacterControlData*> CharacterControlManager;
 
@@ -122,8 +125,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
 
-	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)
-	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
+	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)	
+	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
 
 	// 스킬 캐스팅 상태 플래그
 	bool bIsSkillCasting = false;
@@ -139,7 +142,9 @@ protected:
 	void OnSkillCooldownComplete();
 
 	FTimerHandle SkillCooldownHandle;
+
 	bool bIsSkillOnCooldown = false;
+
 	float SkillCooldownTotal;
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
@@ -184,4 +189,16 @@ protected:
 protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlayAnimation(AWTCharacterBase* CharacterToPlay);
+
+
+// Skill Replecation Section
+protected:
+	UPROPERTY(ReplicatedUsing = OnRep_CanSkill)
+	uint8 bCanSkill;
+
+	UFUNCTION()
+	void OnRep_CanSkill();
+
+	// 타비 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
+	float SkillTime = 1.2000f;
 };

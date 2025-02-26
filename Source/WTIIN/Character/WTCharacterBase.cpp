@@ -21,6 +21,9 @@
 #include "EngineUtils.h"	// Ranged - for 사용
 #include "WTIIN.h"			// 로그
 
+// 리플리케이션 등록 매크로
+#include "Net/UnrealNetwork.h"
+
 
 
 // Sets default values
@@ -172,6 +175,13 @@ void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* Ch
 	GetCharacterMovement()->RotationRate = CharacterControlData->RotationRate;
 }
 
+void AWTCharacterBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AWTCharacterBase, bCanSkill);
+}
+
 void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)
 {
 	float MovementSpeed = (BaseStat + ModifierStat).MovementSpeed;
@@ -181,7 +191,6 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 //========================================================================================================================
 // Melee Attack Section 
 //========================================================================================================================
-
 void AWTCharacterBase::ProcessComboCommand()
 {
 	if (bIsSkillCasting)
@@ -408,8 +417,25 @@ void AWTCharacterBase::ResetRangedAttack()
 // 스킬 기본 로직
 void AWTCharacterBase::Skill()
 {
+	if (!bCanSkill)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("bCanSkill is false"));
+		return;
+	}
+
+	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
+	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("Low Energy"));
+		return;
+	}
+
+	bCanSkill = false;
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
 	if (HasAuthority())
 	{
+		
 		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
 		if (bIsSkillCasting || bIsSkillOnCooldown)
 		{
@@ -418,11 +444,11 @@ void AWTCharacterBase::Skill()
 		}
 
 		// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
-		if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
-		{
-			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Low Energy"));
-			return;
-		}
+		//if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
+		//{
+		//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Low Energy"));
+		//	return;
+		//}
 
 		// 에너지 소모
 		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
@@ -431,7 +457,16 @@ void AWTCharacterBase::Skill()
 
 		// 스킬 캐스팅 상태로 전환 및 이동 정지
 		bIsSkillCasting = true;
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+		
+		FTimerHandle SkillAnimTimerHandle;
+		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+			// SkillActionEnd 함수의 내용. 서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
+
+			bIsSkillCasting = false;
+			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+
+			StartSkillCooldown();
+			}), SkillTime, false);
 
 		// 스킬 애니메이션 재생 -> 함수로 따로 빼둠.
 		//UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
@@ -458,11 +493,24 @@ void AWTCharacterBase::Skill()
 			}
 		}
 
-
 		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
-		ExecuteSkill();
+		//ExecuteSkill();
 	}
+	else
+	{	// 클라이언트에서
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		if (AnimInstance && SkillActionMontage)
+		{
+			AnimInstance->StopAllMontages(0.0f);
+			AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+		}
 
+
+		FTimerHandle SkillAnimTimerHandle;
+		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+			}), SkillTime, false);
+	}
 }
 
 // 스킬 애니메이션 재생 함수 
@@ -526,7 +574,7 @@ void AWTCharacterBase::ExecuteSkill()
 }
 
 
-void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
+void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)	
 {
 	// 스킬 애니메이션이 끝났으면
 	bIsSkillCasting = false;
@@ -553,16 +601,17 @@ void AWTCharacterBase::ApplySkillCooldown(float CooldownTime)
 	}
 }
 
-void AWTCharacterBase::StartSkillCooldown() 
+void AWTCharacterBase::StartSkillCooldown() // 스킬 쿨타임 시작하는 함수
 {
 	float DefaultCooldown = Stat->GetTotalStat().SkillCooldown;
 	ApplySkillCooldown(DefaultCooldown);
 }
 
-void AWTCharacterBase::OnSkillCooldownComplete()
+void AWTCharacterBase::OnSkillCooldownComplete()	// 스킬 쿨타임 끝나면 호출되는 함수.
 {
 	// 스킬 쿨타임이 끝났으면
 	bIsSkillOnCooldown = false; 
+	bCanSkill = true;
 	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
 	OnSkillCooldownFinished.Broadcast(); // 쿨타임이 끝남을 알림
 }
@@ -623,6 +672,7 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 
 
 
+
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -649,4 +699,13 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 	{
 		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
 	}
+}
+
+
+//========================================================================================================================
+// Skill Replication Section / 스킬 리플리케이션 섹션
+//========================================================================================================================
+void AWTCharacterBase::OnRep_CanSkill()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
 }

@@ -221,21 +221,22 @@ void AWTCharacterPlayer::Attack()
 
 void AWTCharacterPlayer::Skill()
 {
-	if (bCanSkill)
-	{
-		bCanSkill = false;
-		//GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-		ServerRPCSkill();
-		//AWTCharacterBase::PlaySkillAnimation();
-		
-		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-		if (AnimInstance && SkillActionMontage)
-		{
-			AnimInstance->StopAllMontages(0.0f);
-			AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-		}
-	}
-	//AWTCharacterBase::Skill();
+	//if (bCanSkill)
+	//{
+	//	bCanSkill = false;
+	//	//GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	//	ServerRPCSkill();
+	//	//AWTCharacterBase::PlaySkillAnimation();
+	//	
+	//	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	//	if (AnimInstance && SkillActionMontage)
+	//	{
+	//		AnimInstance->StopAllMontages(0.0f);
+	//		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+	//	}
+	//}
+	AWTCharacterBase::Skill();
+	ServerRPCSkill();
 }
 
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
@@ -284,37 +285,35 @@ bool AWTCharacterPlayer::ServerRPCSkill_Validate()
 void AWTCharacterPlayer::ServerRPCSkill_Implementation()
 {
 	Super::Skill();
-	bCanSkill = false;
+	//bCanSkill = false;
+	//FTimerHandle SkillAnimTimerHandle;
+	//GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+	//	
+	//	bIsSkillCasting = false;
+	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
-	FTimerHandle SkillAnimTimerHandle;
-	GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-		
-		bIsSkillCasting = false;
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+	//	Super::StartSkillCooldown();
+	//	}), SkillTime, false);
 
-		Super::StartSkillCooldown();
-		}), SkillTime, false);
+	//float CoolTime = Stat->GetTotalStat().SkillCooldown;
+	//FTimerHandle SkillCoolDownTimerHandle;
+	//GetWorldTimerManager().SetTimer(SkillCoolDownTimerHandle, FTimerDelegate::CreateLambda([&]
+	//{
+	//		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s : %s"), Log_GetFuncName, *GetName(), TEXT("CoolDownTimer Callback"));
 
-	float CoolTime = Stat->GetTotalStat().SkillCooldown;
-	FTimerHandle SkillCoolDownTimerHandle;
-	GetWorldTimerManager().SetTimer(SkillCoolDownTimerHandle, FTimerDelegate::CreateLambda([&]
-	{
-			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s : %s"), Log_GetFuncName, *GetName(), TEXT("CoolDownTimer Callback"));
-
-		bCanSkill = true;
-	}), CoolTime, false);
-
+	//	bCanSkill = true;
+	//}), CoolTime, false);
 }
 
-void AWTCharacterPlayer::OnRep_CanSkill()
-{
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
-	if (!bCanSkill)
-	{
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	}
-	else
-	{
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-	}
-}
+//void AWTCharacterPlayer::OnRep_CanSkill()
+//{
+//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
+//	//if (!bCanSkill)
+//	//{
+//	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+//	//}
+//	//else
+//	//{
+//	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+//	//}
+//}
