@@ -69,10 +69,10 @@ protected:
 	FName CharacterName;
 
 	// 현재 체력 및 에너지
-	UPROPERTY(Transient, Replicated, VisibleInstanceOnly, Category = Stat)
+	UPROPERTY(Transient, ReplicatedUsing = OnRep_CurrentHp, VisibleInstanceOnly, Category = Stat)
 	float CurrentHp;
 
-	UPROPERTY(Transient, Replicated, VisibleInstanceOnly, Category = Stat)
+	UPROPERTY(Transient, ReplicatedUsing = OnRep_CurrentEnergy, VisibleInstanceOnly, Category = Stat)
 	float CurrentEnergy;
 
 	// 공격 사거리 스텟
@@ -103,6 +103,10 @@ protected:
 	//UFUNCTION()
 	//void OnRep_ModifierStat();
 
+	UFUNCTION()
+	void OnRep_CurrentHp();
 
+	UFUNCTION()
+	void OnRep_CurrentEnergy();
 
 };
