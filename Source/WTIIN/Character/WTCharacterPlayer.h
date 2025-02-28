@@ -71,9 +71,8 @@ protected:
 
 	ECharacterControlType CurrentCharacterControlType;
 
-	virtual void Skill() override;
-
 public:
+	virtual void Skill() override;
 	virtual void Attack();
 
 // UI Section

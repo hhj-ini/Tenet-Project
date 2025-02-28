@@ -18,6 +18,7 @@ public:
 	AWTPlayerController();
 
 	void Attack();
+	void Skill();
 	
 protected:
 	virtual void BeginPlay() override;
@@ -35,4 +36,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTAttackButton> AttackButtonWidget;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTSkillButtonWIdget> SkillButtonClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTSkillButtonWIdget> SkillButtonWidget;
 };

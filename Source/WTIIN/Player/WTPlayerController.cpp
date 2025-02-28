@@ -5,6 +5,7 @@
 #include "UI/WTHUDWidget.h"
 #include "Character/WTCharacterPlayer.h"
 #include "UI/WTAttackButton.h"
+#include "UI/WTSkillButtonWidget.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -19,6 +20,13 @@ AWTPlayerController::AWTPlayerController()
 	{
 		AttackButtonClass = AttackButtonWidgetRef.Class;
 	}
+
+	static ConstructorHelpers::FClassFinder<UWTSkillButtonWIdget> SkillButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_SkillButton.WBP_SkillButton_C"));
+	ensure(SkillButtonWidgetRef.Class);
+	if (SkillButtonWidgetRef.Class)
+	{
+		SkillButtonClass = SkillButtonWidgetRef.Class;
+	}
 }
 
 void AWTPlayerController::Attack()
@@ -31,6 +39,20 @@ void AWTPlayerController::Attack()
 		if (WTCharacter)
 		{
 			WTCharacter->Attack();
+		}
+	}
+}
+
+void AWTPlayerController::Skill()
+{
+	APawn* ControlledPawn = GetPawn();
+
+	if (ControlledPawn)
+	{
+		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		if (WTCharacter)
+		{
+			WTCharacter->Skill();
 		}
 	}
 }
@@ -54,6 +76,12 @@ void AWTPlayerController::BeginPlay()
 		if (AttackButtonWidget)
 		{
 			AttackButtonWidget->AddToViewport();
+		}
+
+		SkillButtonWidget = CreateWidget<UWTSkillButtonWIdget>(this, SkillButtonClass);
+		if (SkillButtonWidget)
+		{
+			SkillButtonWidget->AddToViewport();
 		}
 	}
 
