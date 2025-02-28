@@ -21,6 +21,5 @@ protected:
 	void BeginPlay();
 
 public:
-
 	virtual void Attack() override;
 };

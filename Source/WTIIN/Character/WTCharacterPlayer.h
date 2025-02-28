@@ -71,20 +71,21 @@ protected:
 
 	ECharacterControlType CurrentCharacterControlType;
 
-	virtual void Attack();
-
 	virtual void Skill() override;
+
+public:
+	virtual void Attack();
 
 // UI Section
 protected:
 	virtual void SetupHUDWidget(class UWTHUDWidget* InHUDWidget) override;
 
-// Attack Replecation Section / °ø°Ý ¸®ÇÃ¸®ÄÉÀÌ¼Ç ¼½¼Ç
+// Attack Replecation Section / ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ã¸ï¿½ï¿½ï¿½ï¿½Ì¼ï¿½ ï¿½ï¿½ï¿½ï¿½
 protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCAttack();
 
-	// °ø°Ý °¡´É º¯¼ö
+	// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 	UPROPERTY(ReplicatedUsing = OnRep_CanAttack)
 	uint8 bCanAttack : 1;
 

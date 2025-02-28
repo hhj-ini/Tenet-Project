@@ -3,6 +3,8 @@
 
 #include "Player/WTPlayerController.h"
 #include "UI/WTHUDWidget.h"
+#include "Character/WTCharacterPlayer.h"
+#include "UI/WTAttackButton.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -10,6 +12,26 @@ AWTPlayerController::AWTPlayerController()
 	if (WTHUDWidgetRef.Class)
 	{
 		WTHUDWidgetClass = WTHUDWidgetRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTAttackButton> AttackButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_AttackButton.WBP_AttackButton_C"));
+	if (AttackButtonWidgetRef.Class)
+	{
+		AttackButtonClass = AttackButtonWidgetRef.Class;
+	}
+}
+
+void AWTPlayerController::Attack()
+{
+	APawn* ControlledPawn = GetPawn();
+	
+	if (ControlledPawn)
+	{
+		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		if (WTCharacter)
+		{
+			WTCharacter->Attack();
+		}
 	}
 }
 
@@ -27,6 +49,19 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTHUDWidget->AddToViewport();
 		}
+
+		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
+		if (AttackButtonWidget)
+		{
+			AttackButtonWidget->AddToViewport();
+		}
 	}
+
+	bShowMouseCursor = true;
+
+	FInputModeGameAndUI InputMode;
+	SetInputMode(InputMode);
 	
+	bEnableClickEvents = true;
+	bEnableMouseOverEvents = true;
 }

@@ -16,17 +16,23 @@ class WTIIN_API AWTPlayerController : public APlayerController
 
 public:
 	AWTPlayerController();
+
+	void Attack();
 	
 protected:
 	virtual void BeginPlay() override;
 
 // HUD Section
 protected:
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTHUDWidget> WTHUDWidgetClass; 
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTHUDWidget> WTHUDWidget; 
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTAttackButton> AttackButtonClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTAttackButton> AttackButtonWidget;
 };
