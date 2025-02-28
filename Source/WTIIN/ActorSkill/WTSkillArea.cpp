@@ -6,7 +6,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "GameFramework/Character.h"
 #include "Engine/Engine.h"
-#include "Actor/WTFreezeSkillEffect.h" // 디폴트 효과 헤더
+#include "ActorSkill/WTFreezeSkillEffect.h" // 디폴트 효과 헤더
 
 AWTSkillArea::AWTSkillArea()
 {

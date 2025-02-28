@@ -3,7 +3,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Actor/WTSkillStatusEffect.h"
+#include "ActorSkill/WTSkillStatusEffect.h"
 #include "WTSkillArea.generated.h"
 
 UCLASS()

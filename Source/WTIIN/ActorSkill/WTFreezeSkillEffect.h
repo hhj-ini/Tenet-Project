@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Actor/WTSkillStatusEffect.h"
+#include "ActorSkill/WTSkillStatusEffect.h"
 #include "WTFreezeSkillEffect.generated.h"
 
 /**

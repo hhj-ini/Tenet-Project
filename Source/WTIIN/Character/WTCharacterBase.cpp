@@ -5,7 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "WTCharacterControlData.h"
-#include "Actor/WTSkillArea.h"
+#include "ActorSkill/WTSkillArea.h"
 #include "Animation/AnimMontage.h"
 #include "WTComboActionData.h"
 #include "Physics/WTCollision.h"
@@ -492,7 +492,6 @@ void AWTCharacterBase::Skill()
 				}
 			}
 		}
-
 		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
 		//ExecuteSkill();
 	}
@@ -511,6 +510,7 @@ void AWTCharacterBase::Skill()
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 			}), SkillTime, false);
 	}
+
 }
 
 // 스킬 애니메이션 재생 함수 
@@ -555,7 +555,7 @@ void AWTCharacterBase::ExecuteSkill()
 
 		float DesiredRadius = GetSkillAreaRadius();
 		float DesiredLifeTime = GetSkillAreaLifeTime();
-		FName DesiredEffect = GetSkillAreaEffectType();
+		FName DesiredEffect = GetSkillAreaEffectType();  
 
 		FVector SpawnLocation = GetActorLocation();
 		FRotator SpawnRotation = GetActorRotation();
@@ -574,7 +574,7 @@ void AWTCharacterBase::ExecuteSkill()
 }
 
 
-void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)	
+void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	// 스킬 애니메이션이 끝났으면
 	bIsSkillCasting = false;
@@ -669,8 +669,6 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
 	}
 }
-
-
 
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()

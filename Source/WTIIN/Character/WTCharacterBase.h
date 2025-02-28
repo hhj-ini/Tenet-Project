@@ -10,7 +10,7 @@
 #include "Components/SphereComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
-#include "Actor/WTProjectile.h"
+#include "ActorProjectile/WTProjectile.h"
 
 #include "WTCharacterBase.generated.h"
 

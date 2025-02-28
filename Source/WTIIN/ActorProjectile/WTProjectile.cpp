@@ -1,4 +1,4 @@
-#include "Actor/WTProjectile.h"
+#include "ActorProjectile/WTProjectile.h"
 #include "Kismet/GameplayStatics.h"
 #include "Interface/WTProjectileInterface.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
