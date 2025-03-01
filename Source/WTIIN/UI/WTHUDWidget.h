@@ -38,6 +38,4 @@ protected:
 	UPROPERTY()
 	TObjectPtr<class UWTCharacterStatWidget> CharacterStat;
 
-
-
 };

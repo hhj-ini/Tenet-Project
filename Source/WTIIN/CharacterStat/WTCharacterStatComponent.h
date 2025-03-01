@@ -109,4 +109,5 @@ protected:
 	UFUNCTION()
 	void OnRep_CurrentEnergy();
 
+
 };

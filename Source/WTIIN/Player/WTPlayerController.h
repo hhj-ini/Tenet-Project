@@ -28,6 +28,5 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTHUDWidget> WTHUDWidget; 
-
-
+	
 };

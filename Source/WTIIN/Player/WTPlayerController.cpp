@@ -3,7 +3,6 @@
 
 #include "Player/WTPlayerController.h"
 #include "UI/WTHUDWidget.h"
-#include "UI/WTSkillCooldownWidget.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -12,7 +11,6 @@ AWTPlayerController::AWTPlayerController()
 	{
 		WTHUDWidgetClass = WTHUDWidgetRef.Class;
 	}
-
 }
 
 void AWTPlayerController::BeginPlay()
@@ -29,8 +27,6 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTHUDWidget->AddToViewport();
 		}
-
-
 	}
 	
 }
