@@ -48,6 +48,9 @@ public:
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 
+	// 리플리케이션 등록 함수
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 	UPROPERTY(EditAnywhere, Category = CharacterControl, Meta = (AllowPrivateAccess = "true"))
 	TMap<ECharacterControlType, class UWTCharacterControlData*> CharacterControlManager;
 
@@ -122,8 +125,8 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
 
-	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)
-	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
+	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)	
+	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
 
 	// 스킬 캐스팅 상태 플래그
 	bool bIsSkillCasting = false;
@@ -139,10 +142,13 @@ protected:
 	void OnSkillCooldownComplete();
 
 	FTimerHandle SkillCooldownHandle;
+
 	bool bIsSkillOnCooldown = false;
+
 	float SkillCooldownTotal;
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
+
 
 // Dead Section
 protected:
@@ -177,6 +183,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWidgetComponent> EnergyBar;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UWidgetComponent> Cooldown;
+
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
 
 
@@ -184,4 +193,22 @@ protected:
 protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlayAnimation(AWTCharacterBase* CharacterToPlay);
+
+	UFUNCTION(Client, Unreliable)
+	void ClientRPCDead(AWTCharacterBase* DeadCharacter);
+
+	// 쿨타임 계산은 클라이언트에서 하도록 로직 변경
+	UFUNCTION(Client, Reliable)
+	void ClientRPCCooldown(float CooldownTime);
+
+// Skill Replecation Section
+protected:
+	UPROPERTY(ReplicatedUsing = OnRep_CanSkill)
+	uint8 bCanSkill;
+
+	UFUNCTION()
+	void OnRep_CanSkill();
+
+	// 타비 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
+	float SkillTime = 1.2000f;
 };
