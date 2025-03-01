@@ -190,6 +190,9 @@ protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlayAnimation(AWTCharacterBase* CharacterToPlay);
 
+	UFUNCTION(Client, Unreliable)
+	void ClientRPCDead(AWTCharacterBase* DeadCharacter);
+
 
 // Skill Replecation Section
 protected:

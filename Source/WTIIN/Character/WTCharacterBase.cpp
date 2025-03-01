@@ -627,17 +627,27 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 
 void AWTCharacterBase::SetDead()
 {
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	PlayDeadAnimation();
-	SetActorEnableCollision(false);
-	if (HpBar)
+	if (HasAuthority())
 	{
-		HpBar->SetHiddenInGame(true);
-	}
-	if (EnergyBar)
-	{
-		EnergyBar->SetHiddenInGame(true);
-	}
+		SetActorEnableCollision(false);
+		//if (HpBar)
+		//{
+		//	HpBar->SetHiddenInGame(true);
+		//}
+		//if (EnergyBar)
+		//{
+		//	EnergyBar->SetHiddenInGame(true);
+		//}
+
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+			if (OtherPlayer)
+			{
+				OtherPlayer->ClientRPCDead(this);
+			}
+		}
+	}	
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -671,6 +681,8 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 }
 
 
+
+
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -699,6 +711,21 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 	}
 }
 
+
+void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
+{
+	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	DeadCharacter->PlayDeadAnimation();
+	DeadCharacter->SetActorEnableCollision(false);
+	if (DeadCharacter->HpBar)
+	{
+		DeadCharacter->HpBar->SetHiddenInGame(true);
+	}
+	if (DeadCharacter->EnergyBar)
+	{
+		DeadCharacter->EnergyBar->SetHiddenInGame(true);
+	}
+}
 
 //========================================================================================================================
 // Skill Replication Section / 스킬 리플리케이션 섹션
