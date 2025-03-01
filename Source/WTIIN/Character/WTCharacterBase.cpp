@@ -24,6 +24,9 @@
 // 리플리케이션 등록 매크로
 #include "Net/UnrealNetwork.h"
 
+// 쿨타임위젯
+#include "UI/WTSkillCooldownWidget.h"
+
 
 
 // Sets default values
@@ -133,7 +136,19 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
-
+	// 쿨타임 클라이언트 별 알림.
+	Cooldown = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("CooldownWidget"));
+	Cooldown->SetupAttachment(WidgetContainer);
+	Cooldown->SetRelativeLocation(FVector(20.f, 0.f, 0.f));
+	static ConstructorHelpers::FClassFinder<UUserWidget> CooldownWidgetRef(TEXT("/Game/WTIIN/UI/WBP_SkillCooldown.WBP_SkillCooldown_C"));
+	if (CooldownWidgetRef.Class)
+	{
+		Cooldown->SetWidgetClass(CooldownWidgetRef.Class);
+		Cooldown->SetWidgetSpace(EWidgetSpace::Screen);
+		Cooldown->SetDrawSize(FVector2D(150.0f, 15.0f));
+		Cooldown->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Cooldown->SetHiddenInGame(true);
+	}
 
 	// Projectile Component
 	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Script/Engine.Blueprint'/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile'"));
@@ -598,6 +613,8 @@ void AWTCharacterBase::OnSkillCooldownComplete()	// 스킬 쿨타임 끝나면 호출되는 
 	bCanSkill = true;
 	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
 	OnSkillCooldownFinished.Broadcast(); // 쿨타임이 끝남을 알림
+
+
 }
 
 float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) 
@@ -663,6 +680,14 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		EnergyBarWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
 		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
 	}
+
+	UWTSkillCooldownWidget* SkillCooldownWidget = Cast<UWTSkillCooldownWidget>(InUserWidget);
+	if (SkillCooldownWidget)
+	{
+		OnSkillCooldownStarted.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
+		OnSkillCooldownUpdated.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
+		OnSkillCooldownFinished.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
+	}
 }
 
 
@@ -716,13 +741,19 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 {
 	if (GetWorld())
 	{
+		Cooldown->SetHiddenInGame(false);
 		// 쿨타임 타이머 시작
-		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
+		//GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
 		OnSkillCooldownStarted.Broadcast(CooldownTime);
 		SkillCooldownTotal = CooldownTime;
 		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
+
+		FTimerHandle Handle;
+		GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda([&] {
+			Cooldown->SetHiddenInGame(true);
+			}), CooldownTime, false);
 	}
 }
 

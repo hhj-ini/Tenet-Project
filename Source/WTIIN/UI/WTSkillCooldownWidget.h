@@ -30,6 +30,8 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* CooldownText;
 
+
+public:
 	UFUNCTION()
 	void OnSkillCooldownStartedHandler(float TotalCooldown);
 
