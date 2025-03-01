@@ -17,6 +17,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void Attack() override;
+	virtual void ExecuteSkill() override;
 
 	// 근접 공격 관련 파라미터를 재정의하여 3x3m 범위 적용
 	virtual float GetMeleeAttackBoxCenterOffset() const override { return 150.f; } // 박스 중심을 150 유닛 전방으로 이동
