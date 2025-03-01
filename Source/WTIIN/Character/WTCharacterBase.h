@@ -149,6 +149,7 @@ protected:
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
 
+
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
@@ -193,6 +194,9 @@ protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCDead(AWTCharacterBase* DeadCharacter);
 
+	// 쿨타임 계산은 클라이언트에서 하도록 로직 변경
+	UFUNCTION(Client, Reliable)
+	void ClientRPCCooldown(float CooldownTime);
 
 // Skill Replecation Section
 protected:

@@ -133,6 +133,8 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
+
+
 	// Projectile Component
 	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Script/Engine.Blueprint'/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile'"));
 	if (ProjectileBPClass.Class != nullptr)
@@ -443,13 +445,6 @@ void AWTCharacterBase::Skill()
 			return;
 		}
 
-		// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
-		//if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
-		//{
-		//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Low Energy"));
-		//	return;
-		//}
-
 		// 에너지 소모
 		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
 
@@ -468,22 +463,10 @@ void AWTCharacterBase::Skill()
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-		// 스킬 애니메이션 재생 -> 함수로 따로 빼둠.
-		//UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-		//if (AnimInstance && SkillActionMontage)
-		//{
-		//	AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-		//	FOnMontageEnded EndDelegate;
-		//	EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
-		//	AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
-		//}
-
-		//PlaySkillAnimation();	// 서버에서 델리게이트 실행하기 위함.
-
 		// 애니메이션 동기화
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			if (PlayerController && GetController() != PlayerController)
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
 			{
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
@@ -496,7 +479,7 @@ void AWTCharacterBase::Skill()
 		//ExecuteSkill();
 	}
 	else
-	{	// 클라이언트에서
+	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -504,13 +487,11 @@ void AWTCharacterBase::Skill()
 			AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
 		}
 
-
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 			}), SkillTime, false);
 	}
-
 }
 
 // 스킬 애니메이션 재생 함수 
@@ -535,7 +516,6 @@ void AWTCharacterBase::SkillHitCheck()
 		// 스킬 효과를 실행
 		ExecuteSkill();
 	}
-
 }
 
 void AWTCharacterBase::ExecuteSkill()
@@ -574,6 +554,8 @@ void AWTCharacterBase::ExecuteSkill()
 }
 
 
+
+
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	// 스킬 애니메이션이 끝났으면
@@ -594,11 +576,13 @@ void AWTCharacterBase::ApplySkillCooldown(float CooldownTime)
 		// 쿨타임 타이머 시작
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
-		OnSkillCooldownStarted.Broadcast(CooldownTime);
-		SkillCooldownTotal = CooldownTime;
-		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
-		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
+		//OnSkillCooldownStarted.Broadcast(CooldownTime);
+		//SkillCooldownTotal = CooldownTime;
+		//SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
+		//GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
 	}
+
+	ClientRPCCooldown(CooldownTime);
 }
 
 void AWTCharacterBase::StartSkillCooldown() // 스킬 쿨타임 시작하는 함수
@@ -624,6 +608,7 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 //========================================================================================================================
 // Dead Section
 //========================================================================================================================
+
 
 void AWTCharacterBase::SetDead()
 {
@@ -724,6 +709,20 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	if (DeadCharacter->EnergyBar)
 	{
 		DeadCharacter->EnergyBar->SetHiddenInGame(true);
+	}
+}
+
+void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
+{
+	if (GetWorld())
+	{
+		// 쿨타임 타이머 시작
+		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
+		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
+		OnSkillCooldownStarted.Broadcast(CooldownTime);
+		SkillCooldownTotal = CooldownTime;
+		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
+		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
 	}
 }
 
