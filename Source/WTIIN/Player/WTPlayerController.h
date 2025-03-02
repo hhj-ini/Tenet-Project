@@ -38,8 +38,8 @@ protected:
 	TObjectPtr<class UWTAttackButton> AttackButtonWidget;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
-	TSubclassOf<class UWTSkillButtonWIdget> SkillButtonClass;
+	TSubclassOf<class UWTSkillButtonWidget> SkillButtonClass;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
-	TObjectPtr<class UWTSkillButtonWIdget> SkillButtonWidget;
+	TObjectPtr<class UWTSkillButtonWidget> SkillButtonWidget;
 };
