@@ -2,15 +2,18 @@
 
 
 #include "Actor/WTShowSkillRangeComponent.h"
+#include "Components/DecalComponent.h"
 
 // Sets default values for this component's properties
 UWTShowSkillRangeComponent::UWTShowSkillRangeComponent()
 {
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.bCanEverTick = false;
 
-	// ...
+	DecalComponent = CreateDefaultSubobject<UDecalComponent>(TEXT("Decal Component"));
+	DecalComponent->SetupAttachment(this);
+	DecalComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
 }
 
 
@@ -23,12 +26,13 @@ void UWTShowSkillRangeComponent::BeginPlay()
 	
 }
 
-
-// Called every frame
-void UWTShowSkillRangeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+void UWTShowSkillRangeComponent::ShowIndicator(float Range, float Radius)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
+	DecalComponent->DecalSize = FVector(Range, Radius, 1.f);
+	DecalComponent->SetVisibility(true);
 }
 
+void UWTShowSkillRangeComponent::HideIndicator()
+{
+	DecalComponent->SetVisibility(false);
+}

@@ -16,6 +16,7 @@ class WTIIN_API UWTSkillButtonWIdget : public UUserWidget
 
 protected:
 	virtual void NativeConstruct() override;
+	virtual void NativeOnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent, UDragDropOperation*& OutOperation) override;
 
 	UFUNCTION()
 	void OnSkillButtonClicked();
