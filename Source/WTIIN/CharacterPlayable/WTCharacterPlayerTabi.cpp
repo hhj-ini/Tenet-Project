@@ -5,6 +5,7 @@
 #include "DrawDebugHelpers.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "ActorSkill/WTSkillArea.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 
 AWTCharacterPlayerTabi::AWTCharacterPlayerTabi()
@@ -40,6 +41,9 @@ AWTCharacterPlayerTabi::AWTCharacterPlayerTabi()
 	if (SkillMontageRef.Object)
 	{
 		SkillActionMontage = SkillMontageRef.Object;
+
+		// 새 애니메이션 길이로 SkillTime 업데이트 (애니메이션 재생 시간이 GetPlayLength()로 반환됨)
+		SkillTime = SkillActionMontage->GetPlayLength();
 	}
 
 	// 캐릭터 스텟 지정
@@ -55,38 +59,4 @@ void AWTCharacterPlayerTabi::Attack()
 {
 	// 기본 근접 공격 로직 호출
 	ProcessComboCommand();
-}
-
-void AWTCharacterPlayerTabi::ExecuteSkill()
-{
-	if (GetWorld())
-	{
-		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
-			nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
-		);
-
-		if (!BaseMaterial)
-		{
-			UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
-			return;
-		}
-
-		float DesiredRadius = GetSkillAreaRadius();
-		float DesiredLifeTime = GetSkillAreaLifeTime();
-		FName DesiredEffect = GetSkillAreaEffectType();
-
-		FVector SpawnLocation = GetActorLocation();
-		FRotator SpawnRotation = GetActorRotation();
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = this;
-
-		AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(
-			AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
-		);
-
-		if (SkillAreaActor)
-		{
-			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
-		}
-	}
 }

@@ -75,8 +75,6 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 	}
 
 	CurrentCharacterControlType = ECharacterControlType::Top;
-	
-	
 
 	bCanAttack = true;
 	bCanSkill = true;
