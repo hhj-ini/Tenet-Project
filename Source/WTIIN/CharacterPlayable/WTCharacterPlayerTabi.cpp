@@ -48,6 +48,7 @@ AWTCharacterPlayerTabi::AWTCharacterPlayerTabi()
 
 	// 캐릭터 스텟 지정
 	SelectedCharacter = FName("Tabi");
+	bEnableComboAttack = false;
 }
 
 void AWTCharacterPlayerTabi::BeginPlay()

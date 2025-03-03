@@ -479,9 +479,6 @@ void AWTCharacterBase::Skill()
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-		// 스킬 애니메이션 재생 
-		
-
 
 		// 애니메이션 동기화
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
