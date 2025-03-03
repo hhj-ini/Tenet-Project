@@ -433,10 +433,6 @@ void AWTCharacterBase::Skill()
 		bIsSkillCasting = true;
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-		// 스킬 애니메이션 재생 
-		
-		//PlaySkillAnimation();	// 서버에서 델리게이트 실행하기 위함.
-
 		// 애니메이션 동기화
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
