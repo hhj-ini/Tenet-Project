@@ -16,6 +16,3 @@ void UWTSkillStatusEffect::TickEffect_Implementation(AActor* Target, float Delta
 {
 }
 
-void UWTSkillStatusEffect::ClientRPCApplyEffect_Implementation(AActor* Target)
-{
-}
