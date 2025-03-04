@@ -42,4 +42,8 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTSkillButtonWidget> SkillButtonWidget;
+
+// Indicator Section
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
+	TObjectPtr<class UWTShowSkillRangeComponent> IndicatorComponent;
 };

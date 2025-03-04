@@ -6,6 +6,7 @@
 #include "Character/WTCharacterPlayer.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
+#include "Actor/WTShowSkillRangeComponent.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -27,6 +28,9 @@ AWTPlayerController::AWTPlayerController()
 	{
 		SkillButtonClass = SkillButtonWidgetRef.Class;
 	}
+
+	IndicatorComponent = CreateDefaultSubobject<UWTShowSkillRangeComponent>(TEXT("Indicator"));
+	IndicatorComponent->SetupAttachment(RootComponent);
 }
 
 void AWTPlayerController::Attack()

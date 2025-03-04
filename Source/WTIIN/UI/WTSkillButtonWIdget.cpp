@@ -16,13 +16,29 @@ void UWTSkillButtonWidget::NativeConstruct()
 	}
 }
 
+FReply UWTSkillButtonWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Mouse Button Down Event Triggered"));
+
+	if (InMouseEvent.IsMouseButtonDown(EKeys::LeftMouseButton))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Skill Button Drag Started"));
+		return FReply::Handled().DetectDrag(TakeWidget(), EKeys::LeftMouseButton);
+	}
+
+	return FReply::Unhandled();
+}
+
 void UWTSkillButtonWidget::NativeOnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent, UDragDropOperation*& OutOperation)
 {
 	UDragDropOperation* DragOp = NewObject<UDragDropOperation>();
-	DragOp->DefaultDragVisual = this;
-	OutOperation = DragOp;
+	if (DragOp)
+	{
+		DragOp->DefaultDragVisual = this;
+		OutOperation = DragOp;
 
-	UE_LOG(LogTemp, Warning, TEXT("Skill Button Drag Started"));
+		UE_LOG(LogTemp, Warning, TEXT("Skill Button Dragging Initialized"));
+	}
 }
 
 bool UWTSkillButtonWidget::NativeOnDrop(const FGeometry& MyGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
