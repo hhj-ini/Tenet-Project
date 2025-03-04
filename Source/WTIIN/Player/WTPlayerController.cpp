@@ -4,6 +4,7 @@
 #include "Player/WTPlayerController.h"
 #include "UI/WTHUDWidget.h"
 #include "UI/WTSkillCooldownWidget.h"
+#include "UI/WTTopBar.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -13,6 +14,12 @@ AWTPlayerController::AWTPlayerController()
 		WTHUDWidgetClass = WTHUDWidgetRef.Class;
 	}
 
+	// Timer section
+	static ConstructorHelpers::FClassFinder<UWTTopBar> TopBarWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_TopBar.WBP_TopBar_C"));
+	if (TopBarWidgetClassRef.Class)
+	{
+		WTTopBarWidgetClass = TopBarWidgetClassRef.Class;
+	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -30,7 +37,31 @@ void AWTPlayerController::BeginPlay()
 			WTHUDWidget->AddToViewport();
 		}
 
+		
+		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
+		if (WTTopBarWidget)
+		{
+			WTTopBarWidget->AddToViewport();
+		}
+	}
+}
 
+void AWTPlayerController::ChangeTimerText(float RemainingTime)
+{
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(RemainingTime));
 	}
 	
+
+	if (RemainingTime > 30.0f && RemainingTime <= 90.0f)
+	{
+		WTTopBarWidget->SetTimerTextColor(FLinearColor::Yellow);
+	}
+	else if (RemainingTime <= 30.0f)
+	{
+		WTTopBarWidget->SetTimerTextColor(FLinearColor::Red);
+	}
+
+
 }
