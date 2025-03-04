@@ -21,7 +21,7 @@ AWTPlayerController::AWTPlayerController()
 		AttackButtonClass = AttackButtonWidgetRef.Class;
 	}
 
-	static ConstructorHelpers::FClassFinder<UWTSkillButtonWidget> SkillButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_SkillButton.WBP_SkillButton_C"));
+	static ConstructorHelpers::FClassFinder<UWTSkillButtonWIdget> SkillButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_SkillButton.WBP_SkillButton_C"));
 	ensure(SkillButtonWidgetRef.Class);
 	if (SkillButtonWidgetRef.Class)
 	{
@@ -78,7 +78,7 @@ void AWTPlayerController::BeginPlay()
 			AttackButtonWidget->AddToViewport();
 		}
 
-		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
+		SkillButtonWidget = CreateWidget<UWTSkillButtonWIdget>(this, SkillButtonClass);
 		if (SkillButtonWidget)
 		{
 			SkillButtonWidget->AddToViewport();

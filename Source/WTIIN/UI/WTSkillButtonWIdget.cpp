@@ -1,22 +1,22 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UI/WTSkillButtonWidget.h"
+#include "UI/WTSkillButtonWIdget.h"
 #include "Components/Button.h"
 #include "Player/WTPlayerController.h"
 #include "Blueprint/DragDropOperation.h"
 
-void UWTSkillButtonWidget::NativeConstruct()
+void UWTSkillButtonWIdget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
 	if (SkillButton)
 	{
-		SkillButton->OnClicked.AddDynamic(this, &UWTSkillButtonWidget::OnSkillButtonClicked);
+		SkillButton->OnClicked.AddDynamic(this, &UWTSkillButtonWIdget::OnSkillButtonClicked);
 	}
 }
 
-void UWTSkillButtonWidget::NativeOnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent, UDragDropOperation*& OutOperation)
+void UWTSkillButtonWIdget::NativeOnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent, UDragDropOperation*& OutOperation)
 {
 	UDragDropOperation* DragOp = NewObject<UDragDropOperation>();
 	DragOp->DefaultDragVisual = this;
@@ -25,13 +25,13 @@ void UWTSkillButtonWidget::NativeOnDragDetected(const FGeometry& MyGeometry, con
 	UE_LOG(LogTemp, Warning, TEXT("Skill Button Drag Started"));
 }
 
-bool UWTSkillButtonWidget::NativeOnDrop(const FGeometry& MyGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
+bool UWTSkillButtonWIdget::NativeOnDrop(const FGeometry& MyGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
 {
 	UE_LOG(LogTemp, Warning, TEXT("Skill Dropped at: %s"), *InDragDropEvent.GetScreenSpacePosition().ToString());
 	return true;
 }
 
-void UWTSkillButtonWidget::OnSkillButtonClicked()
+void UWTSkillButtonWIdget::OnSkillButtonClicked()
 {
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (PC)

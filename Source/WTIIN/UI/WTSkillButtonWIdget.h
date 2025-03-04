@@ -4,20 +4,19 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
-#include "WTSkillButtonWidget.generated.h"
+#include "WTSkillButtonWIdget.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API UWTSkillButtonWidget : public UUserWidget
+class WTIIN_API UWTSkillButtonWIdget : public UUserWidget
 {
 	GENERATED_BODY()
 
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeOnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent, UDragDropOperation*& OutOperation) override;
-	virtual bool NativeOnDrop(const FGeometry& MyGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
 
 	UFUNCTION()
 	void OnSkillButtonClicked();
