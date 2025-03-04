@@ -8,7 +8,7 @@
 
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
-class WTIIN_API UWTShowSkillRangeComponent : public USceneComponent
+class WTIIN_API UWTShowSkillRangeComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
@@ -18,11 +18,8 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
-public:
-	void ShowIndicator(float Range, float Radius);
-	void HideIndicator();
+public:	
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-private:
-	UPROPERTY()
-	class UDecalComponent* DecalComponent;
+		
 };
