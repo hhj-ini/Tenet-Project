@@ -19,10 +19,10 @@ protected:
 	virtual void BeginPlay() override;
 
 public:
-	void ShowIndicator(float Range, float Radius);
-	void HideIndicator();
+	void ShowSkillRange(float Range, float Radius);
+	void HideSkillRange();
 
 private:
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere)
 	class UDecalComponent* DecalComponent;
 };

@@ -57,6 +57,7 @@ void AWTPlayerController::Skill()
 		if (WTCharacter)
 		{
 			WTCharacter->Skill();
+			IndicatorComponent->ShowIndicator(50.f, 50.f);
 		}
 	}
 }

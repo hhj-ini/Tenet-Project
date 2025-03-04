@@ -13,7 +13,12 @@ UWTShowSkillRangeComponent::UWTShowSkillRangeComponent()
 
 	DecalComponent = CreateDefaultSubobject<UDecalComponent>(TEXT("Decal Component"));
 	DecalComponent->SetupAttachment(this);
-	DecalComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
+
+	UMaterialInterface* DecalMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT(" path "));
+	if (DecalMaterial)
+	{
+		DecalComponent->SetDecalMaterial(DecalMaterial);
+	}
 }
 
 
@@ -26,13 +31,10 @@ void UWTShowSkillRangeComponent::BeginPlay()
 	
 }
 
-void UWTShowSkillRangeComponent::ShowIndicator(float Range, float Radius)
+void UWTShowSkillRangeComponent::ShowSkillRange(float Range, float Radius)
 {
-	DecalComponent->DecalSize = FVector(Range, Radius, 1.f);
-	DecalComponent->SetVisibility(true);
 }
 
-void UWTShowSkillRangeComponent::HideIndicator()
+void UWTShowSkillRangeComponent::HideSkillRange()
 {
-	DecalComponent->SetVisibility(false);
 }
