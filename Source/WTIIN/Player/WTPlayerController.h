@@ -45,7 +45,7 @@ protected:
 public:
 	void ChangeTimerText(float RemainingTime);
 
-	FText CreateTimerText(const float& seconds);
+	
 
 	
 };

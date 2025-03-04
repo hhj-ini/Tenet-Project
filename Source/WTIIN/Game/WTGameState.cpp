@@ -58,5 +58,4 @@ void AWTGameState::UpdateTimer()
 			// 게임 종료 처리
 		}
 	}
-
 }

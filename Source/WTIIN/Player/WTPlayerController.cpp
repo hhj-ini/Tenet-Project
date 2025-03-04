@@ -67,7 +67,7 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	UE_LOG(LogTemp, Log, TEXT("%s - %f"), TEXT("ChangeTimerText"), NewTime);
 	if (WTTopBarWidget)
 	{
-		WTTopBarWidget->SetTimerText(CreateTimerText(NewTime));
+		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(NewTime));
 	}
 	else
 	{
@@ -84,12 +84,3 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	}
 }
 
-FText AWTPlayerController::CreateTimerText(const float& seconds)
-{
-	UE_LOG(LogTemp, Log, TEXT("%s - %f"), TEXT("CreateTimerText"), seconds);
-	int32 Minutes = FMath::FloorToInt(seconds / 60);
-	int32 Seconds = FMath::FloorToInt(seconds) % 60;
-	FString Result = FString::Printf(TEXT("%d:%02d"), Minutes, Seconds);
-
-	return FText::FromString(Result);
-}
