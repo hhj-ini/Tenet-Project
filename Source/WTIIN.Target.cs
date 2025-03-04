@@ -11,6 +11,5 @@ public class WTIINTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V5;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_4;
 		ExtraModuleNames.Add("WTIIN");
-		ExtraModuleNames.Add("WTIINEditor");
 	}
 }
