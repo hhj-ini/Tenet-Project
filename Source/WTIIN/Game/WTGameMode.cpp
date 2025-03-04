@@ -3,8 +3,6 @@
 
 #include "Game/WTGameMode.h"
 #include "WTGameMode.h"
-#include "Blueprint/UserWidget.h"
-#include "UI/WTTopBar.h"
 #include "Game/WTGameState.h"
 
 AWTGameMode::AWTGameMode()

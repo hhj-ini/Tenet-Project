@@ -5,6 +5,8 @@
 #include "UI/WTHUDWidget.h"
 #include "UI/WTSkillCooldownWidget.h"
 #include "UI/WTTopBar.h"
+#include "Blueprint/UserWidget.h"
+#include "Game/WTGameState.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -44,25 +46,50 @@ void AWTPlayerController::BeginPlay()
 			WTTopBarWidget->AddToViewport();
 		}
 	}
+
+	FTimerHandle TimerHandle;
+	GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTPlayerController::RefreshTimer, 1.0f, true);
+}
+
+void AWTPlayerController::RefreshTimer()
+{
+	AWTGameState* GameState = Cast<AWTGameState>(GetWorld()->GetGameState());
+	
+	float NewTime = GameState->GetRemainingTime();
+
+	ChangeTimerText(NewTime);
 }
 
 void AWTPlayerController::ChangeTimerText(float RemainingTime)
 {
+	float NewTime = RemainingTime;
+
+	UE_LOG(LogTemp, Log, TEXT("%s - %f"), TEXT("ChangeTimerText"), NewTime);
 	if (WTTopBarWidget)
 	{
-		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(RemainingTime));
+		WTTopBarWidget->SetTimerText(CreateTimerText(NewTime));
 	}
 	else
 	{
 		UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("WTTopBarWidget is Null"));
 	}
 
-	if (RemainingTime > 30.0f && RemainingTime <= 90.0f)
+	if (NewTime > 30.0f && NewTime <= 90.0f)
 	{
 		WTTopBarWidget->SetTimerTextColor(FLinearColor::Yellow);
 	}
-	else if (RemainingTime <= 30.0f)
+	else if (NewTime <= 30.0f)
 	{
 		WTTopBarWidget->SetTimerTextColor(FLinearColor::Red);
 	}
+}
+
+FText AWTPlayerController::CreateTimerText(const float& seconds)
+{
+	UE_LOG(LogTemp, Log, TEXT("%s - %f"), TEXT("CreateTimerText"), seconds);
+	int32 Minutes = FMath::FloorToInt(seconds / 60);
+	int32 Seconds = FMath::FloorToInt(seconds) % 60;
+	FString Result = FString::Printf(TEXT("%d:%02d"), Minutes, Seconds);
+
+	return FText::FromString(Result);
 }

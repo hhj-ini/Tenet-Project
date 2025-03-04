@@ -24,12 +24,13 @@ protected:
 	// Timer Section
 	FTimerHandle TimerHandle;
 
-	UPROPERTY(ReplicatedUsing = OnRep_RemainingTime)
+	UPROPERTY(Replicated)
 	float RemainingTime = 210.0f;
 
-	UFUNCTION()
-	void OnRep_RemainingTime();
+public:
+	float GetRemainingTime() const;
 
+protected:
 	void StartTimer();
 	void UpdateTimer();
 	void StopTimer();

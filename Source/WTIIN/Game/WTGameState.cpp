@@ -29,14 +29,10 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AWTGameState, RemainingTime);
 }
 
-void AWTGameState::OnRep_RemainingTime()
+
+float AWTGameState::GetRemainingTime() const
 {
-	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("OnRep_RemainingTime"));
-	AWTPlayerController* Controller = Cast<AWTPlayerController>(GetWorld()->GetFirstLocalPlayerFromController());
-	if (Controller)
-	{
-		Controller->ChangeTimerText(RemainingTime);
-	}
+	return RemainingTime;
 }
 
 void AWTGameState::StartTimer()

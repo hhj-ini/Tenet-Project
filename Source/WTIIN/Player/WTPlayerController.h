@@ -38,9 +38,14 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTTopBar> WTTopBarWidget;
+
+protected:
+	void RefreshTimer();
 	
 public:
 	void ChangeTimerText(float RemainingTime);
 
+	FText CreateTimerText(const float& seconds);
 
+	
 };
