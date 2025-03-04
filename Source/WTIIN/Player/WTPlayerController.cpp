@@ -52,7 +52,10 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	{
 		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(RemainingTime));
 	}
-	
+	else
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("WTTopBarWidget is Null"));
+	}
 
 	if (RemainingTime > 30.0f && RemainingTime <= 90.0f)
 	{
@@ -62,6 +65,4 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	{
 		WTTopBarWidget->SetTimerTextColor(FLinearColor::Red);
 	}
-
-
 }

@@ -32,8 +32,11 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 void AWTGameState::OnRep_RemainingTime()
 {
 	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("OnRep_RemainingTime"));
-	//AWTPlayerController* Controller = Cast<AWTPlayerController>(GetWorld()->GetFirstLocalPlayerFromController());
-	//Controller->ChangeTimerText(RemainingTime);
+	AWTPlayerController* Controller = Cast<AWTPlayerController>(GetWorld()->GetFirstLocalPlayerFromController());
+	if (Controller)
+	{
+		Controller->ChangeTimerText(RemainingTime);
+	}
 }
 
 void AWTGameState::StartTimer()
@@ -60,7 +63,4 @@ void AWTGameState::UpdateTimer()
 		}
 	}
 
-	// UI 업데이트 처리
-	//AWTPlayerController* Controller = Cast<AWTPlayerController>(GetWorld()->GetFirstLocalPlayerFromController());
-	//Controller->ChangeTimerText();
 }
