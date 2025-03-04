@@ -50,4 +50,5 @@ void UWTHUDWidget::NativeConstruct()
 		HUDPawn->SetupHUDWidget(this);
 	}
 
+
 }
