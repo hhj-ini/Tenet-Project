@@ -29,5 +29,4 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SkillEffect")
 	void TickEffect(AActor* Target, float DeltaTime);
 	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime);
-	
 };

@@ -514,7 +514,8 @@ void AWTCharacterBase::Skill()
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), SkillTime, false);
+			}), SkillTime, false);	
+		// Movement mode 되돌리는 타이머
 	}
 }
 
@@ -547,6 +548,22 @@ void AWTCharacterBase::ExecuteSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, *GetName());
 	// 실제 구현할 스킬 효과를 담는 함수
+	if (HasAuthority())
+	{
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			//if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			//{
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCExecuteSkill();
+				}
+			//}
+		}
+	}
+	
+
 	if (GetWorld())
 	{
 		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
@@ -766,6 +783,11 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 			Cooldown->SetHiddenInGame(true);
 			}), CooldownTime, false);
 	}
+}
+
+void AWTCharacterBase::ClientRPCExecuteSkill_Implementation()
+{
+	ExecuteSkill();
 }
 
 //========================================================================================================================

@@ -201,6 +201,9 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCCooldown(float CooldownTime);
 
+	UFUNCTION(Client, Reliable)
+	void ClientRPCExecuteSkill();
+
 // Skill Replecation Section
 protected:
 	UPROPERTY(ReplicatedUsing = OnRep_CanSkill)
