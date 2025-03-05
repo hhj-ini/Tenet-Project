@@ -7,6 +7,7 @@
 #include "UI/WTTopBar.h"
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
+#include "WTIIN.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -71,7 +72,7 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	}
 	else
 	{
-		UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("WTTopBarWidget is Null"));
+		UE_LOG(LogTemp, Log, TEXT("%s - %s"), TEXT("WTTopBarWidget is Null"), Log_GetLocalRole );
 	}
 
 	if (NewTime > 30.0f && NewTime <= 90.0f)
