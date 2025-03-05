@@ -493,7 +493,7 @@ void AWTCharacterBase::Skill()
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlayAnimation(this);
+					OtherPlayer->ClientRPCPlaySkillAnimation(this);
 				}
 			}
 		}
@@ -651,6 +651,48 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 //========================================================================================================================
 
 
+void AWTCharacterBase::Attack()
+{
+	bCanAttack = false;
+	// Movement Setting
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+
+	if (HasAuthority())
+	{
+		// 애니메이션 동기화
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			{
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCPlayAttackAnimation(this);
+				}
+			}
+		}
+	}
+	else
+	{
+		// Animation Setting
+
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+	}
+	float AttackTime = 1.466667f;
+	float AttackEndTime = AttackTime / AttackSpeedRate;
+
+	FTimerHandle ActionAnimTimerHandle;
+	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+		}), AttackEndTime, false);
+}
+
+
+
 void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority())
@@ -716,7 +758,6 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 
 
 
-
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -735,7 +776,7 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 // Replecation Section / 리플리케이션 섹션
 //========================================================================================================================
 
-void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
+void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
@@ -753,6 +794,18 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 		}), AnimNotifyTime, false);
 }
 
+
+void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
+{
+	// Animation Setting
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && ComboActionMontage)
+	{
+		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+	}
+}
 
 void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
 {
@@ -796,4 +849,12 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 void AWTCharacterBase::OnRep_CanSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
+}
+
+//========================================================================================================================
+// Attack Replication Section / 공격 리플리케이션 섹션
+//========================================================================================================================
+void AWTCharacterBase::OnRep_CanAttack()
+{
+
 }
