@@ -211,6 +211,7 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 //========================================================================================================================
 // Melee Attack Section 
 //========================================================================================================================
+
 void AWTCharacterBase::ProcessComboCommand()
 {
 	if (bIsSkillCasting)
@@ -641,7 +642,6 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 // Dead Section
 //========================================================================================================================
 
-
 void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority())
@@ -717,7 +717,6 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 		GetWorld()->GetTimerManager().ClearTimer(SkillCooldownUpdateTimerHandle);
 	}
 }
-
 
 //========================================================================================================================
 // Replecation Section / 府敲府纳捞记 冀记

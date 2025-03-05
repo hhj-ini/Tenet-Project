@@ -1,4 +1,7 @@
-﻿#include "WTCharacterSley.h"
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "WTCharacterSley.h"
 #include "Engine/EngineTypes.h"
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
@@ -18,7 +21,6 @@ AWTCharacterSley::AWTCharacterSley()
     DashDistance = 600.f; // 돌진 거리 (유닛)
     DashDuration = 0.2f;  // 돌진 시간 (초)
 
-    // Knockback 했을때 밀려날 수치
     KnockbackScale = 2000.f; // 충돌한 상대가 밀려나는 값
 
     // 애님 노티파이 설정
@@ -32,27 +34,59 @@ void AWTCharacterSley::BeginPlay()
     Super::BeginPlay();
 }
 
+//========================================================================================================================
+// Sley Melee Attack Logic
+//========================================================================================================================
+
+void AWTCharacterSley::ApplySlowDebuffToTarget(AWTCharacterBase* Target, float SlowPercentage, float Duration)
+{
+    if (!Target)
+        return;
+
+    if (UCharacterMovementComponent* MoveComp = Target->GetCharacterMovement())
+    {
+        // 현재 이동 속도를 저장
+        float OriginalSpeed = MoveComp->MaxWalkSpeed;
+        // 슬로우 비율만큼 감소시킨 속도로 설정 (예: 10% 감소면 0.9배)
+        float NewSpeed = OriginalSpeed * (1.0f - SlowPercentage);
+        MoveComp->MaxWalkSpeed = NewSpeed;
+
+        // Duration 후에 원래 속도로 복구하는 타이머 설정
+        FTimerHandle TimerHandle;
+        Target->GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([Target, OriginalSpeed]()
+            {
+                if (UCharacterMovementComponent* MoveCompInner = Target->GetCharacterMovement())
+                {
+                    MoveCompInner->MaxWalkSpeed = OriginalSpeed;
+                }
+            }), Duration, false);
+    }
+}
+
 void AWTCharacterSley::MeleeAttackHitCheck()
 {
     if (HasAuthority())
     {
-        // 공격 파라미터: 반지름 300cm(3m), 전체 50도 (양쪽 25도씩)
-        const float AttackRadius = 300.f;
-        const float TotalConeAngle = 50.f;
-        const float HalfConeAngle = TotalConeAngle / 2.f;
-        const float CosThreshold = FMath::Cos(FMath::DegreesToRadians(HalfConeAngle));
+        // 공격 파라미터
+        const float AttackRadius = 300.f;      // 외측 최대 거리 (XY 평면)
+        const float InnerRadius = 50.f;          // 내측 최소 거리 (XY 평면)
+        const float TotalFanAngle = 50.f;        // 전체 부채꼴 각도 (수평)
+        const float HalfFanAngle = TotalFanAngle / 2.f;
+        const float CosThreshold = FMath::Cos(FMath::DegreesToRadians(HalfFanAngle));
+        const float HalfHeight = 50.f;          // 수직 방향 절반 높이 (예: 위아래 각각 100cm)
 
         const FVector MyLocation = GetActorLocation();
         const FVector Forward = GetActorForwardVector();
+        // 수평 방향만 고려한 Forward (Z 성분 제거)
+        FVector ForwardXY = FVector(Forward.X, Forward.Y, 0.f).GetSafeNormal();
 
-        // FHitResult를 사용하여 Overlap 검사와 유사한 결과 얻기
+        // SweepMultiByChannel을 사용해 AttackRadius를 가진 구체 내의 모든 대상 검색 (3D 검사)
         TArray<FHitResult> HitResults;
         FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SleyAttack), false, this);
-
         bool bHit = GetWorld()->SweepMultiByChannel(
             HitResults,
             MyLocation,
-            MyLocation, // 시작과 끝을 동일하게 하여 정적 오버랩 검사처럼 사용
+            MyLocation, // 시작과 끝이 동일하여 정적 오버랩 검사처럼 사용
             FQuat::Identity,
             ECC_Pawn,    // Pawn 충돌 채널 (필요시 수정)
             FCollisionShape::MakeSphere(AttackRadius),
@@ -60,61 +94,109 @@ void AWTCharacterSley::MeleeAttackHitCheck()
         );
 
         const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+        bool bAttackHitPawn = false; // 이번 공격에서 Pawn에 데미지를 적용했는지 여부
 
-        // 각 Hit 결과에 대해 슬리의 전방 50도 범위 내에 있으면 데미지 적용
+        // 각 Hit 결과에 대해 부채꼴 영역(수평: InnerRadius ~ AttackRadius, 지정 각도 내, 수직: ±HalfHeight)에 있으면 데미지 및 슬로우 효과 적용
         for (auto& Hit : HitResults)
         {
             AActor* OtherActor = Hit.GetActor();
             if (OtherActor)
             {
-                FVector ToOther = (OtherActor->GetActorLocation() - MyLocation).GetSafeNormal();
-                float Dot = FVector::DotProduct(Forward, ToOther);
-                if (Dot >= CosThreshold)
-                {
-                    FDamageEvent DamageEvent;
-                    OtherActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
-                }
-            }
-        }
+                FVector OtherLocation = OtherActor->GetActorLocation();
 
-        // (중복 검사 코드 예제 – 필요에 따라 정리 가능)
-        for (auto& Hit : HitResults)
-        {
-            AActor* OtherActor = Hit.GetActor();
-            if (OtherActor && OtherActor != this)
-            {
-                if (!OtherActor->IsA(APawn::StaticClass()))
+                // 수직 범위 검사: MyLocation.Z를 기준으로 ±HalfHeight 이내인지
+                float ZDiff = FMath::Abs(OtherLocation.Z - MyLocation.Z);
+                if (ZDiff > HalfHeight)
                 {
                     continue;
                 }
-                FVector ToOther = (OtherActor->GetActorLocation() - MyLocation).GetSafeNormal();
-                float Dot = FVector::DotProduct(Forward, ToOther);
+
+                // XY 평면상의 차이 계산
+                FVector ToOtherXY = FVector(OtherLocation.X - MyLocation.X, OtherLocation.Y - MyLocation.Y, 0.f);
+                float HorizontalDistance = ToOtherXY.Size();
+                if (HorizontalDistance < InnerRadius || HorizontalDistance > AttackRadius)
+                {
+                    continue;
+                }
+
+                // 수평 각도 검사: 공격자의 ForwardXY와 OtherActor 방향의 XY 성분의 내적 비교
+                FVector ToOtherXYNormalized = ToOtherXY.GetSafeNormal();
+                float Dot = FVector::DotProduct(ForwardXY, ToOtherXYNormalized);
                 if (Dot >= CosThreshold)
                 {
                     FDamageEvent DamageEvent;
                     OtherActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+
+                    if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(OtherActor))
+                    {
+                        bAttackHitPawn = true;
+                        ApplySlowDebuffToTarget(HitCharacter, 0.1f, 1.0f);
+                    }
                 }
             }
         }
 
 #if ENABLE_DRAW_DEBUG
-        bool bValidPawnHit = false;
-        for (const FHitResult& Hit : HitResults)
         {
-            AActor* HitActor = Hit.GetActor();
-            if (HitActor && HitActor->IsA(APawn::StaticClass()))
+            // 디버그: 부채꼴 영역(원기둥의 일부)을 수평(XY) 평면의 top과 bottom 두 개의 호(arc)로 그리고, 경계선을 수직선으로 표시합니다.
+            FColor SectorColor = bAttackHitPawn ? FColor::Green : FColor::Red;
+            const int32 Segments = 20;
+            float TopZ = MyLocation.Z + HalfHeight;
+            float BottomZ = MyLocation.Z - HalfHeight;
+
+            // 외측 경계(호)를 그리기: XY 평면에서 AttackRadius를 가지는 호, top과 bottom 각각
+            for (int32 i = 0; i < Segments; i++)
             {
-                bValidPawnHit = true;
-                break;
+                float Angle0 = FMath::Lerp(-HalfFanAngle, HalfFanAngle, (float)i / Segments);
+                float Angle1 = FMath::Lerp(-HalfFanAngle, HalfFanAngle, (float)(i + 1) / Segments);
+                FRotator Rot0 = FRotator(0.f, Angle0, 0.f);
+                FRotator Rot1 = FRotator(0.f, Angle1, 0.f);
+                FVector Dir0 = Rot0.RotateVector(ForwardXY);
+                FVector Dir1 = Rot1.RotateVector(ForwardXY);
+
+                FVector TopPointA = MyLocation + Dir0 * AttackRadius; TopPointA.Z = TopZ;
+                FVector TopPointB = MyLocation + Dir1 * AttackRadius; TopPointB.Z = TopZ;
+                DrawDebugLine(GetWorld(), TopPointA, TopPointB, SectorColor, false, 2.f, 0, 2.f);
+
+                FVector BottomPointA = MyLocation + Dir0 * AttackRadius; BottomPointA.Z = BottomZ;
+                FVector BottomPointB = MyLocation + Dir1 * AttackRadius; BottomPointB.Z = BottomZ;
+                DrawDebugLine(GetWorld(), BottomPointA, BottomPointB, SectorColor, false, 2.f, 0, 2.f);
             }
+
+            // 좌측 및 우측 경계(외측과 내측)를 수직선으로 그리기
+            FRotator LeftRot = FRotator(0.f, HalfFanAngle, 0.f);
+            FRotator RightRot = FRotator(0.f, -HalfFanAngle, 0.f);
+            FVector LeftDir = LeftRot.RotateVector(ForwardXY);
+            FVector RightDir = RightRot.RotateVector(ForwardXY);
+
+            FVector OuterLeftTop = MyLocation + LeftDir * AttackRadius; OuterLeftTop.Z = TopZ;
+            FVector OuterLeftBottom = MyLocation + LeftDir * AttackRadius; OuterLeftBottom.Z = BottomZ;
+            FVector OuterRightTop = MyLocation + RightDir * AttackRadius; OuterRightTop.Z = TopZ;
+            FVector OuterRightBottom = MyLocation + RightDir * AttackRadius; OuterRightBottom.Z = BottomZ;
+            DrawDebugLine(GetWorld(), OuterLeftTop, OuterLeftBottom, SectorColor, false, 2.f, 0, 2.f);
+            DrawDebugLine(GetWorld(), OuterRightTop, OuterRightBottom, SectorColor, false, 2.f, 0, 2.f);
+
+            // 내측 경계 수직선 (노란색)
+            FVector InnerLeftTop = MyLocation + LeftDir * InnerRadius; InnerLeftTop.Z = TopZ;
+            FVector InnerLeftBottom = MyLocation + LeftDir * InnerRadius; InnerLeftBottom.Z = BottomZ;
+            FVector InnerRightTop = MyLocation + RightDir * InnerRadius; InnerRightTop.Z = TopZ;
+            FVector InnerRightBottom = MyLocation + RightDir * InnerRadius; InnerRightBottom.Z = BottomZ;
+            DrawDebugLine(GetWorld(), InnerLeftTop, InnerLeftBottom, FColor::Yellow, false, 2.f, 0, 2.f);
+            DrawDebugLine(GetWorld(), InnerRightTop, InnerRightBottom, FColor::Yellow, false, 2.f, 0, 2.f);
+
+            // 상하 경계를 연결하는 선 (선택 사항)
+            DrawDebugLine(GetWorld(), OuterLeftTop, InnerLeftTop, FColor::White, false, 2.f, 0, 2.f);
+            DrawDebugLine(GetWorld(), OuterRightTop, InnerRightTop, FColor::White, false, 2.f, 0, 2.f);
+            DrawDebugLine(GetWorld(), OuterLeftBottom, InnerLeftBottom, FColor::White, false, 2.f, 0, 2.f);
+            DrawDebugLine(GetWorld(), OuterRightBottom, InnerRightBottom, FColor::White, false, 2.f, 0, 2.f);
         }
-        FColor DrawColor = bValidPawnHit ? FColor::Green : FColor::Red;
-        DrawDebugCone(GetWorld(), MyLocation, Forward, AttackRadius,
-            FMath::DegreesToRadians(HalfConeAngle), FMath::DegreesToRadians(HalfConeAngle),
-            12, DrawColor, false, 2.f);
 #endif
     }
 }
+
+//========================================================================================================================
+// Sley Skill Logic
+//========================================================================================================================
 
 void AWTCharacterSley::ExecuteSkill()
 {
@@ -161,7 +243,7 @@ void AWTCharacterSley::NotifyHit(
         ACharacter* OtherCharacter = Cast<ACharacter>(Other);
         if (OtherCharacter)
         {
-            // 슬리의 진행 방향으로 KnockbackDistance 크기의 속도를 부여하여 knockback 효과 적용
+            // 슬리의 진행 방향으로 KnockbackScale 크기의 속도를 부여하여 knockback 효과 적용
             FVector KnockbackVelocity = GetActorForwardVector() * KnockbackScale;
             OtherCharacter->LaunchCharacter(KnockbackVelocity, true, true);
 
