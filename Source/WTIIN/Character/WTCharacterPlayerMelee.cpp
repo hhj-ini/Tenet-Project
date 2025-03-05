@@ -15,10 +15,15 @@ void AWTCharacterPlayerMelee::BeginPlay()
 void AWTCharacterPlayerMelee::Attack()
 {
 	// 근접공격 전용 로직을 호출
-	ProcessComboCommand();
+	//ProcessComboCommand();
+
+	Super::Attack();
 }
 
-void AWTCharacterPlayerMelee::ExecuteSkill()
+void AWTCharacterPlayerMelee::Skill()
 {
-	AWTCharacterBase::ExecuteSkill();
+	Super::Skill();
 }
+
+
+

@@ -151,9 +151,10 @@ AWTCharacterBase::AWTCharacterBase()
 	}
 
 	// Projectile Component
-	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Script/Engine.Blueprint'/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile'"));
+	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile_C"));
 	if (ProjectileBPClass.Class != nullptr)
 	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("ProgectileBPClass != nullptr"));
 		ProjectileClass = ProjectileBPClass.Class;
 	}
 
@@ -393,6 +394,7 @@ void AWTCharacterBase::LinearProjectileAttack()
 
 	if (ProjectileClass)
 	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -550,20 +552,6 @@ void AWTCharacterBase::ExecuteSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, *GetName());
 	// 실제 구현할 스킬 효과를 담는 함수
-	if (HasAuthority())
-	{
-		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
-		{
-			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
-			{
-				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-				if (OtherPlayer)
-				{
-					OtherPlayer->ClientRPCExecuteSkill(this);
-				}
-			}
-		}
-	}
 	
 
 	if (GetWorld())
@@ -787,10 +775,6 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 	}
 }
 
-void AWTCharacterBase::ClientRPCExecuteSkill_Implementation(AWTCharacterBase* SkillCharacter)
-{
-	//SkillCharacter->ExecuteSkill();
-}
 
 //========================================================================================================================
 // Skill Replication Section / 스킬 리플리케이션 섹션
