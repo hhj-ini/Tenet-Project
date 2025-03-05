@@ -151,9 +151,10 @@ AWTCharacterBase::AWTCharacterBase()
 	}
 
 	// Projectile Component
-	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Script/Engine.Blueprint'/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile'"));
+	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile_C"));
 	if (ProjectileBPClass.Class != nullptr)
 	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("ProgectileBPClass != nullptr"));
 		ProjectileClass = ProjectileBPClass.Class;
 	}
 
@@ -391,6 +392,7 @@ void AWTCharacterBase::LinearProjectileAttack()
 
 	if (ProjectileClass)
 	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;

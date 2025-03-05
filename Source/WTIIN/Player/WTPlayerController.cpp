@@ -65,14 +65,14 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 {
 	float NewTime = RemainingTime;
 
-	UE_LOG(LogTemp, Log, TEXT("%s - %f"), TEXT("ChangeTimerText"), NewTime);
+	//UE_LOG(LogTemp, Log, TEXT("%s - %f"), TEXT("ChangeTimerText"), NewTime);
 	if (WTTopBarWidget)
 	{
 		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(NewTime));
 	}
 	else
 	{
-		UE_LOG(LogTemp, Log, TEXT("%s - %s"), TEXT("WTTopBarWidget is Null"), Log_GetLocalRole );
+		//UE_LOG(LogTemp, Log, TEXT("%s - %s"), TEXT("WTTopBarWidget is Null"), Log_GetLocalRole );
 	}
 
 	if (NewTime > 30.0f && NewTime <= 90.0f)
