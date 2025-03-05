@@ -13,5 +13,13 @@ UCLASS()
 class WTIIN_API AWTCharacterSley : public AWTCharacterPlayerMelee
 {
 	GENERATED_BODY()
+
+public:
+	AWTCharacterSley();
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void MeleeAttackHitCheck() override;
+	virtual void ExecuteSkill() override {};
 	
 };
