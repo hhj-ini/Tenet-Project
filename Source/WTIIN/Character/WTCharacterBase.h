@@ -153,6 +153,8 @@ protected:
 protected:
 	virtual void Attack();
 
+	void AttackHitConfirm(AActor* HitActor);
+
 
 // Dead Section
 protected:
@@ -207,6 +209,12 @@ protected:
 	// 쿨타임 계산은 클라이언트에서 하도록 로직 변경
 	UFUNCTION(Client, Reliable)
 	void ClientRPCCooldown(float CooldownTime);
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCAttackHit(const FHitResult& HitResult, float HitCheckTime);
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCAttackMiss();
 
 
 // Skill Replecation Section
