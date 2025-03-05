@@ -18,6 +18,9 @@ AWTCharacterSley::AWTCharacterSley()
     // 기본 돌진 값 설정 (에디터에서 수정 가능)
     DashDistance = 600.f; // 돌진 거리 (유닛)
     DashDuration = 0.2f;  // 돌진 시간 (초)
+
+    // 애님 노티파이 설정
+    AnimNotifyTime = 0.00001f;
 }
 
 void AWTCharacterSley::BeginPlay()
@@ -133,6 +136,6 @@ void AWTCharacterSley::StopDashing()
     // 돌진 후 즉시 이동 정지 (추가 모멘텀 제거)
     if (GetCharacterMovement())
     {
-        GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+        GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
     }
 }

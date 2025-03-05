@@ -164,6 +164,9 @@ AWTCharacterBase::AWTCharacterBase()
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
 	bEnableComboAttack = false;
+
+	// 기본 AnimNotifyTime 값을 설정 (필요에 따라 변경 가능)
+	AnimNotifyTime = 0.715267f;
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -449,11 +452,8 @@ void AWTCharacterBase::Skill()
 	bCanSkill = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-	float AnimNotifyTime = 0.715267;	// 일단 타비 애님노티파이의 시점.
-
 	if (HasAuthority())
 	{
-		
 		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
 		if (bIsSkillCasting || bIsSkillOnCooldown)
 		{
@@ -479,9 +479,7 @@ void AWTCharacterBase::Skill()
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-
 		// 애니메이션 동기화
-
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
@@ -500,8 +498,6 @@ void AWTCharacterBase::Skill()
 			SkillHitCheck();
 			}), AnimNotifyTime, false);
 
-		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
-		//ExecuteSkill();
 	}
 	else
 	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
@@ -601,9 +597,6 @@ void AWTCharacterBase::ExecuteSkill()
 		}
 	}
 }
-
-
-
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
@@ -750,8 +743,6 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
 	}
 
-	// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
-	float AnimNotifyTime = 0.715267;	// 일단 타비 애님노티파이의 시점.
 	//CharacterToPlay->ExecuteSkill();
 
 	FTimerHandle AnimNotifyHandle;
