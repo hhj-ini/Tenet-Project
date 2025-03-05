@@ -757,11 +757,12 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 
 	// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
 	float AnimNotifyTime = 0.715267;	// 일단 타비 애님노티파이의 시점.
+	//CharacterToPlay->ExecuteSkill();
 
-	//FTimerHandle AnimNotifyHandle;
-	//GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
-	//	Character->ExecuteSkill();
-	//	}), AnimNotifyTime, false);
+	FTimerHandle AnimNotifyHandle;
+	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
+		CharacterToPlay->ExecuteSkill();
+		}), AnimNotifyTime, false);
 }
 
 
@@ -802,7 +803,7 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 
 void AWTCharacterBase::ClientRPCExecuteSkill_Implementation(AWTCharacterBase* SkillCharacter)
 {
-	SkillCharacter->ExecuteSkill();
+	//SkillCharacter->ExecuteSkill();
 }
 
 //========================================================================================================================
