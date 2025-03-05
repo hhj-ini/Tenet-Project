@@ -24,6 +24,14 @@ protected:
 	// Sley 돌진 스킬 구현
 	virtual void ExecuteSkill() override;
 
+	virtual void NotifyHit(UPrimitiveComponent* MyComp, AActor* Other,
+		UPrimitiveComponent* OtherComp, bool bSelfMoved,
+		FVector HitLocation, FVector HitNormal,
+		FVector NormalImpulse, const FHitResult& Hit) override;
+
+	// 돌진 후 이동을 정지하기 위한 함수
+	void StopDashing();
+
 	// 돌진 스킬의 거리와 지속 시간을 쉽게 수정할 수 있도록 UPROPERTY로 노출
 	UPROPERTY(EditDefaultsOnly, Category = "Skill|Dash")
 	float DashDistance;
@@ -31,7 +39,11 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Skill|Dash")
 	float DashDuration;
 
-	// 돌진 후 이동을 정지하기 위한 함수
-	void StopDashing();
-	
+	// 충돌 시 knockback 거리 (에디터에서 조절 가능)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dash")
+	float KnockbackScale;
+
+	// 돌진 중임을 나타내는 플래그
+	bool bIsDashing;
+
 };

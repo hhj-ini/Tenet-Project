@@ -1,26 +1,30 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
-#include "WTCharacterSley.h"
+ï»¿#include "WTCharacterSley.h"
 #include "Engine/EngineTypes.h"
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
 #include "Engine/DamageEvents.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "DrawDebugHelpers.h"
+#include "TimerManager.h"
+#include "GameFramework/Character.h" // ACharacter ì‚¬ìš©ì„ ìœ„í•´
 
 AWTCharacterSley::AWTCharacterSley()
 {
-	// Ä³¸¯ÅÍ ½ºÅİ ÁöÁ¤
-	SelectedCharacter = FName("Sley");
-	bEnableComboAttack = false;
+    // ìºë¦­í„° ìŠ¤í…Ÿ ì§€ì •
+    SelectedCharacter = FName("Sley");
+    bEnableComboAttack = false;
 
-    // ±âº» µ¹Áø °ª ¼³Á¤ (¿¡µğÅÍ¿¡¼­ ¼öÁ¤ °¡´É)
-    DashDistance = 600.f; // µ¹Áø °Å¸® (À¯´Ö)
-    DashDuration = 0.2f;  // µ¹Áø ½Ã°£ (ÃÊ)
+    // ê¸°ë³¸ ëŒì§„ ê°’ ì„¤ì • (ì—ë””í„°ì—ì„œ ìˆ˜ì • ê°€ëŠ¥)
+    DashDistance = 600.f; // ëŒì§„ ê±°ë¦¬ (ìœ ë‹›)
+    DashDuration = 0.2f;  // ëŒì§„ ì‹œê°„ (ì´ˆ)
 
-    // ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ¼³Á¤
+    // Knockback í–ˆì„ë•Œ ë°€ë ¤ë‚  ìˆ˜ì¹˜
+    KnockbackScale = 2000.f; // ì¶©ëŒí•œ ìƒëŒ€ê°€ ë°€ë ¤ë‚˜ëŠ” ê°’
+
+    // ì• ë‹˜ ë…¸í‹°íŒŒì´ ì„¤ì •
     AnimNotifyTime = 0.00001f;
+
+    bIsDashing = false;
 }
 
 void AWTCharacterSley::BeginPlay()
@@ -32,7 +36,7 @@ void AWTCharacterSley::MeleeAttackHitCheck()
 {
     if (HasAuthority())
     {
-        // °ø°İ ÆÄ¶ó¹ÌÅÍ: ¹İÁö¸§ 300cm(3m), ÀüÃ¼ 50µµ (¾çÂÊ 25µµ¾¿)
+        // ê³µê²© íŒŒë¼ë¯¸í„°: ë°˜ì§€ë¦„ 300cm(3m), ì „ì²´ 50ë„ (ì–‘ìª½ 25ë„ì”©)
         const float AttackRadius = 300.f;
         const float TotalConeAngle = 50.f;
         const float HalfConeAngle = TotalConeAngle / 2.f;
@@ -41,23 +45,23 @@ void AWTCharacterSley::MeleeAttackHitCheck()
         const FVector MyLocation = GetActorLocation();
         const FVector Forward = GetActorForwardVector();
 
-        // FHitResult¸¦ »ç¿ëÇÏ¿© Overlap Å×½ºÆ®¿Í À¯»çÇÑ °á°ú¸¦ ¾ò½À´Ï´Ù.
+        // FHitResultë¥¼ ì‚¬ìš©í•˜ì—¬ Overlap ê²€ì‚¬ì™€ ìœ ì‚¬í•œ ê²°ê³¼ ì–»ê¸°
         TArray<FHitResult> HitResults;
         FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(SleyAttack), false, this);
 
         bool bHit = GetWorld()->SweepMultiByChannel(
             HitResults,
             MyLocation,
-            MyLocation, // ½ÃÀÛ°ú ³¡À» µ¿ÀÏÇÏ°Ô ÇÏ¿© Á¤Àû ¿À¹ö·¦ °Ë»çÃ³·³ »ç¿ë
+            MyLocation, // ì‹œì‘ê³¼ ëì„ ë™ì¼í•˜ê²Œ í•˜ì—¬ ì •ì  ì˜¤ë²„ë© ê²€ì‚¬ì²˜ëŸ¼ ì‚¬ìš©
             FQuat::Identity,
-            ECC_Pawn,    // Pawn Ãæµ¹ Ã¤³Î (ÇÊ¿ä½Ã ÀûÀıÇÑ Ã¤³Î·Î ¼öÁ¤)
+            ECC_Pawn,    // Pawn ì¶©ëŒ ì±„ë„ (í•„ìš”ì‹œ ìˆ˜ì •)
             FCollisionShape::MakeSphere(AttackRadius),
             QueryParams
         );
-        
+
         const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 
-        // °¢ Hit °á°ú¿¡ ´ëÇØ ½½¸®ÀÇ Àü¹æ 50µµ ¹üÀ§ ³»¿¡ ÀÖ´ÂÁö Ã¼Å© ÈÄ µ¥¹ÌÁö Àû¿ë
+        // ê° Hit ê²°ê³¼ì— ëŒ€í•´ ìŠ¬ë¦¬ì˜ ì „ë°© 50ë„ ë²”ìœ„ ë‚´ì— ìˆìœ¼ë©´ ë°ë¯¸ì§€ ì ìš©
         for (auto& Hit : HitResults)
         {
             AActor* OtherActor = Hit.GetActor();
@@ -73,17 +77,16 @@ void AWTCharacterSley::MeleeAttackHitCheck()
             }
         }
 
+        // (ì¤‘ë³µ ê²€ì‚¬ ì½”ë“œ ì˜ˆì œ â€“ í•„ìš”ì— ë”°ë¼ ì •ë¦¬ ê°€ëŠ¥)
         for (auto& Hit : HitResults)
         {
             AActor* OtherActor = Hit.GetActor();
             if (OtherActor && OtherActor != this)
             {
-                // APawn Å¸ÀÔÀÌ ¾Æ´Ñ ¾×ÅÍ´Â ¹«½Ã (ÇÃ·¹ÀÌ¾î¸¸ ´ë»óÀ¸·Î °¡Á¤)
                 if (!OtherActor->IsA(APawn::StaticClass()))
                 {
                     continue;
                 }
-
                 FVector ToOther = (OtherActor->GetActorLocation() - MyLocation).GetSafeNormal();
                 float Dot = FVector::DotProduct(Forward, ToOther);
                 if (Dot >= CosThreshold)
@@ -115,16 +118,19 @@ void AWTCharacterSley::MeleeAttackHitCheck()
 
 void AWTCharacterSley::ExecuteSkill()
 {
+    // ëŒì§„ ì‹œì‘ ì „ì— dashing í”Œë˜ê·¸ ì„¤ì •
+    bIsDashing = true;
+
     GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-    // ÇöÀç ÁøÇà ¹æÇâÀ» ±âÁØÀ¸·Î µ¹Áø
+    // í˜„ì¬ ì§„í–‰ ë°©í–¥ì„ ê¸°ì¤€ìœ¼ë¡œ ëŒì§„
     FVector DashDirection = GetActorForwardVector();
-    // ÇÊ¿äÇÑ ¼Óµµ = °Å¸® / Áö¼Ó½Ã°£
+    // í•„ìš”í•œ ì†ë„ = ê±°ë¦¬ / ì§€ì†ì‹œê°„
     float DashSpeed = DashDistance / DashDuration;
 
-    // LaunchCharacter¸¦ »ç¿ëÇÏ¿© µ¹Áø È¿°ú Àû¿ë (X,Y¼Óµµ ¿À¹ö¶óÀÌµå)
+    // LaunchCharacterë¥¼ ì‚¬ìš©í•˜ì—¬ ëŒì§„ íš¨ê³¼ ì ìš©
     LaunchCharacter(DashDirection * DashSpeed, true, true);
 
-    // µ¹Áø Áö¼Ó½Ã°£ ÈÄ, Ä³¸¯ÅÍÀÇ ÀÌµ¿À» °­Á¦·Î Á¤Áö½ÃÄÑ µ¹Áø¸¦ ¸¶¹«¸®
+    // ëŒì§„ ì§€ì†ì‹œê°„ í›„, ì´ë™ ì •ì§€ ë° dashing í”Œë˜ê·¸ í•´ì œ
     FTimerHandle StopDashHandle;
     GetWorldTimerManager().SetTimer(StopDashHandle, this, &AWTCharacterSley::StopDashing, DashDuration, false);
 
@@ -133,9 +139,34 @@ void AWTCharacterSley::ExecuteSkill()
 
 void AWTCharacterSley::StopDashing()
 {
-    // µ¹Áø ÈÄ Áï½Ã ÀÌµ¿ Á¤Áö (Ãß°¡ ¸ğ¸àÅÒ Á¦°Å)
     if (GetCharacterMovement())
     {
         GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+    }
+    bIsDashing = false;
+}
+
+// ëŒì§„ ì¤‘ ì¶©ëŒ ì‹œ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜: ë‹¤ë¥¸ í”Œë ˆì´ì–´ ìºë¦­í„°(APawn)ì™€ ì¶©ëŒí•˜ë©´ knockback íš¨ê³¼ ì ìš©
+void AWTCharacterSley::NotifyHit(
+    UPrimitiveComponent* MyComp, AActor* Other,
+    UPrimitiveComponent* OtherComp, bool bSelfMoved,
+    FVector HitLocation, FVector HitNormal,
+    FVector NormalImpulse, const FHitResult& Hit)
+{
+    Super::NotifyHit(MyComp, Other, OtherComp, bSelfMoved, HitLocation, HitNormal, NormalImpulse, Hit);
+
+    // ëŒì§„ ì¤‘ì´ê³ , ìì‹ ì´ ì•„ë‹Œ ë‹¤ë¥¸ Pawnê³¼ ì¶©ëŒí•œ ê²½ìš°
+    if (bIsDashing && Other && Other != this && Other->IsA(APawn::StaticClass()))
+    {
+        ACharacter* OtherCharacter = Cast<ACharacter>(Other);
+        if (OtherCharacter)
+        {
+            // ìŠ¬ë¦¬ì˜ ì§„í–‰ ë°©í–¥ìœ¼ë¡œ KnockbackDistance í¬ê¸°ì˜ ì†ë„ë¥¼ ë¶€ì—¬í•˜ì—¬ knockback íš¨ê³¼ ì ìš©
+            FVector KnockbackVelocity = GetActorForwardVector() * KnockbackScale;
+            OtherCharacter->LaunchCharacter(KnockbackVelocity, true, true);
+
+            UE_LOG(LogTemp, Log, TEXT("Knockback applied to %s with velocity %s"),
+                *OtherCharacter->GetName(), *KnockbackVelocity.ToString());
+        }
     }
 }
