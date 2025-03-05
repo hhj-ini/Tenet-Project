@@ -8,20 +8,25 @@
 #include "Engine/Engine.h"
 #include "ActorSkill/WTFreezeSkillEffect.h" // 디폴트 효과 헤더
 
+#include "WTIIN.h"	// 로그 확인용
+
 AWTSkillArea::AWTSkillArea()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	// Collision Component
-	CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
-	RootComponent = CollisionComponent;
-	CollisionComponent->InitSphereRadius(300.f);
-	CollisionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	CollisionComponent->SetCollisionObjectType(ECC_WorldDynamic);
-	CollisionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
-	CollisionComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
-	CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
-	CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
+	if (HasAuthority())
+	{
+		// Collision Component
+		CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
+		RootComponent = CollisionComponent;
+		CollisionComponent->InitSphereRadius(300.f);
+		CollisionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		CollisionComponent->SetCollisionObjectType(ECC_WorldDynamic);
+		CollisionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+		CollisionComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+		CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
+		CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
+	}
 
 	// Basic Mesh Setting
 	BaseVisualComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BaseVisualComponent"));
@@ -59,24 +64,27 @@ void AWTSkillArea::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AWTSkillArea::PrintDetectedPlayers()
 {
-	DetectionCount++;
-	DetectedActors.Remove(nullptr);
-
-	FString DetectedList;
-	for (AActor* Actor : DetectedActors)
+	if (HasAuthority())
 	{
-		if (!IsValid(Actor))
+		DetectionCount++;
+		DetectedActors.Remove(nullptr);
+
+		FString DetectedList;
+		for (AActor* Actor : DetectedActors)
 		{
-			DetectedActors.Remove(Actor);
-			continue;
+			if (!IsValid(Actor))
+			{
+				DetectedActors.Remove(Actor);
+				continue;
+			}
+			DetectedList += Actor->GetName() + TEXT(", ");
 		}
-		DetectedList += Actor->GetName() + TEXT(", ");
-	}
 
-	if (bDebugEnabled && GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 1.1f, FColor::Green,
-			FString::Printf(TEXT("[%d] Detected Players: %s"), DetectionCount, *DetectedList));
+		if (bDebugEnabled && GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 1.1f, FColor::Green,
+				FString::Printf(TEXT("[%d] Detected Players: %s"), DetectionCount, *DetectedList));
+		}
 	}
 }
 
@@ -127,41 +135,55 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 	bool bFromSweep, const FHitResult& SweepResult)
 {
-	DetectedActors.Add(OtherActor);
-
-	// 영역에 들어온 대상에 대해 모든 효과를 적용
-	for (UWTSkillStatusEffect* Effect : SkillEffects)
+	if (HasAuthority())
 	{
-		if (Effect)
+		DetectedActors.Add(OtherActor);
+
+		// 영역에 들어온 대상에 대해 모든 효과를 적용
+		for (UWTSkillStatusEffect* Effect : SkillEffects)
 		{
-			Effect->ApplyEffect(OtherActor);
+			if (Effect)
+			{
+				Effect->ApplyEffect(OtherActor);
+			}
 		}
-	}
 
-	if (bDebugEnabled && GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
-			FString::Printf(TEXT("%s entered the skill area."), *OtherActor->GetName()));
+		if (bDebugEnabled && GEngine)
+		{
+			if (HasAuthority())
+			{
+				UE_LOG(LogWTNetwork, Log, TEXT("Server - %s"), Log_GetFuncName);
+			}
+			else
+			{
+				UE_LOG(LogWTNetwork, Log, TEXT("Client - %s"), Log_GetFuncName);
+			}
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
+				FString::Printf(TEXT("%s entered the skill area."), *OtherActor->GetName()));
+		}
 	}
 }
 
 void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	DetectedActors.Remove(OtherActor);
-
-	// 영역을 벗어나는 대상에 대해 모든 효과를 제거
-	for (UWTSkillStatusEffect* Effect : SkillEffects)
+	if (HasAuthority())
 	{
-		if (Effect)
+		DetectedActors.Remove(OtherActor);
+
+		// 영역을 벗어나는 대상에 대해 모든 효과를 제거
+		for (UWTSkillStatusEffect* Effect : SkillEffects)
 		{
-			Effect->RemoveEffect(OtherActor);
+			if (Effect)
+			{
+				Effect->RemoveEffect(OtherActor);
+			}
 		}
-	}
 
-	if (bDebugEnabled && GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
-			FString::Printf(TEXT("%s left the skill area."), *OtherActor->GetName()));
+		if (bDebugEnabled && GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
+				FString::Printf(TEXT("%s left the skill area."), *OtherActor->GetName()));
+		}
 	}
 }

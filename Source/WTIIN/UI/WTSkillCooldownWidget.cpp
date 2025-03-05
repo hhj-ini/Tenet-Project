@@ -17,11 +17,15 @@ void UWTSkillCooldownWidget::NativeConstruct()
 
 	CooldownText->SetText(FText::FromString(TEXT("Ready")));
 
+
+	// 각 플레이어에 할당.
 	IWTCharacterWidgetInterface* CharacterWidget = Cast<IWTCharacterWidgetInterface>(OwningActor);
 	if (CharacterWidget)
 	{
 		CharacterWidget->SetupCharacterWidget(this);
 	}
+
+
 
 	// Player Binding
 	//if (APlayerController* PC = GetOwningPlayer())

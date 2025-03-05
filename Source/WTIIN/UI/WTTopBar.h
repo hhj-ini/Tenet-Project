@@ -22,4 +22,6 @@ public:
 
 	void SetTimerText(FText NewText);
 	void SetTimerTextColor(FLinearColor NewColor);
+
+	FText CreateTimerText(const float& seconds);
 };

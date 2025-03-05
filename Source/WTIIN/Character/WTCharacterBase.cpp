@@ -450,6 +450,8 @@ void AWTCharacterBase::Skill()
 	bCanSkill = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
+	float AnimNotifyTime = 0.715267;	// 일단 타비 애님노티파이의 시점.
+
 	if (HasAuthority())
 	{
 		
@@ -481,6 +483,7 @@ void AWTCharacterBase::Skill()
 
 
 		// 애니메이션 동기화
+
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
@@ -492,6 +495,13 @@ void AWTCharacterBase::Skill()
 				}
 			}
 		}
+
+		// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
+		FTimerHandle AnimNotifyHandle;
+		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
+			SkillHitCheck();
+			}), AnimNotifyTime, false);
+
 		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
 		//ExecuteSkill();
 	}
@@ -504,10 +514,17 @@ void AWTCharacterBase::Skill()
 			AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
 		}
 
+		// 서버 네트워크 대역폭 최적화로 인해 실행한 클라에서는 직접 타이머로 호출.
+		FTimerHandle AnimNotifyHandle;
+		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
+			ExecuteSkill();
+			}), AnimNotifyTime, false);
+
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), SkillTime, false);
+			}), SkillTime, false);	
+		// Movement mode 되돌리는 타이머
 	}
 }
 
@@ -522,11 +539,11 @@ void AWTCharacterBase::PlaySkillAnimation()
 		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
 		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
 	}
-
 }
 
 void AWTCharacterBase::SkillHitCheck()
 {
+	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
 	// 스킬 캐스팅 중일 때(= 적절히 스킬이 수행되었을 때)
 	if (bIsSkillCasting)
 	{
@@ -537,7 +554,24 @@ void AWTCharacterBase::SkillHitCheck()
 
 void AWTCharacterBase::ExecuteSkill()
 {
+	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, *GetName());
 	// 실제 구현할 스킬 효과를 담는 함수
+	if (HasAuthority())
+	{
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			{
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCExecuteSkill();
+				}
+			}
+		}
+	}
+	
+
 	if (GetWorld())
 	{
 		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
@@ -721,6 +755,14 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 	{
 		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
 	}
+
+	// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
+	float AnimNotifyTime = 0.715267;	// 일단 타비 애님노티파이의 시점.
+
+	FTimerHandle AnimNotifyHandle;
+	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
+		ExecuteSkill();
+		}), AnimNotifyTime, false);
 }
 
 
@@ -757,6 +799,11 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 			Cooldown->SetHiddenInGame(true);
 			}), CooldownTime, false);
 	}
+}
+
+void AWTCharacterBase::ClientRPCExecuteSkill_Implementation()
+{
+	ExecuteSkill();
 }
 
 //========================================================================================================================
