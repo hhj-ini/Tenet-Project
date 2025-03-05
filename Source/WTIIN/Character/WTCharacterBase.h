@@ -153,6 +153,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float AnimNotifyTime;
 
+	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
 
 // Dead Section
 protected:
@@ -214,6 +215,6 @@ protected:
 	UFUNCTION()
 	void OnRep_CanSkill();
 
-	// 타비 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
+	// 디포트 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
 	float SkillTime = 1.2000f;
 };

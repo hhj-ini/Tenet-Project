@@ -168,6 +168,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// 기본 AnimNotifyTime 값을 설정 (필요에 따라 변경 가능)
 	AnimNotifyTime = 0.715267f;
+	SkillPlayRate = 1.0f; // 기본 스킬 애니메이션 재생 속도
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -508,7 +509,7 @@ void AWTCharacterBase::Skill()
 		if (AnimInstance && SkillActionMontage)
 		{
 			AnimInstance->StopAllMontages(0.0f);
-			AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 		}
 
 		// 서버 네트워크 대역폭 최적화로 인해 실행한 클라에서는 직접 타이머로 호출.
@@ -727,7 +728,7 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
-		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 	}
 
 	//CharacterToPlay->ExecuteSkill();
