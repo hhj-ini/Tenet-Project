@@ -20,6 +20,18 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void MeleeAttackHitCheck() override;
-	virtual void ExecuteSkill() override {};
+
+	// Sley 돌진 스킬 구현
+	virtual void ExecuteSkill() override;
+
+	// 돌진 스킬의 거리와 지속 시간을 쉽게 수정할 수 있도록 UPROPERTY로 노출
+	UPROPERTY(EditDefaultsOnly, Category = "Skill|Dash")
+	float DashDistance;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Skill|Dash")
+	float DashDuration;
+
+	// 돌진 후 이동을 정지하기 위한 함수
+	void StopDashing();
 	
 };

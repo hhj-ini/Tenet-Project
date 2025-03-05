@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
 #include "Engine/DamageEvents.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "DrawDebugHelpers.h"
 
 AWTCharacterSley::AWTCharacterSley()
@@ -13,6 +14,10 @@ AWTCharacterSley::AWTCharacterSley()
 	// 캐릭터 스텟 지정
 	SelectedCharacter = FName("Sley");
 	bEnableComboAttack = false;
+
+    // 기본 돌진 값 설정 (에디터에서 수정 가능)
+    DashDistance = 600.f; // 돌진 거리 (유닛)
+    DashDuration = 0.2f;  // 돌진 시간 (초)
 }
 
 void AWTCharacterSley::BeginPlay()
@@ -102,5 +107,32 @@ void AWTCharacterSley::MeleeAttackHitCheck()
             FMath::DegreesToRadians(HalfConeAngle), FMath::DegreesToRadians(HalfConeAngle),
             12, DrawColor, false, 2.f);
 #endif
+    }
+}
+
+void AWTCharacterSley::ExecuteSkill()
+{
+    GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+    // 현재 진행 방향을 기준으로 돌진
+    FVector DashDirection = GetActorForwardVector();
+    // 필요한 속도 = 거리 / 지속시간
+    float DashSpeed = DashDistance / DashDuration;
+
+    // LaunchCharacter를 사용하여 돌진 효과 적용 (X,Y속도 오버라이드)
+    LaunchCharacter(DashDirection * DashSpeed, true, true);
+
+    // 돌진 지속시간 후, 캐릭터의 이동을 강제로 정지시켜 돌진를 마무리
+    FTimerHandle StopDashHandle;
+    GetWorldTimerManager().SetTimer(StopDashHandle, this, &AWTCharacterSley::StopDashing, DashDuration, false);
+
+    UE_LOG(LogTemp, Log, TEXT("Sley executed dash: Distance=%f, Duration=%f, Speed=%f"), DashDistance, DashDuration, DashSpeed);
+}
+
+void AWTCharacterSley::StopDashing()
+{
+    // 돌진 후 즉시 이동 정지 (추가 모멘텀 제거)
+    if (GetCharacterMovement())
+    {
+        GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
     }
 }

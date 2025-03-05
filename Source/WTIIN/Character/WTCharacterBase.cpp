@@ -180,7 +180,6 @@ void AWTCharacterBase::PostInitializeComponents()
 	}
 }
 
-
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
 {
 	// Pawn
@@ -472,9 +471,8 @@ void AWTCharacterBase::Skill()
 		
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+
 			// SkillActionEnd 함수의 내용. 서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
-
-
 			bIsSkillCasting = false;
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
@@ -725,9 +723,6 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		OnSkillCooldownFinished.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
 	}
 }
-
-
-
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
