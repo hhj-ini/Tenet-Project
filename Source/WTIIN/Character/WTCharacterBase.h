@@ -202,7 +202,7 @@ protected:
 	void ClientRPCCooldown(float CooldownTime);
 
 	UFUNCTION(Client, Reliable)
-	void ClientRPCExecuteSkill();
+	void ClientRPCExecuteSkill(AWTCharacterBase* SkillCharacter);
 
 // Skill Replecation Section
 protected:
