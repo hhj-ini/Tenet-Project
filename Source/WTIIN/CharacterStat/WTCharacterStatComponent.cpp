@@ -92,6 +92,10 @@ void UWTCharacterStatComponent::SetHp(float NewHp)
 	if (GetOwner()->HasAuthority())
 	{	// 체력 변경은 서버에서만
 		CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
+		if (GetNetMode() == ENetMode::NM_Standalone)
+		{
+			OnHpChanged.Broadcast(CurrentHp);
+		}
 	}
 }
 
@@ -115,6 +119,10 @@ void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 	if (GetOwner()->HasAuthority())
 	{	// 에너지 변경은 서버에서만
 		CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, BaseStat.MaxEnergy);	
+		if (GetNetMode() == ENetMode::NM_Standalone)
+		{
+			OnEnergyChanged.Broadcast(CurrentEnergy);
+		}
 	}
 	
 }
