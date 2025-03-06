@@ -108,7 +108,6 @@ void AWTCharacterPlayer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-	DOREPLIFETIME(AWTCharacterPlayer, bCanAttack);
 	DOREPLIFETIME(AWTCharacterPlayer, bCanSkill);
 }
 
@@ -210,8 +209,11 @@ void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::Attack()
 {
-	AWTCharacterBase::Attack();
-	ServerRPCAttack();
+	if (bCanAttack)
+	{
+		AWTCharacterBase::Attack();
+		ServerRPCAttack();
+	}
 	
 	//LinearProjectileAttack();
 }

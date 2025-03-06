@@ -231,9 +231,8 @@ protected:
 // Attack Replecation Section
 protected:
 	// 공격 가능 변수
-	UPROPERTY(ReplicatedUsing = OnRep_CanAttack)
+	UPROPERTY()
 	uint8 bCanAttack : 1;
 
-	UFUNCTION()
-	void OnRep_CanAttack();
+
 };

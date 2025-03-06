@@ -334,7 +334,7 @@ void AWTCharacterBase::MeleeAttackHitCheck()
 		float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 
 		if (HitDetected)
-		{
+		{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
 			ServerRPCAttackHit(OutHitResult, HitCheckTime);
 		}
 
@@ -695,6 +695,7 @@ void AWTCharacterBase::Attack()
 
 	FTimerHandle ActionAnimTimerHandle;
 	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+		bCanAttack = true;
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 		}), AttackEndTime, false);
 }
@@ -895,12 +896,4 @@ void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
 void AWTCharacterBase::OnRep_CanSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
-}
-
-//========================================================================================================================
-// Attack Replication Section / 공격 리플리케이션 섹션
-//========================================================================================================================
-void AWTCharacterBase::OnRep_CanAttack()
-{
-
 }
