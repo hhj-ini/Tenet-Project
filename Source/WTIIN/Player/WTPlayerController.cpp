@@ -29,8 +29,8 @@ AWTPlayerController::AWTPlayerController()
 		SkillButtonClass = SkillButtonWidgetRef.Class;
 	}
 
-	IndicatorComponent = CreateDefaultSubobject<UWTShowSkillRangeComponent>(TEXT("Indicator"));
-	IndicatorComponent->SetupAttachment(RootComponent);
+	ShowSkillRangeComponent = CreateDefaultSubobject<UWTShowSkillRangeComponent>(TEXT("Indicator"));
+	ShowSkillRangeComponent->SetupAttachment(RootComponent);
 }
 
 void AWTPlayerController::Attack()
@@ -57,7 +57,7 @@ void AWTPlayerController::Skill()
 		if (WTCharacter)
 		{
 			WTCharacter->Skill();
-			IndicatorComponent->ShowIndicator(50.f, 50.f);
+			ShowSkillRangeComponent->ShowSkillRange(50.f, 50.f);
 		}
 	}
 }

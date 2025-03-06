@@ -45,5 +45,5 @@ protected:
 
 // Indicator Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
-	TObjectPtr<class UWTShowSkillRangeComponent> IndicatorComponent;
+	TObjectPtr<class UWTShowSkillRangeComponent> ShowSkillRangeComponent;
 };
