@@ -3,11 +3,18 @@
 
 #include "Player/WTPlayerController.h"
 #include "UI/WTHUDWidget.h"
+
 #include "UI/WTSkillCooldownWidget.h"
 #include "UI/WTTopBar.h"
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
 #include "WTIIN.h"
+
+#include "Character/WTCharacterPlayer.h"
+#include "UI/WTAttackButton.h"
+#include "UI/WTSkillButtonWidget.h"
+#include "Actor/WTShowSkillRangeComponent.h"
+
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -22,6 +29,51 @@ AWTPlayerController::AWTPlayerController()
 	if (TopBarWidgetClassRef.Class)
 	{
 		WTTopBarWidgetClass = TopBarWidgetClassRef.Class;
+	}
+	static ConstructorHelpers::FClassFinder<UWTAttackButton> AttackButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_AttackButton.WBP_AttackButton_C"));
+	if (AttackButtonWidgetRef.Class)
+	{
+		AttackButtonClass = AttackButtonWidgetRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTSkillButtonWidget> SkillButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_SkillButton.WBP_SkillButton_C"));
+	ensure(SkillButtonWidgetRef.Class);
+	if (SkillButtonWidgetRef.Class)
+	{
+		SkillButtonClass = SkillButtonWidgetRef.Class;
+	}
+
+	IndicatorComponent = CreateDefaultSubobject<UWTShowSkillRangeComponent>(TEXT("Indicator"));
+	IndicatorComponent->SetupAttachment(RootComponent);
+}
+
+void AWTPlayerController::Attack()
+{
+	APawn* ControlledPawn = GetPawn();
+	
+	if (ControlledPawn)
+	{
+		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		if (WTCharacter)
+		{
+			WTCharacter->Attack();
+		}
+	}
+}
+
+void AWTPlayerController::Skill()
+{
+	APawn* ControlledPawn = GetPawn();
+
+	if (ControlledPawn)
+	{
+		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		if (WTCharacter)
+		{
+			WTCharacter->Skill();
+			IndicatorComponent->ShowSkillRange(50.f, 50.f);
+		}
+
 	}
 }
 
@@ -39,17 +91,38 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTHUDWidget->AddToViewport();
 		}
-
 		
 		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
 		if (WTTopBarWidget)
 		{
 			WTTopBarWidget->AddToViewport();
 		}
+
+		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
+		if (AttackButtonWidget)
+		{
+			AttackButtonWidget->AddToViewport();
+		}
+
+		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
+		if (SkillButtonWidget)
+		{
+			SkillButtonWidget->AddToViewport();
+		}
 	}
 
 	FTimerHandle TimerHandle;
 	GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTPlayerController::RefreshTimer, 1.0f, true);
+
+
+	bShowMouseCursor = true;
+
+	FInputModeGameAndUI InputMode;
+	SetInputMode(InputMode);
+	
+	bEnableClickEvents = true;
+	bEnableMouseOverEvents = true;
+
 }
 
 void AWTPlayerController::RefreshTimer()

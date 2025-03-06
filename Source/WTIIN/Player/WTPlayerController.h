@@ -16,6 +16,9 @@ class WTIIN_API AWTPlayerController : public APlayerController
 
 public:
 	AWTPlayerController();
+
+	void Attack();
+	void Skill();
 	
 protected:
 	virtual void BeginPlay() override;
@@ -24,7 +27,6 @@ protected:
 
 // HUD Section
 protected:
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTHUDWidget> WTHUDWidgetClass; 
 
@@ -48,4 +50,19 @@ public:
 	
 
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTAttackButton> AttackButtonClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTAttackButton> AttackButtonWidget;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTSkillButtonWidget> SkillButtonClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTSkillButtonWidget> SkillButtonWidget;
+
+// Indicator Section
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
+	TObjectPtr<class UWTShowSkillRangeComponent> IndicatorComponent;
 };
