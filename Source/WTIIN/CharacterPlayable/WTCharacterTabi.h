@@ -4,15 +4,15 @@
 
 #include "CoreMinimal.h"
 #include "Character/WTCharacterPlayerMelee.h"
-#include "WTCharacterPlayerTabi.generated.h"
+#include "WTCharacterTabi.generated.h"
 
 UCLASS()
-class WTIIN_API AWTCharacterPlayerTabi : public AWTCharacterPlayerMelee
+class WTIIN_API AWTCharacterTabi : public AWTCharacterPlayerMelee
 {
 	GENERATED_BODY()
 
 public:
-	AWTCharacterPlayerTabi();
+	AWTCharacterTabi();
 
 protected:
 	virtual void BeginPlay() override;

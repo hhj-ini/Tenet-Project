@@ -154,7 +154,7 @@ protected:
 	float AnimNotifyTime;
 
 	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
-
+ 
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
