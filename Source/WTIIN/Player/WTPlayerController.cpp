@@ -98,6 +98,12 @@ void AWTPlayerController::BeginPlay()
 			WTHUDWidget->AddToViewport();
 		}
 
+		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
+		if (WTTopBarWidget)
+		{
+			WTTopBarWidget->AddToViewport();
+		}
+
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
 		if (AttackButtonWidget)
 		{
