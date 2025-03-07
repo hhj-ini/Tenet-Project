@@ -7,5 +7,4 @@
 AWTCharacterDescent::AWTCharacterDescent()
 {
 	ProjectileClass = AWTProjectileDescent::StaticClass(); // 발사 방식을 직접 선택하도록 
-
 }

@@ -50,6 +50,29 @@ void AWTSkillArea::BeginPlay()
 	Super::BeginPlay();
 	SetLifeSpan(LifeTime);
 
+	// 영역이 생성될 때 이미 겹쳐있는 액터들에 대해 효과를 적용합니다.
+	if (HasAuthority())
+	{
+		TArray<AActor*> OverlappingActors;
+		CollisionComponent->GetOverlappingActors(OverlappingActors);
+
+		for (AActor* Actor : OverlappingActors)
+		{
+			// 스킬 사용자는 효과 적용 대상에서 제외
+			if (Actor && Actor != SkillOwner)
+			{
+				DetectedActors.Add(Actor);
+				for (UWTSkillStatusEffect* Effect : SkillEffects)
+				{
+					if (Effect)
+					{
+						Effect->ApplyEffect(Actor);
+					}
+				}
+			}
+		}
+	}
+
 	if (bDebugEnabled)
 	{
 		GetWorldTimerManager().SetTimer(PlayerDetectionTimer, this, &AWTSkillArea::PrintDetectedPlayers, 1.0f, true);
@@ -137,9 +160,15 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 {
 	if (HasAuthority())
 	{
+		// 스킬 사용자는 제외합니다.
+		if (OtherActor == SkillOwner)
+		{
+			return;
+		}
+
 		DetectedActors.Add(OtherActor);
 
-		// 영역에 들어온 대상에 대해 모든 효과를 적용
+		// 영역에 들어온 대상에 대해 모든 효과를 적용합니다.
 		for (UWTSkillStatusEffect* Effect : SkillEffects)
 		{
 			if (Effect)
@@ -164,14 +193,21 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 	}
 }
 
+
 void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	if (HasAuthority())
 	{
+		// 스킬 사용자는 제거 시에도 무시합니다.
+		if (OtherActor == SkillOwner)
+		{
+			return;
+		}
+
 		DetectedActors.Remove(OtherActor);
 
-		// 영역을 벗어나는 대상에 대해 모든 효과를 제거
+		// 영역을 벗어나는 대상에 대해 모든 효과를 제거합니다.
 		for (UWTSkillStatusEffect* Effect : SkillEffects)
 		{
 			if (Effect)
