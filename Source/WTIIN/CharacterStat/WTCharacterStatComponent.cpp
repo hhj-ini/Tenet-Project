@@ -37,6 +37,7 @@ void UWTCharacterStatComponent::GetLifetimeReplicatedProps(TArray<FLifetimePrope
 
 	DOREPLIFETIME(UWTCharacterStatComponent, BaseStat);
 	DOREPLIFETIME(UWTCharacterStatComponent, CurrentHp);
+	DOREPLIFETIME(UWTCharacterStatComponent, CurrentEnergy);
 }
 
 void UWTCharacterStatComponent::SetCharacter(FName CharName) {
@@ -88,13 +89,19 @@ float UWTCharacterStatComponent::ApplyDamage(float InDamage)
 
 void UWTCharacterStatComponent::SetHp(float NewHp)
 {
-	CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
-
-	OnHpChanged.Broadcast(CurrentHp);
+	if (GetOwner()->HasAuthority())
+	{	// 체력 변경은 서버에서만
+		CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
+		if (GetNetMode() == ENetMode::NM_Standalone)
+		{
+			OnHpChanged.Broadcast(CurrentHp);
+		}
+	}
 }
 
 float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
 {
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - EnergyCost : %f"), Log_GetFuncName, EnergyCost);
 	const float PrevMp = CurrentEnergy;
 	const float ActualConsumedEnergy = FMath::Clamp<float>(EnergyCost, 0, EnergyCost);
 
@@ -109,25 +116,37 @@ float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
 
 void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 {
-	CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, BaseStat.MaxEnergy);
-
-	OnEnergyChanged.Broadcast(CurrentEnergy);
+	if (GetOwner()->HasAuthority())
+	{	// 에너지 변경은 서버에서만
+		CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, BaseStat.MaxEnergy);	
+		if (GetNetMode() == ENetMode::NM_Standalone)
+		{
+			OnEnergyChanged.Broadcast(CurrentEnergy);
+		}
+	}
+	
 }
 
 
 
 void UWTCharacterStatComponent::RegenerateEnergy()
 {
-	if (CurrentEnergy < BaseStat.MaxEnergy) {
-		SetEnergy(CurrentEnergy + BaseStat.AutoGenEnergy);
+	if (GetOwner()->HasAuthority())
+	{
+		if (CurrentEnergy < BaseStat.MaxEnergy) {
+			SetEnergy(CurrentEnergy + BaseStat.AutoGenEnergy);
+		}
 	}
 }
 
 void UWTCharacterStatComponent::RegenerateHp()
 {
-	if (CurrentHp < BaseStat.MaxHp)
-	{
-		SetHp(CurrentHp + BaseStat.AutoGenHp);
+	if (GetOwner()->HasAuthority())
+	{	
+		if (CurrentHp < BaseStat.MaxHp)
+		{
+			SetHp(CurrentHp + BaseStat.AutoGenHp);
+		}
 	}
 }
 
@@ -142,6 +161,13 @@ void UWTCharacterStatComponent::OnRep_BaseStat()
 
 void UWTCharacterStatComponent::OnRep_CurrentHp()
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, TEXT("OnRep_CurrentHp"));
-	//OnHpChanged.Broadcast(CurrentHp);
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	OnHpChanged.Broadcast(CurrentHp);	
 }
+
+void UWTCharacterStatComponent::OnRep_CurrentEnergy()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	OnEnergyChanged.Broadcast(CurrentEnergy);
+}
+

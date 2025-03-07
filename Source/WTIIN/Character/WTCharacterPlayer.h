@@ -79,15 +79,29 @@ public:
 protected:
 	virtual void SetupHUDWidget(class UWTHUDWidget* InHUDWidget) override;
 
-// Attack Replecation Section / ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ã¸ï¿½ï¿½ï¿½ï¿½Ì¼ï¿½ ï¿½ï¿½ï¿½ï¿½
+// Attack Replecation Section / 
 protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCAttack();
 
-	// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSkill();
+
+	// °ø°Ý °¡´É º¯¼ö
 	UPROPERTY(ReplicatedUsing = OnRep_CanAttack)
 	uint8 bCanAttack : 1;
 
+	// ½ºÅ³ °¡´É ¿©ºÎ º¯¼ö
+	//UPROPERTY(ReplicatedUsing = OnRep_CanSkill);
+	//uint8 bCanSkill : 1;
+
 	UFUNCTION()
 	void OnRep_CanAttack();
+
+	//UFUNCTION()
+	//void OnRep_CanSkill();
+
+	// ½ºÅ³ ¾Ö´Ï¸ÞÀÌ¼Ç Àç»ý ½Ã°£
+	float SkillTime = 1.2000f;
+	
 };

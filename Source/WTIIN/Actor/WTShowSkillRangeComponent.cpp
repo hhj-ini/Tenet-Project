@@ -16,6 +16,7 @@ UWTShowSkillRangeComponent::UWTShowSkillRangeComponent()
 	DecalComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
 	DecalComponent->SetSortOrder(1);
 
+
 	UMaterialInterface* DecalMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_Indicator"));
 	if (DecalMaterial)
 	{

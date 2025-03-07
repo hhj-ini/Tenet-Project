@@ -72,7 +72,7 @@ protected:
 	UPROPERTY(Transient, ReplicatedUsing = OnRep_CurrentHp, VisibleInstanceOnly, Category = Stat)
 	float CurrentHp;
 
-	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
+	UPROPERTY(Transient, ReplicatedUsing = OnRep_CurrentEnergy, VisibleInstanceOnly, Category = Stat)
 	float CurrentEnergy;
 
 	// 공격 사거리 스텟
@@ -106,5 +106,7 @@ protected:
 	UFUNCTION()
 	void OnRep_CurrentHp();
 
+	UFUNCTION()
+	void OnRep_CurrentEnergy();
 
 };

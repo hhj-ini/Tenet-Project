@@ -5,11 +5,12 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Interface/WTAnimationAttackInterface.h"
+#include "Interface/WTAnimationSkillInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Components/SphereComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
-#include "Actor/WTProjectile.h"
+#include "ActorProjectile/WTProjectile.h"
 
 #include "WTCharacterBase.generated.h"
 
@@ -25,7 +26,7 @@ enum class ECharacterControlType : uint8
 };
 
 UCLASS()
-class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTCharacterWidgetInterface
+class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTAnimationSkillInterface, public IWTCharacterWidgetInterface
 {
 	GENERATED_BODY()
 
@@ -43,6 +44,9 @@ public:
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
+
+	// 리플리케이션 등록 함수
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UPROPERTY(EditAnywhere, Category = CharacterControl, Meta = (AllowPrivateAccess = "true"))
 	TMap<ECharacterControlType, class UWTCharacterControlData*> CharacterControlManager;
@@ -109,14 +113,20 @@ protected:
 	// 스킬 효과 실행: 영역 액터를 생성하여 해당 영역에 효과를 부여합니다.
 	virtual void ExecuteSkill();
 
+	// 애님 노티파이 함수
+	virtual void SkillHitCheck() override;
+
+	// 스킬 애니메이션 재생 함수
+	virtual void PlaySkillAnimation();
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
 
-	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)
-	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);
+	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)	
+	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
 
 	// 스킬 캐스팅 상태 플래그
 	bool bIsSkillCasting = false;
@@ -132,11 +142,19 @@ protected:
 	void OnSkillCooldownComplete();
 
 	FTimerHandle SkillCooldownHandle;
+
 	bool bIsSkillOnCooldown = false;
+
 	float SkillCooldownTotal;
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
 
+	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
+	float AnimNotifyTime;
+
+	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
+ 
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
@@ -170,6 +188,33 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWidgetComponent> EnergyBar;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UWidgetComponent> Cooldown;
+
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
 
+
+// Replecation Section
+protected:
+	UFUNCTION(Client, Unreliable)
+	void ClientRPCPlayAnimation(AWTCharacterBase* CharacterToPlay);
+
+	UFUNCTION(Client, Unreliable)
+	void ClientRPCDead(AWTCharacterBase* DeadCharacter);
+
+	// 쿨타임 계산은 클라이언트에서 하도록 로직 변경
+	UFUNCTION(Client, Reliable)
+	void ClientRPCCooldown(float CooldownTime);
+
+
+// Skill Replecation Section
+protected:
+	UPROPERTY(ReplicatedUsing = OnRep_CanSkill)
+	uint8 bCanSkill;
+
+	UFUNCTION()
+	void OnRep_CanSkill();
+
+	// 디포트 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
+	float SkillTime = 1.2000f;
 };

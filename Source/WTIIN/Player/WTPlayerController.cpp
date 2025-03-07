@@ -8,12 +8,31 @@
 #include "UI/WTSkillButtonWidget.h"
 #include "Actor/WTShowSkillRangeComponent.h"
 
+#include "UI/WTSkillCooldownWidget.h"
+#include "UI/WTTopBar.h"
+#include "Blueprint/UserWidget.h"
+#include "Game/WTGameState.h"
+#include "WTIIN.h"
+
+#include "Character/WTCharacterPlayer.h"
+#include "UI/WTAttackButton.h"
+#include "UI/WTSkillButtonWidget.h"
+#include "Actor/WTShowSkillRangeComponent.h"
+
+
 AWTPlayerController::AWTPlayerController()
 {
 	static ConstructorHelpers::FClassFinder<UWTHUDWidget> WTHUDWidgetRef(TEXT("/Game/WTIIN/UI/WBP_WTHUD.WBP_WTHUD_C"));
 	if (WTHUDWidgetRef.Class)
 	{
 		WTHUDWidgetClass = WTHUDWidgetRef.Class;
+	}
+
+	// Timer section
+	static ConstructorHelpers::FClassFinder<UWTTopBar> TopBarWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_TopBar.WBP_TopBar_C"));
+	if (TopBarWidgetClassRef.Class)
+	{
+		WTTopBarWidgetClass = TopBarWidgetClassRef.Class;
 	}
 
 	static ConstructorHelpers::FClassFinder<UWTAttackButton> AttackButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_AttackButton.WBP_AttackButton_C"));
@@ -57,8 +76,10 @@ void AWTPlayerController::Skill()
 		if (WTCharacter)
 		{
 			WTCharacter->Skill();
+
 			ShowSkillRangeComponent->ShowSkillRange(50.f, 50.f);
 		}
+
 	}
 }
 
@@ -77,6 +98,12 @@ void AWTPlayerController::BeginPlay()
 			WTHUDWidget->AddToViewport();
 		}
 
+		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
+		if (WTTopBarWidget)
+		{
+			WTTopBarWidget->AddToViewport();
+		}
+
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
 		if (AttackButtonWidget)
 		{
@@ -90,6 +117,10 @@ void AWTPlayerController::BeginPlay()
 		}
 	}
 
+	FTimerHandle TimerHandle;
+	GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTPlayerController::RefreshTimer, 1.0f, true);
+
+
 	bShowMouseCursor = true;
 
 	FInputModeGameAndUI InputMode;
@@ -98,3 +129,37 @@ void AWTPlayerController::BeginPlay()
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
 }
+
+void AWTPlayerController::RefreshTimer()
+{
+	AWTGameState* GameState = Cast<AWTGameState>(GetWorld()->GetGameState());
+	
+	float NewTime = GameState->GetRemainingTime();
+
+	ChangeTimerText(NewTime);
+}
+
+void AWTPlayerController::ChangeTimerText(float RemainingTime)
+{
+	float NewTime = RemainingTime;
+
+	//UE_LOG(LogTemp, Log, TEXT("%s - %f"), TEXT("ChangeTimerText"), NewTime);
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(NewTime));
+	}
+	else
+	{
+		//UE_LOG(LogTemp, Log, TEXT("%s - %s"), TEXT("WTTopBarWidget is Null"), Log_GetLocalRole );
+	}
+
+	if (NewTime > 30.0f && NewTime <= 90.0f)
+	{
+		WTTopBarWidget->SetTimerTextColor(FLinearColor::Yellow);
+	}
+	else if (NewTime <= 30.0f)
+	{
+		WTTopBarWidget->SetTimerTextColor(FLinearColor::Red);
+	}
+}
+

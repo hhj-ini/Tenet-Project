@@ -17,7 +17,17 @@ class WTIIN_API AWTCharacterNonPlayer : public AWTCharacterBase
 public:
 	AWTCharacterNonPlayer();
 
+	// RespawnCircle이 소멸되면 호출될 함수
+	UFUNCTION()
+	void RespawnAtLocation();
+
+	// PostInitializeComponents를 오버라이드하여 델리게이트 재바인딩
+	virtual void PostInitializeComponents() override;
+
 protected:
 	void SetDead() override;
+
+private:
+	FVector SavedDeadLocation;
 	
 };

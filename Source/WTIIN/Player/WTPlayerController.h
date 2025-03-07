@@ -23,6 +23,8 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+
+
 // HUD Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
@@ -30,7 +32,21 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTHUDWidget> WTHUDWidget; 
+
+// Timer section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTTopBar> WTTopBarWidgetClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTTopBar> WTTopBarWidget;
+
+protected:
+	void RefreshTimer();
 	
+public:
+	void ChangeTimerText(float RemainingTime);
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTAttackButton> AttackButtonClass;
 
@@ -46,4 +62,5 @@ protected:
 // Indicator Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
 	TObjectPtr<class UWTShowSkillRangeComponent> ShowSkillRangeComponent;
+
 };

@@ -11,7 +11,12 @@
 #include "WTIIN.h"
 #include "UI/WTHUDWidget.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+
+// 네트워킹 관련 로직 위함
 #include "Net/UnrealNetwork.h"
+
+// 움직임 관리 로직 추가 위함
+#include "GameFramework/CharacterMovementComponent.h"
 
 
 AWTCharacterPlayer::AWTCharacterPlayer()
@@ -72,6 +77,7 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 	CurrentCharacterControlType = ECharacterControlType::Top;
 
 	bCanAttack = true;
+	bCanSkill = true;
 }
 
 void AWTCharacterPlayer::BeginPlay()
@@ -103,6 +109,7 @@ void AWTCharacterPlayer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTCharacterPlayer, bCanAttack);
+	DOREPLIFETIME(AWTCharacterPlayer, bCanSkill);
 }
 
 void AWTCharacterPlayer::ChangeCharacterControl()
@@ -212,7 +219,22 @@ void AWTCharacterPlayer::Attack()
 
 void AWTCharacterPlayer::Skill()
 {
+	//if (bCanSkill)
+	//{
+	//	bCanSkill = false;
+	//	//GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	//	ServerRPCSkill();
+	//	//AWTCharacterBase::PlaySkillAnimation();
+	//	
+	//	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	//	if (AnimInstance && SkillActionMontage)
+	//	{
+	//		AnimInstance->StopAllMontages(0.0f);
+	//		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+	//	}
+	//}
 	AWTCharacterBase::Skill();
+	ServerRPCSkill();
 }
 
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
@@ -249,3 +271,47 @@ void AWTCharacterPlayer::OnRep_CanAttack()
 {
 
 }
+
+//========================================================================================================================
+// Skill Replication Section / 스킬 리플리케이션 섹션
+//========================================================================================================================
+bool AWTCharacterPlayer::ServerRPCSkill_Validate()
+{
+	return true;
+}
+
+void AWTCharacterPlayer::ServerRPCSkill_Implementation()
+{
+	Super::Skill();
+	//bCanSkill = false;
+	//FTimerHandle SkillAnimTimerHandle;
+	//GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+	//	
+	//	bIsSkillCasting = false;
+	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+
+	//	Super::StartSkillCooldown();
+	//	}), SkillTime, false);
+
+	//float CoolTime = Stat->GetTotalStat().SkillCooldown;
+	//FTimerHandle SkillCoolDownTimerHandle;
+	//GetWorldTimerManager().SetTimer(SkillCoolDownTimerHandle, FTimerDelegate::CreateLambda([&]
+	//{
+	//		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s : %s"), Log_GetFuncName, *GetName(), TEXT("CoolDownTimer Callback"));
+
+	//	bCanSkill = true;
+	//}), CoolTime, false);
+}
+
+//void AWTCharacterPlayer::OnRep_CanSkill()
+//{
+//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
+//	//if (!bCanSkill)
+//	//{
+//	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+//	//}
+//	//else
+//	//{
+//	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+//	//}
+//}

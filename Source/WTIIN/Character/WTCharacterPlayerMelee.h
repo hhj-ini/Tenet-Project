@@ -22,4 +22,7 @@ protected:
 
 public:
 	virtual void Attack() override;
+	virtual void Skill() override;
+
+
 };
