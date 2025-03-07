@@ -2,22 +2,16 @@
 
 
 #include "Player/WTPlayerController.h"
-#include "UI/WTHUDWidget.h"
 #include "Character/WTCharacterPlayer.h"
+#include "UI/WTHUDWidget.h"
+#include "Actor/WTShowSkillRangeComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
-#include "Actor/WTShowSkillRangeComponent.h"
-
 #include "UI/WTSkillCooldownWidget.h"
 #include "UI/WTTopBar.h"
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
 #include "WTIIN.h"
-
-#include "Character/WTCharacterPlayer.h"
-#include "UI/WTAttackButton.h"
-#include "UI/WTSkillButtonWidget.h"
-#include "Actor/WTShowSkillRangeComponent.h"
 
 
 AWTPlayerController::AWTPlayerController()
@@ -191,39 +185,37 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 
 void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-    bIsAttackButtonPressed = false;
+	bIsAttackButtonPressed = false;
 
-    // 터치 종료 위치와 시작 위치의 차이를 계산합니다.
-    FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
-    FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
+	FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
+	FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
 
-    // 드래그 방향이 의미있는 경우에만 계산 (예: 최소 길이 체크)
-    if (Delta.SizeSquared() > 25.f) // 필요에 따라 임계값 조정
-    {
-        float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
-        float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
+	// 먼저 Y축 보정을 수행합니다.
+	//Delta.Y = -Delta.Y;
 
-        // 공격 실행 시 공격 방향을 전달합니다.
-        APawn* ControlledPawn = GetPawn();
-        if (ControlledPawn)
-        {
-            AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-            if (WTCharacter)
-            {
-                WTCharacter->AttackWithDirection(AttackAngleDegrees);
-            }
-        }
-    }
-    else
-    {
-        // 드래그 길이가 짧으면 기본 공격 실행 (혹은 무시)
-        Attack();
-    }
+	if (Delta.SizeSquared() > 5.f) // 임계값 조정
+	{
+		float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
+		float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
 
-    // 공격 버튼 위젯 전용 입력 모드에서 게임 입력 모드로 복귀
-    FInputModeGameAndUI InputMode;
-    InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-    SetInputMode(InputMode);
+		APawn* ControlledPawn = GetPawn();
+		if (ControlledPawn)
+		{
+			AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+			if (WTCharacter)
+			{
+				WTCharacter->AttackWithDirection(AttackAngleDegrees + 90); // 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
+			}
+		}
+	}
+	else
+	{
+		Attack();
+	}
+
+	FInputModeGameAndUI InputMode;
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	SetInputMode(InputMode);
 }
 
 //========================================================================================================================
