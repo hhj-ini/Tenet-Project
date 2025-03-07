@@ -55,6 +55,7 @@ void AWTPlayerController::BeginPlay()
 		FInputModeGameOnly GameOnlyInputMode;
 		SetInputMode(GameOnlyInputMode);
 
+		// Widget Binding
 		WTHUDWidget = CreateWidget<UWTHUDWidget>(this, WTHUDWidgetClass);
 		if (WTHUDWidget)
 		{
@@ -66,6 +67,7 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTTopBarWidget->AddToViewport();
 		}
+
 
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
 		if (AttackButtonWidget)
@@ -143,16 +145,6 @@ void AWTPlayerController::OnAttackButtonPressed(const FGeometry& MyGeometry, con
 {
 	AttackButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
 	bIsAttackButtonPressed = true;
-
-	// UI와 게임 입력을 동시에 허용하지만, 위젯에 포커스를 줘서 우선 처리되도록 함.
-	// 위젯이 포커스를 가져가서 입력을 독점하기 때문에 회전과 이동이 동시에 안되서 주석처리함.
-	//FInputModeGameAndUI InputMode;
-	//if (AttackButtonWidget)
-	//{
-	//	InputMode.SetWidgetToFocus(AttackButtonWidget->TakeWidget());
-	//}
-	//InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-	//SetInputMode(InputMode);
 }
 
 
@@ -164,23 +156,6 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("OnAttackButtonDragged called"));
-
-	//// 현재 터치 위치와 초기 터치 위치의 차이를 구함
-	//FVector2D CurrentPosition = InMouseEvent.GetScreenSpacePosition();
-	//FVector2D Delta = CurrentPosition - AttackButtonInitialPosition;
-
-	//// 드래그 벡터를 이용해 회전 각도 계산 (Atan2: Y, X 순서)
-	//float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
-	//float AngleDegrees = FMath::RadiansToDegrees(AngleRadians);
-
-	//// 캐릭터의 Yaw 회전을 업데이트 (Z축 회전)
-	//APawn* ControlledPawn = GetPawn();
-	//if (ControlledPawn)
-	//{
-	//	FRotator NewRotation = ControlledPawn->GetActorRotation();
-	//	NewRotation.Yaw = AngleDegrees; // 또는 필요에 따라 추가 오프셋 조정
-	//	ControlledPawn->SetActorRotation(NewRotation);
-	//}
 }
 
 void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
@@ -189,9 +164,6 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 
 	FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
 	FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
-
-	// 먼저 Y축 보정을 수행합니다.
-	//Delta.Y = -Delta.Y;
 
 	if (Delta.SizeSquared() > 5.f) // 임계값 조정
 	{
@@ -239,7 +211,6 @@ void AWTPlayerController::Skill()
 	}
 }
 
-
 //========================================================================================================================
 // Timer Button Logic
 //========================================================================================================================
@@ -258,6 +229,7 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	float NewTime = RemainingTime;
 
 	//UE_LOG(LogTemp, Log, TEXT("%s - %f"), TEXT("ChangeTimerText"), NewTime);
+
 	if (WTTopBarWidget)
 	{
 		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(NewTime));

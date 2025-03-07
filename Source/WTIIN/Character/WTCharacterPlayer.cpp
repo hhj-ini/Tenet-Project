@@ -221,9 +221,10 @@ void AWTCharacterPlayer::Attack()
 {
 	if (bCanAttack)
 	{
-		ServerRPCAttack();
+		// 현재 컨트롤러의 회전값을 이용하여 공격 각도를 결정합니다.
+		float AttackAngle = (Controller) ? Controller->GetControlRotation().Yaw : GetActorRotation().Yaw;
+		AttackWithDirection(AttackAngle);
 	}
-	//LinearProjectileAttack();
 }
 
 void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
