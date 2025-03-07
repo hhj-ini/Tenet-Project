@@ -47,9 +47,6 @@ protected:
 public:
 	void ChangeTimerText(float RemainingTime);
 
-	
-
-	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTAttackButton> AttackButtonClass;
 
@@ -64,5 +61,6 @@ public:
 
 // Indicator Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
-	TObjectPtr<class UWTShowSkillRangeComponent> IndicatorComponent;
+	TObjectPtr<class UWTShowSkillRangeComponent> ShowSkillRangeComponent;
+
 };

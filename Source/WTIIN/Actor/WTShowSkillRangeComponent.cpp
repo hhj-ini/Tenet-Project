@@ -14,7 +14,8 @@ UWTShowSkillRangeComponent::UWTShowSkillRangeComponent()
 	DecalComponent = CreateDefaultSubobject<UDecalComponent>(TEXT("Decal Component"));
 	DecalComponent->SetupAttachment(this);
 
-	UMaterialInterface* DecalMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT(" path "));
+
+	UMaterialInterface* DecalMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_Indicator"));
 	if (DecalMaterial)
 	{
 		DecalComponent->SetDecalMaterial(DecalMaterial);

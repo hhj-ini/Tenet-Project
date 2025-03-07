@@ -3,6 +3,10 @@
 
 #include "Player/WTPlayerController.h"
 #include "UI/WTHUDWidget.h"
+#include "Character/WTCharacterPlayer.h"
+#include "UI/WTAttackButton.h"
+#include "UI/WTSkillButtonWidget.h"
+#include "Actor/WTShowSkillRangeComponent.h"
 
 #include "UI/WTSkillCooldownWidget.h"
 #include "UI/WTTopBar.h"
@@ -30,6 +34,7 @@ AWTPlayerController::AWTPlayerController()
 	{
 		WTTopBarWidgetClass = TopBarWidgetClassRef.Class;
 	}
+
 	static ConstructorHelpers::FClassFinder<UWTAttackButton> AttackButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_AttackButton.WBP_AttackButton_C"));
 	if (AttackButtonWidgetRef.Class)
 	{
@@ -43,8 +48,8 @@ AWTPlayerController::AWTPlayerController()
 		SkillButtonClass = SkillButtonWidgetRef.Class;
 	}
 
-	IndicatorComponent = CreateDefaultSubobject<UWTShowSkillRangeComponent>(TEXT("Indicator"));
-	IndicatorComponent->SetupAttachment(RootComponent);
+	ShowSkillRangeComponent = CreateDefaultSubobject<UWTShowSkillRangeComponent>(TEXT("Indicator"));
+	ShowSkillRangeComponent->SetupAttachment(RootComponent);
 }
 
 void AWTPlayerController::Attack()
@@ -71,7 +76,8 @@ void AWTPlayerController::Skill()
 		if (WTCharacter)
 		{
 			WTCharacter->Skill();
-			IndicatorComponent->ShowSkillRange(50.f, 50.f);
+
+			ShowSkillRangeComponent->ShowSkillRange(50.f, 50.f);
 		}
 
 	}
@@ -90,12 +96,6 @@ void AWTPlayerController::BeginPlay()
 		if (WTHUDWidget)
 		{
 			WTHUDWidget->AddToViewport();
-		}
-		
-		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
-		if (WTTopBarWidget)
-		{
-			WTTopBarWidget->AddToViewport();
 		}
 
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
@@ -122,7 +122,6 @@ void AWTPlayerController::BeginPlay()
 	
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
-
 }
 
 void AWTPlayerController::RefreshTimer()
