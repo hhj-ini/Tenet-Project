@@ -50,27 +50,31 @@ void AWTSkillArea::BeginPlay()
 	Super::BeginPlay();
 	SetLifeSpan(LifeTime);
 
-	// 영역이 생성될 때 이미 겹쳐있는 액터들에 대해 효과를 적용합니다.
+	// 영역 생성 후 짧은 지연을 준 뒤 겹치는 액터들을 체크합니다.
 	if (HasAuthority())
 	{
-		TArray<AActor*> OverlappingActors;
-		CollisionComponent->GetOverlappingActors(OverlappingActors);
-
-		for (AActor* Actor : OverlappingActors)
-		{
-			// 스킬 사용자는 효과 적용 대상에서 제외
-			if (Actor && Actor != SkillOwner)
+		FTimerHandle DelayHandle;
+		GetWorldTimerManager().SetTimer(DelayHandle, [this]()
 			{
-				DetectedActors.Add(Actor);
-				for (UWTSkillStatusEffect* Effect : SkillEffects)
+				TArray<AActor*> OverlappingActors;
+				CollisionComponent->GetOverlappingActors(OverlappingActors);
+
+				for (AActor* Actor : OverlappingActors)
 				{
-					if (Effect)
+					// 스킬 사용자는 효과 적용 대상에서 제외
+					if (Actor && Actor != SkillOwner)
 					{
-						Effect->ApplyEffect(Actor);
+						DetectedActors.Add(Actor);
+						for (UWTSkillStatusEffect* Effect : SkillEffects)
+						{
+							if (Effect)
+							{
+								Effect->ApplyEffect(Actor);
+							}
+						}
 					}
 				}
-			}
-		}
+			}, 0.1f, false);
 	}
 
 	if (bDebugEnabled)
