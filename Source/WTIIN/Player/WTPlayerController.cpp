@@ -120,6 +120,7 @@ void AWTPlayerController::BeginPlay()
 	bShowMouseCursor = true;
 
 	FInputModeGameAndUI InputMode;
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(InputMode);
 
 	bEnableClickEvents = true;
@@ -129,20 +130,6 @@ void AWTPlayerController::BeginPlay()
 //========================================================================================================================
 // Attack Button Logic
 //========================================================================================================================
-
-FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
-{
-	UE_LOG(LogTemp, Log, TEXT("UWTAttackButton::NativeOnTouchMoved called"));
-	OnAttackTouchMoved.Broadcast(InGeometry, InGestureEvent);
-	return FReply::Handled();
-}
-
-FReply UWTAttackButton::NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
-{
-	UE_LOG(LogTemp, Log, TEXT("UWTAttackButton::NativeOnMouseMove called"));
-	OnAttackTouchMoved.Broadcast(InGeometry, InMouseEvent);
-	return FReply::Handled();
-}
 
 void AWTPlayerController::Attack()
 {
@@ -160,10 +147,20 @@ void AWTPlayerController::Attack()
 
 void AWTPlayerController::OnAttackButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	// 터치 시작 위치를 저장
 	AttackButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
 	bIsAttackButtonPressed = true;
+
+	// UI와 게임 입력을 동시에 허용하지만, 위젯에 포커스를 줘서 우선 처리되도록 함.
+	// 위젯이 포커스를 가져가서 입력을 독점하기 때문에 회전과 이동이 동시에 안되서 주석처리함.
+	//FInputModeGameAndUI InputMode;
+	//if (AttackButtonWidget)
+	//{
+	//	InputMode.SetWidgetToFocus(AttackButtonWidget->TakeWidget());
+	//}
+	//InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	//SetInputMode(InputMode);
 }
+
 
 void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
@@ -194,10 +191,18 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 
 void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
+	// 공격 버튼 눌림 상태 해제
 	bIsAttackButtonPressed = false;
-	// 버튼에서 손을 떼면, 현재 캐릭터의 회전 방향으로 공격 실행
+
+	// 공격 버튼 위젯 전용 입력 모드에서 게임 입력 모드로 복귀
+	FInputModeGameAndUI InputMode;
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	SetInputMode(InputMode);
+
+	// 버튼 해제 시, 현재 회전 상태에 맞춰 공격 실행
 	Attack();
 }
+
 
 //========================================================================================================================
 // Skill Button Logic

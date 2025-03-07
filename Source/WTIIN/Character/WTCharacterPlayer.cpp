@@ -182,13 +182,13 @@ void AWTCharacterPlayer::ShoulderMove(const FInputActionValue& Value)
 void AWTCharacterPlayer::ShoulderLook(const FInputActionValue& Value)
 {
 	// 공격 버튼이 눌렸으면 일반 회전 입력 무시
-	if (AWTPlayerController* PC = Cast<AWTPlayerController>(GetController()))
+	/*if (AWTPlayerController* PC = Cast<AWTPlayerController>(GetController()))
 	{
 		if (PC->IsAttackButtonPressed())
 		{
 			return;
 		}
-	}
+	}*/
 
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
 	AddControllerYawInput(LookAxisVector.X);
@@ -197,16 +197,6 @@ void AWTCharacterPlayer::ShoulderLook(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 {
-
-	// 공격 버튼이 눌렸으면 일반 회전 입력 무시
-	if (AWTPlayerController* PC = Cast<AWTPlayerController>(GetController()))
-	{
-		if (PC->IsAttackButtonPressed())
-		{
-			return;
-		}
-	}
-
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
 	float InputSizeSquared = MovementVector.SquaredLength();
