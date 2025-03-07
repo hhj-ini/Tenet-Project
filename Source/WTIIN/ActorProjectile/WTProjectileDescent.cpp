@@ -10,6 +10,10 @@ void AWTProjectileDescent::BeginPlay()
     InitialForwardVector = GetActorForwardVector();
 }
 
+AWTProjectileDescent::AWTProjectileDescent()
+{
+}
+
 void AWTProjectileDescent::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);

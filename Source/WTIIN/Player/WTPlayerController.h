@@ -24,7 +24,6 @@ protected:
 	virtual void BeginPlay() override;
 
 
-
 // HUD Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
@@ -47,12 +46,31 @@ protected:
 public:
 	void ChangeTimerText(float RemainingTime);
 
+// Player Input Button Section
+public:
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTAttackButton> AttackButtonClass;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTAttackButton> AttackButtonWidget;
 
+private:
+	bool bIsAttackButtonPressed = false;
+	FVector2D AttackButtonInitialPosition;
+
+	// 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
+public:
+	UFUNCTION()
+	void OnAttackButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTSkillButtonWidget> SkillButtonClass;
 

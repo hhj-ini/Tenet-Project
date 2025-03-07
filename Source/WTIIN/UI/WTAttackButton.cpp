@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "UI/WTAttackButton.h"
@@ -26,4 +26,22 @@ void UWTAttackButton::OnAttackButtonClicked()
 			WTPC->Attack();
 		}
 	}
+}
+
+FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+	OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
+	return FReply::Handled();
+}
+
+FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+	OnAttackTouchMoved.Broadcast(InGeometry, InGestureEvent);
+	return FReply::Handled();
+}
+
+FReply UWTAttackButton::NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+	OnAttackTouchEnded.Broadcast(InGeometry, InGestureEvent);
+	return FReply::Handled();
 }

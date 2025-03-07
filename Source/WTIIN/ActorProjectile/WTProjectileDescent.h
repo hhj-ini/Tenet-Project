@@ -12,6 +12,8 @@ class WTIIN_API AWTProjectileDescent : public AWTProjectile
     GENERATED_BODY()
 
 public:
+    AWTProjectileDescent();
+
     virtual void Tick(float DeltaTime) override;
 
 protected:

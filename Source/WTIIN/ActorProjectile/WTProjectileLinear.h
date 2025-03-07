@@ -12,5 +12,7 @@ class WTIIN_API AWTProjectileLinear : public AWTProjectile
     GENERATED_BODY()
 
 public:
+    AWTProjectileLinear();
+
     virtual void Tick(float DeltaTime) override;
 };

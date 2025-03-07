@@ -2,6 +2,10 @@
 
 #include "ActorProjectile/WTProjectileLinear.h"
 
+AWTProjectileLinear::AWTProjectileLinear()
+{
+}
+
 void AWTProjectileLinear::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
