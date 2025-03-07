@@ -71,22 +71,21 @@ FReply UWTAttackButton::NativeOnTouchEnded(const FGeometry& InGeometry, const FP
 // NativeTick을 사용할 필요없이 호출되는 위치 업데이트 함수
 void UWTAttackButton::UpdateDraggingImagePosition(const FVector2D& ScreenPosition)
 {
-	if (DraggingAttackButtonImage)
+	if (!DraggingAttackButtonImage) return;
+
+	// 뷰포트의 좌표계를 기준으로 절대 좌표 -> 로컬 좌표로 변환
+	FGeometry ViewportGeometry = UWidgetLayoutLibrary::GetViewportWidgetGeometry(this);
+	FVector2D LocalPosition = ViewportGeometry.AbsoluteToLocal(ScreenPosition);
+
+	if (UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(DraggingAttackButtonImage->Slot))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Dragging 이미지 위치 업데이트됨: %s"), *ScreenPosition.ToString());
-
-		FGeometry ViewportGeometry = UWidgetLayoutLibrary::GetViewportWidgetGeometry(this);
-		FVector2D LocalPosition = ViewportGeometry.AbsoluteToLocal(ScreenPosition);
-
-		if (UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(DraggingAttackButtonImage->Slot))
-		{
-			CanvasSlot->SetPosition(LocalPosition);
-			CanvasSlot->SetAlignment(FVector2D(0.5f, 0.5f));
-
-			UE_LOG(LogTemp, Warning, TEXT("DraggingAttackButtonImage의 위치 설정됨: %s"), *LocalPosition.ToString());
-		}
-
-		DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Visible);
-		DraggingAttackButtonImage->SetRenderOpacity(0.5f);
+		// 앵커와 정렬을 중앙으로 설정하여 올바른 기준점에서 이동하게 함
+		CanvasSlot->SetAnchors(FAnchors(0.0f, 0.0f));
+		CanvasSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+		CanvasSlot->SetPosition(LocalPosition);
 	}
+
+	// 드래깅 이미지 보이기 및 투명도 설정
+	DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Visible);
+	DraggingAttackButtonImage->SetRenderOpacity(0.5f);
 }
