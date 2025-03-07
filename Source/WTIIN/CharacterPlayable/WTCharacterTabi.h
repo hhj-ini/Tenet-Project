@@ -4,23 +4,31 @@
 
 #include "CoreMinimal.h"
 #include "Character/WTCharacterPlayerMelee.h"
-#include "WTCharacterPlayerTabi.generated.h"
+#include "WTCharacterTabi.generated.h"
 
 UCLASS()
-class WTIIN_API AWTCharacterPlayerTabi : public AWTCharacterPlayerMelee
+class WTIIN_API AWTCharacterTabi : public AWTCharacterPlayerMelee
 {
 	GENERATED_BODY()
 
 public:
-	AWTCharacterPlayerTabi();
+	AWTCharacterTabi();
 
 protected:
 	virtual void BeginPlay() override;
+
+protected:
 	virtual void Attack() override;
-	//virtual void ExecuteSkill() override {};
 
 	// 근접 공격 관련 파라미터를 재정의하여 3x3m 범위 적용
 	virtual float GetMeleeAttackBoxCenterOffset() const override { return 150.f; } // 박스 중심을 150 유닛 전방으로 이동
 	virtual FVector GetMeleeAttackBoxHalfExtent() const override { return FVector(150.f, 150.f, 150.f); } // 3x3m 박스 (반치수)
+
+protected:
+	// 스킬 영역 관련 파라미터 재정의 (반지름, 지속시간, 효과 타입)
+	// 기본 영역 반지름 400 (즉, 지름 8m), 지속시간 6초, 효과 타입 "Freeze"
+	virtual float GetSkillAreaRadius() const { return 400.f; }
+	virtual float GetSkillAreaLifeTime() const { return 6.f; }
+	virtual FName GetSkillAreaEffectType() const { return FName("Freeze"); }
 
 };

@@ -168,6 +168,10 @@ AWTCharacterBase::AWTCharacterBase()
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
 	bEnableComboAttack = false;
+
+	// 기본 AnimNotifyTime 값을 설정 (필요에 따라 변경 가능)
+	AnimNotifyTime = 0.715267f;
+	SkillPlayRate = 1.0f; // 기본 스킬 애니메이션 재생 속도
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -183,7 +187,6 @@ void AWTCharacterBase::PostInitializeComponents()
 		Stat->SetCharacter(SelectedCharacter);
 	}
 }
-
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
 {
@@ -212,6 +215,7 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 //========================================================================================================================
 // Melee Attack Section 
 //========================================================================================================================
+
 void AWTCharacterBase::ProcessComboCommand()
 {
 	if (bIsSkillCasting)
@@ -463,11 +467,8 @@ void AWTCharacterBase::Skill()
 	bCanSkill = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-	float AnimNotifyTime = 0.715267;	// 일단 타비 애님노티파이의 시점.
-
 	if (HasAuthority())
 	{
-		
 		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
 		if (bIsSkillCasting || bIsSkillOnCooldown)
 		{
@@ -485,18 +486,15 @@ void AWTCharacterBase::Skill()
 		
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+
 			// SkillActionEnd 함수의 내용. 서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
-
-
 			bIsSkillCasting = false;
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-
 		// 애니메이션 동기화
-
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
@@ -515,8 +513,6 @@ void AWTCharacterBase::Skill()
 			SkillHitCheck();
 			}), AnimNotifyTime, false);
 
-		// 실제 스킬 효과 실행 (하위 클래스에서 오버라이드 가능)
-		//ExecuteSkill();
 	}
 	else
 	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
@@ -524,7 +520,7 @@ void AWTCharacterBase::Skill()
 		if (AnimInstance && SkillActionMontage)
 		{
 			AnimInstance->StopAllMontages(0.0f);
-			AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 		}
 
 		// 서버 네트워크 대역폭 최적화로 인해 실행한 클라에서는 직접 타이머로 호출.
@@ -602,9 +598,6 @@ void AWTCharacterBase::ExecuteSkill()
 		}
 	}
 }
-
-
-
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
@@ -774,7 +767,6 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 }
 
 
-
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -788,7 +780,6 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 	}
 }
 
-
 //========================================================================================================================
 // Replecation Section / 리플리케이션 섹션
 //========================================================================================================================
@@ -799,11 +790,9 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 	if (AnimInstance && SkillActionMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 	}
 
-	// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
-	float AnimNotifyTime = 0.715267;	// 일단 타비 애님노티파이의 시점.
 	//CharacterToPlay->ExecuteSkill();
 
 	FTimerHandle AnimNotifyHandle;

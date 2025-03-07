@@ -80,7 +80,7 @@ public:
 protected:
 	virtual void SetupHUDWidget(class UWTHUDWidget* InHUDWidget) override;
 
-// Attack Replecation Section / ���� ���ø����̼� ����
+// Attack Replecation Section / 
 protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCAttack();

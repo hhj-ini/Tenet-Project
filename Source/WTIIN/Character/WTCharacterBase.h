@@ -149,13 +149,19 @@ protected:
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
 
+
 // Default Attack Section
 protected:
 	virtual void Attack();
 
 	void AttackHitConfirm(AActor* HitActor);
 
+	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
+	float AnimNotifyTime;
 
+	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
+ 
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
@@ -225,7 +231,7 @@ protected:
 	UFUNCTION()
 	void OnRep_CanSkill();
 
-	// 타비 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
+	// 디포트 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
 	float SkillTime = 1.2000f;
 
 // Attack Replecation Section
