@@ -21,8 +21,11 @@ protected:
 public:
 	void ShowSkillRange(float Range, float Radius);
 	void HideSkillRange();
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	void SetLocation();
+
 	UPROPERTY(VisibleAnywhere)
 	class UDecalComponent* DecalComponent;
 };
