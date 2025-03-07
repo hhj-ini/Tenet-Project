@@ -71,6 +71,7 @@ protected:
 
 	ECharacterControlType CurrentCharacterControlType;
 
+
 public:
 	virtual void Skill() override;
 	virtual void Attack();
@@ -87,16 +88,12 @@ protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCSkill();
 
-	// 공격 가능 변수
-	UPROPERTY(ReplicatedUsing = OnRep_CanAttack)
-	uint8 bCanAttack : 1;
+
 
 	// 스킬 가능 여부 변수
 	//UPROPERTY(ReplicatedUsing = OnRep_CanSkill);
 	//uint8 bCanSkill : 1;
 
-	UFUNCTION()
-	void OnRep_CanAttack();
 
 	//UFUNCTION()
 	//void OnRep_CanSkill();

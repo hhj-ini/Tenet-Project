@@ -149,6 +149,12 @@ protected:
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
 
+// Default Attack Section
+protected:
+	virtual void Attack();
+
+	void AttackHitConfirm(AActor* HitActor);
+
 
 // Dead Section
 protected:
@@ -192,7 +198,10 @@ protected:
 // Replecation Section
 protected:
 	UFUNCTION(Client, Unreliable)
-	void ClientRPCPlayAnimation(AWTCharacterBase* CharacterToPlay);
+	void ClientRPCPlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
+
+	UFUNCTION(Client, Unreliable)
+	void ClientRPCPlayAttackAnimation(AWTCharacterBase* CharacterToPlay);
 
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCDead(AWTCharacterBase* DeadCharacter);
@@ -200,6 +209,12 @@ protected:
 	// 쿨타임 계산은 클라이언트에서 하도록 로직 변경
 	UFUNCTION(Client, Reliable)
 	void ClientRPCCooldown(float CooldownTime);
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCAttackHit(const FHitResult& HitResult, float HitCheckTime);
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCAttackMiss();
 
 
 // Skill Replecation Section
@@ -212,4 +227,12 @@ protected:
 
 	// 타비 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
 	float SkillTime = 1.2000f;
+
+// Attack Replecation Section
+protected:
+	// 공격 가능 변수
+	UPROPERTY()
+	uint8 bCanAttack : 1;
+
+
 };

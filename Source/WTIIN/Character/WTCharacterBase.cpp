@@ -27,6 +27,9 @@
 // 쿨타임위젯
 #include "UI/WTSkillCooldownWidget.h"
 
+// 
+#include "GameFramework/GameStateBase.h"
+
 
 
 // Sets default values
@@ -300,12 +303,12 @@ void AWTCharacterBase::ComboCheck()
 
 void AWTCharacterBase::MeleeAttackHitCheck()
 {
-	if (HasAuthority())		// 서버에서만 충돌 검사
+	if (!HasAuthority())		// 서버에서만 충돌 검사
 	{
 		FHitResult OutHitResult;
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
-		const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+		//const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 
 		// 가상 함수를 사용해 공격 시작 위치 계산
 		const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
@@ -328,17 +331,25 @@ void AWTCharacterBase::MeleeAttackHitCheck()
 			Params
 		);
 
-		if (HitDetected && OutHitResult.GetActor())
-		{
-			FDamageEvent DamageEvent;
-			OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+		float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
+
+		if (HitDetected)
+		{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
+			ServerRPCAttackHit(OutHitResult, HitCheckTime);
 		}
+
+		//if (HitDetected && OutHitResult.GetActor())
+		//{
+		//	FDamageEvent DamageEvent;
+		//	OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+		//}
 
 #if ENABLE_DRAW_DEBUG
 		FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
 		DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
 #endif
 	}
+
 }
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
@@ -493,7 +504,7 @@ void AWTCharacterBase::Skill()
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlayAnimation(this);
+					OtherPlayer->ClientRPCPlaySkillAnimation(this);
 				}
 			}
 		}
@@ -647,10 +658,58 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 }
 
 //========================================================================================================================
+// Default Attack Section	/	기본 공격 섹션
+//========================================================================================================================
+void AWTCharacterBase::Attack()
+{
+	bCanAttack = false;
+	// Movement Setting
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+
+	if (HasAuthority())
+	{
+		// 애니메이션 동기화
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			{
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCPlayAttackAnimation(this);
+				}
+			}
+		}
+	}
+	else
+	{
+		// Animation Setting
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+	}
+	float AttackTime = 1.466667f;
+	float AttackEndTime = AttackTime / AttackSpeedRate;
+
+	FTimerHandle ActionAnimTimerHandle;
+	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+		bCanAttack = true;
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+		}), AttackEndTime, false);
+}
+
+void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+{
+	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+	FDamageEvent DamageEvent;
+	HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+}
+
+//========================================================================================================================
 // Dead Section
 //========================================================================================================================
-
-
 void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority())
@@ -716,7 +775,6 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 
 
 
-
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -735,11 +793,12 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 // Replecation Section / 리플리케이션 섹션
 //========================================================================================================================
 
-void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
+void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
+		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
 	}
 
@@ -753,6 +812,19 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 		}), AnimNotifyTime, false);
 }
 
+
+void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
+{
+	// Animation Setting
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && ComboActionMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+	}
+}
 
 void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
 {
@@ -789,6 +861,34 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 	}
 }
 
+
+
+void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
+{
+	float AcceptCheckDistance = 300.0f;
+
+	AActor* HitActor = HitResult.GetActor();
+	if (::IsValid(HitActor))
+	{
+		const FVector HitLocation = HitResult.Location;
+		const FBox HitBox = HitActor->GetComponentsBoundingBox();
+		const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
+		if (FVector::DistSquared(HitLocation, ActorBoxCenter) <= AcceptCheckDistance * AcceptCheckDistance)
+		{
+			// 최종 확인 후 데미지를 전달하는 함수
+			AttackHitConfirm(HitActor);
+		}
+		else
+		{
+			UE_LOG(LogWTNetwork, Warning, TEXT("%s"), TEXT("HitTest Rejected!"));
+		}
+	}
+}
+
+void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
+{
+
+}
 
 //========================================================================================================================
 // Skill Replication Section / 스킬 리플리케이션 섹션

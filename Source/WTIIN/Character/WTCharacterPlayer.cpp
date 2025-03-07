@@ -108,7 +108,6 @@ void AWTCharacterPlayer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-	DOREPLIFETIME(AWTCharacterPlayer, bCanAttack);
 	DOREPLIFETIME(AWTCharacterPlayer, bCanSkill);
 }
 
@@ -212,8 +211,10 @@ void AWTCharacterPlayer::Attack()
 {
 	if (bCanAttack)
 	{
+		AWTCharacterBase::Attack();
 		ServerRPCAttack();
 	}
+	
 	//LinearProjectileAttack();
 }
 
@@ -264,13 +265,10 @@ bool AWTCharacterPlayer::ServerRPCAttack_Validate()
 
 void AWTCharacterPlayer::ServerRPCAttack_Implementation()
 {
-	ProcessComboCommand();
+	Super::Attack();
 }
 
-void AWTCharacterPlayer::OnRep_CanAttack()
-{
 
-}
 
 //========================================================================================================================
 // Skill Replication Section / 스킬 리플리케이션 섹션
@@ -302,16 +300,3 @@ void AWTCharacterPlayer::ServerRPCSkill_Implementation()
 	//	bCanSkill = true;
 	//}), CoolTime, false);
 }
-
-//void AWTCharacterPlayer::OnRep_CanSkill()
-//{
-//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
-//	//if (!bCanSkill)
-//	//{
-//	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-//	//}
-//	//else
-//	//{
-//	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-//	//}
-//}
