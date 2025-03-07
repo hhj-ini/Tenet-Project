@@ -71,6 +71,9 @@ public:
 	void OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
 
 public:
+	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }
+
+public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTSkillButtonWidget> SkillButtonClass;
 

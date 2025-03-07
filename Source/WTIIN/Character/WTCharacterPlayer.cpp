@@ -10,6 +10,7 @@
 #include "WTCharacterControlData.h"
 #include "WTIIN.h"
 #include "UI/WTHUDWidget.h"
+#include "Player/WTPlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 
 // 네트워킹 관련 로직 위함
@@ -180,14 +181,32 @@ void AWTCharacterPlayer::ShoulderMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::ShoulderLook(const FInputActionValue& Value)
 {
-	FVector2D LookAxisVector = Value.Get<FVector2D>();
+	// 공격 버튼이 눌렸으면 일반 회전 입력 무시
+	if (AWTPlayerController* PC = Cast<AWTPlayerController>(GetController()))
+	{
+		if (PC->IsAttackButtonPressed())
+		{
+			return;
+		}
+	}
 
+	FVector2D LookAxisVector = Value.Get<FVector2D>();
 	AddControllerYawInput(LookAxisVector.X);
 	AddControllerPitchInput(LookAxisVector.Y);
 }
 
 void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 {
+
+	// 공격 버튼이 눌렸으면 일반 회전 입력 무시
+	if (AWTPlayerController* PC = Cast<AWTPlayerController>(GetController()))
+	{
+		if (PC->IsAttackButtonPressed())
+		{
+			return;
+		}
+	}
+
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
 	float InputSizeSquared = MovementVector.SquaredLength();
