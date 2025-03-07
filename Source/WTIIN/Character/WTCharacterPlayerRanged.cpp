@@ -17,8 +17,8 @@ void AWTCharacterPlayerRanged::BeginPlay()
 
 void AWTCharacterPlayerRanged::Attack()
 {
-	// 근접공격 전용 로직을 호출
+	// 원거리 공격 전용 로직을 호출
 	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("Ranged Attack"));
-	LinearProjectileAttack();
+	ProjectileAttack();
 
 }

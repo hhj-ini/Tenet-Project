@@ -1,95 +1,92 @@
+
+
 #include "ActorProjectile/WTProjectile.h"
 #include "Kismet/GameplayStatics.h"
 #include "Interface/WTProjectileInterface.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
-#include "Components/CapsuleComponent.h"
+#include "Components/SphereComponent.h"
 
-// Sets default values
 AWTProjectile::AWTProjectile()
 {
-	PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.bCanEverTick = true;
 
-	ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>("Projectile Mesh");
-	RootComponent = ProjectileMesh;
+    // 충돌 처리를 위한 Sphere 컴포넌트를 생성하고 루트로 설정
+    ProjectileSphere = CreateDefaultSubobject<USphereComponent>(TEXT("ProjectileSphere"));
+    RootComponent = ProjectileSphere;
+    ProjectileSphere->InitSphereRadius(15.f);
+    ProjectileSphere->SetCollisionProfileName(TEXT("Projectile"));
+
+    // 시각적 표현을 위한 Static Mesh 컴포넌트를 생성하고 Sphere에 부착
+    ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ProjectileMesh"));
+    ProjectileMesh->SetupAttachment(RootComponent);
+
+    // 충돌은 Sphere에서 처리하므로 Mesh는 충돌 비활성화
+    ProjectileMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    // 필요에 따라 기본 Mesh 에셋을 지정하거나, 에디터에서 할당
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> DefaultMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if (DefaultMesh.Succeeded())
+    {
+        ProjectileMesh->SetStaticMesh(DefaultMesh.Object);
+        ProjectileMesh->SetRelativeScale3D(FVector(0.3f));
+    }
 }
 
-// Called when the game starts or when spawned
 void AWTProjectile::BeginPlay()
 {
-	Super::BeginPlay();
+    Super::BeginPlay();
 
-	AActor* MyOwner = GetOwner();
-	if (MyOwner)
-	{
-		ProjectileMesh->IgnoreActorWhenMoving(MyOwner, true);
-	}
+    AActor* MyOwner = GetOwner();
+    if (MyOwner)
+    {
+        ProjectileSphere->IgnoreActorWhenMoving(MyOwner, true);
+    }
 
-	InitialLocation = GetActorLocation();
-	ProjectileMesh->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
-	UE_LOG(LogTemp, Warning, TEXT("Projectile Spawned"));
+    InitialLocation = GetActorLocation();
+    ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
+    UE_LOG(LogTemp, Warning, TEXT("Projectile Spawned"));
 }
 
-// Called every frame
 void AWTProjectile::Tick(float DeltaTime)
 {
-	Super::Tick(DeltaTime);
+    Super::Tick(DeltaTime);
 
-	FVector CurrentLocation = GetActorLocation();
-	FVector NewLocation = CurrentLocation + InitialVelocity * DeltaTime;
-
-	FHitResult HitResult;
-	// 이동 제외
-	// SetActorLocation(NewLocation, true, &HitResult);
-
-	if (HitResult.bBlockingHit)
-	{
-		AActor* MyOwner = GetOwner();
-		if (HitResult.GetActor() && HitResult.GetActor() != this && HitResult.GetActor() != MyOwner)
-		{
-			if (UWTCharacterStatComponent* StatComp = HitResult.GetActor()->FindComponentByClass<UWTCharacterStatComponent>())
-			{
-				StatComp->ApplyDamage(ProjDamage);
-			}
-		}
-		Destroy();
-		return;
-	}
-
-	CheckMovedDistance();
+    // 기본 클래스에서는 이동 로직을 구현하지 않고,
+    // 파생 클래스에서 Tick()을 오버라이드하여 이동을 구현하도록 합니다.
+    CheckMovedDistance();
 }
-
 
 void AWTProjectile::SetMaxRange(float Range)
 {
-	MaxRange = Range;
-	UE_LOG(LogTemp, Warning, TEXT("Projectile Range: %f"), MaxRange);
+    MaxRange = Range;
+    UE_LOG(LogTemp, Warning, TEXT("Projectile Range: %f"), MaxRange);
 }
 
 void AWTProjectile::SetDamage(float Damage)
 {
-	ProjDamage = Damage;
-	UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), ProjDamage);
+    ProjDamage = Damage;
+    UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), ProjDamage);
 }
 
 void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-	AActor* MyOwner = GetOwner();
+    AActor* MyOwner = GetOwner();
 
-	if (OtherActor && OtherActor != this && OtherActor != MyOwner)
-	{
-		if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
-		{
-			StatComp->ApplyDamage(ProjDamage);
-		}
-		Destroy();
-	}
+    if (OtherActor && OtherActor != this && OtherActor != MyOwner)
+    {
+        if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+        {
+            StatComp->ApplyDamage(ProjDamage);
+        }
+        Destroy();
+    }
 }
 
 void AWTProjectile::CheckMovedDistance()
 {
-	float MovedDistance = FVector::Dist(InitialLocation, GetActorLocation());
-	if (MovedDistance >= MaxRange)
-	{
-		Destroy();
-	}
+    float MovedDistance = FVector::Dist(InitialLocation, GetActorLocation());
+    if (MovedDistance >= MaxRange)
+    {
+        Destroy();
+    }
 }

@@ -13,5 +13,8 @@ UCLASS()
 class WTIIN_API AWTCharacterDescent : public AWTCharacterPlayerRanged
 {
 	GENERATED_BODY()
+
+public:
+	AWTCharacterDescent();
 	
 };
