@@ -171,38 +171,60 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 
 	UE_LOG(LogTemp, Log, TEXT("OnAttackButtonDragged called"));
 
-	// 현재 터치 위치와 초기 터치 위치의 차이를 구함
-	FVector2D CurrentPosition = InMouseEvent.GetScreenSpacePosition();
-	FVector2D Delta = CurrentPosition - AttackButtonInitialPosition;
+	//// 현재 터치 위치와 초기 터치 위치의 차이를 구함
+	//FVector2D CurrentPosition = InMouseEvent.GetScreenSpacePosition();
+	//FVector2D Delta = CurrentPosition - AttackButtonInitialPosition;
 
-	// 드래그 벡터를 이용해 회전 각도 계산 (Atan2: Y, X 순서)
-	float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
-	float AngleDegrees = FMath::RadiansToDegrees(AngleRadians);
+	//// 드래그 벡터를 이용해 회전 각도 계산 (Atan2: Y, X 순서)
+	//float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
+	//float AngleDegrees = FMath::RadiansToDegrees(AngleRadians);
 
-	// 캐릭터의 Yaw 회전을 업데이트 (Z축 회전)
-	APawn* ControlledPawn = GetPawn();
-	if (ControlledPawn)
-	{
-		FRotator NewRotation = ControlledPawn->GetActorRotation();
-		NewRotation.Yaw = AngleDegrees; // 또는 필요에 따라 추가 오프셋 조정
-		ControlledPawn->SetActorRotation(NewRotation);
-	}
+	//// 캐릭터의 Yaw 회전을 업데이트 (Z축 회전)
+	//APawn* ControlledPawn = GetPawn();
+	//if (ControlledPawn)
+	//{
+	//	FRotator NewRotation = ControlledPawn->GetActorRotation();
+	//	NewRotation.Yaw = AngleDegrees; // 또는 필요에 따라 추가 오프셋 조정
+	//	ControlledPawn->SetActorRotation(NewRotation);
+	//}
 }
 
 void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	// 공격 버튼 눌림 상태 해제
-	bIsAttackButtonPressed = false;
+    bIsAttackButtonPressed = false;
 
-	// 공격 버튼 위젯 전용 입력 모드에서 게임 입력 모드로 복귀
-	FInputModeGameAndUI InputMode;
-	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-	SetInputMode(InputMode);
+    // 터치 종료 위치와 시작 위치의 차이를 계산합니다.
+    FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
+    FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
 
-	// 버튼 해제 시, 현재 회전 상태에 맞춰 공격 실행
-	Attack();
+    // 드래그 방향이 의미있는 경우에만 계산 (예: 최소 길이 체크)
+    if (Delta.SizeSquared() > 25.f) // 필요에 따라 임계값 조정
+    {
+        float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
+        float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
+
+        // 공격 실행 시 공격 방향을 전달합니다.
+        APawn* ControlledPawn = GetPawn();
+        if (ControlledPawn)
+        {
+            AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+            if (WTCharacter)
+            {
+                WTCharacter->AttackWithDirection(AttackAngleDegrees);
+            }
+        }
+    }
+    else
+    {
+        // 드래그 길이가 짧으면 기본 공격 실행 (혹은 무시)
+        Attack();
+    }
+
+    // 공격 버튼 위젯 전용 입력 모드에서 게임 입력 모드로 복귀
+    FInputModeGameAndUI InputMode;
+    InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+    SetInputMode(InputMode);
 }
-
 
 //========================================================================================================================
 // Skill Button Logic
