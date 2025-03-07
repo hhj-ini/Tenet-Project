@@ -130,6 +130,20 @@ void AWTPlayerController::BeginPlay()
 // Attack Button Logic
 //========================================================================================================================
 
+FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+	UE_LOG(LogTemp, Log, TEXT("UWTAttackButton::NativeOnTouchMoved called"));
+	OnAttackTouchMoved.Broadcast(InGeometry, InGestureEvent);
+	return FReply::Handled();
+}
+
+FReply UWTAttackButton::NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	UE_LOG(LogTemp, Log, TEXT("UWTAttackButton::NativeOnMouseMove called"));
+	OnAttackTouchMoved.Broadcast(InGeometry, InMouseEvent);
+	return FReply::Handled();
+}
+
 void AWTPlayerController::Attack()
 {
 	APawn* ControlledPawn = GetPawn();
@@ -157,6 +171,8 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	{
 		return;
 	}
+
+	UE_LOG(LogTemp, Log, TEXT("OnAttackButtonDragged called"));
 
 	// 현재 터치 위치와 초기 터치 위치의 차이를 구함
 	FVector2D CurrentPosition = InMouseEvent.GetScreenSpacePosition();
