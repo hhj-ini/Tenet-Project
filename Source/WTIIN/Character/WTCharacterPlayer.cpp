@@ -180,15 +180,6 @@ void AWTCharacterPlayer::ShoulderMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::ShoulderLook(const FInputActionValue& Value)
 {
-	// 공격 버튼이 눌렸으면 일반 회전 입력 무시
-	/*if (AWTPlayerController* PC = Cast<AWTPlayerController>(GetController()))
-	{
-		if (PC->IsAttackButtonPressed())
-		{
-			return;
-		}
-	}*/
-
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
 	AddControllerYawInput(LookAxisVector.X);
 	AddControllerPitchInput(LookAxisVector.Y);
@@ -222,10 +213,8 @@ void AWTCharacterPlayer::Attack()
 	{
 		// 현재 컨트롤러의 회전값을 이용하여 공격 각도를 결정합니다.
 		float AttackAngle = (Controller) ? Controller->GetControlRotation().Yaw : GetActorRotation().Yaw;
-		AttackWithDirection(AttackAngle);		
+		AttackWithDirection(AttackAngle);
 	}
-	
-	//LinearProjectileAttack();
 }
 
 void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
@@ -236,7 +225,7 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 	NewRotation.Yaw = AttackAngleDegrees;
 	SetActorRotation(NewRotation);
 
-	if (Stat->GetTotalStat().AttackTypeFlag == 0)
+	if (Stat->GetTotalStat().AttackTypeFlag > 0.5)
 	{
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Attack"));
 		ServerRPCAttack(NewRotation);
