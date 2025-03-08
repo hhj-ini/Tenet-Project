@@ -220,12 +220,12 @@ void AWTCharacterPlayer::Attack()
 {
 	if (bCanAttack)
 	{
-		AWTCharacterBase::Attack();
-		ServerRPCAttack();
-
 		// 현재 컨트롤러의 회전값을 이용하여 공격 각도를 결정합니다.
 		float AttackAngle = (Controller) ? Controller->GetControlRotation().Yaw : GetActorRotation().Yaw;
 		AttackWithDirection(AttackAngle);
+
+		AWTCharacterBase::Attack();
+		ServerRPCAttack();
 	}
 	
 	//LinearProjectileAttack();
@@ -233,19 +233,17 @@ void AWTCharacterPlayer::Attack()
 
 void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 {
-	if (bCanAttack)
-	{
-		// 몽타주 재생 전, 캐릭터 회전을 드래그 방향으로 설정
-		FRotator NewRotation = GetActorRotation();
-		NewRotation.Yaw = AttackAngleDegrees;
-		SetActorRotation(NewRotation);
 
-		// 공격 몽타주를 재생합니다.
-		ServerRPCAttack();
+	// 몽타주 재생 전, 캐릭터 회전을 드래그 방향으로 설정
+	FRotator NewRotation = GetActorRotation();
+	NewRotation.Yaw = AttackAngleDegrees;
+	SetActorRotation(NewRotation);
 
-		// (옵션) 몽타주 노티파이나 타이머를 통해 몽타주가 끝난 후,
-		// 다시 이동 입력에 따른 회전 모드로 전환하도록 처리할 수 있습니다.
-	}
+	// 공격 몽타주를 재생합니다.
+
+	// (옵션) 몽타주 노티파이나 타이머를 통해 몽타주가 끝난 후,
+	// 다시 이동 입력에 따른 회전 모드로 전환하도록 처리할 수 있습니다.
+
 }
 
 void AWTCharacterPlayer::Skill()
