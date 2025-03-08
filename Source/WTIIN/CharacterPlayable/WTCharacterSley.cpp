@@ -13,6 +13,8 @@
 
 AWTCharacterSley::AWTCharacterSley()
 {
+
+
     // 캐릭터 스텟 지정
     SelectedCharacter = FName("Sley");
     bEnableComboAttack = false;

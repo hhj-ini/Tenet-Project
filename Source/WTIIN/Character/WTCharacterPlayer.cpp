@@ -10,6 +10,7 @@
 #include "WTCharacterControlData.h"
 #include "WTIIN.h"
 #include "UI/WTHUDWidget.h"
+#include "Player/WTPlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 
 // 네트워킹 관련 로직 위함
@@ -180,8 +181,16 @@ void AWTCharacterPlayer::ShoulderMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::ShoulderLook(const FInputActionValue& Value)
 {
-	FVector2D LookAxisVector = Value.Get<FVector2D>();
+	// 공격 버튼이 눌렸으면 일반 회전 입력 무시
+	/*if (AWTPlayerController* PC = Cast<AWTPlayerController>(GetController()))
+	{
+		if (PC->IsAttackButtonPressed())
+		{
+			return;
+		}
+	}*/
 
+	FVector2D LookAxisVector = Value.Get<FVector2D>();
 	AddControllerYawInput(LookAxisVector.X);
 	AddControllerPitchInput(LookAxisVector.Y);
 }
@@ -212,9 +221,27 @@ void AWTCharacterPlayer::Attack()
 {
 	if (bCanAttack)
 	{
-		ServerRPCAttack();
+		// 현재 컨트롤러의 회전값을 이용하여 공격 각도를 결정합니다.
+		float AttackAngle = (Controller) ? Controller->GetControlRotation().Yaw : GetActorRotation().Yaw;
+		AttackWithDirection(AttackAngle);
 	}
-	//LinearProjectileAttack();
+}
+
+void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
+{
+	if (bCanAttack)
+	{
+		// 몽타주 재생 전, 캐릭터 회전을 드래그 방향으로 설정
+		FRotator NewRotation = GetActorRotation();
+		NewRotation.Yaw = AttackAngleDegrees;
+		SetActorRotation(NewRotation);
+
+		// 공격 몽타주를 재생합니다.
+		ServerRPCAttack();
+
+		// (옵션) 몽타주 노티파이나 타이머를 통해 몽타주가 끝난 후,
+		// 다시 이동 입력에 따른 회전 모드로 전환하도록 처리할 수 있습니다.
+	}
 }
 
 void AWTCharacterPlayer::Skill()
@@ -251,7 +278,6 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 
 	}
 }
-
 
 
 //========================================================================================================================

@@ -84,7 +84,7 @@ protected:
 
 // Rnaged Attack Section
 protected:
-	virtual void LinearProjectileAttack();
+	virtual void ProjectileAttack();
 
 	virtual FVector GetProjectileSpawnLocation() const;
 
