@@ -222,10 +222,7 @@ void AWTCharacterPlayer::Attack()
 	{
 		// 현재 컨트롤러의 회전값을 이용하여 공격 각도를 결정합니다.
 		float AttackAngle = (Controller) ? Controller->GetControlRotation().Yaw : GetActorRotation().Yaw;
-		AttackWithDirection(AttackAngle);
-
-		AWTCharacterBase::Attack();
-		
+		AttackWithDirection(AttackAngle);		
 	}
 	
 	//LinearProjectileAttack();
@@ -239,7 +236,18 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 	NewRotation.Yaw = AttackAngleDegrees;
 	SetActorRotation(NewRotation);
 
-	ServerRPCAttack(NewRotation);
+	if (Stat->GetTotalStat().AttackTypeFlag == 0)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Attack"));
+		ServerRPCAttack(NewRotation);
+		Super::Attack();
+	}
+	else if (Stat->GetTotalStat().AttackTypeFlag == 1)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
+		ServerRPCProjectileAttack(NewRotation);
+		Super::ProjectileAttack();
+	}
 
 	// 공격 몽타주를 재생합니다.
 
