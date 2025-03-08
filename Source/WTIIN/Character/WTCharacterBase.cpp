@@ -311,7 +311,7 @@ void AWTCharacterBase::ComboCheck()
 
 void AWTCharacterBase::MeleeAttackHitCheck()
 {
-	if (!HasAuthority())		// 서버에서만 충돌 검사
+	if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사
 	{
 		FHitResult OutHitResult;
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);

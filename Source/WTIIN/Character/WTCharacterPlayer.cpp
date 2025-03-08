@@ -224,7 +224,7 @@ void AWTCharacterPlayer::Attack()
 		float AttackAngle = (Controller) ? Controller->GetControlRotation().Yaw : GetActorRotation().Yaw;
 		AttackWithDirection(AttackAngle);
 
-		//AWTCharacterBase::Attack();
+		AWTCharacterBase::Attack();
 		
 	}
 	
