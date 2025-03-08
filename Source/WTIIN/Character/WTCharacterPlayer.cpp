@@ -242,7 +242,7 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 		ServerRPCAttack(NewRotation);
 		Super::Attack();
 	}
-	else if (Stat->GetTotalStat().AttackTypeFlag == 1)
+	else 
 	{
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
 		ServerRPCProjectileAttack(NewRotation);
@@ -350,6 +350,7 @@ bool AWTCharacterPlayer::ServerRPCProjectileAttack_Validate(FRotator NewRotation
 
 void AWTCharacterPlayer::ServerRPCProjectileAttack_Implementation(FRotator NewRotation)
 {
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack RPC"));
 	SetActorRotation(NewRotation);
-	Super::ProjectileAttack();
+	AWTCharacterBase::ProjectileAttack();
 }

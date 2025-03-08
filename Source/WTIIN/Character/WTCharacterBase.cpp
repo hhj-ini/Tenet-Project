@@ -385,22 +385,28 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 {
 	if (!Projectile) return;
 
-	Projectile->SetOwner(this);
+	AWTCharacterBase* ProjectileOwner = Cast<AWTCharacterBase>(Projectile->GetOwner());
+	Projectile->SetOwner(ProjectileOwner);
 
 	// IWTProjectileInterface를 통해 데미지와 최대 범위를 설정
 	if (IWTProjectileInterface* ProjectileInterface = Cast<IWTProjectileInterface>(Projectile))
 	{
-		ProjectileInterface->SetMaxRange(Stat->GetTotalStat().AttackRange * 100);
-		ProjectileInterface->SetDamage(Stat->GetTotalStat().AttackDamage);
+		ProjectileInterface->SetMaxRange(ProjectileOwner->Stat->GetTotalStat().AttackRange * 100);
+		ProjectileInterface->SetDamage(ProjectileOwner->Stat->GetTotalStat().AttackDamage);
 	}
 
 	// 발사체의 초기 속도 설정       
 	float ProjectileSpeed = 1000.0f;
-	Projectile->InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
+	Projectile->InitialVelocity = ProjectileOwner->GetActorForwardVector() * ProjectileSpeed;
 }
 
 void AWTCharacterBase::ProjectileAttack()
 {
+	if (!bCanAttack)
+	{
+		return;
+	}
+
 	// 공격 간격이 끝나지 않았으면 공격 실행하지 않음
 	if (!bCanRangedAttack)
 	{
@@ -409,33 +415,36 @@ void AWTCharacterBase::ProjectileAttack()
 
 	// 공격 실행 시 플래그 false로 변경
 	bCanRangedAttack = false;
+	bCanAttack = false;
 
-	if (ProjectileClass)
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+
+	if (HasAuthority())
 	{
 		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = this;
-		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
-		FVector SpawnLocation = GetProjectileSpawnLocation();
-
-		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
-			ProjectileClass,
-			SpawnLocation,
-			GetActorRotation(),
-			SpawnParams
-		);
-
-		if (SpawnedProjectile)
+		// 애니메이션 동기화
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
-			if (MyProjectile)
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
 			{
-				ConfigureProjectile(MyProjectile);
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCPlayAttackAnimation(this);
+					OtherPlayer->ClientRPCAfterProjectileAttack(this);
+				}
 			}
 		}
 	}
+	else
+	{
+		// Animation Setting
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+	}
+
+	ClientRPCAfterProjectileAttack(this);
 
 	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
@@ -448,6 +457,7 @@ void AWTCharacterBase::ProjectileAttack()
 void AWTCharacterBase::ResetRangedAttack()
 {
 	bCanRangedAttack = true;
+	bCanAttack = true;
 }
 
 
@@ -883,7 +893,37 @@ void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitRe
 
 void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
 {
+	
+}
 
+void AWTCharacterBase::ClientRPCAfterProjectileAttack_Implementation(AWTCharacterBase* CharacterToPlay)
+{
+	if (CharacterToPlay->ProjectileClass)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = CharacterToPlay;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
+		FVector SpawnLocation = CharacterToPlay->GetProjectileSpawnLocation();
+
+		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+			CharacterToPlay->ProjectileClass,
+			SpawnLocation,
+			CharacterToPlay->GetActorRotation(),
+			SpawnParams
+		);
+
+		if (SpawnedProjectile)
+		{
+			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+			if (MyProjectile)
+			{
+				ConfigureProjectile(MyProjectile);
+			}
+		}
+	}
 }
 
 //========================================================================================================================
