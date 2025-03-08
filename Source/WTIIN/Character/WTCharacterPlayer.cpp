@@ -224,8 +224,8 @@ void AWTCharacterPlayer::Attack()
 		float AttackAngle = (Controller) ? Controller->GetControlRotation().Yaw : GetActorRotation().Yaw;
 		AttackWithDirection(AttackAngle);
 
-		AWTCharacterBase::Attack();
-		ServerRPCAttack();
+		//AWTCharacterBase::Attack();
+		
 	}
 	
 	//LinearProjectileAttack();
@@ -238,6 +238,8 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 	FRotator NewRotation = GetActorRotation();
 	NewRotation.Yaw = AttackAngleDegrees;
 	SetActorRotation(NewRotation);
+
+	ServerRPCAttack(NewRotation);
 
 	// 공격 몽타주를 재생합니다.
 
@@ -282,16 +284,18 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 }
 
 
+
 //========================================================================================================================
 // Attack Replication Section / 공격 리플리케이션 섹션
 //========================================================================================================================
-bool AWTCharacterPlayer::ServerRPCAttack_Validate()
+bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation)
 {
 	return true;
 }
 
-void AWTCharacterPlayer::ServerRPCAttack_Implementation()
+void AWTCharacterPlayer::ServerRPCAttack_Implementation(FRotator NewRotation)
 {
+	SetActorRotation(NewRotation);
 	Super::Attack();
 }
 
@@ -326,4 +330,18 @@ void AWTCharacterPlayer::ServerRPCSkill_Implementation()
 
 	//	bCanSkill = true;
 	//}), CoolTime, false);
+}
+
+//========================================================================================================================
+// ProjectileAttack Replication Section / 프로젝타일 공격 리플리케이션 섹션
+//========================================================================================================================
+bool AWTCharacterPlayer::ServerRPCProjectileAttack_Validate(FRotator NewRotation)
+{
+	return true;
+}
+
+void AWTCharacterPlayer::ServerRPCProjectileAttack_Implementation(FRotator NewRotation)
+{
+	SetActorRotation(NewRotation);
+	Super::ProjectileAttack();
 }

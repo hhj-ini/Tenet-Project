@@ -86,11 +86,13 @@ protected:
 // Attack Replecation Section / 
 protected:
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCAttack();
+	void ServerRPCAttack(FRotator NewRotation);
 
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCSkill();
 
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCProjectileAttack(FRotator NewRotation);
 
 
 	// 스킬 가능 여부 변수
