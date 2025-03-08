@@ -5,6 +5,8 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "WTCharacterControlData.h"
+#include "ActorProjectile/WTProjectileLinear.h"
+#include "ActorProjectile/WTProjectileDescent.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "Animation/AnimMontage.h"
 #include "WTComboActionData.h"
@@ -154,12 +156,14 @@ AWTCharacterBase::AWTCharacterBase()
 	}
 
 	// Projectile Component
-	static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile_C"));
-	if (ProjectileBPClass.Class != nullptr)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("ProgectileBPClass != nullptr"));
-		ProjectileClass = ProjectileBPClass.Class;
-	}
+	//static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile_C"));
+	//if (ProjectileBPClass.Class != nullptr)
+	//{
+	//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("ProgectileBPClass != nullptr"));
+	//	ProjectileClass = ProjectileBPClass.Class;
+	//}
+
+	ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
 
 	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
 	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
@@ -364,6 +368,7 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 
 	return DamageAmount;
 }
+
 //========================================================================================================================
 // Ranged Attack Section
 //========================================================================================================================
@@ -394,7 +399,7 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 	Projectile->InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
 }
 
-void AWTCharacterBase::LinearProjectileAttack()
+void AWTCharacterBase::ProjectileAttack()
 {
 	// 공격 간격이 끝나지 않았으면 공격 실행하지 않음
 	if (!bCanRangedAttack)
@@ -412,6 +417,7 @@ void AWTCharacterBase::LinearProjectileAttack()
 		SpawnParams.Owner = this;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
+		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
 		FVector SpawnLocation = GetProjectileSpawnLocation();
 
 		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
@@ -431,6 +437,7 @@ void AWTCharacterBase::LinearProjectileAttack()
 		}
 	}
 
+	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
 	if (GetWorld())
 	{

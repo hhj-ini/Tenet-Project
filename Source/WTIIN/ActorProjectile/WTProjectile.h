@@ -3,39 +3,46 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Interface/WTProjectileInterface.h"
+#include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"  // 추가
 #include "WTProjectile.generated.h"
 
 UCLASS(Blueprintable)
+
 class WTIIN_API AWTProjectile : public AActor, public IWTProjectileInterface
 {
-	GENERATED_BODY()
+    GENERATED_BODY()
 
 public:
-	AWTProjectile();
+    AWTProjectile();
 
 protected:
-	virtual void BeginPlay() override;
+    virtual void BeginPlay() override;
 
 public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+    virtual void Tick(float DeltaTime) override;
 
-	virtual void SetMaxRange(float Range) override;
-	virtual void SetDamage(float Damage) override;
+    virtual void SetMaxRange(float Range) override;
+    virtual void SetDamage(float Damage) override;
 
-	FVector InitialVelocity;
-
-protected:
-	UPROPERTY(VisibleAnywhere, Category = "Components")
-	TObjectPtr<UStaticMeshComponent> ProjectileMesh;
-
-	UFUNCTION()
-	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
+    FVector InitialVelocity;
 
 protected:
-	FVector InitialLocation;
-	float MaxRange;
-	float ProjDamage;
+    // 충돌 처리를 위한 원형 Sphere 컴포넌트
+    UPROPERTY(Blueprintable, VisibleAnywhere, Category = "Components")
+    TObjectPtr<USphereComponent> ProjectileSphere;
 
-	void CheckMovedDistance();
+    // 시각적인 표현을 위한 Static Mesh 컴포넌트
+    UPROPERTY(Blueprintable, VisibleAnywhere, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> ProjectileMesh;
+
+    FVector InitialLocation;
+    float MaxRange;
+    float ProjDamage;
+
+    void CheckMovedDistance();
+
+    UFUNCTION()
+    void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 };

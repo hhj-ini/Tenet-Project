@@ -76,6 +76,9 @@ public:
 	virtual void Skill() override;
 	virtual void Attack();
 
+	// 각도를 받아 해당방향으로 공격하는 함수, 구현 완료 시 Attack을 대체
+	virtual void AttackWithDirection(float AttackAngleDegrees); 
+
 // UI Section
 protected:
 	virtual void SetupHUDWidget(class UWTHUDWidget* InHUDWidget) override;

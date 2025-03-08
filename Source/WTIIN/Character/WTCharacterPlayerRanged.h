@@ -21,5 +21,5 @@ protected:
 	void BeginPlay();
 
 public:
-	virtual void Attack() override;
+	virtual void AttackWithDirection(float AttackAngleDegrees) override;
 };
