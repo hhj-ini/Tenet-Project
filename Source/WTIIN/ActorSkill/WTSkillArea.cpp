@@ -137,6 +137,8 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 {
 	if (HasAuthority())
 	{
+		UE_LOG(LogTemp, Log, TEXT("HasAuthority: %s"), HasAuthority() ? TEXT("True") : TEXT("False"));
+
 		DetectedActors.Add(OtherActor);
 
 		// 영역에 들어온 대상에 대해 모든 효과를 적용
@@ -160,6 +162,7 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 			}
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
 				FString::Printf(TEXT("%s entered the skill area."), *OtherActor->GetName()));
+			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("entered the skill area."));
 		}
 	}
 }
@@ -169,6 +172,8 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 {
 	if (HasAuthority())
 	{
+		UE_LOG(LogTemp, Log, TEXT("HasAuthority: %s"), HasAuthority() ? TEXT("True") : TEXT("False"));
+
 		DetectedActors.Remove(OtherActor);
 
 		// 영역을 벗어나는 대상에 대해 모든 효과를 제거
@@ -184,6 +189,7 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
 				FString::Printf(TEXT("%s left the skill area."), *OtherActor->GetName()));
+			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("left the skill area."));
 		}
 	}
 }
