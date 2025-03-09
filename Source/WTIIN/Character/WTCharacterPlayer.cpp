@@ -331,18 +331,3 @@ void AWTCharacterPlayer::ServerRPCSkill_Implementation()
 	//	bCanSkill = true;
 	//}), CoolTime, false);
 }
-
-//========================================================================================================================
-// ProjectileAttack Replication Section / 프로젝타일 공격 리플리케이션 섹션
-//========================================================================================================================
-bool AWTCharacterPlayer::ServerRPCProjectileAttack_Validate(FRotator NewRotation)
-{
-	return true;
-}
-
-void AWTCharacterPlayer::ServerRPCProjectileAttack_Implementation(FRotator NewRotation)
-{
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack RPC"));
-	SetActorRotation(NewRotation);
-	AWTCharacterBase::ProjectileAttack();
-}
