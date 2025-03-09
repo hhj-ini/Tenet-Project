@@ -402,11 +402,6 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 
 void AWTCharacterBase::ProjectileAttack()
 {
-	if (!bCanAttack)
-	{
-		return;
-	}
-
 	// 공격 간격이 끝나지 않았으면 공격 실행하지 않음
 	if (!bCanRangedAttack)
 	{
@@ -415,36 +410,33 @@ void AWTCharacterBase::ProjectileAttack()
 
 	// 공격 실행 시 플래그 false로 변경
 	bCanRangedAttack = false;
-	bCanAttack = false;
 
-	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
-
-	if (HasAuthority())
+	if (ProjectileClass)
 	{
 		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-		// 애니메이션 동기화
-		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
+		FVector SpawnLocation = GetProjectileSpawnLocation();
+
+		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+			ProjectileClass,
+			SpawnLocation,
+			GetActorRotation(),
+			SpawnParams
+		);
+
+		if (SpawnedProjectile)
 		{
-			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+			if (MyProjectile)
 			{
-				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-				if (OtherPlayer)
-				{
-					OtherPlayer->ClientRPCPlayAttackAnimation(this);
-					OtherPlayer->ClientRPCAfterProjectileAttack(this);
-				}
+				ConfigureProjectile(MyProjectile);
 			}
 		}
 	}
-	else
-	{
-		// Animation Setting
-		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
-	}
-
-	ClientRPCAfterProjectileAttack(this);
 
 	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
@@ -674,14 +666,31 @@ void AWTCharacterBase::Attack()
 {
 	bCanAttack = false;
 	// Movement Setting
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
 	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+	if (Stat->GetTotalStat().AttackTypeFlag > 0.5)
+	{
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+		float AttackTime = 1.466667f;
+		float AttackEndTime = AttackTime / AttackSpeedRate;
+
+		FTimerHandle ActionAnimTimerHandle;
+		GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+			bCanAttack = true;
+			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+			}), AttackEndTime, false);
+	}
+	else
+	{
+		ProjectileAttack();
+	}
+
 
 	if (HasAuthority())
 	{
-		// 애니메이션 동기화
+		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
@@ -700,14 +709,7 @@ void AWTCharacterBase::Attack()
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 	}
-	float AttackTime = 1.466667f;
-	float AttackEndTime = AttackTime / AttackSpeedRate;
 
-	FTimerHandle ActionAnimTimerHandle;
-	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-		bCanAttack = true;
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-		}), AttackEndTime, false);
 }
 
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
@@ -829,6 +831,41 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	{
 		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+	}
+
+	if (Stat->GetTotalStat().AttackTypeFlag > 0.5)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Attack"));
+	}
+	else
+	{	// Projectile Attack 
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
+		if (CharacterToPlay->ProjectileClass)
+		{
+			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+			FActorSpawnParameters SpawnParams;
+			SpawnParams.Owner = CharacterToPlay;
+			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+			// 오프셋이 적용된 발사체 스폰 위치를 가져옴
+			FVector SpawnLocation = CharacterToPlay->GetProjectileSpawnLocation();
+
+			AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+				CharacterToPlay->ProjectileClass,
+				SpawnLocation,
+				CharacterToPlay->GetActorRotation(),
+				SpawnParams
+			);
+
+			if (SpawnedProjectile)
+			{
+				AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+				if (MyProjectile)
+				{
+					ConfigureProjectile(MyProjectile);
+				}
+			}
+		}
 	}
 }
 

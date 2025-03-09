@@ -228,7 +228,7 @@ protected:
 // Skill Replecation Section
 protected:
 	UPROPERTY(ReplicatedUsing = OnRep_CanSkill)
-	uint8 bCanSkill;
+	uint8 bCanSkill : 1;
 
 	UFUNCTION()
 	void OnRep_CanSkill();

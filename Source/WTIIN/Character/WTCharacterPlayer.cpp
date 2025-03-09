@@ -236,18 +236,10 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 	NewRotation.Yaw = AttackAngleDegrees;
 	SetActorRotation(NewRotation);
 
-	if (Stat->GetTotalStat().AttackTypeFlag == 0)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Attack"));
-		ServerRPCAttack(NewRotation);
-		Super::Attack();
-	}
-	else 
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
-		ServerRPCProjectileAttack(NewRotation);
-		Super::ProjectileAttack();
-	}
+	ServerRPCAttack(NewRotation);
+	Super::Attack();
+
+
 
 	// 공격 몽타주를 재생합니다.
 
