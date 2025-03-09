@@ -404,7 +404,11 @@ void AWTCharacterBase::ProjectileAttack()
 	// 공격 실행 시 플래그 false로 변경
 	bCanRangedAttack = false;
 
-	SpawnProjectile(this);
+	if (HasAuthority())
+	{
+		SpawnProjectile(this);
+	}
+
 
 	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
@@ -669,7 +673,7 @@ void AWTCharacterBase::Attack()
 	}
 	else
 	{
-		ProjectileAttack();
+		ProjectileAttack();	
 	}
 
 
@@ -824,7 +828,7 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	}
 	else
 	{	// Projectile Attack 
-		SpawnProjectile(CharacterToPlay);
+		//SpawnProjectile(CharacterToPlay);
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
 	}
 }

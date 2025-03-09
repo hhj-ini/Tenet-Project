@@ -16,8 +16,10 @@ AWTProjectile::AWTProjectile()
     ProjectileSphere->InitSphereRadius(15.f);
     // 기본 충돌 설정
     ProjectileSphere->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-    ProjectileSphere->SetCollisionProfileName(TEXT("OverlapAll"));
+    ProjectileSphere->SetCollisionProfileName(TEXT("BlockAll"));
     //ProjectileSphere->SetCollisionProfileName(TEXT("Projectile"));
+    ProjectileSphere->SetNotifyRigidBodyCollision(true);
+    ProjectileSphere->SetSimulatePhysics(true); 
 
     // 시각적 표현을 위한 Static Mesh 컴포넌트를 생성하고 Sphere에 부착
     ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ProjectileMesh"));
@@ -33,6 +35,11 @@ AWTProjectile::AWTProjectile()
         ProjectileMesh->SetStaticMesh(DefaultMesh.Object);
         ProjectileMesh->SetRelativeScale3D(FVector(0.3f));
     }
+
+
+    ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
+
+
 
     bReplicates = true;
 }
@@ -75,6 +82,7 @@ void AWTProjectile::SetDamage(float Damage)
 
 void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
+    UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("OnHit"));
     AActor* MyOwner = GetOwner();
 
     if (OtherActor && OtherActor != this && OtherActor != MyOwner)
