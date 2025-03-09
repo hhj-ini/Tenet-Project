@@ -346,18 +346,11 @@ void AWTCharacterBase::MeleeAttackHitCheck()
 			ServerRPCAttackHit(OutHitResult, HitCheckTime);
 		}
 
-		//if (HitDetected && OutHitResult.GetActor())
-		//{
-		//	FDamageEvent DamageEvent;
-		//	OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
-		//}
-
 #if ENABLE_DRAW_DEBUG
 		FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
 		DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
 #endif
 	}
-
 }
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
@@ -411,32 +404,7 @@ void AWTCharacterBase::ProjectileAttack()
 	// 공격 실행 시 플래그 false로 변경
 	bCanRangedAttack = false;
 
-	if (ProjectileClass)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = this;
-		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
-		FVector SpawnLocation = GetProjectileSpawnLocation();
-
-		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
-			ProjectileClass,
-			SpawnLocation,
-			GetActorRotation(),
-			SpawnParams
-		);
-
-		if (SpawnedProjectile)
-		{
-			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
-			if (MyProjectile)
-			{
-				ConfigureProjectile(MyProjectile);
-			}
-		}
-	}
+	SpawnProjectile(this);
 
 	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
@@ -452,6 +420,35 @@ void AWTCharacterBase::ResetRangedAttack()
 	bCanAttack = true;
 }
 
+void AWTCharacterBase::SpawnProjectile(AWTCharacterBase* CharacterToPlay)
+{
+	if (CharacterToPlay->ProjectileClass)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = CharacterToPlay;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
+		FVector SpawnLocation = CharacterToPlay->GetProjectileSpawnLocation();
+		
+		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+			CharacterToPlay->ProjectileClass,
+			SpawnLocation,
+			CharacterToPlay->GetActorRotation(),
+			SpawnParams
+		);
+
+		if (SpawnedProjectile)
+		{
+			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+			if (MyProjectile)
+			{
+				ConfigureProjectile(MyProjectile);
+			}
+		}
+	}
+}
 
 //========================================================================================================================
 // Skill Section
@@ -546,18 +543,6 @@ void AWTCharacterBase::Skill()
 	}
 }
 
-// 스킬 애니메이션 재생 함수 
-void AWTCharacterBase::PlaySkillAnimation()
-{
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
-	{
-		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-		FOnMontageEnded EndDelegate;
-		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
-		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
-	}
-}
 
 void AWTCharacterBase::SkillHitCheck()
 {
@@ -839,33 +824,8 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	}
 	else
 	{	// Projectile Attack 
+		SpawnProjectile(CharacterToPlay);
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
-		if (CharacterToPlay->ProjectileClass)
-		{
-			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-			FActorSpawnParameters SpawnParams;
-			SpawnParams.Owner = CharacterToPlay;
-			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-			// 오프셋이 적용된 발사체 스폰 위치를 가져옴
-			FVector SpawnLocation = CharacterToPlay->GetProjectileSpawnLocation();
-
-			AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
-				CharacterToPlay->ProjectileClass,
-				SpawnLocation,
-				CharacterToPlay->GetActorRotation(),
-				SpawnParams
-			);
-
-			if (SpawnedProjectile)
-			{
-				AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
-				if (MyProjectile)
-				{
-					ConfigureProjectile(MyProjectile);
-				}
-			}
-		}
 	}
 }
 
@@ -933,35 +893,6 @@ void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
 	
 }
 
-void AWTCharacterBase::ClientRPCAfterProjectileAttack_Implementation(AWTCharacterBase* CharacterToPlay)
-{
-	if (CharacterToPlay->ProjectileClass)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = CharacterToPlay;
-		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
-		FVector SpawnLocation = CharacterToPlay->GetProjectileSpawnLocation();
-
-		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
-			CharacterToPlay->ProjectileClass,
-			SpawnLocation,
-			CharacterToPlay->GetActorRotation(),
-			SpawnParams
-		);
-
-		if (SpawnedProjectile)
-		{
-			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
-			if (MyProjectile)
-			{
-				ConfigureProjectile(MyProjectile);
-			}
-		}
-	}
-}
 
 //========================================================================================================================
 // Skill Replication Section / 스킬 리플리케이션 섹션

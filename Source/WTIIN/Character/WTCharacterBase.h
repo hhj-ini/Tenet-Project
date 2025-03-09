@@ -102,6 +102,8 @@ protected:
 
 	void ResetRangedAttack();
 
+	void SpawnProjectile(AWTCharacterBase* CharacterToPlay);
+
 // Skill Section
 protected:
 	// 스킬 영역 관련 파라미터 (반지름, 지속시간, 효과 타입)
@@ -115,9 +117,6 @@ protected:
 
 	// 애님 노티파이 함수
 	virtual void SkillHitCheck() override;
-
-	// 스킬 애니메이션 재생 함수
-	virtual void PlaySkillAnimation();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
@@ -222,8 +221,6 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerRPCAttackMiss();
 
-	UFUNCTION(Client, Reliable)
-	void ClientRPCAfterProjectileAttack(AWTCharacterBase* CharacterToPlay);
 
 // Skill Replecation Section
 protected:
