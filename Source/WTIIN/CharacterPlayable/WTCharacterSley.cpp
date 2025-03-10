@@ -10,6 +10,7 @@
 #include "DrawDebugHelpers.h"
 #include "TimerManager.h"
 #include "GameFramework/Character.h" // ACharacter 사용을 위해
+#include "GameFramework/GameStateBase.h"    // AGameStateBase 사용 위해
 
 AWTCharacterSley::AWTCharacterSley()
 {
@@ -69,6 +70,7 @@ void AWTCharacterSley::MeleeAttackHitCheck()
 {
     if (HasAuthority())
     {
+        UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("AWTCharacterSley::MeleeAttackHitCheck"));
         // 공격 파라미터
         const float AttackRadius = 300.f;      // 외측 최대 거리 (XY 평면)
         const float InnerRadius = 50.f;          // 내측 최소 거리 (XY 평면)
@@ -128,6 +130,9 @@ void AWTCharacterSley::MeleeAttackHitCheck()
                 {
                     FDamageEvent DamageEvent;
                     OtherActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+
+                    float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
+                    //ServerRPCAttackHit(Hit, HitCheckTime);
 
                     if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(OtherActor))
                     {

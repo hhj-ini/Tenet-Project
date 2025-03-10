@@ -313,6 +313,7 @@ void AWTCharacterBase::MeleeAttackHitCheck()
 {
 	if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사
 	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 		FHitResult OutHitResult;
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
@@ -658,7 +659,7 @@ void AWTCharacterBase::Attack()
 
 	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
 	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
-	if (Stat->GetTotalStat().AttackTypeFlag > 0.5)
+	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
@@ -814,7 +815,7 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 {
 	// Animation Setting
 	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+	const float AttackSpeedRate = CharacterToPlay->Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 	if (AnimInstance && ComboActionMontage)
 	{
@@ -822,7 +823,7 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
 	}
 
-	if (Stat->GetTotalStat().AttackTypeFlag > 0.5)
+	if (CharacterToPlay->Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Attack"));
 	}
