@@ -873,7 +873,8 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 
 void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
 {
-	float AcceptCheckDistance = 300.0f;
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	float AcceptCheckDistance = 500.0f;		// 캐릭터 사이 허용 거리. 추후 스텟 적용 여부 결정 필요.
 
 	AActor* HitActor = HitResult.GetActor();
 	if (::IsValid(HitActor))
