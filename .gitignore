@@ -75,3 +75,7 @@ DerivedDataCache/*
 
 enc_temp_folder/
 /enc_temp_folder
+
+# Network Insight Editor
+NetworkInsightsEditor.bat
+
