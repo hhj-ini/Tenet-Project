@@ -77,34 +77,4 @@ void AWTCharacterNonPlayer::RespawnAtLocation()
 	}
 	UE_LOG(LogTemp, Log, TEXT("NonPlayer respawned at location: %s"), *SavedDeadLocation.ToString()); 
 
-	MulticastRPCRespawnNPC(this);
-}
-
-void AWTCharacterNonPlayer::MulticastRPCRespawnNPC_Implementation(AWTCharacterNonPlayer* CharacterToPlay)
-{
-	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("AWTCharacterNonPlayer::ClientRPCRespawnNPC"));
-	// 이동 모드를 다시 걷기(Walking)로 전환
-	CharacterToPlay->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-
-	// 충돌 활성화
-	CharacterToPlay->SetActorEnableCollision(true);
-
-	// 숨겨진 액터를 다시 보이게 함 (필요 시)
-	CharacterToPlay->SetActorHiddenInGame(false);
-
-	// 위젯 다시 보이도록 설정
-	if (CharacterToPlay->HpBar)
-	{
-		CharacterToPlay->HpBar->SetHiddenInGame(false);
-	}
-	if (CharacterToPlay->EnergyBar)
-	{
-		CharacterToPlay->EnergyBar->SetHiddenInGame(false);
-	}
-
-	// 현재 재생 중인 모든 몽타주를 중지하여 Idle 애니메이션으로 복귀
-	if (CharacterToPlay->GetMesh() && GetMesh()->GetAnimInstance())
-	{
-		CharacterToPlay->GetMesh()->GetAnimInstance()->StopAllMontages(0.f);
-	}
 }

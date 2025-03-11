@@ -199,6 +199,16 @@ protected:
 
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
 
+public:
+	FORCEINLINE UWidgetComponent* GetHpBar()
+	{
+		return HpBar;
+	};
+
+	FORCEINLINE UWidgetComponent* GetEnergyBar()
+	{
+		return EnergyBar;
+	}
 
 // Replecation Section
 protected:

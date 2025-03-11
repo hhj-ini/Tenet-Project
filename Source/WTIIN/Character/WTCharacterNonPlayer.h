@@ -27,9 +27,6 @@ public:
 protected:
 	void SetDead() override;
 
-// Respawn Replication Section
-	UFUNCTION(NetMulticast, Reliable)
-	void MulticastRPCRespawnNPC(AWTCharacterNonPlayer* CharacterToPlay);
 private:
 	FVector SavedDeadLocation;
 	
