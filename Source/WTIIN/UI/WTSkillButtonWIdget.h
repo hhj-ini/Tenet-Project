@@ -6,6 +6,9 @@
 #include "Blueprint/UserWidget.h"
 #include "WTSkillButtonWidget.generated.h"
 
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnSkillTouchStartedDelegate, const FGeometry&, const FPointerEvent&);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnSkillTouchMovedDelegate, const FGeometry&, const FPointerEvent&);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FOnSkillTouchEndedDelegate, const FGeometry&, const FPointerEvent&);
 /**
  * 
  */
@@ -17,14 +20,20 @@ class WTIIN_API UWTSkillButtonWidget : public UUserWidget
 protected:
 	virtual void NativeConstruct() override;
 
-	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
-	virtual void NativeOnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent, UDragDropOperation*& OutOperation) override;
-	virtual bool NativeOnDrop(const FGeometry& MyGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation) override;
-
 	UFUNCTION()
 	void OnSkillButtonClicked();
 
+	class AWTPlayerController* GetWTPlayerController();
+
 public:
 	UPROPERTY(meta = (BindWidget))
-	class UButton* SkillButton;
+	class UImage* SkillButtonImage;
+
+	FOnSkillTouchStartedDelegate OnSkillTouchStarted;
+	FOnSkillTouchMovedDelegate OnSkillTouchMoved;
+	FOnSkillTouchEndedDelegate OnSkillTouchEnded;
+
+	virtual FReply NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
+	virtual FReply NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
+	virtual FReply NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
 };

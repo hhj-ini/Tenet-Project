@@ -23,6 +23,8 @@ public:
 	void HideSkillRange();
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
+	bool bIsActivated = false;
+
 private:
 	void SetLocation();
 

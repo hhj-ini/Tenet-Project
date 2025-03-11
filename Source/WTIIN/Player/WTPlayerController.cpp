@@ -102,12 +102,36 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-
 		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
 		if (SkillButtonWidget)
 		{
 			SkillButtonWidget->AddToViewport();
 		}
+
+		// 스킬 이벤트 바인딩
+		SkillButtonWidget->OnSkillTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnSkillButtonPressed(InGeometry, InGestureEvent);
+				}
+			});
+
+		SkillButtonWidget->OnSkillTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnSkillButtonDragged(InGeometry, InGestureEvent);
+				}
+			});
+
+		SkillButtonWidget->OnSkillTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnSkillButtonReleased(InGeometry, InGestureEvent);
+				}
+			});
 	}
 
 	FTimerHandle TimerHandle;
@@ -209,6 +233,26 @@ void AWTPlayerController::Skill()
 		}
 
 	}
+}
+
+void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	SkillButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
+	bIsSkillButtonPressed = true;
+	ShowSkillRangeComponent->bIsActivated = true;
+}
+
+void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	if (!bIsSkillButtonPressed) return;
+	UE_LOG(LogTemp, Log, TEXT("OnSkillButtonDragged called"));
+}
+
+void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	bIsSkillButtonPressed = false;
+	ShowSkillRangeComponent->bIsActivated = false;
+	ShowSkillRangeComponent->HideSkillRange();
 }
 
 //========================================================================================================================
