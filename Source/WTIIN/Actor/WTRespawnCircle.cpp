@@ -44,6 +44,7 @@ AWTRespawnCircle::AWTRespawnCircle()
         }
     }
 
+    bReplicates = true;
 }
 
 void AWTRespawnCircle::BeginPlay()
