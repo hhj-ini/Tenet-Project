@@ -217,6 +217,72 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 }
 
 //========================================================================================================================
+// Default Attack Section	/	기본 공격 섹션
+//========================================================================================================================
+
+void AWTCharacterBase::Attack()
+{
+	// Movement Settings
+	if (bIsSkillCasting)
+	{
+		return;
+	}
+
+	bCanAttack = false;
+
+	// Animation Settings
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
+	{
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+		float AttackTime = 1.466667f;
+		float AttackEndTime = AttackTime / AttackSpeedRate;
+
+		FTimerHandle ActionAnimTimerHandle;
+		GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+			bCanAttack = true;
+			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+			}), AttackEndTime, false);
+	}
+	else
+	{
+		ProjectileAttack();
+	}
+
+	if (HasAuthority())
+	{
+		// 애니메이션 동기화 및 액터 실행 지시
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			{
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCPlayAttackAnimation(this);
+				}
+			}
+		}
+	}
+	else
+	{
+		// Animation Setting
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+	}
+
+}
+
+void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+{
+	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+	FDamageEvent DamageEvent;
+	HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+}
+
+//========================================================================================================================
 // Melee Attack Section 
 //========================================================================================================================
 
@@ -563,9 +629,8 @@ void AWTCharacterBase::SkillHitCheck()
 void AWTCharacterBase::ExecuteSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, *GetName());
-	// 실제 구현할 스킬 효과를 담는 함수
 	
-
+	// 실제 구현할 스킬 효과를 담는 함수
 	if (GetWorld())
 	{
 		UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
@@ -640,8 +705,6 @@ void AWTCharacterBase::OnSkillCooldownComplete()	// 스킬 쿨타임 끝나면 호출되는 
 	bCanSkill = true;
 	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
 	OnSkillCooldownFinished.Broadcast(); // 쿨타임이 끝남을 알림
-
-
 }
 
 float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) 
@@ -650,68 +713,9 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 }
 
 //========================================================================================================================
-// Default Attack Section	/	기본 공격 섹션
-//========================================================================================================================
-void AWTCharacterBase::Attack()
-{
-	bCanAttack = false;
-	// Movement Setting
-
-	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
-	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
-	{
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-
-		float AttackTime = 1.466667f;
-		float AttackEndTime = AttackTime / AttackSpeedRate;
-
-		FTimerHandle ActionAnimTimerHandle;
-		GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-			bCanAttack = true;
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), AttackEndTime, false);
-	}
-	else
-	{
-		ProjectileAttack();	
-	}
-
-
-	if (HasAuthority())
-	{
-		// 애니메이션 동기화 및 액터 실행 지시
-		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
-		{
-			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
-			{
-				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-				if (OtherPlayer)
-				{
-					OtherPlayer->ClientRPCPlayAttackAnimation(this);
-				}
-			}
-		}
-	}
-	else
-	{
-		// Animation Setting
-		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
-	}
-
-}
-
-void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
-{
-	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-	FDamageEvent DamageEvent;
-	HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
-}
-
-//========================================================================================================================
 // Dead Section
 //========================================================================================================================
+
 void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority())
@@ -828,7 +832,8 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Attack"));
 	}
 	else
-	{	// Projectile Attack 
+	{	
+		// Projectile Attack 
 		//SpawnProjectile(CharacterToPlay);
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
 	}
