@@ -11,7 +11,7 @@
 AWTCharacterTabi::AWTCharacterTabi()
 {
 	// ½ºÄÌ·¹Å» ¸Å½¬
-	static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Tabi/SK_Tabi.SK_Tabi'"));
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Tabi/SM_Tabi.SM_Tabi'"));
 	if (CharacterMeshRef.Object)
 	{
 		GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
@@ -49,8 +49,8 @@ AWTCharacterTabi::AWTCharacterTabi()
 	// Ä³¸¯ÅÍ ½ºÅÝ ÁöÁ¤
 	SelectedCharacter = FName("Tabi");
 	 
-	SkillPlayRate = 2.0f;
-	AnimNotifyTime = 1.843f / SkillPlayRate;
+	SkillPlayRate = 1.0f;
+	AnimNotifyTime = 0.557f / SkillPlayRate;
 }
 
 void AWTCharacterTabi::BeginPlay()
