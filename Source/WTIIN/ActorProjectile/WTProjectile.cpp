@@ -35,10 +35,7 @@ AWTProjectile::AWTProjectile()
         ProjectileMesh->SetRelativeScale3D(FVector(0.3f));
     }
 
-
     ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
-
-
 
     bReplicates = true;
 }
@@ -54,7 +51,7 @@ void AWTProjectile::BeginPlay()
     }
 
     InitialLocation = GetActorLocation();
-    ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
+
     UE_LOG(LogTemp, Warning, TEXT("Projectile Spawned"));
 }
 

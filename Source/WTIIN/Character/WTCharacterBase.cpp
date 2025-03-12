@@ -173,7 +173,7 @@ AWTCharacterBase::AWTCharacterBase()
 	SelectedCharacter = FName("Tabi");
 
 	// 기본 AnimNotifyTime 값을 설정 (필요에 따라 변경 가능)
-	AnimNotifyTime = 0.715267f;
+	AnimNotifyTime = 0.715267f; // Tabi
 	SkillPlayRate = 1.0f; // 기본 스킬 애니메이션 재생 속도
 }
 
@@ -284,6 +284,7 @@ void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
 //========================================================================================================================
 // Melee Attack Section 
 //========================================================================================================================
+
 void AWTCharacterBase::MeleeAttackHitCheck()
 {
 	if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사

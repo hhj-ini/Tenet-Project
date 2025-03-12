@@ -51,8 +51,6 @@ public:
 	FORCEINLINE FName GetCharacterName() const { return CharacterName; }
 	FORCEINLINE float GetCurrentHp() { return CurrentHp; }
 	FORCEINLINE float GetCurrentEnergy() { return CurrentEnergy; }
-
-	FORCEINLINE float GetAttackRadius() const { return AttackRadius; }
 	FORCEINLINE float GetAttackRange() const { return AttackRange; }
 
 	float ApplyDamage(float InDamage);
@@ -76,9 +74,6 @@ protected:
 	float CurrentEnergy;
 
 	// 공격 사거리 스텟
-	UPROPERTY(VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
-	float AttackRadius;
-
 	UPROPERTY(VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	float AttackRange;
 
