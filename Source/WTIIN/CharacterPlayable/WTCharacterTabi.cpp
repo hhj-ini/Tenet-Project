@@ -25,10 +25,10 @@ AWTCharacterTabi::AWTCharacterTabi()
 	}
 
 	// ¾Ö´Ô ¸ùÅ¸ÁÖ
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> ComboActionMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiAttack.AM_TabiAttack'"));
-	if (ComboActionMontageRef.Object)
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiAttack.AM_TabiAttack'"));
+	if (AttackMontageRef.Object)
 	{
-		ComboActionMontage = ComboActionMontageRef.Object;
+		AttackMontage = AttackMontageRef.Object;
 	}
 
 	static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiDead.AM_TabiDead'"));
@@ -50,7 +50,7 @@ AWTCharacterTabi::AWTCharacterTabi()
 	SelectedCharacter = FName("Tabi");
 	 
 	SkillPlayRate = 1.0f;
-	AnimNotifyTime = 0.557f / SkillPlayRate;
+	SkillAnimNotifyTime = 0.557f / SkillPlayRate;
 }
 
 void AWTCharacterTabi::BeginPlay()

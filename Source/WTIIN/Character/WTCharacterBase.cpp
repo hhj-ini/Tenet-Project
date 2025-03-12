@@ -84,10 +84,10 @@ AWTCharacterBase::AWTCharacterBase()
 		CharacterControlManager.Add(ECharacterControlType::Top, TopDataRef.Object);
 	}
 
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> ComboActionMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_ComboAttack.AM_ComboAttack'"));
-	if (ComboActionMontageRef.Object)
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_ComboAttack.AM_ComboAttack'"));
+	if (AttackMontageRef.Object)
 	{
-		ComboActionMontage = ComboActionMontageRef.Object;
+		AttackMontage = AttackMontageRef.Object;
 	}
 
 	static ConstructorHelpers::FObjectFinder<UWTComboActionData> ComboActionDataRef(TEXT("/Script/WTIIN.WTComboActionData'/Game/WTIIN/CharacterAction/ABA_ComboAttack.ABA_ComboAttack'"));
@@ -106,6 +106,7 @@ AWTCharacterBase::AWTCharacterBase()
 	if (SkillMontageRef.Object)
 	{
 		SkillActionMontage = SkillMontageRef.Object;
+		SkillTime = SkillActionMontage->GetPlayLength();
 	}
 
 	// Stat Component 
@@ -173,7 +174,7 @@ AWTCharacterBase::AWTCharacterBase()
 	SelectedCharacter = FName("Tabi");
 
 	// 기본 AnimNotifyTime 값을 설정 (필요에 따라 변경 가능)
-	AnimNotifyTime = 0.715267f; // Tabi
+	SkillAnimNotifyTime = 0.715267f; // Tabi
 	SkillPlayRate = 1.0f; // 기본 스킬 애니메이션 재생 속도
 }
 
@@ -236,7 +237,7 @@ void AWTCharacterBase::Attack()
 	{
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-		float AttackTime = 1.466667f;
+		float AttackTime = AttackMontage->GetPlayLength();
 		float AttackEndTime = AttackTime / AttackSpeedRate;
 
 		FTimerHandle ActionAnimTimerHandle;
@@ -269,7 +270,7 @@ void AWTCharacterBase::Attack()
 	{
 		// Animation Setting
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
 	}
 
 }
@@ -498,7 +499,7 @@ void AWTCharacterBase::Skill()
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			SkillHitCheck();
-			}), AnimNotifyTime, false);
+			}), SkillAnimNotifyTime, false);
 
 	}
 	else
@@ -514,7 +515,7 @@ void AWTCharacterBase::Skill()
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			ExecuteSkill();
-			}), AnimNotifyTime, false);
+			}), SkillAnimNotifyTime, false);
 
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
@@ -721,7 +722,7 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
-		}), AnimNotifyTime, false);
+		}), SkillAnimNotifyTime, false);
 }
 
 
@@ -731,10 +732,10 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
 	const float AttackSpeedRate = CharacterToPlay->Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && ComboActionMontage)
+	if (AnimInstance && AttackMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
+		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
 	}
 
 	if (CharacterToPlay->Stat->GetTotalStat().AttackTypeFlag < 0.5)

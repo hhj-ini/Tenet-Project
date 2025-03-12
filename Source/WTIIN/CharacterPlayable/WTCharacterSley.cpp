@@ -29,10 +29,10 @@ AWTCharacterSley::AWTCharacterSley()
     }
 
     // 애님 몽타주
-    static ConstructorHelpers::FObjectFinder<UAnimMontage> ComboActionMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleyAttack.AM_SleyAttack'"));
-    if (ComboActionMontageRef.Object)
+    static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleyAttack.AM_SleyAttack'"));
+    if (AttackMontageRef.Object)
     {
-        ComboActionMontage = ComboActionMontageRef.Object;
+        AttackMontage = AttackMontageRef.Object;
     }
 
     static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleyDead.AM_SleyDead'"));
@@ -60,7 +60,7 @@ AWTCharacterSley::AWTCharacterSley()
     KnockbackScale = 2000.f; // 충돌한 상대가 밀려나는 값
 
     // 애님 노티파이 설정
-    AnimNotifyTime = 0.465f;
+    SkillAnimNotifyTime = 0.465f;
 
     bIsDashing = false;
 }

@@ -51,10 +51,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = CharacterControl, Meta = (AllowPrivateAccess = "true"))
 	TMap<ECharacterControlType, class UWTCharacterControlData*> CharacterControlManager;
 
-// Combo Action Section
+// Attack Data Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
-	TObjectPtr<class UAnimMontage> ComboActionMontage;
+	TObjectPtr<class UAnimMontage> AttackMontage;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Attack, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWTComboActionData> ComboActionData;
@@ -143,7 +143,7 @@ protected:
 
 	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
-	float AnimNotifyTime;
+	float SkillAnimNotifyTime;
 
 	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
  
@@ -226,14 +226,12 @@ protected:
 	UFUNCTION()
 	void OnRep_CanSkill();
 
-	// 디포트 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
-	float SkillTime = 1.2000f;
+	// 디폴트 스킬 애니메이션 시간, 생성자에서 GetPlayLength로 넘겨줌
+	float SkillTime = 0.0f;
 
 // Attack Replecation Section
 protected:
 	// 공격 가능 변수
 	UPROPERTY()
 	uint8 bCanAttack : 1;
-
-
 };
