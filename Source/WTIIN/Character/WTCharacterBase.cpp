@@ -217,7 +217,7 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 }
 
 //========================================================================================================================
-// Default Attack Section	/	기본 공격 섹션
+// Default Attack Section / 공통 공격 로직 
 //========================================================================================================================
 
 void AWTCharacterBase::Attack()
@@ -233,24 +233,18 @@ void AWTCharacterBase::Attack()
 	// Attack Animation Settings
 	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
 	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
-	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
-	{
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-		float AttackTime = AttackMontage->GetPlayLength();
-		float AttackEndTime = AttackTime / AttackSpeedRate;
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-		FTimerHandle ActionAnimTimerHandle;
-		GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-			bCanAttack = true;
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), AttackEndTime, false);
-	}
-	else
-	{
-		ProjectileAttack();
-	}
+	float AttackTime = AttackMontage->GetPlayLength();
+	float AttackEndTime = AttackTime / AttackSpeedRate;
 
+	FTimerHandle ActionAnimTimerHandle;
+	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+		bCanAttack = true;
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+		}), AttackEndTime, false);
+	
 	if (HasAuthority())
 	{
 		// 애니메이션 동기화 및 액터 실행 지시
@@ -282,52 +276,56 @@ void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
 	HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
 }
 
-//========================================================================================================================
-// Melee Attack Section 
-//========================================================================================================================
-
-void AWTCharacterBase::MeleeAttackHitCheck()
+void AWTCharacterBase::AttackHitCheck()
 {
-	if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사
+	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-		FHitResult OutHitResult;
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
+		if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사
+		{
+			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+			FHitResult OutHitResult;
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
-		//const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+			//const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 
-		// 가상 함수를 사용해 공격 시작 위치 계산
-		const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
-		const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
+			// 가상 함수를 사용해 공격 시작 위치 계산
+			const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
+			const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
 
-		// 박스의 중심은 Start에서 전방으로 오프셋(가상 함수로 반환된 값)만큼 이동
-		FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
+			// 박스의 중심은 Start에서 전방으로 오프셋(가상 함수로 반환된 값)만큼 이동
+			FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
 
-		// 가상 함수를 사용해 박스 크기 결정 (기본 1x1m)
-		FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
-		FQuat Rotation = GetActorRotation().Quaternion();
+			// 가상 함수를 사용해 박스 크기 결정 (기본 1x1m)
+			FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
+			FQuat Rotation = GetActorRotation().Quaternion();
 
-		bool HitDetected = GetWorld()->SweepSingleByChannel(
-			OutHitResult,
-			BoxCenter,
-			BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
-			Rotation,
-			CCHANNEL_ABACTION,
-			FCollisionShape::MakeBox(BoxHalfExtent),
-			Params
-		);
+			bool HitDetected = GetWorld()->SweepSingleByChannel(
+				OutHitResult,
+				BoxCenter,
+				BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
+				Rotation,
+				CCHANNEL_ABACTION,
+				FCollisionShape::MakeBox(BoxHalfExtent),
+				Params
+			);
 
-		float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
+			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 
-		if (HitDetected)
-		{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
-			ServerRPCAttackHit(OutHitResult, HitCheckTime);
-		}
+			if (HitDetected)
+			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
+				ServerRPCAttackHit(OutHitResult, HitCheckTime);
+			}
 
 #if ENABLE_DRAW_DEBUG
-		FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
-		DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
+			FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
+			DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
 #endif
+		}
+	}
+	else
+	{
+		SpawnProjectile(this);
+		// 서버 동기화 필요
 	}
 }
 
@@ -386,7 +384,6 @@ void AWTCharacterBase::ProjectileAttack()
 	{
 		SpawnProjectile(this);
 	}
-
 
 	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;

@@ -13,7 +13,7 @@ void UAnimNotify_AttackHitCheck::Notify(USkeletalMeshComponent* MeshComp, UAnimS
 		IWTAnimationAttackInterface* AttackPawn = Cast<IWTAnimationAttackInterface>(MeshComp->GetOwner());
 		if (AttackPawn && MeshComp->GetOwner()->GetNetConnection())
 		{
-			AttackPawn->MeleeAttackHitCheck();
+			AttackPawn->AttackHitCheck();
 		}
 	}
 }

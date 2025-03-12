@@ -99,7 +99,7 @@ void AWTCharacterSley::ApplySlowDebuffToTarget(AWTCharacterBase* Target, float S
     }
 }
 
-void AWTCharacterSley::MeleeAttackHitCheck()
+void AWTCharacterSley::AttackHitCheck()
 {
     UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("AWTCharacterSley::MeleeAttackHitCheck"));
     // 공격 파라미터
