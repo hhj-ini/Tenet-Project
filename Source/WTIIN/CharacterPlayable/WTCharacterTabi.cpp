@@ -61,4 +61,6 @@ void AWTCharacterTabi::BeginPlay()
 void AWTCharacterTabi::Attack()
 {
 	Super::Attack();
+	// 기본 근접 공격 로직 호출
+	//ServerRPCAttack();
 }

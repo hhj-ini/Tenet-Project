@@ -230,15 +230,14 @@ void AWTCharacterBase::Attack()
 
 	bCanAttack = false;
 
-	float AttackDelay = Stat->GetTotalStat().AttackDelay;
-	float MontageLength = AttackMontage->GetPlayLength();
+	// Attack Animation Settings
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
 
-	// 동적으로 AttackDelayFrameOffset을 계산
-	// 식: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
-	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
-	float AttackEndTime = MontageLength / AttackSpeedRate;
+	float AttackTime = AttackMontage->GetPlayLength();
+	float AttackEndTime = AttackTime / AttackSpeedRate;
 
 	FTimerHandle ActionAnimTimerHandle;
 	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
@@ -246,13 +245,12 @@ void AWTCharacterBase::Attack()
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 		}), AttackEndTime, false);
 	
-	// 애니메이션 동기화 및 액터 실행 지시
 	if (HasAuthority())
 	{
-		
+		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			if (PlayerController && GetController() != PlayerController) // 스킬 시전한 플레이어 제외. 
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
 			{
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
@@ -282,11 +280,13 @@ void AWTCharacterBase::AttackHitCheck()
 {
 	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
-		if (!HasAuthority()) // 클라이언트에서 1차적으로 충돌 검사
+		if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 			FHitResult OutHitResult;
 			FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
+
+			//const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 
 			// 가상 함수를 사용해 공격 시작 위치 계산
 			const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
@@ -360,7 +360,7 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 	// IWTProjectileInterface를 통해 데미지와 최대 범위를 설정
 	if (IWTProjectileInterface* ProjectileInterface = Cast<IWTProjectileInterface>(Projectile))
 	{
-		ProjectileInterface->SetMaxRange(ProjectileOwner->Stat->GetTotalStat().AttackRange * 100); // cm -> m
+		ProjectileInterface->SetMaxRange(ProjectileOwner->Stat->GetTotalStat().AttackRange * 100);
 		ProjectileInterface->SetDamage(ProjectileOwner->Stat->GetTotalStat().AttackDamage);
 	}
 
@@ -687,6 +687,7 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	}
 }
 
+
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -725,15 +726,8 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	// Animation Setting
-	float AttackDelay = Stat->GetTotalStat().AttackDelay;
-	float MontageLength = AttackMontage->GetPlayLength();
-
-	// 동적으로 AttackDelayFrameOffset을 계산
-	// 식: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
-	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
-
-	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
-
+	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
+	const float AttackSpeedRate = CharacterToPlay->Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 	if (AnimInstance && AttackMontage)
 	{
@@ -753,7 +747,6 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	}
 }
 
-
 void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
 {
 	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
@@ -768,7 +761,6 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 		DeadCharacter->EnergyBar->SetHiddenInGame(true);
 	}
 }
-
 
 void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 {
@@ -789,6 +781,7 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 			}), CooldownTime, false);
 	}
 }
+
 
 
 void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
@@ -823,7 +816,6 @@ void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
 //========================================================================================================================
 // Skill Replication Section / 스킬 리플리케이션 섹션
 //========================================================================================================================
-
 void AWTCharacterBase::OnRep_CanSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());

@@ -53,55 +53,50 @@ protected:
 
 // Attack Data Section
 protected:
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Attack, Meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<class UWTComboActionData> ComboActionData;
-
-// Default Attack Section
-protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> AttackMontage;
 
-	virtual void Attack();
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Attack, Meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UWTComboActionData> ComboActionData;
 
-	void AttackHitConfirm(AActor* HitActor);
-
-	virtual void AttackHitCheck() override;
-
-	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
-
-// Melee Attack Section
+// Attack Hit Section
 protected:
-
 	virtual float GetMeleeAttackExtraForwardOffset() const { return 50.f; }
 	virtual float GetMeleeAttackBoxCenterOffset() const { return Stat->GetTotalStat().AttackRange * 0.5f; }
 	virtual FVector GetMeleeAttackBoxHalfExtent() const { return FVector(50.f, 50.f, 50.f); }
 
+	virtual void AttackHitCheck() override;
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
+
 // Rnaged Attack Section
 protected:
+	virtual void ProjectileAttack();
 
+	virtual FVector GetProjectileSpawnLocation() const;
+
+	virtual void ConfigureProjectile(AWTProjectile* Projectile);
+
+protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Projectile")
 	TObjectPtr<USceneComponent> ProjectileSpawnPoint;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
 	TSubclassOf<AActor> ProjectileClass;
 
-	virtual void ProjectileAttack();
-
-	void ResetRangedAttack();
-	void SpawnProjectile(AWTCharacterBase* CharacterToPlay);
-
-	virtual FVector GetProjectileSpawnLocation() const;
-	virtual void ConfigureProjectile(AWTProjectile* Projectile);
-
 	bool bCanRangedAttack = true;
 	FTimerHandle RangedAttackCooldownHandle;
 
+	void ResetRangedAttack();
+
+	void SpawnProjectile(AWTCharacterBase* CharacterToPlay);
+
 // Skill Section
 protected:
-
-	virtual float GetSkillAreaRadius() const { return 400.f; } // 반지름 4m = 지름 8m
-	virtual float GetSkillAreaLifeTime() const { return 6.f; } // 지속시간
-	virtual FName GetSkillAreaEffectType() const { return FName("Freeze"); } // 효과타입
+	// 스킬 영역 관련 파라미터 (반지름, 지속시간, 효과 타입)
+	// 기본 영역 반지름 400 (즉, 지름 8m), 지속시간 6초, 효과 타입 "Freeze"
+	virtual float GetSkillAreaRadius() const { return 400.f; }
+	virtual float GetSkillAreaLifeTime() const { return 6.f; }
+	virtual FName GetSkillAreaEffectType() const { return FName("Freeze"); }
 
 	// 스킬 효과 실행: 영역 액터를 생성하여 해당 영역에 효과를 부여합니다.
 	virtual void ExecuteSkill();
@@ -113,9 +108,7 @@ protected:
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
-	float SkillAnimNotifyTime;
-
-	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
+	float SkillRangeRadius = 300.0f;
 
 	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)	
 	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
@@ -127,9 +120,7 @@ protected:
 	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-// Skill Cooldown Section
-protected:
-
+	// Skill Cooldown 관련 멤버 및 함수
 	void ApplySkillCooldown(float CooldownTime);
 	virtual void StartSkillCooldown();
 	void UpdateSkillCooldownWidget();
@@ -142,10 +133,22 @@ protected:
 	float SkillCooldownTotal;
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
+
+
+// Default Attack Section
+protected:
+	virtual void Attack();
+
+	void AttackHitConfirm(AActor* HitActor);
+
+	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
+	float SkillAnimNotifyTime;
+
+	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
  
 // Dead Section
 protected:
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UAnimMontage> DeadMontage;
 
@@ -183,7 +186,6 @@ protected:
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
 
 public:
-
 	FORCEINLINE UWidgetComponent* GetHpBar()
 	{
 		return HpBar;
@@ -196,7 +198,6 @@ public:
 
 // Replecation Section
 protected:
-
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
 
@@ -219,7 +220,6 @@ protected:
 
 // Skill Replecation Section
 protected:
-
 	UPROPERTY(ReplicatedUsing = OnRep_CanSkill)
 	uint8 bCanSkill : 1;
 
