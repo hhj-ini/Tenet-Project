@@ -8,7 +8,6 @@
 AWTCharacterPlayerRanged::AWTCharacterPlayerRanged()
 {
 	SelectedCharacter = FName("Descent");
-	bEnableComboAttack = false;
 }
 
 void AWTCharacterPlayerRanged::BeginPlay()

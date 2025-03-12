@@ -16,7 +16,6 @@ AWTCharacterSley::AWTCharacterSley()
 {
     // 캐릭터 스텟 지정
     SelectedCharacter = FName("Sley");
-    bEnableComboAttack = false;
 
     // 기본 돌진 값 설정 (에디터에서 수정 가능)
     DashDistance = 600.f; // 돌진 거리 (유닛)

@@ -171,7 +171,6 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
-	bEnableComboAttack = false;
 
 	// 기본 AnimNotifyTime 값을 설정 (필요에 따라 변경 가능)
 	AnimNotifyTime = 0.715267f;

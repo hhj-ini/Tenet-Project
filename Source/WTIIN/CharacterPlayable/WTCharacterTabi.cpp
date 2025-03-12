@@ -48,7 +48,6 @@ AWTCharacterTabi::AWTCharacterTabi()
 
 	// 캐릭터 스텟 지정
 	SelectedCharacter = FName("Tabi");
-	bEnableComboAttack = false;
 	 
 	SkillPlayRate = 2.0f;
 	AnimNotifyTime = 1.843f / SkillPlayRate;
