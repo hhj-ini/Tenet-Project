@@ -230,7 +230,7 @@ void AWTCharacterBase::Attack()
 
 	bCanAttack = false;
 
-	// Animation Settings
+	// Attack Animation Settings
 	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
 	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
 	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
