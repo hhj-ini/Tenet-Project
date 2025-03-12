@@ -230,14 +230,17 @@ void AWTCharacterBase::Attack()
 
 	bCanAttack = false;
 
-	// Attack Animation Settings
-	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	float MontageLength = AttackMontage->GetPlayLength(); 
+
+	// 동적으로 AttackDelayFrameOffset을 계산합니다.
+	// 식: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
+	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
+
+	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
+	float AttackEndTime = MontageLength / AttackSpeedRate;
 
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-
-	float AttackTime = AttackMontage->GetPlayLength();
-	float AttackEndTime = AttackTime / AttackSpeedRate;
 
 	FTimerHandle ActionAnimTimerHandle;
 	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
@@ -285,8 +288,6 @@ void AWTCharacterBase::AttackHitCheck()
 			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 			FHitResult OutHitResult;
 			FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
-
-			//const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 
 			// 가상 함수를 사용해 공격 시작 위치 계산
 			const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
@@ -522,7 +523,6 @@ void AWTCharacterBase::Skill()
 	}
 }
 
-
 void AWTCharacterBase::SkillHitCheck()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
@@ -726,8 +726,16 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	// Animation Setting
-	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
-	const float AttackSpeedRate = CharacterToPlay->Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
+	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	float MontageLength = AttackMontage->GetPlayLength();
+
+	// 동적으로 AttackDelayFrameOffset을 계산합니다.
+	// 식: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
+	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
+
+	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
+	float AttackEndTime = MontageLength / AttackSpeedRate;
+
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 	if (AnimInstance && AttackMontage)
 	{
