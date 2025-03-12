@@ -19,7 +19,6 @@ AWTProjectile::AWTProjectile()
     ProjectileSphere->SetCollisionProfileName(TEXT("BlockAll"));
     //ProjectileSphere->SetCollisionProfileName(TEXT("Projectile"));
     ProjectileSphere->SetNotifyRigidBodyCollision(true);
-    ProjectileSphere->SetSimulatePhysics(true); 
 
     // 시각적 표현을 위한 Static Mesh 컴포넌트를 생성하고 Sphere에 부착
     ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ProjectileMesh"));
