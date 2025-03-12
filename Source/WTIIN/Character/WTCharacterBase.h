@@ -53,25 +53,11 @@ protected:
 
 // Combo Action Section
 protected:
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attack")
-	bool bEnableComboAttack = true;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> ComboActionMontage;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Attack, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWTComboActionData> ComboActionData;
-
-	void ProcessComboCommand();
-	void ComboActionBegin();
-	void ComboActionEnd(class UAnimMontage* TargetMontage, bool IsProperlyEnded);
-	void SetComboCheckTimer();
-	void ComboCheck();
-
-	int32 CurrentCombo = 0;
-	FTimerHandle ComboTimerHandle;
-	bool HasNextComboCommand = false;
 
 // Attack Hit Section
 protected:
