@@ -217,6 +217,8 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerRPCAttackMiss();
 
+	UFUNCTION(Server, Reliable)
+	void ServerRPCSpawnProjectile(AWTCharacterBase* CharacterToPlay);
 
 // Skill Replecation Section
 protected:

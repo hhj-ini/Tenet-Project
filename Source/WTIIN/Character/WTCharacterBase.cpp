@@ -325,7 +325,8 @@ void AWTCharacterBase::AttackHitCheck()
 	}
 	else
 	{
-		SpawnProjectile(this);
+		ServerRPCSpawnProjectile(this);
+		//SpawnProjectile(this);
 		// 서버 동기화 필요
 	}
 }
@@ -381,10 +382,10 @@ void AWTCharacterBase::ProjectileAttack()
 	// 공격 실행 시 플래그 false로 변경
 	bCanRangedAttack = false;
 
-	if (HasAuthority())
-	{
-		SpawnProjectile(this);
-	}
+	//if (HasAuthority())
+	//{
+	//	SpawnProjectile(this);
+	//}
 
 	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
@@ -820,6 +821,11 @@ void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
 	
 }
 
+
+void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase* CharacterToPlay)
+{
+	SpawnProjectile(CharacterToPlay);
+}
 
 //========================================================================================================================
 // Skill Replication Section / 스킬 리플리케이션 섹션
