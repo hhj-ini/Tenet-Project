@@ -44,7 +44,6 @@ void UWTShowSkillRangeComponent::HideSkillRange()
 	DecalComponent->SetVisibility(false);
 	UE_LOG(LogTemp, Warning, TEXT("HideSkillRange"));
 	FlushPersistentDebugLines(GetWorld());
-<<<<<<< HEAD
 }
 
 void UWTShowSkillRangeComponent::InitDecalComponent(float Radius, float Range)
@@ -52,8 +51,6 @@ void UWTShowSkillRangeComponent::InitDecalComponent(float Radius, float Range)
 	// Decal Size 설정
 	DecalComponent->DecalSize = FVector(5.f, Radius, 10.f);
 	AttackRange = Range;
-=======
->>>>>>> 7ead3d2059cc19df51b3aca53ac68275eee80807
 }
 
 void UWTShowSkillRangeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)

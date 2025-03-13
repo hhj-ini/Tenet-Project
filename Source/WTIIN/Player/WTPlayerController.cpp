@@ -253,10 +253,7 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	SkillButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
 	bIsSkillButtonPressed = true;
 	ShowSkillRangeComponent->bIsActivated = true;
-<<<<<<< HEAD
 	ShowSkillRangeComponent->bIsActivated = true;
-=======
->>>>>>> 7ead3d2059cc19df51b3aca53ac68275eee80807
 }
 
 void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
