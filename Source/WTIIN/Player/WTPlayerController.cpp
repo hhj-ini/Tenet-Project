@@ -3,7 +3,6 @@
 
 #include "Player/WTPlayerController.h"
 #include "Character/WTCharacterPlayer.h"
-#include "Character/WTCharacterPlayerRanged.h"
 #include "UI/WTHUDWidget.h"
 #include "Actor/WTShowSkillRangeComponent.h"
 #include "UI/WTAttackButton.h"
@@ -45,18 +44,6 @@ AWTPlayerController::AWTPlayerController()
 
 	ShowSkillRangeComponent = CreateDefaultSubobject<UWTShowSkillRangeComponent>(TEXT("Indicator"));
 	ShowSkillRangeComponent->SetupAttachment(RootComponent);
-
-	APawn* ControlledPawn = GetPawn();
-
-	if (ControlledPawn)
-	{
-		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		// Ranged Character만 범위 보이기 기능 제공
-		if (WTCharacter && WTCharacter->IsA(AWTCharacterPlayerRanged::StaticClass()))
-		{
-			ShowSkillRangeComponent->InitDecalComponent(WTCharacter->GetAttackRadius(), WTCharacter->GetAttackRange());
-		}
-	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -242,7 +229,7 @@ void AWTPlayerController::Skill()
 		{
 			WTCharacter->Skill();
 
-			ShowSkillRangeComponent->ShowSkillRange();
+			ShowSkillRangeComponent->ShowSkillRange(50.f, 50.f);
 		}
 
 	}
@@ -252,7 +239,6 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 {
 	SkillButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
 	bIsSkillButtonPressed = true;
-	ShowSkillRangeComponent->bIsActivated = true;
 	ShowSkillRangeComponent->bIsActivated = true;
 }
 

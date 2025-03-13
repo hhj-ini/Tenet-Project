@@ -30,11 +30,13 @@ void UWTShowSkillRangeComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// ...
 	
 }
 
-void UWTShowSkillRangeComponent::ShowSkillRange()
+void UWTShowSkillRangeComponent::ShowSkillRange(float Range, float Radius)
 {
+	DecalComponent->DecalSize = FVector(Range, Radius, 1.f);
 	SetLocation();
 	DecalComponent->SetVisibility(true);
 }
@@ -46,13 +48,6 @@ void UWTShowSkillRangeComponent::HideSkillRange()
 	FlushPersistentDebugLines(GetWorld());
 }
 
-void UWTShowSkillRangeComponent::InitDecalComponent(float Radius, float Range)
-{
-	// Decal Size 설정
-	DecalComponent->DecalSize = FVector(5.f, Radius, 10.f);
-	AttackRange = Range;
-}
-
 void UWTShowSkillRangeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	if (bIsActivated) SetLocation();
@@ -61,29 +56,18 @@ void UWTShowSkillRangeComponent::TickComponent(float DeltaTime, ELevelTick TickT
 void UWTShowSkillRangeComponent::SetLocation()
 {
 	APlayerController* PlayerController = Cast<APlayerController>(GetOwner());
-	FVector HitResultLocation;
-
 	if (PlayerController)
 	{
 		FHitResult HitResult;
 
 		if (PlayerController->GetHitResultUnderCursor(ECC_Visibility, false, HitResult))
 		{
-			HitResultLocation = HitResult.ImpactPoint;
-			DecalComponent->SetWorldLocation(HitResultLocation);
+			DecalComponent->SetWorldLocation(HitResult.ImpactPoint);
 		}
 	}
-	FVector DecalSize = DecalComponent->DecalSize;
-
-	// 사거리보다 멀리 있는 경우 사거리로 제한
 	FVector DecalLocation = DecalComponent->GetComponentLocation();
-	float PlayerToMouseDistance = (HitResultLocation - DecalLocation).Size();
-	if (PlayerToMouseDistance > AttackRange)
-	{
-		DecalLocation = DecalLocation.GetSafeNormal() * AttackRange;
-	}
-	
-	UE_LOG(LogTemp, Warning, TEXT("Decal Location: %s"), *DecalLocation.ToString());
+	//UE_LOG(LogTemp, Warning, TEXT("Decal Location: %s"), *DecalLocation.ToString());
+	FVector DecalSize = DecalComponent->DecalSize;
 
 	// 디버그 구체로 디칼의 위치와 크기 확인
 	DrawDebugSphere(GetWorld(), DecalLocation, DecalSize.X, 12, FColor::Blue, false, -1.0f);

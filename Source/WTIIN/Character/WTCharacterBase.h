@@ -42,9 +42,6 @@ public:
 
 	virtual void Skill();
 
-	float GetAttackRange() { return Stat->GetAttackRange(); }
-	float GetAttackRadius() { return Stat->GetAttackRadius(); }
-
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 
