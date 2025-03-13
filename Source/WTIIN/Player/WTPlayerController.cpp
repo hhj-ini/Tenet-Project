@@ -115,36 +115,12 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
+
 		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
 		if (SkillButtonWidget)
 		{
 			SkillButtonWidget->AddToViewport();
 		}
-
-		// 스킬 이벤트 바인딩
-		SkillButtonWidget->OnSkillTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
-			{
-				if (WeakThis.IsValid())
-				{
-					WeakThis->OnSkillButtonPressed(InGeometry, InGestureEvent);
-				}
-			});
-
-		SkillButtonWidget->OnSkillTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
-			{
-				if (WeakThis.IsValid())
-				{
-					WeakThis->OnSkillButtonDragged(InGeometry, InGestureEvent);
-				}
-			});
-
-		SkillButtonWidget->OnSkillTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
-			{
-				if (WeakThis.IsValid())
-				{
-					WeakThis->OnSkillButtonReleased(InGeometry, InGestureEvent);
-				}
-			});
 	}
 
 	FTimerHandle TimerHandle;
@@ -248,6 +224,7 @@ void AWTPlayerController::Skill()
 	}
 }
 
+<<<<<<< Updated upstream
 void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	SkillButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
@@ -272,6 +249,8 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	ShowSkillRangeComponent->HideSkillRange();
 }
 
+=======
+>>>>>>> Stashed changes
 //========================================================================================================================
 // Timer Button Logic
 //========================================================================================================================

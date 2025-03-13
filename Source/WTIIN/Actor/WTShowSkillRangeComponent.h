@@ -24,8 +24,6 @@ public:
 	void InitDecalComponent(float Radius, float Range);
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	bool bIsActivated = false;
-
 private:
 	void SetLocation();
 
