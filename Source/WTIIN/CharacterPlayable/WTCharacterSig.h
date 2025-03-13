@@ -13,5 +13,8 @@ UCLASS()
 class WTIIN_API AWTCharacterSig : public AWTCharacterPlayerRanged
 {
 	GENERATED_BODY()
+
+public:
+	AWTCharacterSig();
 	
 };

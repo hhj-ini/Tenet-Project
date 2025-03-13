@@ -3,15 +3,18 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Character/WTCharacterPlayerRanged.h"
+#include "Character/WTCharacterPlayerMelee.h"
 #include "WTCharacterMad.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API AWTCharacterMad : public AWTCharacterPlayerRanged
+class WTIIN_API AWTCharacterMad : public AWTCharacterPlayerMelee
 {
 	GENERATED_BODY()
+
+public:
+	AWTCharacterMad();
 	
 };
