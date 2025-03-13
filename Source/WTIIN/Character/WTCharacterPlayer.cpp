@@ -13,8 +13,6 @@
 #include "Player/WTPlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 
-// 네트워킹 관련 로직 위함
-#include "Net/UnrealNetwork.h"
 
 // 움직임 관리 로직 추가 위함
 #include "GameFramework/CharacterMovementComponent.h"
@@ -103,13 +101,6 @@ void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* Player
 	EnhancedInputComponent->BindAction(SkillAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Skill);
 }
 
-// 리플리케이션 등록 함수
-void AWTCharacterPlayer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-
-	DOREPLIFETIME(AWTCharacterPlayer, bCanSkill);
-}
 
 void AWTCharacterPlayer::ChangeCharacterControl()
 {
@@ -234,25 +225,6 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 
 }
 
-//void AWTCharacterPlayer::Skill()
-//{
-//	//if (bCanSkill)
-//	//{
-//	//	bCanSkill = false;
-//	//	//GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-//	//	ServerRPCSkill();
-//	//	//AWTCharacterBase::PlaySkillAnimation();
-//	//	
-//	//	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-//	//	if (AnimInstance && SkillActionMontage)
-//	//	{
-//	//		AnimInstance->StopAllMontages(0.0f);
-//	//		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-//	//	}
-//	//}
-//	AWTCharacterBase::Skill();
-//	ServerRPCSkill();
-//}
 
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 {
