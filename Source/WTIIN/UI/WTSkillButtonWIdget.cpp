@@ -32,23 +32,18 @@ AWTPlayerController* UWTSkillButtonWidget::GetWTPlayerController()
 
 FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	UE_LOG(LogTemp, Warning, TEXT("NativeOnTouchStarted"));
 	OnSkillTouchStarted.Broadcast(InGeometry, InGestureEvent);
 	return FReply::Handled();
 }
 
 FReply UWTSkillButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	UE_LOG(LogTemp, Warning, TEXT("NativeOnTouchMoved"));
-
 	OnSkillTouchMoved.Broadcast(InGeometry, InGestureEvent);
 	return FReply::Handled();
 }
 
 FReply UWTSkillButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	UE_LOG(LogTemp, Warning, TEXT("NativeOnTouchEnded"));
-
 	OnSkillTouchEnded.Broadcast(InGeometry, InGestureEvent);
 	return FReply::Handled();
 }
