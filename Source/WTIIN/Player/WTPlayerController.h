@@ -57,7 +57,9 @@ public:
 
 private:
 	bool bIsAttackButtonPressed = false;
+	bool bIsSkillButtonPressed = false;
 	FVector2D AttackButtonInitialPosition;
+	FVector2D SkillButtonInitialPosition;
 
 	// 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
 public:
@@ -69,6 +71,15 @@ public:
 
 	UFUNCTION()
 	void OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
 
 public:
 	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }

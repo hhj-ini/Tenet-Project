@@ -9,45 +9,14 @@
 void UWTSkillButtonWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-
-	if (SkillButton)
-	{
-		SkillButton->OnClicked.AddDynamic(this, &UWTSkillButtonWidget::OnSkillButtonClicked);
-	}
-}
-
-FReply UWTSkillButtonWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
-{
-	UE_LOG(LogTemp, Warning, TEXT("Mouse Button Down Event Triggered"));
-
-	if (InMouseEvent.IsMouseButtonDown(EKeys::LeftMouseButton))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Skill Button Drag Started"));
-		return FReply::Handled().DetectDrag(TakeWidget(), EKeys::LeftMouseButton);
-	}
-
-	return FReply::Unhandled();
-}
-
-void UWTSkillButtonWidget::NativeOnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent, UDragDropOperation*& OutOperation)
-{
-	UDragDropOperation* DragOp = NewObject<UDragDropOperation>();
-	if (DragOp)
-	{
-		DragOp->DefaultDragVisual = this;
-		OutOperation = DragOp;
-
-		UE_LOG(LogTemp, Warning, TEXT("Skill Button Dragging Initialized"));
-	}
-}
-
-bool UWTSkillButtonWidget::NativeOnDrop(const FGeometry& MyGeometry, const FDragDropEvent& InDragDropEvent, UDragDropOperation* InOperation)
-{
-	UE_LOG(LogTemp, Warning, TEXT("Skill Dropped at: %s"), *InDragDropEvent.GetScreenSpacePosition().ToString());
-	return true;
 }
 
 void UWTSkillButtonWidget::OnSkillButtonClicked()
+{
+	GetWTPlayerController()->Skill();
+}
+
+AWTPlayerController* UWTSkillButtonWidget::GetWTPlayerController()
 {
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (PC)
@@ -55,10 +24,9 @@ void UWTSkillButtonWidget::OnSkillButtonClicked()
 		AWTPlayerController* WTPC = Cast<AWTPlayerController>(PC);
 		if (WTPC)
 		{
-			WTPC->Skill();
+			return WTPC;
 		}
 	}
-<<<<<<< Updated upstream
 	return nullptr;
 }
 
@@ -92,6 +60,4 @@ FReply UWTSkillButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, con
 >>>>>>> 7ead3d2059cc19df51b3aca53ac68275eee80807
 	OnSkillTouchEnded.Broadcast(InGeometry, InGestureEvent);
 	return FReply::Handled();
-=======
->>>>>>> Stashed changes
 }
