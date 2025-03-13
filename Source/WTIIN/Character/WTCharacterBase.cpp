@@ -176,6 +176,9 @@ AWTCharacterBase::AWTCharacterBase()
 	// 기본 AnimNotifyTime 값을 설정 (필요에 따라 변경 가능)
 	SkillAnimNotifyTime = 0.715267f; // Tabi
 	SkillPlayRate = 1.0f; // 기본 스킬 애니메이션 재생 속도
+
+	bCanAttack = true;
+	bCanSkill = true;
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -503,6 +506,7 @@ void AWTCharacterBase::Skill()
 	}
 	else
 	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
+		ServerRPCSkill();
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -827,10 +831,12 @@ void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase*
 	SpawnProjectile(CharacterToPlay);
 }
 
-//========================================================================================================================
-// Skill Replication Section / 스킬 리플리케이션 섹션
-//========================================================================================================================
-void AWTCharacterBase::OnRep_CanSkill()
+bool AWTCharacterBase::ServerRPCSkill_Validate()
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
+	return true;
+}
+
+void AWTCharacterBase::ServerRPCSkill_Implementation()
+{
+	Skill();
 }

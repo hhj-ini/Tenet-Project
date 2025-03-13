@@ -73,7 +73,7 @@ protected:
 
 
 public:
-	virtual void Skill() override;
+	//virtual void Skill() override;
 	virtual void Attack();
 
 	// 각도를 받아 해당방향으로 공격하는 함수, 구현 완료 시 Attack을 대체
@@ -88,8 +88,7 @@ protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCAttack(FRotator NewRotation);
 
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSkill();
+
 
 
 	// 스킬 가능 여부 변수

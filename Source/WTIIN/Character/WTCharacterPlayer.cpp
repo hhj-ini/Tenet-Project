@@ -77,8 +77,7 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 
 	CurrentCharacterControlType = ECharacterControlType::Top;
 
-	bCanAttack = true;
-	bCanSkill = true;
+
 }
 
 void AWTCharacterPlayer::BeginPlay()
@@ -235,25 +234,25 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 
 }
 
-void AWTCharacterPlayer::Skill()
-{
-	//if (bCanSkill)
-	//{
-	//	bCanSkill = false;
-	//	//GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	//	ServerRPCSkill();
-	//	//AWTCharacterBase::PlaySkillAnimation();
-	//	
-	//	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	//	if (AnimInstance && SkillActionMontage)
-	//	{
-	//		AnimInstance->StopAllMontages(0.0f);
-	//		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-	//	}
-	//}
-	AWTCharacterBase::Skill();
-	ServerRPCSkill();
-}
+//void AWTCharacterPlayer::Skill()
+//{
+//	//if (bCanSkill)
+//	//{
+//	//	bCanSkill = false;
+//	//	//GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+//	//	ServerRPCSkill();
+//	//	//AWTCharacterBase::PlaySkillAnimation();
+//	//	
+//	//	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+//	//	if (AnimInstance && SkillActionMontage)
+//	//	{
+//	//		AnimInstance->StopAllMontages(0.0f);
+//	//		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
+//	//	}
+//	//}
+//	AWTCharacterBase::Skill();
+//	ServerRPCSkill();
+//}
 
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 {
@@ -284,37 +283,4 @@ void AWTCharacterPlayer::ServerRPCAttack_Implementation(FRotator NewRotation)
 {
 	SetActorRotation(NewRotation);
 	Super::Attack();
-}
-
-
-
-//========================================================================================================================
-// Skill Replication Section / 스킬 리플리케이션 섹션
-//========================================================================================================================
-bool AWTCharacterPlayer::ServerRPCSkill_Validate()
-{
-	return true;
-}
-
-void AWTCharacterPlayer::ServerRPCSkill_Implementation()
-{
-	Super::Skill();
-	//bCanSkill = false;
-	//FTimerHandle SkillAnimTimerHandle;
-	//GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-	//	
-	//	bIsSkillCasting = false;
-	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-
-	//	Super::StartSkillCooldown();
-	//	}), SkillTime, false);
-
-	//float CoolTime = Stat->GetTotalStat().SkillCooldown;
-	//FTimerHandle SkillCoolDownTimerHandle;
-	//GetWorldTimerManager().SetTimer(SkillCoolDownTimerHandle, FTimerDelegate::CreateLambda([&]
-	//{
-	//		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s : %s"), Log_GetFuncName, *GetName(), TEXT("CoolDownTimer Callback"));
-
-	//	bCanSkill = true;
-	//}), CoolTime, false);
 }

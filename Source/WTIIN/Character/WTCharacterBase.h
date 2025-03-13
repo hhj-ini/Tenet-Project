@@ -220,13 +220,14 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSpawnProjectile(AWTCharacterBase* CharacterToPlay);
 
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSkill();
+
 // Skill Replecation Section
 protected:
-	UPROPERTY(ReplicatedUsing = OnRep_CanSkill)
+	UPROPERTY(Replicated)
 	uint8 bCanSkill : 1;
 
-	UFUNCTION()
-	void OnRep_CanSkill();
 
 	// 디폴트 스킬 애니메이션 시간, 생성자에서 GetPlayLength로 넘겨줌
 	float SkillTime = 0.0f;
