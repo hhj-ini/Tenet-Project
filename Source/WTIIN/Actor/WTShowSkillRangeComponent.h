@@ -23,6 +23,8 @@ public:
 	void ShowSkillRange();
 	void HideSkillRange();
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	
+	FVector GetEffectLocation();
 
 private:
 	void SetLocation();
@@ -32,4 +34,6 @@ private:
 
 	UPROPERTY(VisibleAnywhere)
 	class UDecalComponent* DecalComponent;
+	
+	FVector EffectLocation;
 };

@@ -533,6 +533,94 @@ void AWTCharacterBase::Skill()
 	}
 }
 
+void AWTCharacterBase::Skill(FVector CastLocation)
+{
+	if (!bCanSkill)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("bCanSkill is false"));
+		return;
+	}
+
+	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
+	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("Low Energy"));
+		return;
+	}
+
+	bCanSkill = false;
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+	if (HasAuthority())
+	{
+		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
+		if (bIsSkillCasting || bIsSkillOnCooldown)
+		{
+			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillCooldown"));
+			return;
+		}
+
+		// 에너지 소모
+		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
+
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - complete Consume Energy"), Log_GetFuncName);
+
+		// 스킬 캐스팅 상태로 전환 및 이동 정지
+		bIsSkillCasting = true;
+
+		FTimerHandle SkillAnimTimerHandle;
+		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+
+			// SkillActionEnd 함수의 내용. 서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
+			bIsSkillCasting = false;
+			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+
+			StartSkillCooldown();
+			}), SkillTime, false);
+
+		// 애니메이션 동기화
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			{
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCPlayAnimation(this);
+				}
+			}
+		}
+
+		// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
+		FTimerHandle AnimNotifyHandle;
+		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
+			SkillHitCheck();
+			}), AnimNotifyTime, false);
+
+	}
+	else
+	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		if (AnimInstance && SkillActionMontage)
+		{
+			AnimInstance->StopAllMontages(0.0f);
+			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
+		}
+
+		// 서버 네트워크 대역폭 최적화로 인해 실행한 클라에서는 직접 타이머로 호출.
+		FTimerHandle AnimNotifyHandle;
+		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
+			ExecuteSkill(CastLocation);
+			}), AnimNotifyTime, false);
+
+		FTimerHandle SkillAnimTimerHandle;
+		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+			}), SkillTime, false);
+		// Movement mode 되돌리는 타이머
+	}
+}
+
 // 스킬 애니메이션 재생 함수 
 void AWTCharacterBase::PlaySkillAnimation()
 {
@@ -594,6 +682,38 @@ void AWTCharacterBase::ExecuteSkill()
 		}
 	}
 }
+
+void AWTCharacterBase::ExecuteSkill(FVector CastLocation)
+{
+	UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
+		nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
+	);
+
+	if (!BaseMaterial)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
+		return;
+	}
+
+	float DesiredRadius = GetSkillAreaRadius();
+	float DesiredLifeTime = GetSkillAreaLifeTime();
+	FName DesiredEffect = GetSkillAreaEffectType();
+
+	FVector SpawnLocation = CastLocation;
+	FRotator SpawnRotation = GetActorRotation();
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Owner = this;
+
+	AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(
+		AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
+	);
+
+	if (SkillAreaActor)
+	{
+		SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
+	}
+}
+
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {

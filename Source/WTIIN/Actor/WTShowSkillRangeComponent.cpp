@@ -46,7 +46,6 @@ void UWTShowSkillRangeComponent::ShowSkillRange()
 	DecalComponent->SetVisibility(true);
 
 	FVector DecalLocation = DecalComponent->GetComponentLocation();
-	UE_LOG(LogTemp, Warning, TEXT("Decal Location: %s"), *DecalLocation.ToString());
 }
 
 void UWTShowSkillRangeComponent::HideSkillRange()
@@ -63,6 +62,11 @@ void UWTShowSkillRangeComponent::TickComponent(float DeltaTime, ELevelTick TickT
 	}
 }
 
+FVector UWTShowSkillRangeComponent::GetEffectLocation()
+{
+	return EffectLocation;
+}
+
 void UWTShowSkillRangeComponent::SetLocation()
 {
 	APlayerController* PlayerController = Cast<APlayerController>(GetOwner());
@@ -75,10 +79,24 @@ void UWTShowSkillRangeComponent::SetLocation()
 			DecalComponent->SetWorldLocation(HitResult.ImpactPoint);
 		}
 	}
-	FVector DecalLocation = DecalComponent->GetComponentLocation();
-	//UE_LOG(LogTemp, Warning, TEXT("Decal Location: %s"), *DecalLocation.ToString());
-	FVector DecalSize = DecalComponent->DecalSize;
+
+	EffectLocation = DecalComponent->GetComponentLocation();
+	FVector CharacterLocation;
+	APlayerController* PC = Cast<APlayerController>(GetOwner());
+	if (PC) {
+		APawn* ControlledPawn = PC->GetPawn();
+		if (ControlledPawn)
+		{
+			CharacterLocation = ControlledPawn->GetActorLocation();
+		}
+	}
+	FVector Direction = EffectLocation - CharacterLocation;
+
+	if (Direction.Size() > SkillRange)
+	{
+		EffectLocation = CharacterLocation + Direction.GetSafeNormal() * SkillRange;
+	}
 
 	// 디버그 구체로 디칼의 위치와 크기 확인
-	DrawDebugSphere(GetWorld(), DecalLocation, DecalSize.X, 12, FColor::Green, false, -1.0f);
+	DrawDebugSphere(GetWorld(), EffectLocation, DecalComponent->DecalSize.X, 12, FColor::Green, false, -1.0f);
 }

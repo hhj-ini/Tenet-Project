@@ -41,6 +41,7 @@ public:
 	FOnSkillCooldownFinishedDelegate OnSkillCooldownFinished;
 
 	virtual void Skill();
+	virtual void Skill(FVector CastLocation);
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
@@ -112,6 +113,7 @@ protected:
 
 	// 스킬 효과 실행: 영역 액터를 생성하여 해당 영역에 효과를 부여합니다.
 	virtual void ExecuteSkill();
+	virtual void ExecuteSkill(FVector CastLocation);
 
 	// 애님 노티파이 함수
 	virtual void SkillHitCheck() override;

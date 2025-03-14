@@ -147,6 +147,9 @@ void AWTPlayerController::BeginPlay()
 
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
+
+	// µð¹ö±ë¿ë
+	ShowSkillRangeComponent->InitSkillRange(500.f, 350.f);
 }
 
 //========================================================================================================================
@@ -258,7 +261,17 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 
 	if (bIsSkillButtonPressed)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonReleased"));
+		APawn* ControlledPawn = GetPawn();
+
+		if (ControlledPawn)
+		{
+			AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+			if (WTCharacter && WTCharacter->IsA(AWTCharacterPlayerRanged::StaticClass()))
+			{
+				WTCharacter->Skill(ShowSkillRangeComponent->GetEffectLocation());
+			}
+
+		}
 	}
 	bIsSkillButtonPressed = false;
 }
@@ -276,7 +289,6 @@ void AWTPlayerController::OnGlobalTouchReleased(const ETouchIndex::Type FingerIn
 	{
 		FPointerEvent PointerEvent;
 		SkillButtonWidget->NativeOnTouchEnded(FGeometry(), PointerEvent);
-		UE_LOG(LogTemp, Warning, TEXT("OnGlobalTouchReleased"));
 	}
 }
 
