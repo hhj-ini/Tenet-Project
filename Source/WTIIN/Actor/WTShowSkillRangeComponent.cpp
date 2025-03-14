@@ -34,10 +34,15 @@ void UWTShowSkillRangeComponent::BeginPlay()
 	
 }
 
-void UWTShowSkillRangeComponent::ShowSkillRange(float Range, float Radius)
+void UWTShowSkillRangeComponent::InitSkillRange(float Range, float Radius)
 {
-	DecalComponent->DecalSize = FVector(Range, Radius, 1.f);
-	SetLocation();
+	DecalComponent->DecalSize = FVector(Radius, Radius, 1.f);
+	SkillRange = Range;
+}
+
+void UWTShowSkillRangeComponent::ShowSkillRange()
+{
+	bIsActivated = true;
 	DecalComponent->SetVisibility(true);
 
 	FVector DecalLocation = DecalComponent->GetComponentLocation();
@@ -46,12 +51,16 @@ void UWTShowSkillRangeComponent::ShowSkillRange(float Range, float Radius)
 
 void UWTShowSkillRangeComponent::HideSkillRange()
 {
+	bIsActivated = false;
 	DecalComponent->SetVisibility(false);
 }
 
 void UWTShowSkillRangeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	SetLocation();
+	if (bIsActivated)
+	{
+		SetLocation();
+	}
 }
 
 void UWTShowSkillRangeComponent::SetLocation()
@@ -71,5 +80,5 @@ void UWTShowSkillRangeComponent::SetLocation()
 	FVector DecalSize = DecalComponent->DecalSize;
 
 	// 디버그 구체로 디칼의 위치와 크기 확인
-	//DrawDebugSphere(GetWorld(), DecalLocation, DecalSize.X, 12, FColor::Green, false, 1.0f);
+	DrawDebugSphere(GetWorld(), DecalLocation, DecalSize.X, 12, FColor::Green, false, -1.0f);
 }

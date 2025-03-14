@@ -23,7 +23,6 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
-
 // HUD Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
@@ -48,15 +47,21 @@ public:
 
 // Player Input Button Section
 public:
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTAttackButton> AttackButtonClass;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTAttackButton> AttackButtonWidget;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTSkillButtonWidget> SkillButtonClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTSkillButtonWidget> SkillButtonWidget;
+
 private:
 	bool bIsAttackButtonPressed = false;
+	bool bIsSkillButtonPressed = false;
 	FVector2D AttackButtonInitialPosition;
 
 	// 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
@@ -70,15 +75,22 @@ public:
 	UFUNCTION()
 	void OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
 
+	UFUNCTION()
+	void OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+protected:
+	// Skill Widget 터치 종료 감지
+	virtual void SetupInputComponent() override;
+	void OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location);
+
 public:
 	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }
-
-public:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
-	TSubclassOf<class UWTSkillButtonWidget> SkillButtonClass;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
-	TObjectPtr<class UWTSkillButtonWidget> SkillButtonWidget;
 
 // Indicator Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)

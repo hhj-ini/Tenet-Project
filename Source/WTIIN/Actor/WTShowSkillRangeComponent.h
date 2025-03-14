@@ -19,12 +19,16 @@ protected:
 	virtual void BeginPlay() override;
 
 public:
-	void ShowSkillRange(float Range, float Radius);
+	void InitSkillRange(float Range, float Radius);
+	void ShowSkillRange();
 	void HideSkillRange();
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
 	void SetLocation();
+
+	float SkillRange;
+	bool bIsActivated = false;
 
 	UPROPERTY(VisibleAnywhere)
 	class UDecalComponent* DecalComponent;

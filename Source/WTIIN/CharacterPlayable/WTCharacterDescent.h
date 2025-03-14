@@ -16,5 +16,4 @@ class WTIIN_API AWTCharacterDescent : public AWTCharacterPlayerRanged
 
 public:
 	AWTCharacterDescent();
-	
 };

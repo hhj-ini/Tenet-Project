@@ -3,8 +3,10 @@
 
 #include "Player/WTPlayerController.h"
 #include "Character/WTCharacterPlayer.h"
+#include "Character/WTCharacterPlayerRanged.h"
 #include "UI/WTHUDWidget.h"
 #include "Actor/WTShowSkillRangeComponent.h"
+#include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
 #include "UI/WTSkillCooldownWidget.h"
@@ -75,6 +77,12 @@ void AWTPlayerController::BeginPlay()
 			AttackButtonWidget->AddToViewport();
 		}
 
+		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
+		if (SkillButtonWidget)
+		{
+			SkillButtonWidget->AddToViewport();
+		}
+
 		// 터치 시작 이벤트 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
@@ -102,12 +110,30 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
+		// 스킬 버튼 바인딩
+		SkillButtonWidget->OnSkillTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnSkillButtonPressed(InGeometry, InGestureEvent);
+				}
+			});
 
-		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
-		if (SkillButtonWidget)
-		{
-			SkillButtonWidget->AddToViewport();
-		}
+		SkillButtonWidget->OnSkillTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnSkillButtonDragged(InGeometry, InGestureEvent);
+				}
+			});
+
+		SkillButtonWidget->OnSkillTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnSkillButtonReleased(InGeometry, InGestureEvent);
+				}
+			});
 	}
 
 	FTimerHandle TimerHandle;
@@ -205,9 +231,52 @@ void AWTPlayerController::Skill()
 		{
 			WTCharacter->Skill();
 
-			ShowSkillRangeComponent->ShowSkillRange(50.f, 50.f);
+			ShowSkillRangeComponent->ShowSkillRange();
 		}
 
+	}
+}
+
+void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	// 원거리 캐릭터만 적용
+	APawn* ControlledPawn = GetPawn();
+	if (ControlledPawn && ControlledPawn->IsA(AWTCharacterPlayerRanged::StaticClass()))
+	{
+		ShowSkillRangeComponent->ShowSkillRange();
+		bIsSkillButtonPressed = true;
+	}
+}
+
+void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+}
+
+void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	ShowSkillRangeComponent->HideSkillRange();
+
+	if (bIsSkillButtonPressed)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonReleased"));
+	}
+	bIsSkillButtonPressed = false;
+}
+
+void AWTPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+
+	InputComponent->BindTouch(IE_Released, this, &AWTPlayerController::OnGlobalTouchReleased);
+}
+
+void AWTPlayerController::OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location)
+{
+	if (SkillButtonWidget)
+	{
+		FPointerEvent PointerEvent;
+		SkillButtonWidget->NativeOnTouchEnded(FGeometry(), PointerEvent);
+		UE_LOG(LogTemp, Warning, TEXT("OnGlobalTouchReleased"));
 	}
 }
 
