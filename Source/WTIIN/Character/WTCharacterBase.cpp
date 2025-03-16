@@ -370,8 +370,8 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 	}
 
 	// 발사체의 초기 속도 설정       
-	float ProjectileSpeed = 1000.0f;
-	Projectile->InitialVelocity = ProjectileOwner->GetActorForwardVector() * ProjectileSpeed;
+	//float ProjectileSpeed = 1000.0f;
+	//Projectile->InitialVelocity = ProjectileOwner->GetActorForwardVector() * ProjectileSpeed;
 }
 
 void AWTCharacterBase::ProjectileAttack()

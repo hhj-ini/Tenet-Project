@@ -37,6 +37,8 @@ AWTProjectile::AWTProjectile()
 
     ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
 
+    InitialVelocity = FVector::ZeroVector;
+
     bReplicates = true;
 }
 
