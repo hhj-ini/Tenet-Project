@@ -2,7 +2,7 @@
 
 
 #include "CharacterPlayable/WTCharacterRico.h"
-#include "ActorProjectile/WTProjectileLinear.h"
+#include "ActorProjectile/WTProjectileRico.h"
 
 AWTCharacterRico::AWTCharacterRico()
 {
@@ -49,5 +49,5 @@ AWTCharacterRico::AWTCharacterRico()
     SkillAnimNotifyTime = 0.932f;
 
     // 투사체 설정
-    ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
+    ProjectileClass = AWTProjectileRico::StaticClass(); // 발사 방식을 직접 선택하도록 
 }

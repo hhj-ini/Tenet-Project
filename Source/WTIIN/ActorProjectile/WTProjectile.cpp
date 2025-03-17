@@ -40,6 +40,8 @@ AWTProjectile::AWTProjectile()
     InitialVelocity = FVector::ZeroVector;
 
     bReplicates = true;
+
+    ProjectileSpeed = 1000.0f;
 }
 
 void AWTProjectile::BeginPlay()

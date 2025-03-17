@@ -13,5 +13,8 @@ UCLASS()
 class WTIIN_API AWTProjectileRico : public AWTProjectileLinear
 {
 	GENERATED_BODY()
-	
+
+public:
+	AWTProjectileRico();
+
 };

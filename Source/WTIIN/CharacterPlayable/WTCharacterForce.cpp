@@ -2,7 +2,7 @@
 
 
 #include "CharacterPlayable/WTCharacterForce.h"
-#include "ActorProjectile/WTProjectileLinear.h"
+#include "ActorProjectile/WTProjectileForce.h"
 
 AWTCharacterForce::AWTCharacterForce()
 {
@@ -49,5 +49,5 @@ AWTCharacterForce::AWTCharacterForce()
     SkillAnimNotifyTime = 0.932f;
 
     // 투사체 설정
-    ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
+    ProjectileClass = AWTProjectileForce::StaticClass(); // 발사 방식을 직접 선택하도록 
 }

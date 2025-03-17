@@ -13,5 +13,8 @@ UCLASS()
 class WTIIN_API AWTProjectileForce : public AWTProjectileLinear
 {
 	GENERATED_BODY()
+
+public:
+	AWTProjectileForce();
 	
 };

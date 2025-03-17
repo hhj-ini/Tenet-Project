@@ -365,7 +365,7 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 	// IWTProjectileInterface를 통해 데미지와 최대 범위를 설정
 	if (IWTProjectileInterface* ProjectileInterface = Cast<IWTProjectileInterface>(Projectile))
 	{
-		ProjectileInterface->SetMaxRange(ProjectileOwner->Stat->GetTotalStat().AttackRange * 100);
+		ProjectileInterface->SetMaxRange(ProjectileOwner->Stat->GetTotalStat().AttackRange * 100); // cm -> m
 		ProjectileInterface->SetDamage(ProjectileOwner->Stat->GetTotalStat().AttackDamage);
 	}
 
