@@ -245,7 +245,6 @@ void AWTCharacterBase::Attack()
 
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-	FTimerHandle ActionAnimTimerHandle;
 	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 		bCanAttack = true;
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);

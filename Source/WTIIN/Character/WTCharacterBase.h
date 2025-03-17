@@ -68,6 +68,9 @@ protected:
 	virtual void AttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
+	// Attack 애니메이션 타이머 핸들
+	FTimerHandle ActionAnimTimerHandle;
+
 // Rnaged Attack Section
 protected:
 	virtual void ProjectileAttack();

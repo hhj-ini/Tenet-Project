@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "CharacterPlayable/WTCharacterMad.h"
@@ -12,21 +12,21 @@
 
 AWTCharacterMad::AWTCharacterMad()
 {
-    // ½ºÄÌ·¹Å» ¸Å½¬
+    // ìŠ¤ì¼ˆë ˆíƒˆ ë§¤ì‰¬
     static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Mad/SM_Mad.SM_Mad'"));
     if (CharacterMeshRef.Object)
     {
         GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
     }
 
-    // ¾Ö´Ï¸ŞÀÌ¼Ç ºí·çÇÁ¸°Æ®
+    // ì• ë‹ˆë©”ì´ì…˜ ë¸”ë£¨í”„ë¦°íŠ¸
     static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Mad/ABP_Mad.ABP_Mad_C"));
     if (AnimInstanceClassRef.Class)
     {
         GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
     }
 
-    // ¾Ö´Ô ¸ùÅ¸ÁÖ
+    // ì• ë‹˜ ëª½íƒ€ì£¼
     static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Mad/AM_MadAttack.AM_MadAttack'"));
     if (AttackMontageRef.Object)
     {
@@ -44,63 +44,42 @@ AWTCharacterMad::AWTCharacterMad()
     {
         SkillActionMontage = SkillMontageRef.Object;
 
-        // »õ ¾Ö´Ï¸ŞÀÌ¼Ç ±æÀÌ·Î SkillTime ¾÷µ¥ÀÌÆ® (¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ½Ã°£ÀÌ GetPlayLength()·Î ¹İÈ¯µÊ)
+        // ìƒˆ ì• ë‹ˆë©”ì´ì…˜ ê¸¸ì´ë¡œ SkillTime ì—…ë°ì´íŠ¸ (ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ì‹œê°„ì´ GetPlayLength()ë¡œ ë°˜í™˜ë¨)
         SkillTime = SkillActionMontage->GetPlayLength();
     }
 
-    // Ä³¸¯ÅÍ ½ºÅİ ÁöÁ¤
+    // ìºë¦­í„° ìŠ¤í…Ÿ ì§€ì •
     SelectedCharacter = FName("Mad");
 
-    // ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ¼³Á¤
+    // ì• ë‹˜ ë…¸í‹°íŒŒì´ ì„¤ì •
     SkillAnimNotifyTime = 0.465f;
 }
 
 void AWTCharacterMad::AttackHitCheck()
 {
-    // °ø°İ ½ÃÀÛ ½ÃÁ¡ÀÇ Àü¹æ º¤ÅÍ¿Í È¸ÀüÀ» Ä³½ÌÇÕ´Ï´Ù.
+    // ê³µê²© ì‹œì‘ ì‹œ ìºì‹±
+    CachedAttackLocation = GetActorLocation();
     CachedAttackDirection = GetActorForwardVector();
-    CachedAttackRotation = GetActorRotation();  // °ø°İ ½ÃÁ¡ÀÇ È¸Àüµµ ÇÔ²² ÀúÀå
+    CachedAttackRotation = GetActorRotation();
 
-    // °ø°İ ¸ùÅ¸ÁÖ ÀÏ½Ã Á¤Áö
-    if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
-    {
-        if (AttackMontage && AnimInstance->Montage_IsPlaying(AttackMontage))
-        {
-            AnimInstance->Montage_Pause(AttackMontage);
-        }
-    }
-
-    // Capsule ¹İ°æÀ» °í·ÁÇÏ¿© ½ÃÀÛ À§Ä¡ °è»ê
-    FVector Start = GetActorLocation() + CachedAttackDirection * GetCapsuleComponent()->GetScaledCapsuleRadius();
-    // ¹Ú½º Áß½ÉÀº ½ÃÀÛ À§Ä¡¿¡¼­ Ãß°¡ Àü¹æ ¿ÀÇÁ¼Â(GetMeleeAttackBoxCenterOffset())¸¸Å­ ÀÌµ¿
+    // ë””ë²„ê·¸ ë°•ìŠ¤ ë“œë¡œìš°
+    FVector Start = CachedAttackLocation + CachedAttackDirection * GetCapsuleComponent()->GetScaledCapsuleRadius();
     FVector BoxCenter = Start + CachedAttackDirection * GetMeleeAttackBoxCenterOffset();
-    // ¹Ú½º È¸ÀüÀº Ä³½ÌµÈ °ø°İ È¸ÀüÀ» »ç¿ëÇÕ´Ï´Ù.
     FQuat BoxRotation = CachedAttackRotation.Quaternion();
     FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
 
-    // ÆÄ¶õ»ö ¹Ú½º·Î Ç¥½Ã (1ÃÊ µ¿¾È)
     DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, BoxRotation, FColor::Blue, false, 1.0f, 0, 1.0f);
 
-    // 1ÃÊ ÈÄ¿¡ ½ÇÁ¦ Ãæµ¹Ã¼Å© ¹× ¸ùÅ¸ÁÖ Àç°³
+    // 1ì´ˆ ë’¤ì— ì¶©ëŒì²´í¬í•  íƒ€ì´ë¨¸ ì„¤ì •
     FTimerHandle TimerHandle;
     GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTCharacterMad::PerformDelayedAttackHitCheck, 1.0f, false);
 }
 
 void AWTCharacterMad::PerformDelayedAttackHitCheck()
 {
-    // °ø°İ ¸ùÅ¸ÁÖ Àç°³
-    if (UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance())
-    {
-        if (AttackMontage)
-        {
-            AnimInstance->Montage_Resume(AttackMontage);
-        }
-    }
-
-    // ½ÇÁ¦ Ãæµ¹Ã¼Å© ¼öÇà (¹Ú½º ½ºÀ¬)
-    FVector Start = GetActorLocation() + CachedAttackDirection * GetCapsuleComponent()->GetScaledCapsuleRadius();
+    // ìºì‹±ëœ ìœ„ì¹˜ë¥¼ ì‚¬ìš©í•˜ì—¬ ì‹¤ì œ ì¶©ëŒ ì²´í¬(ë°•ìŠ¤ ìŠ¤ìœ•) ìˆ˜í–‰
+    FVector Start = CachedAttackLocation + CachedAttackDirection * GetCapsuleComponent()->GetScaledCapsuleRadius();
     FVector BoxCenter = Start + CachedAttackDirection * GetMeleeAttackBoxCenterOffset();
-    // ¿©±â¼­ GetActorRotation() ´ë½Å Ä³½ÌµÈ È¸ÀüÀ» »ç¿ëÇÕ´Ï´Ù.
     FQuat Rotation = CachedAttackRotation.Quaternion();
     FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
 
@@ -110,14 +89,14 @@ void AWTCharacterMad::PerformDelayedAttackHitCheck()
     bool bHit = GetWorld()->SweepSingleByChannel(
         HitResult,
         BoxCenter,
-        BoxCenter,  // ½ÃÀÛ°ú ³¡ÀÌ °°À¸¹Ç·Î °íÁ¤µÈ ¹Ú½º ¿µ¿ª °Ë»ç
+        BoxCenter,
         Rotation,
-        ECC_Pawn,   // Pawn Ãæµ¹ Ã¤³Î (ÇÊ¿ä ½Ã ¼öÁ¤)
+        ECC_Pawn,
         FCollisionShape::MakeBox(BoxHalfExtent),
         Params
     );
 
-    // µğ¹ö±× ¹Ú½º·Î ÀûÁß ¿©ºÎ ½Ã°¢È­: ÀûÁß ½Ã ³ì»ö, ¹ÌÀûÁß ½Ã »¡°£»ö (1ÃÊ°£ Ç¥½Ã)
+    // ë””ë²„ê·¸ ë°•ìŠ¤ í‘œì‹œ (ì ì¤‘ ì‹œ ë…¹ìƒ‰, ë¯¸ì ì¤‘ ì‹œ ë¹¨ê°„ìƒ‰)
     FColor DebugColor = bHit ? FColor::Green : FColor::Red;
     DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DebugColor, false, 1.0f, 0, 2.0f);
 
@@ -127,7 +106,6 @@ void AWTCharacterMad::PerformDelayedAttackHitCheck()
         FDamageEvent DamageEvent;
         if (AActor* HitActor = HitResult.GetActor())
         {
-            // ½ÇÁ¦ µ¥¹ÌÁö Àû¿ë
             HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
         }
     }
