@@ -27,7 +27,10 @@ public:
 	UPROPERTY(meta = (BindWidget))
 	UImage* DraggingAttackButtonImage;
 
+	UPROPERTY(meta = (BindWidget))
+	UImage* CircleGuideImage;
 
+public:
 	// 터치 이벤트
 	FOnAttackTouchStartedDelegate OnAttackTouchStarted;
 	FOnAttackTouchMovedDelegate OnAttackTouchMoved;
