@@ -9,6 +9,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/DamageEvents.h"
+#include "GameFramework/GameState.h"
 
 AWTCharacterMad::AWTCharacterMad()
 {
@@ -99,14 +100,11 @@ void AWTCharacterMad::PerformDelayedAttackHitCheck()
     // 디버그 박스 표시 (적중 시 녹색, 미적중 시 빨간색)
     FColor DebugColor = bHit ? FColor::Green : FColor::Red;
     DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DebugColor, false, 1.0f, 0, 2.0f);
+    
+    float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 
     if (bHit)
     {
-        float AttackDamage = Stat->GetTotalStat().AttackDamage;
-        FDamageEvent DamageEvent;
-        if (AActor* HitActor = HitResult.GetActor())
-        {
-            HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
-        }
+        ServerRPCAttackHit(HitResult, HitCheckTime);
     }
 }
