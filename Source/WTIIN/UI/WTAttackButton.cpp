@@ -1,134 +1,140 @@
-﻿
-
-#include "WTAttackButton.h"
+﻿#include "WTAttackButton.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/CanvasPanelSlot.h"
 
-
 void UWTAttackButton::NativeConstruct()
 {
-	Super::NativeConstruct();
-	SetIsFocusable(false);
+    Super::NativeConstruct();
+    SetIsFocusable(false);
 
-	if (DraggingAttackButtonImage)
-	{
-		DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Hidden);
-	}
-	if (CircleGuideImage)
-	{
-		CircleGuideImage->SetVisibility(ESlateVisibility::Hidden);
-	}
+    bIsButtonPressed = false;
+    bAnimatingReturn = false;
+    CurrentKnobOffset = FVector2D::ZeroVector;
+
+    if (DraggingAttackButtonImage)
+    {
+        DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Hidden);
+        // 초기 노브 위치를 0으로 설정
+        DraggingAttackButtonImage->SetRenderTranslation(FVector2D::ZeroVector);
+    }
+    if (CircleGuideImage)
+    {
+        CircleGuideImage->SetVisibility(ESlateVisibility::Hidden);
+    }
 }
 
 FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	if (AttackButtonImage->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
-	{
-		OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
-		bIsButtonPressed = true;
+    // AttackButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
+    FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+    FVector2D AttackButtonLocalPosition = AttackButtonImage->GetCachedGeometry().GetAbsolutePosition() +
+        (AttackButtonImage->GetCachedGeometry().GetLocalSize() * 0.5f);
+    // AttackButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
+    JoystickCenter = InGeometry.AbsoluteToLocal(AttackButtonLocalPosition);
 
-		if (DraggingAttackButtonImage)
-		{
-			DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Visible);
-			DraggingAttackButtonImage->SetRenderOpacity(0.5f);
-			UpdateDraggingImagePosition(InGestureEvent.GetScreenSpacePosition());
-		}
+    // 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 AttackButtonImage의 영역을 체크)
+    if (AttackButtonImage->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+    {
+        bIsButtonPressed = true;
+        bAnimatingReturn = false;
 
-		if (CircleGuideImage)
-		{
-			CircleGuideImage->SetVisibility(ESlateVisibility::Visible);
-			// DragCircleImage의 투명도 및 기타 설정 (필요시)
-			CircleGuideImage->SetRenderOpacity(0.5f);
-		}
+        if (DraggingAttackButtonImage)
+        {
+            DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Visible);
+            DraggingAttackButtonImage->SetRenderOpacity(0.5f);
+            CurrentKnobOffset = FVector2D::ZeroVector;
+            UpdateKnobPosition(CurrentKnobOffset);
+        }
+        if (CircleGuideImage)
+        {
+            CircleGuideImage->SetVisibility(ESlateVisibility::Visible);
+            CircleGuideImage->SetRenderOpacity(0.5f);
+        }
 
-		return FReply::Handled();
-	}
-	return FReply::Unhandled();
+        OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
+        return FReply::Handled();
+    }
+    return FReply::Unhandled();
 }
 
 FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	if (bIsButtonPressed)
-	{
-		OnAttackTouchMoved.Broadcast(InGeometry, InGestureEvent);
+    if (bIsButtonPressed)
+    {
+        // 터치 위치를 UWTAttackButton 위젯의 로컬 좌표로 변환
+        FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+        // 로컬 좌표 기준으로 터치 위치와 조이스틱 중심 사이의 Delta 계산
+        FVector2D Delta = LocalTouchPos - JoystickCenter;
 
-		UpdateDraggingImagePosition(InGestureEvent.GetScreenSpacePosition());
+        // 최대 이동 반지름 계산 (CircleGuideImage의 반지름 사용, 기본값 200)
+        float MaxRadius = 200.0f;
+        if (CircleGuideImage)
+        {
+            if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(CircleGuideImage->Slot))
+            {
+                FVector2D CircleSize = CanvasSlotCircle->GetSize();
+                MaxRadius = CircleSize.X * 0.5f;
+            }
+        }
 
-		return FReply::Handled();
-	}
-	return FReply::Unhandled();
+        if (Delta.Size() > MaxRadius)
+        {
+            Delta = Delta.GetSafeNormal() * MaxRadius;
+        }
+        CurrentKnobOffset = Delta;
+        UpdateKnobPosition(CurrentKnobOffset);
+
+        OnAttackTouchMoved.Broadcast(InGeometry, InGestureEvent);
+        return FReply::Handled();
+    }
+    return FReply::Unhandled();
 }
 
 FReply UWTAttackButton::NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	if (bIsButtonPressed)
-	{
-		OnAttackTouchEnded.Broadcast(InGeometry, InGestureEvent);
-		bIsButtonPressed = false;
+    if (bIsButtonPressed)
+    {
+        bIsButtonPressed = false;
+        // 터치 종료 시 중앙으로 복귀 애니메이션 시작
+        bAnimatingReturn = true;
 
-		if (DraggingAttackButtonImage)
-		{
-			DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Hidden);
-		}
-		if (CircleGuideImage)
-		{
-			CircleGuideImage->SetVisibility(ESlateVisibility::Hidden);
-		}
-
-		return FReply::Handled();
-	}
-	return FReply::Unhandled();
+        OnAttackTouchEnded.Broadcast(InGeometry, InGestureEvent);
+        return FReply::Handled();
+    }
+    return FReply::Unhandled();
 }
 
-// NativeTick을 사용할 필요없이 호출되는 위치 업데이트 함수
-void UWTAttackButton::UpdateDraggingImagePosition(const FVector2D& ScreenPosition)
+void UWTAttackButton::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
-	if (!DraggingAttackButtonImage) return;
+    Super::NativeTick(MyGeometry, InDeltaTime);
 
-	// 뷰포트 좌표를 로컬 좌표로 변환 (부모 캔버스 기준)
-	FGeometry ViewportGeometry = UWidgetLayoutLibrary::GetViewportWidgetGeometry(this);
-	FVector2D ParentSize = ViewportGeometry.GetLocalSize();
+    if (bAnimatingReturn)
+    {
+        // 부드럽게 중앙으로 복귀 (보간)
+        CurrentKnobOffset = FMath::Vector2DInterpTo(CurrentKnobOffset, FVector2D::ZeroVector, InDeltaTime, ReturnSpeed);
+        UpdateKnobPosition(CurrentKnobOffset);
 
-	// AttackButtonImage의 중심 계산
-	FVector2D CircleCenter = AttackButtonImage->GetCachedGeometry().GetAbsolutePosition() +
-		(AttackButtonImage->GetCachedGeometry().GetLocalSize() * 0.25f); // 왜 0.25?
+        if (CurrentKnobOffset.Size() < 1.0f)
+        {
+            CurrentKnobOffset = FVector2D::ZeroVector;
+            bAnimatingReturn = false;
+            if (DraggingAttackButtonImage)
+            {
+                DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Hidden);
+            }
+            if (CircleGuideImage)
+            {
+                CircleGuideImage->SetVisibility(ESlateVisibility::Hidden);
+            }
+        }
+    }
+}
 
-	// 현재 터치 위치와 중심의 차이 계산
-	FVector2D Delta = ScreenPosition - CircleCenter;
-	const float MaxRadius = 50.0f;
-	if (Delta.Size() > MaxRadius)
-	{
-		Delta = Delta.GetSafeNormal() * MaxRadius;
-	}
-
-	// 최종적으로 업데이트할 위치 (절대 좌표)
-	FVector2D NewPosition = CircleCenter + Delta;
-	// 절대 좌표를 뷰포트 로컬 좌표로 변환
-	FVector2D LocalPosition = ViewportGeometry.AbsoluteToLocal(NewPosition);
-	// 앵커가 (1,1)이므로 부모 캔버스의 오른쪽 하단을 기준으로 오프셋 보정
-	FVector2D PositionRelativeToAnchor = LocalPosition - ParentSize;
-
-	if (UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(DraggingAttackButtonImage->Slot))
-	{
-		// 앵커를 오른쪽 하단으로 설정
-		CanvasSlot->SetAnchors(FAnchors(1.0f, 1.0f));
-		CanvasSlot->SetAlignment(FVector2D(0.5f, 0.5f));
-		CanvasSlot->SetPosition(PositionRelativeToAnchor);
-	}
-
-	DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Visible);
-	DraggingAttackButtonImage->SetRenderOpacity(0.5f);
-
-	// CircleGuideImage의 위치도 AttackButtonImage의 중심으로 설정 (보정 적용)
-	if (CircleGuideImage)
-	{
-		FVector2D LocalCenter = ViewportGeometry.AbsoluteToLocal(CircleCenter);
-		FVector2D CenterRelativeToAnchor = LocalCenter - ParentSize;
-		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(CircleGuideImage->Slot))
-		{
-			CanvasSlotCircle->SetAnchors(FAnchors(1.0f, 1.0f));
-			CanvasSlotCircle->SetAlignment(FVector2D(0.5f, 0.5f));
-			CanvasSlotCircle->SetPosition(CenterRelativeToAnchor);
-		}
-	}
+// RenderTranslation을 이용해 DraggingAttackButtonImage의 위치 업데이트
+void UWTAttackButton::UpdateKnobPosition(const FVector2D& Delta)
+{
+    if (DraggingAttackButtonImage)
+    {
+        DraggingAttackButtonImage->SetRenderTranslation(Delta);
+    }
 }
