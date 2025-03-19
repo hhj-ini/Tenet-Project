@@ -184,11 +184,30 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		return;
 	}
 
-	// 현재 마우스 위치와 드래그 시작 위치의 차이 (UI상)
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
 	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
 
-	// 플레이어(액터) 가져오기
+	// UI상의 최대 드래그 거리를 결정합니다.
+	float MaxScreenRadius = 200.0f; // 기본값
+	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
+	{
+		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
+		{
+			FVector2D CircleSize = CanvasSlotCircle->GetSize();
+			MaxScreenRadius = CircleSize.X * 0.5f;
+		}
+	}
+
+	// UI 드래그 거리를 클램핑
+	if (DragDelta.Size() > MaxScreenRadius)
+	{
+		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
+	}
+
+	// UI 드래그 비율 (0 ~ 1)
+	float Ratio = DragDelta.Size() / MaxScreenRadius;
+
+	// 플레이어의 기준 위치 (예: 액터의 중심)
 	APawn* ControlledPawn = GetPawn();
 	if (!ControlledPawn)
 		return;
@@ -197,43 +216,21 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	if (!PlayerCharacter)
 		return;
 
-	// 플레이어의 월드 기준 위치 및 공격 범위
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
-	float AttackIndicatorRange = PlayerCharacter->GetAttackIndicatorRange();
 
-	// 플레이어 기준 위치를 화면 좌표로 변환
-	FVector2D PlayerScreenPos;
-	GetOwningPlayer()->ProjectWorldLocationToScreen(PlayerBaseLocation, PlayerScreenPos);
-
-	// 예시: 플레이어의 전방으로 AttackIndicatorRange만큼 떨어진 지점을 월드 좌표에서 구함.
-	// (만약 다른 방향을 기준으로 하고 싶다면 해당 벡터로 변경)
-	FVector WorldTarget = PlayerBaseLocation + PlayerCharacter->GetActorForwardVector() * AttackIndicatorRange;
-	FVector2D TargetScreenPos;
-	GetOwningPlayer()->ProjectWorldLocationToScreen(WorldTarget, TargetScreenPos);
-
-	// 화면 상에서 AttackIndicatorRange에 해당하는 최대 드래그 거리 계산
-	float ComputedMaxScreenRadius = (TargetScreenPos - PlayerScreenPos).Size();
-
-	// UI 드래그 거리를 클램핑
-	if (DragDelta.Size() > ComputedMaxScreenRadius)
-	{
-		DragDelta = DragDelta.GetSafeNormal() * ComputedMaxScreenRadius;
-	}
-
-	// UI 드래그 비율 (0 ~ 1)
-	float Ratio = DragDelta.Size() / ComputedMaxScreenRadius;
-
-	// UI 드래그 방향을 월드 좌표계의 방향으로 변환 (예: UI 오른쪽->월드 Y축, 위쪽->월드 X축)
+	// 캐릭터 회전에 의존하지 않고 고정된 월드 좌표계를 사용하여 UI 드래그 방향을 월드 방향으로 변환
+	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
 	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
 	if (!WorldDragDir.IsNearlyZero())
 	{
 		WorldDragDir.Normalize();
 	}
 
-	// 월드 오프셋: 최대 공격 범위에 UI 비율을 곱함
-	FVector WorldOffset = WorldDragDir * (Ratio * AttackIndicatorRange);
+	// 최대 이동 거리는 캐릭터의 AttackIndicatorRange에 따라 결정
+	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
+	FVector WorldOffset = WorldDragDir * (Ratio * MaxWorldOffset);
 
-	// 최종 인디케이터 위치 계산
+	// 최종 인디케이터 위치는 기준 위치에 WorldOffset을 더한 값
 	FVector NewIndicatorLocation = PlayerBaseLocation + WorldOffset;
 
 	// 인디케이터 위치 업데이트
