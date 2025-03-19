@@ -16,7 +16,6 @@ void AWTProjectileLinear::Tick(float DeltaTime)
         InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
     }
 
-
     FHitResult HitResult;
     FVector NewLocation = GetActorLocation() + (InitialVelocity * DeltaTime);
     SetActorLocation(NewLocation, true, &HitResult);

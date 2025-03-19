@@ -14,6 +14,7 @@ AWTProjectile::AWTProjectile()
     ProjectileSphere = CreateDefaultSubobject<USphereComponent>(TEXT("ProjectileSphere"));
     RootComponent = ProjectileSphere;
     ProjectileSphere->InitSphereRadius(15.f);
+
     // 기본 충돌 설정
     ProjectileSphere->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     ProjectileSphere->SetCollisionProfileName(TEXT("BlockAll"));

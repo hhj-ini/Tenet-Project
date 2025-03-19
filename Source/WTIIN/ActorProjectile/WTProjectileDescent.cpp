@@ -4,14 +4,14 @@
 #include "ActorProjectile/WTProjectileDescent.h"
 #include "Kismet/KismetMathLibrary.h"
 
+AWTProjectileDescent::AWTProjectileDescent()
+{
+}
+
 void AWTProjectileDescent::BeginPlay()
 {
     Super::BeginPlay();
     InitialForwardVector = GetActorForwardVector();
-}
-
-AWTProjectileDescent::AWTProjectileDescent()
-{
 }
 
 void AWTProjectileDescent::Tick(float DeltaTime)

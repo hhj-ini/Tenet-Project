@@ -6,16 +6,16 @@
 
 AWTProjectileSig::AWTProjectileSig()
 {
+
 	PrimaryActorTick.bCanEverTick = true;
 
-	// 원하는 비행 시간 (필요에 따라 조정 가능)
+	// 체공 시간
 	FlightTime = 1.0f;
 
 	// 중력 값 (Unreal 단위: cm/s²)
 	Gravity = FVector(0.f, 0.f, -980.f);
 
 	CurrentTime = 0.f;
-
 }
 
 void AWTProjectileSig::BeginPlay()
@@ -49,11 +49,19 @@ void AWTProjectileSig::Tick(float DeltaTime)
 	{
 		// 포물선 운동 공식에 따른 새 위치 계산
 		FVector NewPosition = StartLocation + InitialVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
-		SetActorLocation(NewPosition);
+		FHitResult HitResult;
+
+		// Sweep을 활성화하여 충돌을 감지
+		SetActorLocation(NewPosition, true, &HitResult);
+		if (HitResult.bBlockingHit)
+		{
+			OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
+		}
+
 	}
 	else
 	{
-		// 예시로, 착지 시 효과를 실행하거나 발사체를 제거할 수 있음
+		// 체공시간이 지났는데 낙하를 못했을 때
 		Destroy();
 	}
 }

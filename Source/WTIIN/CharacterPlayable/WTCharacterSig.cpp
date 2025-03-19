@@ -49,8 +49,9 @@ AWTCharacterSig::AWTCharacterSig()
     SkillAnimNotifyTime = 0.932f;
 
     // 투사체 설정
-    ProjectileClass = AWTProjectileSig::StaticClass(); // 발사 방식을 직접 선택하도록 
+    ProjectileClass = AWTProjectileSig::StaticClass(); 
 
+    // 공격 인디케이터 사용
     bUseAttackIndicator = true;
 
     AttackIndicatorRange = 700.f; // AttackRange == 7

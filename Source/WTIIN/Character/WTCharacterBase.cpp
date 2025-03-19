@@ -367,10 +367,6 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 		ProjectileInterface->SetMaxRange(ProjectileOwner->Stat->GetTotalStat().AttackRange * 100); // cm -> m
 		ProjectileInterface->SetDamage(ProjectileOwner->Stat->GetTotalStat().AttackDamage);
 	}
-
-	// 발사체의 초기 속도 설정       
-	//float ProjectileSpeed = 1000.0f;
-	//Projectile->InitialVelocity = ProjectileOwner->GetActorForwardVector() * ProjectileSpeed;
 }
 
 void AWTCharacterBase::ProjectileAttack()

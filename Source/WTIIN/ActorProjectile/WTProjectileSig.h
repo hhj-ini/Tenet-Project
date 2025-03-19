@@ -6,28 +6,28 @@
 #include "ActorProjectile/WTProjectile.h"
 #include "WTProjectileSig.generated.h"
 
-/**
- * 
- */
 UCLASS()
 class WTIIN_API AWTProjectileSig : public AWTProjectile
 {
 	GENERATED_BODY()
 
-public: 
+public:
 	AWTProjectileSig();
 
-	virtual void BeginPlay() override; 
+	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 
-protected: 
+	// OnHit 함수 선언 (부모와 동일한 시그니처)
+	UFUNCTION()
+	virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
+protected:
 	FVector StartLocation;
 
 	// 최종 목표 위치 (플레이어 컨트롤러의 GetFinalAttackIndicatorLocation() 결과)
 	FVector TargetLocation;
 
-	// FlightTime 동안 이동하도록 할 비행 시간 (초 단위, 필요에 따라 조정)
+	// 발사체가 비행할 시간 (초)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 	float FlightTime;
 
@@ -37,7 +37,7 @@ protected:
 	// Tick 함수에서 누적되는 경과 시간
 	float CurrentTime;
 
-	// 중력 값 (Unreal 단위: cm/s², 기본값 -980)
+	// 중력 값 (Unreal 단위: cm/s²)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 	FVector Gravity;
 };
