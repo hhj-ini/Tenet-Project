@@ -52,5 +52,26 @@ void AWTTargetIndicator::Tick(float DeltaTime)
 
 void AWTTargetIndicator::UpdateLocation(const FVector& NewLocation)
 {
-	SetActorLocation(NewLocation);
+	// 시작점은 NewLocation 위쪽(예: 100 유닛 위)에서 시작
+	FVector TraceStart = NewLocation + FVector(0.f, 0.f, 100.f);
+	// 끝점은 NewLocation 아래쪽(예: 1000 유닛 아래)까지
+	FVector TraceEnd = NewLocation - FVector(0.f, 0.f, 1000.f);
+
+	FHitResult HitResult;
+	FCollisionQueryParams TraceParams;
+	TraceParams.AddIgnoredActor(this); // 자기 자신은 무시
+
+	// 바닥(ECC_Visibility 또는 적절한 채널 사용)과 충돌 검사
+	if (GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, TraceParams))
+	{
+		// 라인트레이스가 바닥에 닿으면 그 위치로 설정합니다.
+		SetActorLocation(HitResult.Location);
+	}
+	else
+	{
+		// 라인트레이스 실패 시 기본적으로 Z=0 (예: 바닥)으로 설정
+		FVector AdjustedLocation = NewLocation;
+		AdjustedLocation.Z = 0.f;
+		SetActorLocation(AdjustedLocation);
+	}
 }
