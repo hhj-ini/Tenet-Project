@@ -194,11 +194,11 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
 		{
 			FVector2D CircleSize = CanvasSlotCircle->GetSize();
-			MaxScreenRadius = CircleSize.X * 0.5f; // 원형 가정
+			MaxScreenRadius = CircleSize.X * 0.5f;
 		}
 	}
 
-	// UI 드래그 거리를 클램핑합니다.
+	// UI 드래그 거리를 클램핑
 	if (DragDelta.Size() > MaxScreenRadius)
 	{
 		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
@@ -226,11 +226,11 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		WorldDragDir.Normalize();
 	}
 
-	// 최대 이동 거리는 캐릭터의 AttackIndicatorRange에 따라 결정됩니다.
+	// 최대 이동 거리는 캐릭터의 AttackIndicatorRange에 따라 결정
 	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
 	FVector WorldOffset = WorldDragDir * (Ratio * MaxWorldOffset);
 
-	// 최종 인디케이터 위치는 기준 위치에 WorldOffset을 더한 값입니다.
+	// 최종 인디케이터 위치는 기준 위치에 WorldOffset을 더한 값
 	FVector NewIndicatorLocation = PlayerBaseLocation + WorldOffset;
 
 	// 인디케이터 위치 업데이트
