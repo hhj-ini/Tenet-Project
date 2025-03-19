@@ -85,8 +85,15 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
 	TObjectPtr<class UWTShowSkillRangeComponent> ShowSkillRangeComponent;
 
+// Attack Indicator Sectoin
+public:
+	// 저장된 최종 어택 인디케이터 위치를 반환하는 getter
+	FORCEINLINE FVector GetFinalAttackIndicatorLocation() const { return FinalAttackIndicatorLocation; }
 private:
 	UPROPERTY()
 	AWTTargetIndicator* CurrentAttackIndicator;
+
+	// 기존 변수들 외에 최종 어택 인디케이터 위치를 저장할 멤버 변수 추가
+	FVector FinalAttackIndicatorLocation;
 
 };

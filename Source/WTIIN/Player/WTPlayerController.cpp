@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+Ôªø// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Player/WTPlayerController.h"
@@ -77,7 +77,7 @@ void AWTPlayerController::BeginPlay()
 			AttackButtonWidget->AddToViewport();
 		}
 
-		// ≈Õƒ° Ω√¿€ ¿Ã∫•∆Æ πŸ¿Œµ˘
+		// ÌÑ∞Ïπò ÏãúÏûë Ïù¥Î≤§Ìä∏ Î∞îÏù∏Îî©
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -86,7 +86,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// ≈Õƒ° ¿Ãµø ¿Ã∫•∆Æ πŸ¿Œµ˘
+		// ÌÑ∞Ïπò Ïù¥Îèô Ïù¥Î≤§Ìä∏ Î∞îÏù∏Îî©
 		AttackButtonWidget->OnAttackTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -95,7 +95,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// ≈Õƒ° ¡æ∑· ¿Ã∫•∆Æ πŸ¿Œµ˘
+		// ÌÑ∞Ïπò Ï¢ÖÎ£å Ïù¥Î≤§Ìä∏ Î∞îÏù∏Îî©
 		AttackButtonWidget->OnAttackTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -153,13 +153,13 @@ void AWTPlayerController::OnAttackButtonPressed(const FGeometry& MyGeometry, con
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (PlayerCharacter && PlayerCharacter->UseAttackIndicator())
 		{
-			// «√∑π¿ÃæÓ¿« ƒ∏Ω∂ ƒƒ∆˜≥Õ∆Æ∏¶ ªÁøÎ«œø© πﬂ ¿ßƒ°(ƒ∏Ω∂ πŸ¥⁄)∏¶ ∞ËªÍ
+			// ÌîåÎ†àÏù¥Ïñ¥Ïùò Ï∫°Ïäê Ïª¥Ìè¨ÎÑåÌä∏Î•º ÏÇ¨Ïö©ÌïòÏó¨ Î∞ú ÏúÑÏπò(Ï∫°Ïäê Î∞îÎã•)Î•º Í≥ÑÏÇ∞
 			UCapsuleComponent* CapsuleComp = PlayerCharacter->GetCapsuleComponent();
 			if (CapsuleComp)
 			{
 				FVector CapsuleLocation = CapsuleComp->GetComponentLocation();
 				float HalfHeight = CapsuleComp->GetScaledCapsuleHalfHeight();
-				// ƒ∏Ω∂¿« πŸ¥⁄ ¿ßƒ°: CapsuleLocationø°º≠ Z πÊ«‚¿∏∑Œ HalfHeight ∏∏≈≠ ≥ª∏≤
+				// Ï∫°ÏäêÏùò Î∞îÎã• ÏúÑÏπò: CapsuleLocationÏóêÏÑú Z Î∞©Ìñ•ÏúºÎ°ú HalfHeight ÎßåÌÅº ÎÇ¥Î¶º
 				FVector IndicatorSpawnLocation = CapsuleLocation - FVector(0.f, 0.f, HalfHeight);
 				UE_LOG(LogTemp, Log, TEXT("Spawning Indicator at: %s"), *IndicatorSpawnLocation.ToString());
 
@@ -184,30 +184,11 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		return;
 	}
 
+	// ÌòÑÏû¨ ÎßàÏö∞Ïä§ ÏúÑÏπòÏôÄ ÎìúÎûòÍ∑∏ ÏãúÏûë ÏúÑÏπòÏùò Ï∞®Ïù¥ (UIÏÉÅ)
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
 	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
 
-	// UIªÛ¿« √÷¥Î µÂ∑°±◊ ∞≈∏Æ∏¶ ∞·¡§«’¥œ¥Ÿ.
-	float MaxScreenRadius = 200.0f; // ±‚∫ª∞™
-	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
-	{
-		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
-		{
-			FVector2D CircleSize = CanvasSlotCircle->GetSize();
-			MaxScreenRadius = CircleSize.X * 0.5f;
-		}
-	}
-
-	// UI µÂ∑°±◊ ∞≈∏Æ∏¶ ≈¨∑•«Œ
-	if (DragDelta.Size() > MaxScreenRadius)
-	{
-		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
-	}
-
-	// UI µÂ∑°±◊ ∫Ò¿≤ (0 ~ 1)
-	float Ratio = DragDelta.Size() / MaxScreenRadius;
-
-	// «√∑π¿ÃæÓ¿« ±‚¡ÿ ¿ßƒ° (øπ: æ◊≈Õ¿« ¡ﬂΩ…)
+	// ÌîåÎ†àÏù¥Ïñ¥(Ïï°ÌÑ∞) Í∞ÄÏ†∏Ïò§Í∏∞
 	APawn* ControlledPawn = GetPawn();
 	if (!ControlledPawn)
 		return;
@@ -216,26 +197,49 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	if (!PlayerCharacter)
 		return;
 
+	// ÌîåÎ†àÏù¥Ïñ¥Ïùò ÏõîÎìú Í∏∞Ï§Ä ÏúÑÏπò Î∞è Í≥µÍ≤© Î≤îÏúÑ
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
+	float AttackIndicatorRange = PlayerCharacter->GetAttackIndicatorRange();
 
-	// ƒ≥∏Ø≈Õ »∏¿¸ø° ¿«¡∏«œ¡ˆ æ ∞Ì ∞Ì¡§µ» ø˘µÂ ¡¬«•∞Ë∏¶ ªÁøÎ«œø© UI µÂ∑°±◊ πÊ«‚¿ª ø˘µÂ πÊ«‚¿∏∑Œ ∫Ø»Ø
-	// UI ø¿∏•¬ (DragDelta.X) -> ø˘µÂ øÏ√¯ (Y√‡), UI ¿ß¬ (-DragDelta.Y) -> ø˘µÂ ¿¸πÊ (X√‡)
+	// ÌîåÎ†àÏù¥Ïñ¥ Í∏∞Ï§Ä ÏúÑÏπòÎ•º ÌôîÎ©¥ Ï¢åÌëúÎ°ú Î≥ÄÌôò
+	FVector2D PlayerScreenPos;
+	GetOwningPlayer()->ProjectWorldLocationToScreen(PlayerBaseLocation, PlayerScreenPos);
+
+	// ÏòàÏãú: ÌîåÎ†àÏù¥Ïñ¥Ïùò Ï†ÑÎ∞©ÏúºÎ°ú AttackIndicatorRangeÎßåÌÅº Îñ®Ïñ¥ÏßÑ ÏßÄÏ†êÏùÑ ÏõîÎìú Ï¢åÌëúÏóêÏÑú Íµ¨Ìï®.
+	// (ÎßåÏïΩ Îã§Î•∏ Î∞©Ìñ•ÏùÑ Í∏∞Ï§ÄÏúºÎ°ú ÌïòÍ≥† Ïã∂Îã§Î©¥ Ìï¥Îãπ Î≤°ÌÑ∞Î°ú Î≥ÄÍ≤Ω)
+	FVector WorldTarget = PlayerBaseLocation + PlayerCharacter->GetActorForwardVector() * AttackIndicatorRange;
+	FVector2D TargetScreenPos;
+	GetOwningPlayer()->ProjectWorldLocationToScreen(WorldTarget, TargetScreenPos);
+
+	// ÌôîÎ©¥ ÏÉÅÏóêÏÑú AttackIndicatorRangeÏóê Ìï¥ÎãπÌïòÎäî ÏµúÎåÄ ÎìúÎûòÍ∑∏ Í±∞Î¶¨ Í≥ÑÏÇ∞
+	float ComputedMaxScreenRadius = (TargetScreenPos - PlayerScreenPos).Size();
+
+	// UI ÎìúÎûòÍ∑∏ Í±∞Î¶¨Î•º ÌÅ¥Îû®Ìïë
+	if (DragDelta.Size() > ComputedMaxScreenRadius)
+	{
+		DragDelta = DragDelta.GetSafeNormal() * ComputedMaxScreenRadius;
+	}
+
+	// UI ÎìúÎûòÍ∑∏ ÎπÑÏú® (0 ~ 1)
+	float Ratio = DragDelta.Size() / ComputedMaxScreenRadius;
+
+	// UI ÎìúÎûòÍ∑∏ Î∞©Ìñ•ÏùÑ ÏõîÎìú Ï¢åÌëúÍ≥ÑÏùò Î∞©Ìñ•ÏúºÎ°ú Î≥ÄÌôò (Ïòà: UI Ïò§Î•∏Ï™Ω->ÏõîÎìú YÏ∂ï, ÏúÑÏ™Ω->ÏõîÎìú XÏ∂ï)
 	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
 	if (!WorldDragDir.IsNearlyZero())
 	{
 		WorldDragDir.Normalize();
 	}
 
-	// √÷¥Î ¿Ãµø ∞≈∏Æ¥¬ ƒ≥∏Ø≈Õ¿« AttackIndicatorRangeø° µ˚∂Û ∞·¡§
-	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
-	FVector WorldOffset = WorldDragDir * (Ratio * MaxWorldOffset);
+	// ÏõîÎìú Ïò§ÌîÑÏÖã: ÏµúÎåÄ Í≥µÍ≤© Î≤îÏúÑÏóê UI ÎπÑÏú®ÏùÑ Í≥±Ìï®
+	FVector WorldOffset = WorldDragDir * (Ratio * AttackIndicatorRange);
 
-	// √÷¡æ ¿Œµƒ…¿Ã≈Õ ¿ßƒ°¥¬ ±‚¡ÿ ¿ßƒ°ø° WorldOffset¿ª ¥ı«— ∞™
+	// ÏµúÏ¢Ö Ïù∏ÎîîÏºÄÏù¥ÌÑ∞ ÏúÑÏπò Í≥ÑÏÇ∞
 	FVector NewIndicatorLocation = PlayerBaseLocation + WorldOffset;
 
-	// ¿Œµƒ…¿Ã≈Õ ¿ßƒ° æ˜µ•¿Ã∆Æ
+	// Ïù∏ÎîîÏºÄÏù¥ÌÑ∞ ÏúÑÏπò ÏóÖÎç∞Ïù¥Ìä∏
 	CurrentAttackIndicator->UpdateLocation(NewIndicatorLocation);
 }
+
 void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	bIsAttackButtonPressed = false;
@@ -244,22 +248,24 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 	if (ControlledPawn)
 	{
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		
-		// ¿Œµƒ…¿Ã≈Õ ±‚¥… ªÁøÎ Ω√
-		if (PlayerCharacter && PlayerCharacter->UseAttackIndicator() && CurrentAttackIndicator)
-		{ 
-			FVector IndicatorLocation = CurrentAttackIndicator->GetActorLocation();
-			FVector CharacterLocation = ControlledPawn->GetActorLocation();
-			FVector DeltaVector = IndicatorLocation - CharacterLocation;
-			float DragDistance = DeltaVector.Size();
 
-			// ¿Œµƒ…¿Ã≈Õ æ◊≈Õ ∆ƒ±´
+		// Ïù∏ÎîîÏºÄÏù¥ÌÑ∞ Í∏∞Îä• ÏÇ¨Ïö© Ïãú
+		if (ControlledPawn->IsValidLowLevel() && CurrentAttackIndicator)
+		{
+			// Ïñ¥ÌÉù Ïù∏ÎîîÏºÄÏù¥ÌÑ∞Ïùò ÏµúÏ¢Ö ÏúÑÏπòÎ•º Ï†ÄÏû•
+			FinalAttackIndicatorLocation = CurrentAttackIndicator->GetActorLocation();
+
+			UE_LOG(LogTemp, Warning, TEXT("FinalAttackIndicatorLocation saved: %s"), *FinalAttackIndicatorLocation.ToString());
+
+			// Ïù∏ÎîîÏºÄÏù¥ÌÑ∞ Ïï°ÌÑ∞ ÌååÍ¥¥
 			CurrentAttackIndicator->Destroy();
 			CurrentAttackIndicator = nullptr;
 
-			// µÂ∑°±◊ ∞≈∏Æ∞° √Ê∫–«œ∏È «ÿ¥Á πÊ«‚¿∏∑Œ ∞¯∞›
-			if (DragDistance > 5.0f)
+			// ControlledPawnÍ≥º Ïñ¥ÌÉù Ïù∏ÎîîÏºÄÏù¥ÌÑ∞ Í∞ÑÏùò Î≤°ÌÑ∞ Ï∞® Í≥ÑÏÇ∞
+			FVector DeltaVector = FinalAttackIndicatorLocation - ControlledPawn->GetActorLocation();
+			if (DeltaVector.Size() > 5.0f)
 			{
+				// Í∏∞Ï°¥ Î∞©ÏãùÎåÄÎ°ú Í∞ÅÎèÑÎ•º Í≥ÑÏÇ∞ÌïòÏó¨ Í≥µÍ≤© Ïã§Ìñâ
 				float AttackAngleRadians = FMath::Atan2(DeltaVector.Y, DeltaVector.X);
 				float AttackAngleDegrees = FMath::RadiansToDegrees(AttackAngleRadians);
 				PlayerCharacter->AttackWithDirection(AttackAngleDegrees);
@@ -271,30 +277,17 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 		}
 		else
 		{
-			// ¿Œµƒ…¿Ã≈Õ ±‚¥…¿Ã æ¯¿ª ∞ÊøÏ: ≈Õƒ° Ω√¿€/¡æ∑· ∞£¿« µÂ∑°±◊ ∞≈∏Æø° µ˚∂Û ∞¯∞› πÊ«‚ ∞·¡§
-			FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
-			FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
-			if (Delta.SizeSquared() > 5.f)
-			{
-				float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
-				float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
-				if (PlayerCharacter)
-				{
-					PlayerCharacter->AttackWithDirection(AttackAngleDegrees + 90);
-				}
-			}
-			else
-			{
-				Attack();
-			}
+			// Ïù∏ÎîîÏºÄÏù¥ÌÑ∞ Í∏∞Îä•Ïù¥ ÏóÜÏúºÎ©¥ Í∏∞Î≥∏ Í≥µÍ≤© Ï≤òÎ¶¨
+			Attack();
 		}
 	}
 
-	// ¿‘∑¬ ∏µÂ ∫π±∏
+	// ÏûÖÎ†• Î™®Îìú Î≥µÍµ¨
 	FInputModeGameAndUI InputMode;
 	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(InputMode);
 }
+
 //========================================================================================================================
 // Skill Button Logic
 //========================================================================================================================
