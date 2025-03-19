@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "Actor/WTTargetIndicator.h"
 #include "WTPlayerController.generated.h"
 
 /**
@@ -83,5 +84,9 @@ public:
 // Indicator Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
 	TObjectPtr<class UWTShowSkillRangeComponent> ShowSkillRangeComponent;
+
+private:
+	UPROPERTY()
+	AWTTargetIndicator* CurrentAttackIndicator;
 
 };

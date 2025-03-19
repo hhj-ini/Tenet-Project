@@ -50,4 +50,8 @@ AWTCharacterSig::AWTCharacterSig()
 
     // 투사체 설정
     ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
+
+    bUseAttackIndicator = true;
+
+    AttackIndicatorRange = 1000.0f;
 }

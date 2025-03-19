@@ -68,7 +68,6 @@ protected:
 	virtual void AttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
-	// Attack 애니메이션 타이머 핸들
 	FTimerHandle ActionAnimTimerHandle;
 
 // Rnaged Attack Section
@@ -137,7 +136,6 @@ protected:
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
 
-
 // Default Attack Section
 protected:
 	virtual void Attack();
@@ -149,7 +147,19 @@ protected:
 	float SkillAnimNotifyTime;
 
 	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
- 
+
+// Attack Button Indicator Section
+public:
+	// 공격 인디케이터 기능 사용 여부
+	bool UseAttackIndicator() const { return bUseAttackIndicator; }
+	// 공격 인디케이터에서 사용할 최대 범위 (월드 유닛)
+	float GetAttackIndicatorRange() const { return AttackIndicatorRange; }
+
+protected:
+	bool bUseAttackIndicator = false;
+
+	float AttackIndicatorRange = 0.0f;
+
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))

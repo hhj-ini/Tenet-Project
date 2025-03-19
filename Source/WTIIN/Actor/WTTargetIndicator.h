@@ -4,17 +4,17 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "WTTargetIndigator.generated.h"
+#include "WTTargetIndicator.generated.h"
 
 
 UCLASS()
-class WTIIN_API AWTTargetIndigator : public AActor
+class WTIIN_API AWTTargetIndicator : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	AWTTargetIndigator();
+	AWTTargetIndicator();
 
 	// 업데이트 함수: 새로운 월드 위치로 인디케이터를 이동시킵니다.
 	UFUNCTION(BlueprintCallable, Category = "Indicator")

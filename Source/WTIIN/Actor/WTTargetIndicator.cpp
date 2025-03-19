@@ -1,12 +1,12 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Actor/WTTargetIndigator.h"
+#include "Actor/WTTargetIndicator.h"
 #include "Components/StaticMeshComponent.h"
 #include "UObject/ConstructorHelpers.h"
 
 // Sets default values
-AWTTargetIndigator::AWTTargetIndigator()
+AWTTargetIndicator::AWTTargetIndicator()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
@@ -15,12 +15,12 @@ AWTTargetIndigator::AWTTargetIndigator()
 	RootComponent = MeshComponent;
 
 	// 기본 Mesh로 Plane 사용 (원판 형태로 보이게 하려면 에디터에서 적절한 에셋을 지정하거나 Scale 조정)
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneMesh(TEXT("/Engine/BasicShapes/Plane.Plane"));
-	if (PlaneMesh.Succeeded())
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> DefaultMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	if (DefaultMesh.Succeeded())
 	{
-		MeshComponent->SetStaticMesh(PlaneMesh.Object);
+		MeshComponent->SetStaticMesh(DefaultMesh.Object);
 		// 예: 투사체 크기와 동일하게 (예를 들어 30유닛) 스케일 설정
-		MeshComponent->SetWorldScale3D(FVector(0.3f, 0.3f, 0.3f));
+		MeshComponent->SetRelativeScale3D(FVector(0.3f));
 	}
 
 	// 충돌 비활성화
@@ -31,7 +31,7 @@ AWTTargetIndigator::AWTTargetIndigator()
 
 }
 
-void AWTTargetIndigator::BeginPlay()
+void AWTTargetIndicator::BeginPlay()
 {
 	Super::BeginPlay();
 
@@ -44,16 +44,13 @@ void AWTTargetIndigator::BeginPlay()
 }
 
 // Called every frame
-void AWTTargetIndigator::Tick(float DeltaTime)
+void AWTTargetIndicator::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
 }
 
-void AWTTargetIndigator::UpdateLocation(const FVector& NewLocation)
+void AWTTargetIndicator::UpdateLocation(const FVector& NewLocation)
 {
-	// 인디케이터가 항상 바닥(Z=0 또는 원하는 고정 높이)에 붙도록 Z값을 보정합니다.
-	FVector UpdatedLocation = NewLocation;
-	UpdatedLocation.Z = 0.0f;  // 여기서 0.0f 대신 실제 바닥 높이로 조정할 수 있음.
-	SetActorLocation(UpdatedLocation);
+	SetActorLocation(NewLocation);
 }

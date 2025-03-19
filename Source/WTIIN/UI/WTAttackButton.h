@@ -39,6 +39,9 @@ public:
 	virtual FReply NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
 	virtual FReply NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
 
+	// 현재 드래그된 노브의 오프셋 반환 (이미 내부에 CurrentKnobOffset에 저장됨)
+	FVector2D GetCurrentKnobOffset() const { return CurrentKnobOffset; }
+
 private:
 	// 터치 중 눌림 상태
 	bool bIsButtonPressed = false;
