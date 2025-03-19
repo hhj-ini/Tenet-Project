@@ -53,5 +53,5 @@ AWTCharacterSig::AWTCharacterSig()
 
     bUseAttackIndicator = true;
 
-    AttackIndicatorRange = 1000.0f;
+    AttackIndicatorRange = 700.f; // AttackRange == 7
 }

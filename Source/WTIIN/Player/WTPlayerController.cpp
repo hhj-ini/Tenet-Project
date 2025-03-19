@@ -10,6 +10,7 @@
 #include "UI/WTSkillCooldownWidget.h"
 #include "UI/WTTopBar.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
 #include "WTIIN.h"
@@ -183,68 +184,67 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		return;
 	}
 
-	// 플레이어 기준 위치(예: 캡슐의 바닥)를 구합니다.
+	// 현재 터치 스크린 좌표와 터치 시작 스크린 좌표의 차이를 구합니다.
+	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
+	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
+
+	// UI상의 최대 드래그 거리를 결정합니다.
+	// 예를 들어, CircleGuideImage의 반지름(캔버스 슬롯의 크기를 사용)
+	float MaxScreenRadius = 200.0f; // 기본값
+	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
+	{
+		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
+		{
+			FVector2D CircleSize = CanvasSlotCircle->GetSize();
+			MaxScreenRadius = CircleSize.X * 0.5f; // 가정: 원형이므로 X와 Y는 같음.
+		}
+	}
+
+	// UI 드래그 거리를 클램핑합니다.
+	if (DragDelta.Size() > MaxScreenRadius)
+	{
+		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
+	}
+
+	// UI 드래그 비율 (0~1)
+	float Ratio = DragDelta.Size() / MaxScreenRadius;
+
+	// 플레이어의 기준 위치를 가져옵니다.
 	APawn* ControlledPawn = GetPawn();
 	if (!ControlledPawn)
 		return;
 
 	AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-	FVector PlayerReference;
-	if (PlayerCharacter)
-	{
-		if (UCapsuleComponent* CapsuleComp = PlayerCharacter->GetCapsuleComponent())
-		{
-			FVector CapsuleLocation = CapsuleComp->GetComponentLocation();
-			float HalfHeight = CapsuleComp->GetScaledCapsuleHalfHeight();
-			PlayerReference = CapsuleLocation - FVector(0.f, 0.f, HalfHeight);
-		}
-		else
-		{
-			PlayerReference = ControlledPawn->GetActorLocation();
-		}
-	}
-	else
-	{
-		PlayerReference = ControlledPawn->GetActorLocation();
-	}
-
-	// deproject 터치 시작 시 스크린 좌표(AttackButtonInitialPosition)와 현재 터치 좌표를, 
-	// 플레이어 기준 평면(수평 평면, normal = (0,0,1), 점 = PlayerReference)을 기준으로 월드 좌표로 변환합니다.
-	FVector WorldOriginInitial, WorldDirInitial;
-	if (!DeprojectScreenPositionToWorld(AttackButtonInitialPosition.X, AttackButtonInitialPosition.Y, WorldOriginInitial, WorldDirInitial))
+	if (!PlayerCharacter)
 		return;
 
-	FVector WorldOriginCurrent, WorldDirCurrent;
-	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
-	if (!DeprojectScreenPositionToWorld(CurrentScreenPos.X, CurrentScreenPos.Y, WorldOriginCurrent, WorldDirCurrent))
-		return;
+	// 기준 위치를 결정합니다.
+	// 예를 들어, 여기서는 플레이어의 액터 위치(캡슐 중심)를 사용합니다.
+	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
 
-	// 플레이어 기준 평면과의 교차점을 구합니다.
-	// 평면 방정식: Z = PlayerReference.Z
-	float tInitial = (PlayerReference.Z - WorldOriginInitial.Z) / WorldDirInitial.Z;
-	FVector InitialWorldPos = WorldOriginInitial + tInitial * WorldDirInitial;
+	// UI 드래그 방향(화면 좌표의 X는 우측, Y는 아래쪽으로 증가한다고 가정)을 월드 방향으로 매핑합니다.
+	// 일반적으로 플레이어의 컨트롤러 회전(CamRot)을 이용해 화면 X는 플레이어의 우측, 화면 Y는 전방에 매핑됩니다.
+	FRotator CamRot = GetControlRotation();
+	FVector RightVec = FRotationMatrix(CamRot).GetUnitAxis(EAxis::Y);
+	FVector ForwardVec = FRotationMatrix(CamRot).GetUnitAxis(EAxis::X);
 
-	float tCurrent = (PlayerReference.Z - WorldOriginCurrent.Z) / WorldDirCurrent.Z;
-	FVector CurrentWorldPos = WorldOriginCurrent + tCurrent * WorldDirCurrent;
-
-	// 두 점의 차이가 드래그 오프셋입니다.
-	FVector DragOffset = CurrentWorldPos - InitialWorldPos;
-	FVector NewIndicatorLocation = PlayerReference + DragOffset;
-
-	// 최대 이동 범위 클램핑 (플레이어의 AttackIndicatorRange 사용)
-	FVector Delta = NewIndicatorLocation - PlayerReference;
-	float Distance = Delta.Size();
-	float MaxDistance = 0.0f;
-	if (PlayerCharacter)
+	// 화면 드래그 델타를 기반으로 월드에서의 방향을 구합니다.
+	// (DragDelta.X는 우측, DragDelta.Y는 전방 방향으로 해석)
+	FVector WorldDragDir = (RightVec * DragDelta.X + ForwardVec * (-DragDelta.Y));
+	if (!WorldDragDir.IsNearlyZero())
 	{
-		MaxDistance = PlayerCharacter->GetAttackIndicatorRange();
-	}
-	if (Distance > MaxDistance)
-	{
-		Delta = Delta.GetSafeNormal() * MaxDistance;
-		NewIndicatorLocation = PlayerReference + Delta;
+		WorldDragDir.Normalize();
 	}
 
+	// 최대 이동 거리는 캐릭터의 AttackIndicatorRange입니다.
+	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
+	// 실제 이동은 Ratio와 최대 이동 거리의 곱으로 결정합니다.
+	FVector WorldOffset = WorldDragDir * (Ratio * MaxWorldOffset);
+
+	// 최종 인디케이터 위치는 기준 위치에서 WorldOffset을 더한 값입니다.
+	FVector NewIndicatorLocation = PlayerBaseLocation + WorldOffset;
+
+	// 업데이트: 인디케이터 액터의 UpdateLocation은 이제 단순히 NewIndicatorLocation을 설정합니다.
 	CurrentAttackIndicator->UpdateLocation(NewIndicatorLocation);
 }
 
@@ -256,9 +256,10 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 	if (ControlledPawn)
 	{
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		
 		// 인디케이터 기능 사용 시
 		if (PlayerCharacter && PlayerCharacter->UseAttackIndicator() && CurrentAttackIndicator)
-		{
+		{ 
 			FVector IndicatorLocation = CurrentAttackIndicator->GetActorLocation();
 			FVector CharacterLocation = ControlledPawn->GetActorLocation();
 			FVector DeltaVector = IndicatorLocation - CharacterLocation;
