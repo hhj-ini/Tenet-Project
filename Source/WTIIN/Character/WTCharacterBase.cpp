@@ -621,6 +621,12 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 	return Stat->ConsumeEnergy(EnergyCost);
 }
 
+void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
+{
+	// 기본 구현: 아무 동작도 하지 않음
+	UE_LOG(LogTemp, Warning, TEXT("%s: TeleportThroughPortal 호출됨하지만, 기본 구현이므로 아무것도 하지 않습니다."), *GetName());
+}
+
 //========================================================================================================================
 // Dead Section
 //========================================================================================================================

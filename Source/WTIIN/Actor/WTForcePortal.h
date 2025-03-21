@@ -28,6 +28,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
 	UStaticMeshComponent* PortalMesh;
 
+	// 오버랩 감지를 위한 박스 컴포넌트 (메쉬와 동일한 크기)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
+	class UBoxComponent* OverlapComponent;
+
 	// 포탈이 받은 피해 횟수 (4회 이상이면 파괴)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Portal")
 	int32 DamageCount;
@@ -35,5 +39,11 @@ protected:
 	// 최대 피해 횟수 (4번)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Portal")
 	int32 MaxDamage;
+
+	// 오버랩 이벤트 핸들러
+	UFUNCTION()
+	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+		bool bFromSweep, const FHitResult& SweepResult);
 
 };

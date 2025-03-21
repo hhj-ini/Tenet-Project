@@ -37,4 +37,13 @@ protected:
 protected:
     // Force 스킬 구현
     virtual void ExecuteSkill() override;
+
+public:
+    // 텔레포트 기능: Force 캐릭터는 포탈 간 이동 가능하도록 구현
+    virtual void TeleportThroughPortal(AWTForcePortal* EnteredPortal) override;
+
+protected:
+    // 연속 텔레포트를 방지하기 위한 플래그 및 재설정 함수
+    bool bCanTeleport;
+    void ResetTeleport();
 };

@@ -3,35 +3,50 @@
 
 #include "Actor/WTForcePortal.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/BoxComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/World.h"
 #include "DrawDebugHelpers.h"
+#include "Character/WTCharacterBase.h"
 
 AWTForcePortal::AWTForcePortal()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	// 1. Static Mesh Component 생성 및 루트 컴포넌트로 설정
+	// 1. 메쉬 컴포넌트 생성 및 루트로 설정
 	PortalMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PortalMesh"));
 	RootComponent = PortalMesh;
 
-	// 2. 디버깅용 기본 큐브 메쉬 로드 (/Engine/BasicShapes/Cube)
+	// 2. 기본 큐브 메쉬 로드 및 0.5 스케일 적용 (50cm 크기)
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	if (CubeMesh.Succeeded())
 	{
 		PortalMesh->SetStaticMesh(CubeMesh.Object);
-		// 기본 큐브(100cm)를 0.5 스케일로 변경하여 50cm 크기로 만듦
 		PortalMesh->SetWorldScale3D(FVector(0.5f));
 	}
 
-	// 3. 포탈 메쉬의 충돌을 비활성화하여 물리적 충돌(밟힘, 막힘 등)이 발생하지 않도록 함
+	// 3. 메쉬 충돌 비활성화
 	PortalMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	PortalMesh->SetCollisionResponseToAllChannels(ECR_Ignore);
 
-	// 4. 메쉬 피벗이 중앙에 있으므로, 바닥(하단)이 액터 원점과 일치하도록 Z축으로 25cm 올림
+	// 4. 메쉬 피벗이 중앙이므로, Z축 25cm 올림 (포탈 하단이 원점과 일치)
 	PortalMesh->SetRelativeLocation(FVector(0.f, 0.f, 25.f));
 
-	// 5. 포탈 피해 관련 변수 초기화
+	// 5. 오버랩 감지를 위한 박스 컴포넌트 생성 및 메쉬의 바운드에 맞게 설정
+	OverlapComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("OverlapComponent"));
+	OverlapComponent->SetupAttachment(RootComponent);
+	// 메쉬가 50cm 크기이므로 half-extent는 (25,25,25)
+	OverlapComponent->SetBoxExtent(FVector(25.f, 25.f, 25.f));
+	// 충돌은 오버랩 전용으로 설정
+	OverlapComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	OverlapComponent->SetCollisionObjectType(ECC_WorldDynamic);
+	OverlapComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+	OverlapComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+
+	// 6. 오버랩 이벤트 바인딩
+	OverlapComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
+
+	// 7. 피해 관련 변수 초기화
 	DamageCount = 0;
 	MaxDamage = 4;
 }
@@ -49,4 +64,24 @@ void AWTForcePortal::BeginPlay()
 void AWTForcePortal::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+}
+
+void AWTForcePortal::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+	bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (OtherActor)
+	{
+		UE_LOG(LogTemp, Log, TEXT("OnOverlapBegin: Overlap detected with actor: %s"), *OtherActor->GetName());
+	}
+
+	if (OtherActor && OtherActor != this)
+	{
+		AWTCharacterBase* TeleportCharacter = Cast<AWTCharacterBase>(OtherActor);
+		if (TeleportCharacter)
+		{
+			// 텔레포트 함수 호출 (각 캐릭터 클래스에서 구현 혹은 오버라이드)
+			TeleportCharacter->TeleportThroughPortal(this);
+		}
+	}
 }
