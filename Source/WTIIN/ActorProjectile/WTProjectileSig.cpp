@@ -157,6 +157,7 @@ void AWTProjectileSig::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
 		{
 			StatComp->ApplyDamage(ProjDamage);
 		}
+
 		SpawnDamageArea();
 		Destroy();
 	}
