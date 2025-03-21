@@ -33,4 +33,8 @@ protected:
     // 포탈이 파괴되었을 때 호출되는 콜백 함수
     UFUNCTION()
     void OnPortalDestroyed(AActor* DestroyedActor);
+
+protected:
+    // Force 스킬 구현
+    virtual void ExecuteSkill() override;
 };

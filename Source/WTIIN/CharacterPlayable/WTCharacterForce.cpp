@@ -144,3 +144,9 @@ void AWTCharacterForce::OnPortalDestroyed(AActor* DestroyedActor)
         }
     }
 }
+
+void AWTCharacterForce::ExecuteSkill()
+{
+    FVector SpawnLocation = GetActorLocation();
+    DeployPortal(SpawnLocation);
+}
