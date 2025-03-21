@@ -285,6 +285,7 @@ void AWTCharacterBase::AttackHitCheck()
 {
 	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
+		// 디폴트 근접 공격 로직
 		if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
@@ -327,9 +328,8 @@ void AWTCharacterBase::AttackHitCheck()
 	}
 	else
 	{
+		// 디폴트 원거리 공격 로직
 		ServerRPCSpawnProjectile(this);
-		//SpawnProjectile(this);
-		// 서버 동기화 필요
 	}
 }
 
@@ -420,6 +420,7 @@ void AWTCharacterBase::SpawnProjectile(AWTCharacterBase* CharacterToPlay)
 
 		if (SpawnedProjectile)
 		{
+			UE_LOG(LogTemp, Warning, TEXT("Spawned Projectile Owner: %s"), *SpawnedProjectile->GetOwner()->GetName());
 			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
 			if (MyProjectile)
 			{

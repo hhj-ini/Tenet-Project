@@ -39,4 +39,10 @@ protected:
 	// 중력 값 (Unreal 단위: cm/s², 기본값 -980)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 	FVector Gravity;
+
+	bool bHasHit = false;
+
+protected:
+	// DoT Area를 생성하는 함수
+	void SpawnDamageArea();
 };

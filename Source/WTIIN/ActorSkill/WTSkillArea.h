@@ -22,6 +22,8 @@ public:
 	// InOwner, BaseMaterial, 영역 반지름, 지속시간, 그리고 효과 타입(문자열, 디폴트로 "Freeze"를 전달)
 	void InitializeSkillArea(AActor* InOwner, class UMaterialInstance* BaseMaterial, float InSkillRadius, float InLifeTime, FName InEffectType);
 
+	void SetSkillEffectClasses(const TArray<TSubclassOf<UWTSkillStatusEffect>>& NewClasses);
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Skill")
 	AActor* SkillOwner;

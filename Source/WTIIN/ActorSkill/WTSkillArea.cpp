@@ -115,6 +115,11 @@ void AWTSkillArea::PrintDetectedPlayers()
 	}
 }
 
+void AWTSkillArea::SetSkillEffectClasses(const TArray<TSubclassOf<UWTSkillStatusEffect>>& NewClasses)
+{
+	SkillEffectClasses = NewClasses;
+}
+
 void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseMaterial, float InSkillRadius, float InLifeTime, FName InEffectType)
 {
 	SkillOwner = InOwner;

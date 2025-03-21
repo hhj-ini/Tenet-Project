@@ -83,8 +83,14 @@ void AWTProjectile::SetDamage(float Damage)
 
 void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-    UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("OnHit"));
+
     AActor* MyOwner = GetOwner();
+    UE_LOG(LogTemp, Warning, TEXT("OnHit Authority: %s"), HasAuthority() ? TEXT("Server") : TEXT("Client"));
+
+    if (MyOwner)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("OnHit: Projectile Owner: %s, Hit Actor: %s"), *MyOwner->GetName(), *OtherActor->GetName());
+    }
 
     if (OtherActor && OtherActor != this && OtherActor != MyOwner)
     {
