@@ -3,8 +3,11 @@
 
 #include "ActorProjectile/WTProjectileSig.h"
 #include "Player/WTPlayerController.h"
+#include "CharacterStat/WTCharacterStatComponent.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTSigAttackEffect.h" 
+
+UMaterialInstance* AWTProjectileSig::StaticCachedBaseMaterial = nullptr;
 
 AWTProjectileSig::AWTProjectileSig()
 {
@@ -17,12 +20,23 @@ AWTProjectileSig::AWTProjectileSig()
 	Gravity = FVector(0.f, 0.f, -980.f);
 
 	CurrentTime = 0.f;
+
 }
 
 void AWTProjectileSig::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// 첫 인스턴스에서만 로드하여 모든 발사체가 공유하도록 함.
+	if (StaticCachedBaseMaterial == nullptr)
+	{
+		StaticCachedBaseMaterial = LoadObject<UMaterialInstance>(
+			nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea"));
+		if (!StaticCachedBaseMaterial)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Failed to load CachedBaseMaterial in BeginPlay! Check asset path."));
+		}
+	}
 	// 발사체 생성 시점의 위치 저장
 	StartLocation = GetActorLocation();
 
@@ -48,7 +62,8 @@ void AWTProjectileSig::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (bHasHit) return; // 이미 충돌한 경우 더 이상 처리하지 않음
+	// 이미 충돌하여 처리된 경우 더 이상 진행하지 않음.
+	if (bHasHit) return;
 
 	CurrentTime += DeltaTime;
 
@@ -56,22 +71,19 @@ void AWTProjectileSig::Tick(float DeltaTime)
 	{
 		FVector NewPosition = StartLocation + InitialVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
 		FHitResult HitResult;
-
-		// Sweep을 활성화하여 충돌 감지
+		// Sweep을 통해 충돌 감지
 		SetActorLocation(NewPosition, true, &HitResult);
 		if (HitResult.bBlockingHit)
 		{
+			// 충돌 발생 시 OnHit 호출
 			OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
 			bHasHit = true;
-
-			// 충돌 위치에 DoT 영역 생성
-			SpawnDamageArea();
-			Destroy();
+			// OnHit 내에서 영역 생성 후 Destroy()를 호출하거나 여기서 Destroy()할 수 있음.
+			return;
 		}
 	}
-	else
+	else // FlightTime 만료 시, 아직 충돌이 없으면
 	{
-		// FlightTime이 지나면 현재 위치에 DoT 영역 생성 후 파괴
 		SpawnDamageArea();
 		Destroy();
 	}
@@ -84,22 +96,35 @@ void AWTProjectileSig::SpawnDamageArea()
 		return;
 	}
 
-	UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
-		nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
-	);
-
-	if (!BaseMaterial)
+	if (!StaticCachedBaseMaterial)
 	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
+		UE_LOG(LogTemp, Error, TEXT("StaticCachedBaseMaterial is null!"));
 		return;
-
 	}
 
+	// 현재 발사체 위치에서 바닥(플레이어가 걷는 실제 지면)을 찾기 위한 라인 트레이스
+	FVector CurrentLocation = GetActorLocation();
+	FVector TraceStart = CurrentLocation;
+	FVector TraceEnd = CurrentLocation - FVector(0.f, 0.f, 10000.f); // 충분히 큰 높이만큼 아래로
+
+	FHitResult GroundHit;
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(this);
+	if (AActor* ProjectileOwner = GetOwner())
+	{
+		QueryParams.AddIgnoredActor(ProjectileOwner);
+	}
+
+	bool bHitGround = GetWorld()->LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams);
+
+	FVector SpawnLocation = bHitGround ? GroundHit.Location : CurrentLocation; // 바닥 위치가 있으면 그 위치, 없으면 현재 위치
+
+	// 영역 스폰 파라미터 설정
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = GetOwner();
-	FVector SpawnLocation = GetActorLocation();
 	FRotator SpawnRotation = FRotator::ZeroRotator;
 
+	// 영역 액터 생성
 	AWTSkillArea* DamageArea = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
 	if (DamageArea)
 	{
@@ -108,6 +133,29 @@ void AWTProjectileSig::SpawnDamageArea()
 		DamageArea->SetSkillEffectClasses(NewEffects);
 
 		// 영역 초기화: 반지름 300, 지속시간 3초, 효과 타입 "DoT"
-		DamageArea->InitializeSkillArea(GetOwner(), BaseMaterial, 300.f, 3.f, FName("DoT"));
+		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial, 300.f, 3.f, FName("DoT"));
+	}
+}
+
+void AWTProjectileSig::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
+{
+	AActor* MyOwner = GetOwner();
+	UE_LOG(LogTemp, Warning, TEXT("OnHit Authority: %s"), HasAuthority() ? TEXT("Server") : TEXT("Client"));
+
+	if (MyOwner)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("OnHit: Projectile Owner: %s, Hit Actor: %s"), *MyOwner->GetName(), *OtherActor->GetName());
+	}
+
+	// 충돌한 대상이 유효하고, 발사체 자신 및 소유자가 아니라면
+	if (OtherActor && OtherActor != this && OtherActor != MyOwner)
+	{
+		if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+		{
+			StatComp->ApplyDamage(ProjDamage);
+		}
+		SpawnDamageArea();
+		Destroy();
 	}
 }

@@ -17,6 +17,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void Tick(float DeltaTIme) override;
 
 public:
 	// InOwner, BaseMaterial, 영역 반지름, 지속시간, 그리고 효과 타입(문자열, 디폴트로 "Freeze"를 전달)

@@ -12,7 +12,7 @@
 
 AWTSkillArea::AWTSkillArea()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	if (HasAuthority())
 	{
@@ -83,6 +83,23 @@ void AWTSkillArea::BeginPlay()
 	}
 }
 
+void AWTSkillArea::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// 영역에 있는 모든 액터에 대해, 등록된 모든 효과를 매 프레임 실행
+	for (AActor* Actor : DetectedActors)
+	{
+		for (UWTSkillStatusEffect* Effect : SkillEffects)
+		{
+			if (Effect)
+			{
+				Effect->TickEffect(Actor, DeltaTime);
+			}
+		}
+	}
+}
+
 void AWTSkillArea::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -91,20 +108,26 @@ void AWTSkillArea::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AWTSkillArea::PrintDetectedPlayers()
 {
-	if (HasAuthority())
+	/*if (HasAuthority())
 	{
 		DetectionCount++;
-		DetectedActors.Remove(nullptr);
+		TArray<AActor*> ActorsToRemove;
 
 		FString DetectedList;
 		for (AActor* Actor : DetectedActors)
 		{
 			if (!IsValid(Actor))
 			{
-				DetectedActors.Remove(Actor);
-				continue;
+				ActorsToRemove.Add(Actor);
 			}
-			DetectedList += Actor->GetName() + TEXT(", ");
+			else
+			{
+				DetectedList += Actor->GetName() + TEXT(", ");
+			}
+		}
+		for (AActor* Actor : ActorsToRemove)
+		{
+			DetectedActors.Remove(Actor);
 		}
 
 		if (bDebugEnabled && GEngine)
@@ -112,7 +135,7 @@ void AWTSkillArea::PrintDetectedPlayers()
 			GEngine->AddOnScreenDebugMessage(-1, 1.1f, FColor::Green,
 				FString::Printf(TEXT("[%d] Detected Players: %s"), DetectionCount, *DetectedList));
 		}
-	}
+	}*/
 }
 
 void AWTSkillArea::SetSkillEffectClasses(const TArray<TSubclassOf<UWTSkillStatusEffect>>& NewClasses)
