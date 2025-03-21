@@ -274,8 +274,29 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 		}
 		else
 		{
-			// 인디케이터 기능이 없으면 기본 공격 처리
-			Attack();
+			// 인디케이터 기능이 없으면 기존 공격 처리
+			FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
+			FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
+			if (Delta.SizeSquared() > 5.f) // 임계값 조정
+			{
+				float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
+				float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
+
+				APawn* ExistPawn = GetPawn();
+				if (ExistPawn)
+				{
+					AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ExistPawn);
+					if (WTCharacter)
+					{
+						WTCharacter->AttackWithDirection(AttackAngleDegrees + 90); // 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
+					}
+				}
+			}
+			else 
+			{
+				// 클릭만 했을때 처리
+				Attack();
+			}
 		}
 	}
 

@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Actor/WTForcePortal.h"
@@ -11,27 +11,27 @@ AWTForcePortal::AWTForcePortal()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	// 1. Static Mesh Component »ı¼º ¹× ·çÆ® ÄÄÆ÷³ÍÆ®·Î ¼³Á¤
+	// 1. Static Mesh Component ìƒì„± ë° ë£¨íŠ¸ ì»´í¬ë„ŒíŠ¸ë¡œ ì„¤ì •
 	PortalMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PortalMesh"));
 	RootComponent = PortalMesh;
 
-	// 2. µğ¹ö±ë¿ë ±âº» Å¥ºê ¸Ş½¬ ·Îµå (/Engine/BasicShapes/Cube)
+	// 2. ë””ë²„ê¹…ìš© ê¸°ë³¸ íë¸Œ ë©”ì‰¬ ë¡œë“œ (/Engine/BasicShapes/Cube)
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	if (CubeMesh.Succeeded())
 	{
 		PortalMesh->SetStaticMesh(CubeMesh.Object);
-		// ±âº» Å¥ºê(100cm)¸¦ 0.5 ½ºÄÉÀÏ·Î º¯°æÇÏ¿© 50cm Å©±â·Î ¸¸µê
+		// ê¸°ë³¸ íë¸Œ(100cm)ë¥¼ 0.5 ìŠ¤ì¼€ì¼ë¡œ ë³€ê²½í•˜ì—¬ 50cm í¬ê¸°ë¡œ ë§Œë“¦
 		PortalMesh->SetWorldScale3D(FVector(0.5f));
 	}
 
-	// 3. Æ÷Å» ¸Ş½¬ÀÇ Ãæµ¹À» ºñÈ°¼ºÈ­ÇÏ¿© ¹°¸®Àû Ãæµ¹(¹âÈû, ¸·Èû µî)ÀÌ ¹ß»ıÇÏÁö ¾Êµµ·Ï ÇÔ
+	// 3. í¬íƒˆ ë©”ì‰¬ì˜ ì¶©ëŒì„ ë¹„í™œì„±í™”í•˜ì—¬ ë¬¼ë¦¬ì  ì¶©ëŒ(ë°Ÿí˜, ë§‰í˜ ë“±)ì´ ë°œìƒí•˜ì§€ ì•Šë„ë¡ í•¨
 	PortalMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	PortalMesh->SetCollisionResponseToAllChannels(ECR_Ignore);
 
-	// 4. ¸Ş½¬ ÇÇ¹şÀÌ Áß¾Ó¿¡ ÀÖÀ¸¹Ç·Î, ¹Ù´Ú(ÇÏ´Ü)ÀÌ ¾×ÅÍ ¿øÁ¡°ú ÀÏÄ¡ÇÏµµ·Ï ZÃàÀ¸·Î 25cm ¿Ã¸²
+	// 4. ë©”ì‰¬ í”¼ë²—ì´ ì¤‘ì•™ì— ìˆìœ¼ë¯€ë¡œ, ë°”ë‹¥(í•˜ë‹¨)ì´ ì•¡í„° ì›ì ê³¼ ì¼ì¹˜í•˜ë„ë¡ Zì¶•ìœ¼ë¡œ 25cm ì˜¬ë¦¼
 	PortalMesh->SetRelativeLocation(FVector(0.f, 0.f, 25.f));
 
-	// 5. Æ÷Å» ÇÇÇØ °ü·Ã º¯¼ö ÃÊ±âÈ­
+	// 5. í¬íƒˆ í”¼í•´ ê´€ë ¨ ë³€ìˆ˜ ì´ˆê¸°í™”
 	DamageCount = 0;
 	MaxDamage = 4;
 }
@@ -40,21 +40,10 @@ void AWTForcePortal::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// ¹Ù´Ú¿¡ ºÎÂøµÇµµ·Ï ÇöÀç À§Ä¡¿¡¼­ ¾Æ·¡·Î ¶óÀÎ Æ®·¹ÀÌ½º¸¦ ¼öÇàÇÕ´Ï´Ù.
-	FVector Start = GetActorLocation();
-	FVector End = Start - FVector(0.f, 0.f, 1000.f); // ÃæºĞÈ÷ ¾Æ·¡·Î ³»·Á°¨
-	FHitResult HitResult;
-	FCollisionQueryParams Params;
-	Params.AddIgnoredActor(this);
-	if (GetWorld()->LineTraceSingleByChannel(HitResult, Start, End, ECC_Visibility, Params))
-	{
-		// Æ÷Å» ¸Ş½¬ÀÇ ÇÏ´Ü(50cm ³ôÀÌÀÇ Àı¹İ, 25cm ¾Æ·¡)ÀÌ ¹Ù´Ú¿¡ ´êµµ·Ï À§Ä¡ Á¶Á¤
-		FVector NewLocation = HitResult.Location + FVector(0.f, 0.f, 25.f);
-		SetActorLocation(NewLocation);
-	}
+	FVector NewLocation = GetActorLocation();
+	NewLocation.Z = 25.f;
+	SetActorLocation(NewLocation);
 
-	// (¿É¼Ç) µğ¹ö±×¿ë ¶óÀÎ Ç¥½Ã
-	// DrawDebugLine(GetWorld(), Start, End, FColor::Green, false, 5.f, 0, 2.f);
 }
 
 void AWTForcePortal::Tick(float DeltaTime)
