@@ -50,4 +50,97 @@ AWTCharacterForce::AWTCharacterForce()
 
     // 투사체 설정
     ProjectileClass = AWTProjectileForce::StaticClass(); // 발사 방식을 직접 선택하도록 
+
+    // 포탈 초기화
+    PortalA = nullptr;
+    PortalB = nullptr;
+}
+
+void AWTCharacterForce::DeployPortal(FVector SpawnLocation)
+{
+    UWorld* World = GetWorld();
+    if (!World) return;
+
+    FActorSpawnParameters SpawnParams;
+    SpawnParams.Owner = this;
+
+    // 첫 번째 포탈이 없다면 생성 (PortalA)
+    if (!PortalA)
+    {
+        PortalA = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, FRotator::ZeroRotator, SpawnParams);
+        if (PortalA)
+        {
+            // 포탈 파괴 시 콜백 바인딩
+            PortalA->OnDestroyed.AddDynamic(this, &AWTCharacterForce::OnPortalDestroyed);
+        }
+    }
+    // 첫 번째 포탈이 존재하고 두 번째 포탈은 없다면 생성 (PortalB)
+    else if (!PortalB)
+    {
+        PortalB = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, FRotator::ZeroRotator, SpawnParams);
+        if (PortalB)
+        {
+            PortalB->OnDestroyed.AddDynamic(this, &AWTCharacterForce::OnPortalDestroyed);
+        }
+    }
+    else
+    {
+        // 이미 두 개의 포탈이 존재하는 경우엔 모두 제거 후 새로 생성할 수도 있음
+        if (PortalA)
+        {
+            PortalA->Destroy();
+            PortalA = nullptr;
+        }
+        if (PortalB)
+        {
+            PortalB->Destroy();
+            PortalB = nullptr;
+        }
+        // 새로 첫 번째 포탈 생성
+        PortalA = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, FRotator::ZeroRotator, SpawnParams);
+        if (PortalA)
+        {
+            PortalA->OnDestroyed.AddDynamic(this, &AWTCharacterForce::OnPortalDestroyed);
+        }
+    }
+}
+
+void AWTCharacterForce::OnPortalDestroyed(AActor* DestroyedActor)
+{
+    // DestroyedActor가 PortalA라면 PortalA 포인터를 nullptr로 설정
+    if (DestroyedActor == PortalA)
+    {
+        PortalA = nullptr;
+        // 두 번째 포탈이 아직 설치되지 않았다면, 첫 번째 포탈이 파괴된 시점이므로 에너지 10 회복
+        if (!PortalB)
+        {
+            if (Stat)
+            {
+                float CurrentEnergy = Stat->GetCurrentEnergy();
+                float MaxEnergy = Stat->GetTotalStat().MaxEnergy;
+                Stat->SetEnergy(FMath::Clamp(CurrentEnergy + 10.0f, 0.0f, MaxEnergy));
+            }
+        }
+    }
+    // DestroyedActor가 PortalB라면 PortalB 포인터를 nullptr로 설정
+    else if (DestroyedActor == PortalB)
+    {
+        PortalB = nullptr;
+    }
+
+    // 만약 포탈 중 하나가 파괴되었을 때 (예를 들어, 피해를 4회 입어 파괴된 경우)
+    // 남아있는 포탈도 함께 파괴하여 양쪽 포탈이 모두 제거되도록 처리
+    if (!PortalA || !PortalB)
+    {
+        if (PortalA)
+        {
+            PortalA->Destroy();
+            PortalA = nullptr;
+        }
+        if (PortalB)
+        {
+            PortalB->Destroy();
+            PortalB = nullptr;
+        }
+    }
 }

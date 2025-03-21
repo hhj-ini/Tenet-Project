@@ -58,9 +58,10 @@ public:
 	void RegenerateEnergy();
 	void RegenerateHp();
 
-protected:
 	void SetHp(float NewHp);
 	void SetEnergy(float NewEnergy);
+
+protected:
 
 	// 캐릭터 식별자 (DataTable의 Row Key로 사용)
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
