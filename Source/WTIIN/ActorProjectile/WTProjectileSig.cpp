@@ -21,6 +21,8 @@ AWTProjectileSig::AWTProjectileSig()
 
 	CurrentTime = 0.f;
 
+	ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHit);
+
 }
 
 void AWTProjectileSig::BeginPlay()
