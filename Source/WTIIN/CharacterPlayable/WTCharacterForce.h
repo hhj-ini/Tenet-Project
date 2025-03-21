@@ -45,5 +45,5 @@ public:
 protected:
     // 연속 텔레포트를 방지하기 위한 플래그 및 재설정 함수
     bool bCanTeleport;
-    void ResetTeleport();
+    void ResetTeleport() override;
 };

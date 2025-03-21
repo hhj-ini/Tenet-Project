@@ -165,7 +165,7 @@ public:
 	// 텔레포트 기능: 포탈에 들어갔을 때 호출 (기본은 아무것도 하지 않음)
 	UFUNCTION(BlueprintCallable, Category = "Teleport")
 	virtual void TeleportThroughPortal(class AWTForcePortal* EnteredPortal);
-
+	virtual void ResetTeleport();
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))

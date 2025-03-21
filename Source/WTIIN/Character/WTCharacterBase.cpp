@@ -627,6 +627,8 @@ void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
 	UE_LOG(LogTemp, Warning, TEXT("%s: TeleportThroughPortal 호출됨하지만, 기본 구현이므로 아무것도 하지 않습니다."), *GetName());
 }
 
+void AWTCharacterBase::ResetTeleport() { /* 기본 구현: 아무 것도 하지 않음 */ }
+
 //========================================================================================================================
 // Dead Section
 //========================================================================================================================

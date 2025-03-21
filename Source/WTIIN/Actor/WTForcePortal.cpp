@@ -45,6 +45,7 @@ AWTForcePortal::AWTForcePortal()
 
 	// 6. 오버랩 이벤트 바인딩
 	OverlapComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
+	OverlapComponent->OnComponentEndOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapEnd);
 
 	// 7. 피해 관련 변수 초기화
 	DamageCount = 0;
@@ -83,5 +84,16 @@ void AWTForcePortal::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor*
 			// 텔레포트 함수 호출 (각 캐릭터 클래스에서 구현 혹은 오버라이드)
 			TeleportCharacter->TeleportThroughPortal(this);
 		}
+	}
+}
+
+void AWTForcePortal::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	if (OtherActor)
+	{
+		UE_LOG(LogTemp, Log, TEXT("OnOverlapEnd: Overlap ended with actor: %s"), *OtherActor->GetName());
+		// 만약 OtherActor가 텔레포트 대상 캐릭터라면, 해당 캐릭터의 텔레포트 쿨다운 플래그를 초기화하도록 할 수 있음.
+		Cast<AWTCharacterBase>(OtherActor)->ResetTeleport();
 	}
 }
