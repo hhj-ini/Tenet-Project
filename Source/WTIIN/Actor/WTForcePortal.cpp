@@ -93,7 +93,7 @@ void AWTForcePortal::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* O
 	if (OtherActor)
 	{
 		UE_LOG(LogTemp, Log, TEXT("OnOverlapEnd: Overlap ended with actor: %s"), *OtherActor->GetName());
-		// 만약 OtherActor가 텔레포트 대상 캐릭터라면, 해당 캐릭터의 텔레포트 쿨다운 플래그를 초기화하도록 할 수 있음.
-		Cast<AWTCharacterBase>(OtherActor)->ResetTeleport();
+		// 텔레포트 쿨타임 타이머가 이미 작동 중이므로, 여기서는 ResetTeleport()를 호출하지 않습니다.
+		// (쿨타임 타이머는 TeleportThroughPortal()에서 5초 후에 호출되어 bCanTeleport를 재설정합니다.)
 	}
 }
