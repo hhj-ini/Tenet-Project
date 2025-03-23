@@ -26,14 +26,19 @@ public:
 	
 	FVector GetEffectLocation();
 
+	UPROPERTY(EditAnywhere)
+	UMaterialInterface* SkillRangeMaterial;
+
 private:
+	UPROPERTY()
+	UStaticMeshComponent* MeshComponent;
+
 	void SetLocation();
 
 	float SkillRange;
-	bool bIsActivated = false;
+	float SkillSize;
 
-	UPROPERTY(VisibleAnywhere)
-	class UDecalComponent* DecalComponent;
+	bool bIsActivated = false;
 	
 	FVector EffectLocation;
 };

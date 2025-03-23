@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Player/WTPlayerController.h"
@@ -83,7 +83,7 @@ void AWTPlayerController::BeginPlay()
 			SkillButtonWidget->AddToViewport();
 		}
 
-		// ÅÍÄ¡ ½ÃÀÛ ÀÌº¥Æ® ¹ÙÀÎµù
+		// í„°ì¹˜ ì‹œìž‘ ì´ë²¤íŠ¸ ë°”ì¸ë”©
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -92,7 +92,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// ÅÍÄ¡ ÀÌµ¿ ÀÌº¥Æ® ¹ÙÀÎµù
+		// í„°ì¹˜ ì´ë™ ì´ë²¤íŠ¸ ë°”ì¸ë”©
 		AttackButtonWidget->OnAttackTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -101,7 +101,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// ÅÍÄ¡ Á¾·á ÀÌº¥Æ® ¹ÙÀÎµù
+		// í„°ì¹˜ ì¢…ë£Œ ì´ë²¤íŠ¸ ë°”ì¸ë”©
 		AttackButtonWidget->OnAttackTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -110,7 +110,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// ½ºÅ³ ¹öÆ° ¹ÙÀÎµù
+		// ìŠ¤í‚¬ ë²„íŠ¼ ë°”ì¸ë”©
 		SkillButtonWidget->OnSkillTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -148,7 +148,7 @@ void AWTPlayerController::BeginPlay()
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
 
-	// µð¹ö±ë¿ë
+	// ë””ë²„ê¹…ìš©
 	ShowSkillRangeComponent->InitSkillRange(500.f, 350.f);
 }
 
@@ -194,7 +194,7 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 	FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
 	FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
 
-	if (Delta.SizeSquared() > 5.f) // ÀÓ°è°ª Á¶Á¤
+	if (Delta.SizeSquared() > 5.f) // ìž„ê³„ê°’ ì¡°ì •
 	{
 		float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
 		float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
@@ -205,7 +205,7 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 			AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 			if (WTCharacter)
 			{
-				WTCharacter->AttackWithDirection(AttackAngleDegrees + 90); // 90µµ °¢µµ º¸Á¤ (90µµ µ¹¾Æ°£ ¿øÀÎÀ» ¸ð¸£°ÚÀ½)
+				WTCharacter->AttackWithDirection(AttackAngleDegrees + 90); // 90ë„ ê°ë„ ë³´ì • (90ë„ ëŒì•„ê°„ ì›ì¸ì„ ëª¨ë¥´ê² ìŒ)
 			}
 		}
 	}
@@ -242,7 +242,7 @@ void AWTPlayerController::Skill()
 
 void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	// ¿ø°Å¸® Ä³¸¯ÅÍ¸¸ Àû¿ë
+	// ì›ê±°ë¦¬ ìºë¦­í„°ë§Œ ì ìš©
 	APawn* ControlledPawn = GetPawn();
 	if (ControlledPawn && ControlledPawn->IsA(AWTCharacterPlayerRanged::StaticClass()))
 	{
@@ -257,20 +257,24 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 
 void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
+	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonReleased"));
 	ShowSkillRangeComponent->HideSkillRange();
 
 	if (bIsSkillButtonPressed)
 	{
-		APawn* ControlledPawn = GetPawn();
-
-		if (ControlledPawn)
+		FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
+		if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
 		{
-			AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-			if (WTCharacter && WTCharacter->IsA(AWTCharacterPlayerRanged::StaticClass()))
-			{
-				WTCharacter->Skill(ShowSkillRangeComponent->GetEffectLocation());
-			}
+			APawn* ControlledPawn = GetPawn();
 
+			if (ControlledPawn)
+			{
+				AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+				if (WTCharacter && WTCharacter->IsA(AWTCharacterPlayerRanged::StaticClass()))
+				{
+					WTCharacter->Skill(ShowSkillRangeComponent->GetEffectLocation());
+				}
+			}
 		}
 	}
 	bIsSkillButtonPressed = false;
@@ -285,6 +289,8 @@ void AWTPlayerController::SetupInputComponent()
 
 void AWTPlayerController::OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location)
 {
+	UE_LOG(LogTemp, Warning, TEXT("OnGlobalTouchReleased"));
+
 	if (SkillButtonWidget)
 	{
 		FPointerEvent PointerEvent;

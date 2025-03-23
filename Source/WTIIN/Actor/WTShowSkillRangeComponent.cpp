@@ -11,16 +11,25 @@ UWTShowSkillRangeComponent::UWTShowSkillRangeComponent()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
 
-	DecalComponent = CreateDefaultSubobject<UDecalComponent>(TEXT("Decal Component"));
-	DecalComponent->SetupAttachment(this);
-	DecalComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
-	DecalComponent->SetSortOrder(1);
+	MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("Show Skill Range Mesh");
+	MeshComponent->SetupAttachment(this);
+	MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	MeshComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
+	MeshComponent->SetVisibility(false);
+	MeshComponent->bHiddenInGame = false;
+	MeshComponent->SetReceivesDecals(true);
 
-
-	UMaterialInterface* DecalMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_Indicator"));
-	if (DecalMaterial)
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneMesh(TEXT("/Engine/BasicShapes/Plane"));
+	if (PlaneMesh.Succeeded())
 	{
-		DecalComponent->SetDecalMaterial(DecalMaterial);
+		MeshComponent->SetStaticMesh(PlaneMesh.Object);
+	}
+	
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> ShowRangeMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_ShowSkillRange"));
+	if (ShowRangeMaterial.Succeeded())
+	{
+		SkillRangeMaterial = ShowRangeMaterial.Object;
+		MeshComponent->SetMaterial(0, SkillRangeMaterial);
 	}
 }
 
@@ -36,22 +45,23 @@ void UWTShowSkillRangeComponent::BeginPlay()
 
 void UWTShowSkillRangeComponent::InitSkillRange(float Range, float Radius)
 {
-	DecalComponent->DecalSize = FVector(Radius, Radius, 1.f);
+	SkillSize = Radius;
 	SkillRange = Range;
+
+	const float ScaleValue = Radius / 50.f;
+	MeshComponent->SetWorldScale3D(FVector(ScaleValue, ScaleValue, 1.f));
 }
 
 void UWTShowSkillRangeComponent::ShowSkillRange()
 {
 	bIsActivated = true;
-	DecalComponent->SetVisibility(true);
-
-	FVector DecalLocation = DecalComponent->GetComponentLocation();
+	MeshComponent->SetVisibility(true);
 }
 
 void UWTShowSkillRangeComponent::HideSkillRange()
 {
 	bIsActivated = false;
-	DecalComponent->SetVisibility(false);
+	MeshComponent->SetVisibility(false);
 }
 
 void UWTShowSkillRangeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -76,11 +86,10 @@ void UWTShowSkillRangeComponent::SetLocation()
 
 		if (PlayerController->GetHitResultUnderCursor(ECC_Visibility, false, HitResult))
 		{
-			DecalComponent->SetWorldLocation(HitResult.ImpactPoint);
+			EffectLocation = HitResult.ImpactPoint;
 		}
 	}
 
-	EffectLocation = DecalComponent->GetComponentLocation();
 	FVector CharacterLocation;
 	APlayerController* PC = Cast<APlayerController>(GetOwner());
 	if (PC) {
@@ -96,7 +105,10 @@ void UWTShowSkillRangeComponent::SetLocation()
 	{
 		EffectLocation = CharacterLocation + Direction.GetSafeNormal() * SkillRange;
 	}
+	EffectLocation.Z = 0.f;
 
 	// 디버그 구체로 디칼의 위치와 크기 확인
-	DrawDebugSphere(GetWorld(), EffectLocation, DecalComponent->DecalSize.X, 12, FColor::Green, false, -1.0f);
+	DrawDebugSphere(GetWorld(), EffectLocation, SkillSize, 12, FColor::Green, false, -1.0f);
+
+	MeshComponent->SetWorldLocation(EffectLocation);
 }

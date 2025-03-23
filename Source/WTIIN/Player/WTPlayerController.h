@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -64,7 +64,7 @@ private:
 	bool bIsSkillButtonPressed = false;
 	FVector2D AttackButtonInitialPosition;
 
-	// »õ·Î¿î µ¨¸®°ÔÀÌÆ® ÇÚµé·¯ ¼±¾ğ (UFUNCTION ÇÊ¿ä)
+	// ìƒˆë¡œìš´ ë¸ë¦¬ê²Œì´íŠ¸ í•¸ë“¤ëŸ¬ ì„ ì–¸ (UFUNCTION í•„ìš”)
 public:
 	UFUNCTION()
 	void OnAttackButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
@@ -85,7 +85,7 @@ public:
 	void OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
 
 protected:
-	// Skill Widget ÅÍÄ¡ Á¾·á °¨Áö
+	// Skill Widget í„°ì¹˜ ì¢…ë£Œ ê°ì§€
 	virtual void SetupInputComponent() override;
 	void OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location);
 
