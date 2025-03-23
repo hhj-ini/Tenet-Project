@@ -92,8 +92,9 @@ protected:
 public:
 	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }
 
-// Indicator Section
+// Show Skill Range Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
-	TObjectPtr<class UWTShowSkillRangeComponent> ShowSkillRangeComponent;
+	TObjectPtr<class AWTShowSkillRangeActor> ShowSkillRangeActor;
 
+	FVector GetMouseLocation();
 };

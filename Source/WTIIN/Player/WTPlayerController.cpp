@@ -5,7 +5,7 @@
 #include "Character/WTCharacterPlayer.h"
 #include "Character/WTCharacterPlayerRanged.h"
 #include "UI/WTHUDWidget.h"
-#include "Actor/WTShowSkillRangeComponent.h"
+#include "Actor/WTShowSkillRangeActor.h"
 #include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
@@ -38,14 +38,10 @@ AWTPlayerController::AWTPlayerController()
 	}
 
 	static ConstructorHelpers::FClassFinder<UWTSkillButtonWidget> SkillButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_SkillButton.WBP_SkillButton_C"));
-	ensure(SkillButtonWidgetRef.Class);
 	if (SkillButtonWidgetRef.Class)
 	{
 		SkillButtonClass = SkillButtonWidgetRef.Class;
 	}
-
-	ShowSkillRangeComponent = CreateDefaultSubobject<UWTShowSkillRangeComponent>(TEXT("Indicator"));
-	ShowSkillRangeComponent->SetupAttachment(RootComponent);
 }
 
 void AWTPlayerController::BeginPlay()
@@ -148,8 +144,9 @@ void AWTPlayerController::BeginPlay()
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
 
-	// 디버깅용
-	ShowSkillRangeComponent->InitSkillRange(500.f, 350.f);
+	FActorSpawnParameters SpawnParams;
+	ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+	ShowSkillRangeActor->InitSkillRange(500.f, 350.f);
 }
 
 //========================================================================================================================
@@ -230,13 +227,12 @@ void AWTPlayerController::Skill()
 	if (ControlledPawn)
 	{
 		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (WTCharacter)
+		if (WTCharacter && ShowSkillRangeActor)
 		{
 			WTCharacter->Skill();
 
-			ShowSkillRangeComponent->ShowSkillRange();
+			ShowSkillRangeActor->ShowSkillRange();
 		}
-
 	}
 }
 
@@ -244,40 +240,44 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 {
 	// 원거리 캐릭터만 적용
 	APawn* ControlledPawn = GetPawn();
-	if (ControlledPawn && ControlledPawn->IsA(AWTCharacterPlayerRanged::StaticClass()))
+	if (ControlledPawn && ControlledPawn->IsA(AWTCharacterPlayerRanged::StaticClass()) && ShowSkillRangeActor)
 	{
-		ShowSkillRangeComponent->ShowSkillRange();
+		ShowSkillRangeActor->ShowSkillRange();
 		bIsSkillButtonPressed = true;
 	}
 }
 
 void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
+	ShowSkillRangeActor->UpdateLocation(GetMouseLocation());
 }
 
 void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonReleased"));
-	ShowSkillRangeComponent->HideSkillRange();
-
-	if (bIsSkillButtonPressed)
+	if (ShowSkillRangeActor)
 	{
-		FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
-		if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
-		{
-			APawn* ControlledPawn = GetPawn();
+		ShowSkillRangeActor->HideSkillRange();
 
-			if (ControlledPawn)
+		if (bIsSkillButtonPressed)
+		{
+			FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
+			if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
 			{
-				AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-				if (WTCharacter && WTCharacter->IsA(AWTCharacterPlayerRanged::StaticClass()))
+				APawn* ControlledPawn = GetPawn();
+
+				if (ControlledPawn)
 				{
-					WTCharacter->Skill(ShowSkillRangeComponent->GetEffectLocation());
+					AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+					if (WTCharacter && WTCharacter->IsA(AWTCharacterPlayerRanged::StaticClass()))
+					{
+						WTCharacter->Skill(GetMouseLocation());
+					}
 				}
 			}
 		}
+		bIsSkillButtonPressed = false;
 	}
-	bIsSkillButtonPressed = false;
 }
 
 void AWTPlayerController::SetupInputComponent()
@@ -296,6 +296,28 @@ void AWTPlayerController::OnGlobalTouchReleased(const ETouchIndex::Type FingerIn
 		FPointerEvent PointerEvent;
 		SkillButtonWidget->NativeOnTouchEnded(FGeometry(), PointerEvent);
 	}
+}
+
+FVector AWTPlayerController::GetMouseLocation()
+{
+	FVector CharacterLocation = GetPawn()->GetActorLocation();
+	FVector HitLocation;
+
+	FHitResult HitResult;
+	if (GetHitResultUnderCursor(ECC_Visibility, false, HitResult))
+	{
+		HitLocation = HitResult.ImpactPoint;
+	}
+
+	FVector Direction = HitLocation - CharacterLocation;
+
+	if (Direction.Size() > ShowSkillRangeActor->GetSkillRange())
+	{
+		HitLocation = CharacterLocation + Direction.GetSafeNormal() * ShowSkillRangeActor->GetSkillRange();
+	}
+	HitLocation.Z = 0.f;
+
+	return HitLocation;
 }
 
 //========================================================================================================================
