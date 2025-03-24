@@ -143,11 +143,6 @@ void AWTPlayerController::BeginPlay()
 
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
-
-	FActorSpawnParameters SpawnParams;
-	ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
-	ShowSkillRangeActor->InitSkillRange(500.f, 350.f);
-	ShowSkillRangeActor->SetOwner(this);
 }
 
 //========================================================================================================================
@@ -239,11 +234,24 @@ void AWTPlayerController::Skill()
 
 void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	// 원거리 캐릭터만 적용
+	// 스킬 인디케이터 사용 검사 해야함
 	APawn* ControlledPawn = GetPawn();
-	if (ControlledPawn && ControlledPawn->IsA(AWTCharacterPlayerRanged::StaticClass()) && ShowSkillRangeActor)
+	if (ControlledPawn)
 	{
-		ShowSkillRangeActor->ShowSkillRange();
+		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		if (PlayerCharacter && )
+		FActorSpawnParameters SpawnParams;
+		ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(), 
+			FVector::ZeroVector, 
+			FRotator::ZeroRotator, 
+			SpawnParams);
+
+		if (ShowSkillRangeActor)
+		{
+			ShowSkillRangeActor->InitSkillRange(500.f, 350.f);
+			ShowSkillRangeActor->SetOwner(this);
+			ShowSkillRangeActor->ShowSkillRange();
+		}
 		bIsSkillButtonPressed = true;
 	}
 }
