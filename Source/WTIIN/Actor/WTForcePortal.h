@@ -12,16 +12,21 @@ class WTIIN_API AWTForcePortal : public AActor
 	GENERATED_BODY()
 	
 public:	
-	// Sets default values for this actor's properties
 	AWTForcePortal();
 
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 public:
-	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+
+	// 페어링된 포탈을 가리키는 포인터
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
+	AWTForcePortal* PairedPortal;
+
+	// Getter 함수
+	AWTForcePortal* GetPairedPortal() const { return PairedPortal; }
 
 protected:
 	// 디버깅용 포탈 메쉬 컴포넌트 (0.5×0.5×0.5m 크기의 박스)
