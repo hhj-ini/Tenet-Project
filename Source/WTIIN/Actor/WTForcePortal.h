@@ -23,6 +23,14 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+public:
+	// 페어링된 포탈을 가리키는 포인터
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
+	AWTForcePortal* PairedPortal;
+
+	// Getter 함수
+	AWTForcePortal* GetPairedPortal() const { return PairedPortal; }
+
 protected:
 	// 디버깅용 포탈 메쉬 컴포넌트 (0.5×0.5×0.5m 크기의 박스)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")

@@ -18,6 +18,7 @@
 #include "UI/WTEnergyBarWidget.h"
 #include "Interface/WTProjectileInterface.h"
 #include "EnhancedInputComponent.h"
+#include "Actor/WTForcePortal.h"
 
 #include "Engine/Engine.h"
 #include "EngineUtils.h"	// Ranged - for 사용
@@ -621,13 +622,47 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 	return Stat->ConsumeEnergy(EnergyCost);
 }
 
+//========================================================================================================================
+// Teleport Section
+//========================================================================================================================
+
 void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
 {
-	// 기본 구현: 아무 동작도 하지 않음
-	UE_LOG(LogTemp, Warning, TEXT("%s: TeleportThroughPortal 호출됨하지만, 기본 구현이므로 아무것도 하지 않습니다."), *GetName());
+	UE_LOG(LogTemp, Log, TEXT("TeleportThroughPortal called on %s with EnteredPortal: %s"), *GetName(), *EnteredPortal->GetName());
+
+	// 이미 텔레포트가 실행 중이면 재호출 방지
+	if (!bCanTeleport)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Teleport blocked: already teleported, waiting for reset."));
+		return;
+	}
+	bCanTeleport = false;
+
+	// 'EnteredPortal'의 페어링 포탈을 이용 (AWTForcePortal 클래스에 PairedPortal 멤버 혹은 GetPairedPortal() 함수 구현 필요)
+	AWTForcePortal* TargetPortal = EnteredPortal->GetPairedPortal();
+	if (TargetPortal)
+	{
+		FVector TargetLocation = TargetPortal->GetActorLocation();
+		// 캐릭터의 높이는 유지
+		TargetLocation.Z = GetActorLocation().Z;
+		UE_LOG(LogTemp, Log, TEXT("Teleporting to location: %s"), *TargetLocation.ToString());
+		SetActorLocation(TargetLocation);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("TargetPortal is NULL, cannot teleport."));
+	}
+
+	// 텔레포트 후 5초 후에 다시 텔레포트 가능하도록 재설정
+	FTimerHandle TeleportCooldownHandle;
+	GetWorldTimerManager().SetTimer(TeleportCooldownHandle, this, &AWTCharacterBase::ResetTeleport, 5.0f, false);
 }
 
-void AWTCharacterBase::ResetTeleport() { /* 기본 구현: 아무 것도 하지 않음 */ }
+void AWTCharacterBase::ResetTeleport()
+{
+	bCanTeleport = true;
+	UE_LOG(LogTemp, Log, TEXT("%s: Teleport reset."), *GetName());
+}
 
 //========================================================================================================================
 // Dead Section
