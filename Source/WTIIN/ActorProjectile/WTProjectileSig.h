@@ -59,7 +59,7 @@ public:
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_SpawnArea)
-	uint8 bSpawnArea;
+	uint8 bSpawnArea : 1;
 
 	UFUNCTION()
 	void OnRep_SpawnArea();
