@@ -50,4 +50,7 @@ protected:
 
 	// 모든 인스턴스가 공유하는 캐시된 머티리얼 (첫 번째 생성 시 로드)
 	static UMaterialInstance* StaticCachedBaseMaterial;
+
+public:
+	void SetTargetLocation(FVector InVector);
 };

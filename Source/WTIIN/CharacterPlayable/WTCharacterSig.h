@@ -16,5 +16,11 @@ class WTIIN_API AWTCharacterSig : public AWTCharacterPlayerRanged
 
 public:
 	AWTCharacterSig();
+
+	virtual void AttackHitCheck() override;
+
+private:
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSigAttack(FVector_NetQuantize IndicatorLocation);
 	
 };

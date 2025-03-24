@@ -3,6 +3,8 @@
 
 #include "CharacterPlayable/WTCharacterSig.h"
 #include "ActorProjectile/WTProjectileSig.h"
+#include "Player/WTPlayerController.h"
+#include "Character/WTCharacterBase.h"
 
 AWTCharacterSig::AWTCharacterSig()
 {
@@ -55,4 +57,64 @@ AWTCharacterSig::AWTCharacterSig()
     bUseAttackIndicator = true;
 
     AttackIndicatorRange = 700.f; // AttackRange == 7
+}
+
+void AWTCharacterSig::AttackHitCheck()
+{
+    // 여기를 로컬에서 계산한 다음에 다른 플레이어들한테 전달해줘야됨.
+
+    FVector TargetLocation;
+
+    APawn* OwnerPawn = Cast<APawn>(GetOwner());
+    if (OwnerPawn)
+    {
+        if (APlayerController* PC = Cast<APlayerController>(OwnerPawn->GetController()))
+        {
+            if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(PC))
+            {
+                TargetLocation = MyPC->GetFinalAttackIndicatorLocation();
+            }
+        }
+    }
+
+    ServerRPCSigAttack(TargetLocation);
+
+}
+
+void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize IndicatorLocation)
+{
+    if (ProjectileClass)
+    {
+        //UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+        FActorSpawnParameters SpawnParams;
+        SpawnParams.Owner = this;
+        SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+        // 오프셋이 적용된 발사체 스폰 위치를 가져옴
+        FVector SpawnLocation = this->GetProjectileSpawnLocation();
+
+        AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+            this->ProjectileClass,
+            SpawnLocation,
+            this->GetActorRotation(),
+            SpawnParams
+        );
+
+        if (SpawnedProjectile)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Spawned Projectile Owner: %s"), *SpawnedProjectile->GetOwner()->GetName());
+            AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+            if (MyProjectile)
+            {
+                ConfigureProjectile(MyProjectile);
+                AWTProjectileSig* MySigProjectile = Cast<AWTProjectileSig>(MyProjectile);
+                MySigProjectile->SetTargetLocation(IndicatorLocation);
+            }
+        }
+    }
+}
+
+bool AWTCharacterSig::ServerRPCSigAttack_Validate(FVector_NetQuantize IndicatorLocation)
+{
+    return true;
 }

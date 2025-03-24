@@ -21,13 +21,20 @@ AWTProjectileSig::AWTProjectileSig()
 
 	CurrentTime = 0.f;
 
+	//bReplicates = true;
+	//bReplicateMovement = true;
+
 	ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHit);
+
+	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("constructor"));
 
 }
 
 void AWTProjectileSig::BeginPlay()
 {
 	Super::BeginPlay();
+
+	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("BeginPlay"));
 
 	// 첫 인스턴스에서만 로드하여 모든 발사체가 공유하도록 함.
 	if (StaticCachedBaseMaterial == nullptr)
@@ -43,17 +50,20 @@ void AWTProjectileSig::BeginPlay()
 	StartLocation = GetActorLocation();
 
 	// 소유자(발사한 플레이어)의 컨트롤러에서 최종 어택 인디케이터 위치를 가져옵니다.
-	APawn* OwnerPawn = Cast<APawn>(GetOwner());
-	if (OwnerPawn)
-	{
-		if (APlayerController* PC = Cast<APlayerController>(OwnerPawn->GetController()))
-		{
-			if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(PC))
-			{
-				TargetLocation = MyPC->GetFinalAttackIndicatorLocation();
-			}
-		}
-	}
+
+	// 여기를 로컬에서 계산한 다음에 다른 플레이어들한테 전달해줘야됨.
+
+	//APawn* OwnerPawn = Cast<APawn>(GetOwner());
+	//if (OwnerPawn)
+	//{
+	//	if (APlayerController* PC = Cast<APlayerController>(OwnerPawn->GetController()))
+	//	{
+	//		if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(PC))
+	//		{
+	//			TargetLocation = MyPC->GetFinalAttackIndicatorLocation();
+	//		}
+	//	}
+	//}
 
 	// 초기 속도 계산식
 	InitialVelocity = (TargetLocation - StartLocation - 0.5f * Gravity * FlightTime * FlightTime) / FlightTime;
@@ -161,4 +171,10 @@ void AWTProjectileSig::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
 		SpawnDamageArea();
 		Destroy();
 	}
+}
+
+void AWTProjectileSig::SetTargetLocation(FVector InVector)
+{	// 타겟 위치 설정 함수. 서버에서 동기화함.
+	TargetLocation = InVector;
+	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("SetTargetLocation"));
 }
