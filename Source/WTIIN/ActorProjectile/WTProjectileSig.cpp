@@ -51,20 +51,9 @@ void AWTProjectileSig::BeginPlay()
 	StartLocation = GetActorLocation();
 
 	// 소유자(발사한 플레이어)의 컨트롤러에서 최종 어택 인디케이터 위치를 가져옵니다.
+	// 최종 인디케이터 위치는 Sig의 AttackHitCheck에서 받아서 서버로 전해주는 방법으로 수정.
 
-	// 여기를 로컬에서 계산한 다음에 다른 플레이어들한테 전달해줘야됨.
 
-	//APawn* OwnerPawn = Cast<APawn>(GetOwner());
-	//if (OwnerPawn)
-	//{
-	//	if (APlayerController* PC = Cast<APlayerController>(OwnerPawn->GetController()))
-	//	{
-	//		if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(PC))
-	//		{
-	//			TargetLocation = MyPC->GetFinalAttackIndicatorLocation();
-	//		}
-	//	}
-	//}
 	UE_LOG(LogTemp, Warning, TEXT("SigAttackHitCheck: %s"), *TargetLocation.ToString());
 
 	// 초기 속도 계산식

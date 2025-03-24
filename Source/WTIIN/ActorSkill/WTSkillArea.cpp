@@ -14,7 +14,7 @@ AWTSkillArea::AWTSkillArea()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	if (HasAuthority())
+	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		// Collision Component
 		CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
@@ -27,15 +27,18 @@ AWTSkillArea::AWTSkillArea()
 		CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
 		CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
 	}
-
-	// Basic Mesh Setting
-	BaseVisualComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BaseVisualComponent"));
-	BaseVisualComponent->SetupAttachment(RootComponent);
-	BaseVisualComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	if (SphereMesh.Succeeded())
+	else 
 	{
-		BaseVisualComponent->SetStaticMesh(SphereMesh.Object);
+		// Basic Mesh Setting
+		BaseVisualComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BaseVisualComponent"));
+		BaseVisualComponent->SetupAttachment(RootComponent);
+		BaseVisualComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+		if (SphereMesh.Succeeded())
+		{
+			BaseVisualComponent->SetStaticMesh(SphereMesh.Object);
+		}
+
 	}
 
 	// Default Settings
@@ -43,6 +46,8 @@ AWTSkillArea::AWTSkillArea()
 	LifeTime = 5.f;
 	EffectType = "None";
 	bDebugEnabled = true;
+
+//	bReplicates = true;
 }
 
 void AWTSkillArea::BeginPlay()
@@ -51,7 +56,7 @@ void AWTSkillArea::BeginPlay()
 	SetLifeSpan(LifeTime);
 
 	// 영역 생성 후 짧은 지연을 준 뒤 겹치는 액터들을 체크합니다.
-	if (HasAuthority())
+	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		FTimerHandle DelayHandle;
 		GetWorldTimerManager().SetTimer(DelayHandle, [this]()
@@ -150,39 +155,44 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	LifeTime = InLifeTime;
 	EffectType = InEffectType;
 
-	CollisionComponent->SetSphereRadius(SkillRadius);
 	float ScaleFactor = SkillRadius / 50.f;
-	BaseVisualComponent->SetWorldScale3D(FVector(ScaleFactor));
-
-	if (BaseMaterial)
+	if (GetNetMode() == ENetMode::NM_DedicatedServer) 
 	{
-		DynamicMaterial = UMaterialInstanceDynamic::Create(BaseMaterial, this);
-		BaseVisualComponent->SetMaterial(0, DynamicMaterial);
-	}
+		CollisionComponent->SetSphereRadius(SkillRadius);
 
-	// 만약 SkillEffectClasses가 비어있다면 디폴트 Freeze 효과를 추가
-	if (SkillEffectClasses.Num() == 0)
-	{
-		SkillEffectClasses.Add(UWTFreezeSkillEffect::StaticClass());
-	}
-
-	// 각 효과 클래스로부터 인스턴스를 생성
-	for (TSubclassOf<UWTSkillStatusEffect> EffectClass : SkillEffectClasses)
-	{
-		if (EffectClass)
+		// 만약 SkillEffectClasses가 비어있다면 디폴트 Freeze 효과를 추가
+		if (SkillEffectClasses.Num() == 0)
 		{
-			UWTSkillStatusEffect* EffectInstance = NewObject<UWTSkillStatusEffect>(this, EffectClass);
-			if (EffectInstance)
+			SkillEffectClasses.Add(UWTFreezeSkillEffect::StaticClass());
+		}
+
+		// 각 효과 클래스로부터 인스턴스를 생성
+		for (TSubclassOf<UWTSkillStatusEffect> EffectClass : SkillEffectClasses)
+		{
+			if (EffectClass)
 			{
-				SkillEffects.Add(EffectInstance);
+				UWTSkillStatusEffect* EffectInstance = NewObject<UWTSkillStatusEffect>(this, EffectClass);
+				if (EffectInstance)
+				{
+					SkillEffects.Add(EffectInstance);
+				}
 			}
 		}
-	}
 
-	if (bDebugEnabled && GEngine)
+		if (bDebugEnabled && GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue,
+				FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f"), SkillRadius, LifeTime));
+		}
+	}
+	else 
 	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue,
-			FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f"), SkillRadius, LifeTime));
+		if (BaseMaterial)
+		{
+			BaseVisualComponent->SetWorldScale3D(FVector(ScaleFactor));
+			DynamicMaterial = UMaterialInstanceDynamic::Create(BaseMaterial, this);
+			BaseVisualComponent->SetMaterial(0, DynamicMaterial);
+		}
 	}
 }
 
@@ -190,15 +200,13 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 	bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (HasAuthority())
+	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
-		UE_LOG(LogTemp, Log, TEXT("HasAuthority: %s"), HasAuthority() ? TEXT("True") : TEXT("False"));
 		// 스킬 사용자는 제외합니다.
 		if (OtherActor == SkillOwner)
 		{
 			return;
 		}
-
 
 		DetectedActors.Add(OtherActor);
 
@@ -213,14 +221,6 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 
 		if (bDebugEnabled && GEngine)
 		{
-			if (HasAuthority())
-			{
-				UE_LOG(LogWTNetwork, Log, TEXT("Server - %s"), Log_GetFuncName);
-			}
-			else
-			{
-				UE_LOG(LogWTNetwork, Log, TEXT("Client - %s"), Log_GetFuncName);
-			}
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
 				FString::Printf(TEXT("%s entered the skill area."), *OtherActor->GetName()));
 			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("entered the skill area."));
@@ -232,10 +232,8 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	if (HasAuthority())
-	{
-
-		UE_LOG(LogTemp, Log, TEXT("HasAuthority: %s"), HasAuthority() ? TEXT("True") : TEXT("False"));
+	if (GetNetMode() == ENetMode::NM_DedicatedServer)
+	{		
 		// 스킬 사용자는 제거 시에도 무시합니다.
 		if (OtherActor == SkillOwner)
 		{
