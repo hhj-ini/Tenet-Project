@@ -22,8 +22,10 @@ AWTProjectileSig::AWTProjectileSig()
 
 	CurrentTime = 0.f;
 
-	bReplicates = true;
+	//bReplicates = true;
 	//bReplicateMovement = true;
+
+	bSpawnArea = false;
 
 	ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHit);
 
@@ -97,14 +99,12 @@ void AWTProjectileSig::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTProjectileSig, TargetLocation);
+	DOREPLIFETIME(AWTProjectileSig, bSpawnArea);
 }
 
 void AWTProjectileSig::SpawnDamageArea()
 {
-	if (!HasAuthority())
-	{
-		return;
-	}
+	bSpawnArea = false;
 
 	if (!StaticCachedBaseMaterial)
 	{
@@ -150,24 +150,28 @@ void AWTProjectileSig::SpawnDamageArea()
 void AWTProjectileSig::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-	AActor* MyOwner = GetOwner();
-	UE_LOG(LogTemp, Warning, TEXT("OnHit Authority: %s"), HasAuthority() ? TEXT("Server") : TEXT("Client"));
-
-	if (MyOwner)
+	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("OnHit: Projectile Owner: %s, Hit Actor: %s"), *MyOwner->GetName(), *OtherActor->GetName());
-	}
+		AActor* MyOwner = GetOwner();
+		UE_LOG(LogTemp, Warning, TEXT("OnHit Authority: %s"), HasAuthority() ? TEXT("Server") : TEXT("Client"));
 
-	// 충돌한 대상이 유효하고, 발사체 자신 및 소유자가 아니라면
-	if (OtherActor && OtherActor != this && OtherActor != MyOwner)
-	{
-		if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+		if (MyOwner)
 		{
-			StatComp->ApplyDamage(ProjDamage);
+			UE_LOG(LogTemp, Warning, TEXT("OnHit: Projectile Owner: %s, Hit Actor: %s"), *MyOwner->GetName(), *OtherActor->GetName());
 		}
 
-		SpawnDamageArea();
-		Destroy();
+		// 충돌한 대상이 유효하고, 발사체 자신 및 소유자가 아니라면
+		if (OtherActor && OtherActor != this && OtherActor != MyOwner)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("SpawnDamageArea Call"));
+			if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+			{
+				StatComp->ApplyDamage(ProjDamage);
+			}
+			SpawnDamageArea();
+			bSpawnArea = true;
+			//Destroy();
+		}
 	}
 }
 
@@ -175,4 +179,11 @@ void AWTProjectileSig::SetTargetLocation(FVector InVector)
 {	// 타겟 위치 설정 함수. 서버에서 동기화함.
 	TargetLocation = InVector;
 	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("SetTargetLocation"));
+}
+
+void AWTProjectileSig::OnRep_SpawnArea()
+{
+	UE_LOG(LogTemp, Log, TEXT("OnRep_SpawnArea"));
+	SpawnDamageArea();
+	Destroy();
 }

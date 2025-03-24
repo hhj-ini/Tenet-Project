@@ -46,8 +46,6 @@ AWTSkillArea::AWTSkillArea()
 	LifeTime = 5.f;
 	EffectType = "None";
 	bDebugEnabled = true;
-
-//	bReplicates = true;
 }
 
 void AWTSkillArea::BeginPlay()

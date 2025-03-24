@@ -56,4 +56,11 @@ protected:
 
 public:
 	void SetTargetLocation(FVector InVector);
+
+private:
+	UPROPERTY(ReplicatedUsing = OnRep_SpawnArea)
+	uint8 bSpawnArea;
+
+	UFUNCTION()
+	void OnRep_SpawnArea();
 };
