@@ -33,7 +33,13 @@ public:
 
 private:
 	UPROPERTY(VisibleAnywhere)
-	class UDecalComponent* DecalComponent;
+	USceneComponent* RootSceneComponent;
+
+	UPROPERTY(VisibleAnywhere)
+	class UDecalComponent* CircleDecalComponent;
+
+	UPROPERTY(VisibleAnywhere)
+	class UDecalComponent* RangeDecalComponent;
 
 	float SkillRange;
 	float SkillSize;

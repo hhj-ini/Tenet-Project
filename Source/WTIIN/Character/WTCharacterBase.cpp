@@ -699,8 +699,6 @@ void AWTCharacterBase::ExecuteSkill(FVector CastLocation)
 		nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
 	);
 
-	UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill Skill Location: %s"), *CastLocation.ToString());
-
 	if (!BaseMaterial)
 	{
 		UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
