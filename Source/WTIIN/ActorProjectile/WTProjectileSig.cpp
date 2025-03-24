@@ -6,6 +6,7 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTSigAttackEffect.h" 
+#include "Net/UnrealNetwork.h"
 
 UMaterialInstance* AWTProjectileSig::StaticCachedBaseMaterial = nullptr;
 
@@ -21,7 +22,7 @@ AWTProjectileSig::AWTProjectileSig()
 
 	CurrentTime = 0.f;
 
-	//bReplicates = true;
+	bReplicates = true;
 	//bReplicateMovement = true;
 
 	ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHit);
@@ -64,6 +65,7 @@ void AWTProjectileSig::BeginPlay()
 	//		}
 	//	}
 	//}
+	UE_LOG(LogTemp, Warning, TEXT("SigAttackHitCheck: %s"), *TargetLocation.ToString());
 
 	// 초기 속도 계산식
 	InitialVelocity = (TargetLocation - StartLocation - 0.5f * Gravity * FlightTime * FlightTime) / FlightTime;
@@ -99,6 +101,13 @@ void AWTProjectileSig::Tick(float DeltaTime)
 		SpawnDamageArea();
 		Destroy();
 	}
+}
+
+void AWTProjectileSig::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AWTProjectileSig, TargetLocation);
 }
 
 void AWTProjectileSig::SpawnDamageArea()

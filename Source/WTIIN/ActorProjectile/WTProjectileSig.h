@@ -20,10 +20,13 @@ public:
 	virtual void BeginPlay() override; 
 	virtual void Tick(float DeltaTime) override;
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 protected: 
 	FVector StartLocation;
 
 	// 최종 목표 위치 (플레이어 컨트롤러의 GetFinalAttackIndicatorLocation() 결과)
+	UPROPERTY(Replicated);
 	FVector TargetLocation;
 
 	// FlightTime 동안 이동하도록 할 비행 시간 (초 단위, 필요에 따라 조정)

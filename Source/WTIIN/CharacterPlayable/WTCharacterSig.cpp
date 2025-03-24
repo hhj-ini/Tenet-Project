@@ -65,26 +65,25 @@ void AWTCharacterSig::AttackHitCheck()
 
     FVector TargetLocation;
 
-    APawn* OwnerPawn = Cast<APawn>(GetOwner());
-    if (OwnerPawn)
+    if (APlayerController* PC = Cast<APlayerController>(GetController()))
     {
-        if (APlayerController* PC = Cast<APlayerController>(OwnerPawn->GetController()))
+        if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(PC))
         {
-            if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(PC))
-            {
-                TargetLocation = MyPC->GetFinalAttackIndicatorLocation();
-            }
+            TargetLocation = MyPC->GetFinalAttackIndicatorLocation();
+            UE_LOG(LogTemp, Log, TEXT("AttackHitCheck SetTargetLocation"));
         }
     }
+    
+    UE_LOG(LogTemp, Warning, TEXT("SigAttackHitCheck: %s"), *TargetLocation.ToString());
 
     ServerRPCSigAttack(TargetLocation);
-
 }
 
 void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize IndicatorLocation)
 {
     if (ProjectileClass)
     {
+        UE_LOG(LogTemp, Warning, TEXT("SigAttackHitCheck: %s"), *IndicatorLocation.ToString());
         //UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
         FActorSpawnParameters SpawnParams;
         SpawnParams.Owner = this;
@@ -108,6 +107,7 @@ void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize Indi
             {
                 ConfigureProjectile(MyProjectile);
                 AWTProjectileSig* MySigProjectile = Cast<AWTProjectileSig>(MyProjectile);
+                // Indicator Location ÃÊ±âÈ­
                 MySigProjectile->SetTargetLocation(IndicatorLocation);
             }
         }
