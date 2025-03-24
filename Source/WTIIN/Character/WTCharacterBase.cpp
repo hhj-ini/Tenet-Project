@@ -45,7 +45,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// Capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
-	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_ABCAPSULE);
+	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTCAPSULE);
 
 	// Movement
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -309,7 +309,7 @@ void AWTCharacterBase::AttackHitCheck()
 				BoxCenter,
 				BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
 				Rotation,
-				CCHANNEL_ABACTION,
+				CCHANNEL_WTACTION,
 				FCollisionShape::MakeBox(BoxHalfExtent),
 				Params
 			);
