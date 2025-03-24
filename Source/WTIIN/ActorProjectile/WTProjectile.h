@@ -46,6 +46,10 @@ protected:
 
     void CheckMovedDistance();
 
+protected:
+    // 투사체 중복 충돌처리 방지용 변수
+    bool bHasHit = false;
+
     UFUNCTION()
     virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 };
