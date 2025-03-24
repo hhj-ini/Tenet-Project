@@ -9,7 +9,7 @@
 AWTShowSkillRangeActor::AWTShowSkillRangeActor()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	DecalComponent = CreateDefaultSubobject<UDecalComponent>(TEXT("Decal Component"));
 	RootComponent = DecalComponent;
@@ -36,7 +36,10 @@ void AWTShowSkillRangeActor::BeginPlay()
 void AWTShowSkillRangeActor::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
+	if (bIsActivated)
+	{
+		UpdateLocation();
+	}
 }
 
 void AWTShowSkillRangeActor::InitSkillRange(float Range, float Radius)
@@ -58,16 +61,47 @@ void AWTShowSkillRangeActor::HideSkillRange()
 	DecalComponent->SetVisibility(false);
 }
 
-void AWTShowSkillRangeActor::UpdateLocation(FVector NewLocation)
+void AWTShowSkillRangeActor::UpdateLocation()
 {
-	DecalComponent->SetWorldLocation(NewLocation);
+	FVector CharacterLocation;
+
+	APlayerController* PC = Cast<APlayerController>(GetOwner());
+	if (PC)
+	{
+		FHitResult HitResult;
+		if (PC->GetHitResultUnderCursor(ECC_Visibility, false, HitResult))
+		{
+			MouseLocation = HitResult.ImpactPoint;
+		}
+
+		APawn* ControlledPawn = PC->GetPawn();
+		if (ControlledPawn)
+		{
+			CharacterLocation = ControlledPawn->GetActorLocation();
+		}
+	}
+
+	FVector Direction = MouseLocation - CharacterLocation;
+
+	if (Direction.Size() > SkillRange)
+	{
+		MouseLocation = CharacterLocation + Direction.GetSafeNormal() * SkillRange;
+	}
+	MouseLocation.Z = 0.f;
+
+	DecalComponent->SetWorldLocation(MouseLocation);
 
 	// 디버그 구체로 디칼의 위치와 크기 확인
-	DrawDebugSphere(GetWorld(), NewLocation, SkillSize, 12, FColor::Green, false, -1.0f);
-	UE_LOG(LogTemp, Warning, TEXT("New Location: %s"), *NewLocation.ToString());
+	// DrawDebugSphere(GetWorld(), MouseLocation, SkillSize, 12, FColor::Green, false, -1.0f);
+	// UE_LOG(LogTemp, Warning, TEXT("New Location: %s"), *MouseLocation.ToString());
 }
 
 float AWTShowSkillRangeActor::GetSkillRange()
 {
 	return SkillRange;
+}
+
+FVector AWTShowSkillRangeActor::GetMouseLocation()
+{
+	return MouseLocation;
 }

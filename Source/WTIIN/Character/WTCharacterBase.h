@@ -117,6 +117,7 @@ protected:
 
 	// 애님 노티파이 함수
 	virtual void SkillHitCheck() override;
+	virtual void SkillHitCheck(FVector CastLocation);
 
 	// 스킬 애니메이션 재생 함수
 	virtual void PlaySkillAnimation();

@@ -147,6 +147,7 @@ void AWTPlayerController::BeginPlay()
 	FActorSpawnParameters SpawnParams;
 	ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
 	ShowSkillRangeActor->InitSkillRange(500.f, 350.f);
+	ShowSkillRangeActor->SetOwner(this);
 }
 
 //========================================================================================================================
@@ -249,7 +250,6 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 
 void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	ShowSkillRangeActor->UpdateLocation(GetMouseLocation());
 }
 
 void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
@@ -271,7 +271,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 					AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 					if (WTCharacter && WTCharacter->IsA(AWTCharacterPlayerRanged::StaticClass()))
 					{
-						WTCharacter->Skill(GetMouseLocation());
+						WTCharacter->Skill(ShowSkillRangeActor->GetMouseLocation());
 					}
 				}
 			}

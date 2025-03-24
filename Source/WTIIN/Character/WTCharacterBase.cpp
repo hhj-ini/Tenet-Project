@@ -593,8 +593,8 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 
 		// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
 		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
-			SkillHitCheck();
+		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
+			SkillHitCheck(CastLocation);
 			}), AnimNotifyTime, false);
 
 	}
@@ -645,11 +645,21 @@ void AWTCharacterBase::SkillHitCheck()
 	}
 }
 
+void AWTCharacterBase::SkillHitCheck(FVector CastLocation)
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
+	// 스킬 캐스팅 중일 때(= 적절히 스킬이 수행되었을 때)
+	if (bIsSkillCasting)
+	{
+		// 스킬 효과를 실행
+		ExecuteSkill(CastLocation);
+	}
+}
+
 void AWTCharacterBase::ExecuteSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, *GetName());
 	// 실제 구현할 스킬 효과를 담는 함수
-	
 
 	if (GetWorld())
 	{
@@ -688,6 +698,8 @@ void AWTCharacterBase::ExecuteSkill(FVector CastLocation)
 	UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
 		nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
 	);
+
+	UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill Skill Location: %s"), *CastLocation.ToString());
 
 	if (!BaseMaterial)
 	{

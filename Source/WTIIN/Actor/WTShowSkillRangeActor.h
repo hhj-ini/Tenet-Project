@@ -26,9 +26,10 @@ public:
 	void InitSkillRange(float Range, float Radius);
 	void ShowSkillRange();
 	void HideSkillRange();
-	void UpdateLocation(FVector NewLocation);
+	void UpdateLocation();
 
 	float GetSkillRange();
+	FVector GetMouseLocation();
 
 private:
 	UPROPERTY(VisibleAnywhere)
@@ -38,4 +39,5 @@ private:
 	float SkillSize;
 
 	bool bIsActivated = false;
+	FVector MouseLocation;
 };
