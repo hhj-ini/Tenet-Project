@@ -113,7 +113,7 @@ protected:
 	float SkillRangeRadius = 300.0f;
 
 	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)	
-	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
+	virtual void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
 
 	// 스킬 캐스팅 상태 플래그
 	bool bIsSkillCasting = false;
@@ -178,7 +178,7 @@ protected:
 	virtual void SetDead();
 	void PlayDeadAnimation();
 
-	float DeadEventDelayTime = 5.0f;
+	float DeadEventDelayTime = 10.0f;
 
 // Stat Section
 protected:
