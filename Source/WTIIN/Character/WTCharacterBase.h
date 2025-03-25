@@ -43,6 +43,10 @@ public:
 	virtual void Skill();
 	virtual void Skill(FVector CastLocation);
 
+	bool UseSkillIndicator() { return bUseSkillIndicator; }
+	float GetSkillRadius() { return SkillRangeRadius; }
+	float GetSkillRange() { return SkillRange; }
+
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 
@@ -127,6 +131,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRangeRadius = 300.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
+	float SkillRange = 0.f;
 
 	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)	
 	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	

@@ -234,23 +234,25 @@ void AWTPlayerController::Skill()
 
 void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	// 스킬 인디케이터 사용 검사 해야함
 	APawn* ControlledPawn = GetPawn();
 	if (ControlledPawn)
 	{
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (PlayerCharacter && )
-		FActorSpawnParameters SpawnParams;
-		ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(), 
-			FVector::ZeroVector, 
-			FRotator::ZeroRotator, 
-			SpawnParams);
-
-		if (ShowSkillRangeActor)
+		if (PlayerCharacter && PlayerCharacter->UseSkillIndicator())
 		{
-			ShowSkillRangeActor->InitSkillRange(500.f, 350.f);
-			ShowSkillRangeActor->SetOwner(this);
-			ShowSkillRangeActor->ShowSkillRange();
+			UE_LOG(LogTemp, Warning, TEXT("Spawn"));
+			FActorSpawnParameters SpawnParams;
+			ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(),
+				FVector::ZeroVector,
+				FRotator::ZeroRotator,
+				SpawnParams);
+			
+			if (ShowSkillRangeActor)
+			{
+				ShowSkillRangeActor->InitSkillRange(PlayerCharacter->GetSkillRange(), PlayerCharacter->GetSkillRadius());
+				ShowSkillRangeActor->SetOwner(this);
+				ShowSkillRangeActor->ShowSkillRange();
+			}
 		}
 		bIsSkillButtonPressed = true;
 	}
@@ -280,6 +282,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 					if (WTCharacter && WTCharacter->IsA(AWTCharacterPlayerRanged::StaticClass()))
 					{
 						WTCharacter->Skill(ShowSkillRangeActor->GetMouseLocation());
+						ShowSkillRangeActor->Destroy();
 					}
 				}
 			}

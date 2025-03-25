@@ -17,10 +17,6 @@ class WTIIN_API AWTCharacterDescent : public AWTCharacterPlayerRanged
 public:
 	AWTCharacterDescent();
 
-	float GetSkillRange() const;
-	float GetSkillSize() const;
-
 protected:
-	float SkillRange = 500.f;
-	float SkillSize = 700.f;
+	
 };

@@ -65,6 +65,8 @@ void AWTShowSkillRangeActor::InitSkillRange(float Range, float Radius)
 	CircleDecalComponent->DecalSize = FVector(10.f, SkillSize, SkillSize);
 	RangeDecalComponent->DecalSize = FVector(10.f, SkillRange, SkillRange);
 	UE_LOG(LogTemp, Warning, TEXT("SkillRange: %f"), SkillRange);
+	UE_LOG(LogTemp, Warning, TEXT("SkillRadius: %f"), SkillSize);
+	UE_LOG(LogTemp, Warning, TEXT("DecalSize: %f"), CircleDecalComponent->DecalSize.Y);
 }
 
 void AWTShowSkillRangeActor::ShowSkillRange()
