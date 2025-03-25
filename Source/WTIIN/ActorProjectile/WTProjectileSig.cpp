@@ -33,14 +33,11 @@ AWTProjectileSig::AWTProjectileSig()
 	}
 	
 	
-	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("constructor"));
 }
 
 void AWTProjectileSig::BeginPlay()
 {
 	Super::BeginPlay();
-
-	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("BeginPlay"));
 
 	// 첫 인스턴스에서만 로드하여 모든 발사체가 공유하도록 함.
 	if (StaticCachedBaseMaterial == nullptr)
