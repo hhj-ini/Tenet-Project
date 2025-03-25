@@ -12,8 +12,6 @@ void AWTProjectileDescent::BeginPlay()
 
 AWTProjectileDescent::AWTProjectileDescent()
 {
-    InitVelocity = 300.f;
-    CurrentVelocity = InitVelocity;
 }
 
 void AWTProjectileDescent::Tick(float DeltaTime)
@@ -23,7 +21,7 @@ void AWTProjectileDescent::Tick(float DeltaTime)
     ElapsedTime += DeltaTime;
 
     // 수평면에서 초기 방향에 따른 선형 이동 (Z축은 현재 위치 유지)
-    FVector MoveDirection = FVector(InitialForwardVector.X, InitialForwardVector.Y, 0.f) * (CurrentVelocity * ElapsedTime);
+    FVector MoveDirection = FVector(InitialForwardVector.X, InitialForwardVector.Y, 0.f) * (Velocity * ElapsedTime);
 
     // 초기 방향에 대해 오른쪽 벡터를 구하여 곡선 오프셋 계산
     FVector SideDirection = FVector(-InitialForwardVector.Y, InitialForwardVector.X, 0.f).GetSafeNormal();

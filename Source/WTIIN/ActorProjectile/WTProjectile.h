@@ -26,8 +26,7 @@ public:
     virtual void SetDamage(float Damage) override;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
-    float InitVelocity = 100.f;
-    float CurrentVelocity;
+    FVector InitialVelocity;
 
 protected:
     // 충돌 처리를 위한 원형 Sphere 컴포넌트
