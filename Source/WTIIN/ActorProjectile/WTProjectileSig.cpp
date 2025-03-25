@@ -7,6 +7,8 @@
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTSigAttackEffect.h" 
 #include "Net/UnrealNetwork.h"
+#include "Physics/WTCollision.h"
+#include "Components/SphereComponent.h"
 
 UMaterialInstance* AWTProjectileSig::StaticCachedBaseMaterial = nullptr;
 
@@ -22,15 +24,16 @@ AWTProjectileSig::AWTProjectileSig()
 
 	CurrentTime = 0.f;
 
-	//bReplicates = true;
-	//bReplicateMovement = true;
-
 	bSpawnArea = false;
 
-	ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHit);
-
+	if (ProjectileSphere) 
+	{
+		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
+		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHitSig);
+	}
+	
+	
 	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("constructor"));
-
 }
 
 void AWTProjectileSig::BeginPlay()
@@ -55,7 +58,6 @@ void AWTProjectileSig::BeginPlay()
 	// 소유자(발사한 플레이어)의 컨트롤러에서 최종 어택 인디케이터 위치를 가져옵니다.
 	// 최종 인디케이터 위치는 Sig의 AttackHitCheck에서 받아서 서버로 전해주는 방법으로 수정.
 
-
 	UE_LOG(LogTemp, Warning, TEXT("SigAttackHitCheck: %s"), *TargetLocation.ToString());
 
 	// 초기 속도 계산식
@@ -75,22 +77,23 @@ void AWTProjectileSig::Tick(float DeltaTime)
 	if (CurrentTime < FlightTime)
 	{
 		FVector NewPosition = StartLocation + InitialVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
-		FHitResult HitResult;
-		// Sweep을 통해 충돌 감지
-		SetActorLocation(NewPosition, true, &HitResult);
-		if (HitResult.bBlockingHit)
-		{
-			// 충돌 발생 시 OnHit 호출
-			OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
-			bHasHit = true;
-			// OnHit 내에서 영역 생성 후 Destroy()를 호출하거나 여기서 Destroy()할 수 있음.
-			return;
-		}
+		SetActorLocation(NewPosition, true);
+		//FHitResult HitResult;
+		//// Sweep을 통해 충돌 감지
+		//SetActorLocation(NewPosition, true, &HitResult);
+		//if (HitResult.bBlockingHit)
+		//{
+		//	// 충돌 발생 시 OnHit 호출
+		//	OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
+		//	bHasHit = true;
+		//	// OnHit 내에서 영역 생성 후 Destroy()를 호출하거나 여기서 Destroy()할 수 있음.
+		//	return;
+		//}
 	}
 	else // FlightTime 만료 시, 아직 충돌이 없으면
 	{
-		SpawnDamageArea();
-		Destroy();
+		//SpawnDamageArea();
+		//Destroy();
 	}
 }
 
@@ -147,9 +150,12 @@ void AWTProjectileSig::SpawnDamageArea()
 	}
 }
 
-void AWTProjectileSig::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
+void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
+	if (bHasHit) return;
+	bHasHit = true;
+	UE_LOG(LogTemp, Log, TEXT("OnHitSig"));
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		AActor* MyOwner = GetOwner();
@@ -170,7 +176,14 @@ void AWTProjectileSig::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
 			}
 			SpawnDamageArea();
 			bSpawnArea = true;
-			//Destroy();
+
+			FTimerHandle DestroyTimerHandle;
+
+			GetWorldTimerManager().SetTimer(DestroyTimerHandle, FTimerDelegate::CreateLambda([&]
+			{
+				Destroy();
+			}), 0.1f, false);
+			// 네트워크 레이턴시 고려해서 0.1 초 후에 서버에서 destroy 실행.
 		}
 	}
 }
@@ -185,5 +198,4 @@ void AWTProjectileSig::OnRep_SpawnArea()
 {
 	UE_LOG(LogTemp, Log, TEXT("OnRep_SpawnArea"));
 	SpawnDamageArea();
-	Destroy();
 }

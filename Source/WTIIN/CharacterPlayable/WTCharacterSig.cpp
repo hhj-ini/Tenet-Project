@@ -81,7 +81,7 @@ void AWTCharacterSig::AttackHitCheck()
 
 void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize IndicatorLocation)
 {
-    if (ProjectileClass)
+    if (this->ProjectileClass)
     {
         UE_LOG(LogTemp, Warning, TEXT("SigAttackHitCheck: %s"), *IndicatorLocation.ToString());
         //UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);

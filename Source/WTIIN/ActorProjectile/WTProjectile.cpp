@@ -43,6 +43,8 @@ AWTProjectile::AWTProjectile()
     bReplicates = true;
 
     ProjectileSpeed = 1000.0f;
+
+    UE_LOG(LogTemp, Log, TEXT("Projectile"));
 }
 
 void AWTProjectile::BeginPlay()

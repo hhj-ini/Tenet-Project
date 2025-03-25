@@ -49,7 +49,8 @@ protected:
 	// DoT Area를 생성하는 함수
 	void SpawnDamageArea();
 
-	virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit) override;
+	UFUNCTION()
+	void OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
 	// 모든 인스턴스가 공유하는 캐시된 머티리얼 (첫 번째 생성 시 로드)
 	static UMaterialInstance* StaticCachedBaseMaterial;
