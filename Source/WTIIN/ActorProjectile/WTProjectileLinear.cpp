@@ -16,14 +16,8 @@ void AWTProjectileLinear::Tick(float DeltaTime)
         InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
     }
 
-    FHitResult HitResult;
     FVector NewLocation = GetActorLocation() + (InitialVelocity * DeltaTime);
-    SetActorLocation(NewLocation, true, &HitResult);
-
-    if (HitResult.bBlockingHit)
-    {
-        OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
-    }
+    SetActorLocation(NewLocation, true);
 
     CheckMovedDistance();
 }
