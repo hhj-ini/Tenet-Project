@@ -51,8 +51,6 @@ public:
 	FORCEINLINE FName GetCharacterName() const { return CharacterName; }
 	FORCEINLINE float GetCurrentHp() { return CurrentHp; }
 	FORCEINLINE float GetCurrentEnergy() { return CurrentEnergy; }
-
-	FORCEINLINE float GetAttackRadius() const { return AttackRadius; }
 	FORCEINLINE float GetAttackRange() const { return AttackRange; }
 
 	float ApplyDamage(float InDamage);
@@ -60,9 +58,10 @@ public:
 	void RegenerateEnergy();
 	void RegenerateHp();
 
-protected:
 	void SetHp(float NewHp);
 	void SetEnergy(float NewEnergy);
+
+protected:
 
 	// 캐릭터 식별자 (DataTable의 Row Key로 사용)
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
@@ -76,9 +75,6 @@ protected:
 	float CurrentEnergy;
 
 	// 공격 사거리 스텟
-	UPROPERTY(VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
-	float AttackRadius;
-
 	UPROPERTY(VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	float AttackRange;
 

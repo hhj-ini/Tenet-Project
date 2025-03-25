@@ -10,12 +10,20 @@ void AWTProjectileLinear::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
+    // 만약 InitialVelocity가 아직 0이면, 기본값으로 설정
+    if (InitialVelocity.IsNearlyZero())
+    {
+        InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
+    }
+
     FHitResult HitResult;
     FVector NewLocation = GetActorLocation() + (InitialVelocity * DeltaTime);
     SetActorLocation(NewLocation, true, &HitResult);
+
     if (HitResult.bBlockingHit)
     {
         OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
     }
+
     CheckMovedDistance();
 }

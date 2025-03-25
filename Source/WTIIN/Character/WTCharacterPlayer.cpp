@@ -13,8 +13,6 @@
 #include "Player/WTPlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 
-// 네트워킹 관련 로직 위함
-#include "Net/UnrealNetwork.h"
 
 // 움직임 관리 로직 추가 위함
 #include "GameFramework/CharacterMovementComponent.h"
@@ -77,8 +75,7 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 
 	CurrentCharacterControlType = ECharacterControlType::Top;
 
-	bCanAttack = true;
-	bCanSkill = true;
+
 }
 
 void AWTCharacterPlayer::BeginPlay()
@@ -104,14 +101,6 @@ void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* Player
 	EnhancedInputComponent->BindAction(SkillAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Skill);
 }
 
-// 리플리케이션 등록 함수
-void AWTCharacterPlayer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-
-	DOREPLIFETIME(AWTCharacterPlayer, bCanAttack);
-	DOREPLIFETIME(AWTCharacterPlayer, bCanSkill);
-}
 
 void AWTCharacterPlayer::ChangeCharacterControl()
 {
@@ -181,15 +170,6 @@ void AWTCharacterPlayer::ShoulderMove(const FInputActionValue& Value)
 
 void AWTCharacterPlayer::ShoulderLook(const FInputActionValue& Value)
 {
-	// 공격 버튼이 눌렸으면 일반 회전 입력 무시
-	/*if (AWTPlayerController* PC = Cast<AWTPlayerController>(GetController()))
-	{
-		if (PC->IsAttackButtonPressed())
-		{
-			return;
-		}
-	}*/
-
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
 	AddControllerYawInput(LookAxisVector.X);
 	AddControllerPitchInput(LookAxisVector.Y);
@@ -229,40 +209,22 @@ void AWTCharacterPlayer::Attack()
 
 void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 {
-	if (bCanAttack)
-	{
-		// 몽타주 재생 전, 캐릭터 회전을 드래그 방향으로 설정
-		FRotator NewRotation = GetActorRotation();
-		NewRotation.Yaw = AttackAngleDegrees;
-		SetActorRotation(NewRotation);
 
-		// 공격 몽타주를 재생합니다.
-		ServerRPCAttack();
+	// 몽타주 재생 전, 캐릭터 회전을 드래그 방향으로 설정
+	FRotator NewRotation = GetActorRotation();
+	NewRotation.Yaw = AttackAngleDegrees;
+	SetActorRotation(NewRotation);
 
-		// (옵션) 몽타주 노티파이나 타이머를 통해 몽타주가 끝난 후,
-		// 다시 이동 입력에 따른 회전 모드로 전환하도록 처리할 수 있습니다.
-	}
+	ServerRPCAttack(NewRotation);
+	Super::Attack();
+
+	// 공격 몽타주를 재생합니다.
+
+	// (옵션) 몽타주 노티파이나 타이머를 통해 몽타주가 끝난 후,
+	// 다시 이동 입력에 따른 회전 모드로 전환하도록 처리할 수 있습니다.
+
 }
 
-void AWTCharacterPlayer::Skill()
-{
-	//if (bCanSkill)
-	//{
-	//	bCanSkill = false;
-	//	//GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	//	ServerRPCSkill();
-	//	//AWTCharacterBase::PlaySkillAnimation();
-	//	
-	//	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	//	if (AnimInstance && SkillActionMontage)
-	//	{
-	//		AnimInstance->StopAllMontages(0.0f);
-	//		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-	//	}
-	//}
-	AWTCharacterBase::Skill();
-	ServerRPCSkill();
-}
 
 void AWTCharacterPlayer::Skill(FVector CastLocation)
 {
@@ -286,64 +248,17 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 }
 
 
+
 //========================================================================================================================
 // Attack Replication Section / 공격 리플리케이션 섹션
 //========================================================================================================================
-bool AWTCharacterPlayer::ServerRPCAttack_Validate()
+bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation)
 {
 	return true;
 }
 
-void AWTCharacterPlayer::ServerRPCAttack_Implementation()
+void AWTCharacterPlayer::ServerRPCAttack_Implementation(FRotator NewRotation)
 {
-	ProcessComboCommand();
+	SetActorRotation(NewRotation);
+	Super::Attack();
 }
-
-void AWTCharacterPlayer::OnRep_CanAttack()
-{
-
-}
-
-//========================================================================================================================
-// Skill Replication Section / 스킬 리플리케이션 섹션
-//========================================================================================================================
-bool AWTCharacterPlayer::ServerRPCSkill_Validate()
-{
-	return true;
-}
-
-void AWTCharacterPlayer::ServerRPCSkill_Implementation()
-{
-	Super::Skill();
-	//bCanSkill = false;
-	//FTimerHandle SkillAnimTimerHandle;
-	//GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-	//	
-	//	bIsSkillCasting = false;
-	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-
-	//	Super::StartSkillCooldown();
-	//	}), SkillTime, false);
-
-	//float CoolTime = Stat->GetTotalStat().SkillCooldown;
-	//FTimerHandle SkillCoolDownTimerHandle;
-	//GetWorldTimerManager().SetTimer(SkillCoolDownTimerHandle, FTimerDelegate::CreateLambda([&]
-	//{
-	//		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s : %s"), Log_GetFuncName, *GetName(), TEXT("CoolDownTimer Callback"));
-
-	//	bCanSkill = true;
-	//}), CoolTime, false);
-}
-
-//void AWTCharacterPlayer::OnRep_CanSkill()
-//{
-//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
-//	//if (!bCanSkill)
-//	//{
-//	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-//	//}
-//	//else
-//	//{
-//	//	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-//	//}
-//}

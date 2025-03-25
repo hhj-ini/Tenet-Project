@@ -12,7 +12,7 @@
 
 AWTSkillArea::AWTSkillArea()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 	if (HasAuthority())
 	{
@@ -83,6 +83,23 @@ void AWTSkillArea::BeginPlay()
 	}
 }
 
+void AWTSkillArea::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// 영역에 있는 모든 액터에 대해, 등록된 모든 효과를 매 프레임 실행
+	for (AActor* Actor : DetectedActors)
+	{
+		for (UWTSkillStatusEffect* Effect : SkillEffects)
+		{
+			if (Effect)
+			{
+				Effect->TickEffect(Actor, DeltaTime);
+			}
+		}
+	}
+}
+
 void AWTSkillArea::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -91,20 +108,26 @@ void AWTSkillArea::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AWTSkillArea::PrintDetectedPlayers()
 {
-	if (HasAuthority())
+	/*if (HasAuthority())
 	{
 		DetectionCount++;
-		DetectedActors.Remove(nullptr);
+		TArray<AActor*> ActorsToRemove;
 
 		FString DetectedList;
 		for (AActor* Actor : DetectedActors)
 		{
 			if (!IsValid(Actor))
 			{
-				DetectedActors.Remove(Actor);
-				continue;
+				ActorsToRemove.Add(Actor);
 			}
-			DetectedList += Actor->GetName() + TEXT(", ");
+			else
+			{
+				DetectedList += Actor->GetName() + TEXT(", ");
+			}
+		}
+		for (AActor* Actor : ActorsToRemove)
+		{
+			DetectedActors.Remove(Actor);
 		}
 
 		if (bDebugEnabled && GEngine)
@@ -112,7 +135,12 @@ void AWTSkillArea::PrintDetectedPlayers()
 			GEngine->AddOnScreenDebugMessage(-1, 1.1f, FColor::Green,
 				FString::Printf(TEXT("[%d] Detected Players: %s"), DetectionCount, *DetectedList));
 		}
-	}
+	}*/
+}
+
+void AWTSkillArea::SetSkillEffectClasses(const TArray<TSubclassOf<UWTSkillStatusEffect>>& NewClasses)
+{
+	SkillEffectClasses = NewClasses;
 }
 
 void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseMaterial, float InSkillRadius, float InLifeTime, FName InEffectType)
@@ -164,11 +192,13 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 {
 	if (HasAuthority())
 	{
+		UE_LOG(LogTemp, Log, TEXT("HasAuthority: %s"), HasAuthority() ? TEXT("True") : TEXT("False"));
 		// 스킬 사용자는 제외합니다.
 		if (OtherActor == SkillOwner)
 		{
 			return;
 		}
+
 
 		DetectedActors.Add(OtherActor);
 
@@ -193,6 +223,7 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 			}
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
 				FString::Printf(TEXT("%s entered the skill area."), *OtherActor->GetName()));
+			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("entered the skill area."));
 		}
 	}
 }
@@ -203,11 +234,14 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 {
 	if (HasAuthority())
 	{
+
+		UE_LOG(LogTemp, Log, TEXT("HasAuthority: %s"), HasAuthority() ? TEXT("True") : TEXT("False"));
 		// 스킬 사용자는 제거 시에도 무시합니다.
 		if (OtherActor == SkillOwner)
 		{
 			return;
 		}
+
 
 		DetectedActors.Remove(OtherActor);
 
@@ -224,6 +258,7 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
 				FString::Printf(TEXT("%s left the skill area."), *OtherActor->GetName()));
+			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("left the skill area."));
 		}
 	}
 }

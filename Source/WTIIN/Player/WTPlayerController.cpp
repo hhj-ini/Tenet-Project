@@ -11,6 +11,8 @@
 #include "UI/WTSkillButtonWidget.h"
 #include "UI/WTSkillCooldownWidget.h"
 #include "UI/WTTopBar.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/CanvasPanelSlot.h"
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
 #include "WTIIN.h"
@@ -152,13 +154,12 @@ void AWTPlayerController::BeginPlay()
 void AWTPlayerController::Attack()
 {
 	APawn* ControlledPawn = GetPawn();
-	
 	if (ControlledPawn)
 	{
-		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (WTCharacter)
+		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		if (PlayerCharacter)
 		{
-			WTCharacter->Attack();
+			PlayerCharacter->Attack();
 		}
 	}
 }
@@ -167,17 +168,95 @@ void AWTPlayerController::OnAttackButtonPressed(const FGeometry& MyGeometry, con
 {
 	AttackButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
 	bIsAttackButtonPressed = true;
-}
 
+	APawn* ControlledPawn = GetPawn();
+	if (ControlledPawn)
+	{
+		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		if (PlayerCharacter && PlayerCharacter->UseAttackIndicator())
+		{
+			// 플레이어의 캡슐 컴포넌트를 사용하여 발 위치(캡슐 바닥)를 계산
+			UCapsuleComponent* CapsuleComp = PlayerCharacter->GetCapsuleComponent();
+			if (CapsuleComp)
+			{
+				FVector CapsuleLocation = CapsuleComp->GetComponentLocation();
+				float HalfHeight = CapsuleComp->GetScaledCapsuleHalfHeight();
+				// 캡슐의 바닥 위치: CapsuleLocation에서 Z 방향으로 HalfHeight 만큼 내림
+				FVector IndicatorSpawnLocation = CapsuleLocation - FVector(0.f, 0.f, HalfHeight);
+				UE_LOG(LogTemp, Log, TEXT("Spawning Indicator at: %s"), *IndicatorSpawnLocation.ToString());
+
+				FActorSpawnParameters SpawnParams;
+				SpawnParams.Owner = ControlledPawn;
+				FRotator SpawnRotation = FRotator::ZeroRotator;
+				CurrentAttackIndicator = GetWorld()->SpawnActor<AWTTargetIndicator>(
+					AWTTargetIndicator::StaticClass(),
+					IndicatorSpawnLocation,
+					SpawnRotation,
+					SpawnParams
+				);
+			}
+		}
+	}
+}
 
 void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	if (!bIsAttackButtonPressed)
+	if (!bIsAttackButtonPressed || !CurrentAttackIndicator)
 	{
 		return;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("OnAttackButtonDragged called"));
+	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
+	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
+
+	// UI상의 최대 드래그 거리를 결정합니다.
+	float MaxScreenRadius = 200.0f; // 기본값
+	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
+	{
+		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
+		{
+			FVector2D CircleSize = CanvasSlotCircle->GetSize();
+			MaxScreenRadius = CircleSize.X * 0.5f;
+		}
+	}
+
+	// UI 드래그 거리를 클램핑
+	if (DragDelta.Size() > MaxScreenRadius)
+	{
+		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
+	}
+
+	// UI 드래그 비율 (0 ~ 1)
+	float Ratio = DragDelta.Size() / MaxScreenRadius;
+
+	// 플레이어의 기준 위치 (예: 액터의 중심)
+	APawn* ControlledPawn = GetPawn();
+	if (!ControlledPawn)
+		return;
+
+	AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+	if (!PlayerCharacter)
+		return;
+
+	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
+
+	// 캐릭터 회전에 의존하지 않고 고정된 월드 좌표계를 사용하여 UI 드래그 방향을 월드 방향으로 변환
+	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
+	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
+	if (!WorldDragDir.IsNearlyZero())
+	{
+		WorldDragDir.Normalize();
+	}
+
+	// 최대 이동 거리는 캐릭터의 AttackIndicatorRange에 따라 결정
+	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
+	FVector WorldOffset = WorldDragDir * (Ratio * MaxWorldOffset);
+
+	// 최종 인디케이터 위치는 기준 위치에 WorldOffset을 더한 값
+	FVector NewIndicatorLocation = PlayerBaseLocation + WorldOffset;
+
+	// 인디케이터 위치 업데이트
+	CurrentAttackIndicator->UpdateLocation(NewIndicatorLocation);
 }
 
 void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
@@ -188,25 +267,67 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 	FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
 
 	if (Delta.SizeSquared() > 5.f) // 임계값 조정
+	APawn* ControlledPawn = GetPawn();
+	if (ControlledPawn)
 	{
-		float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
-		float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
+		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 
-		APawn* ControlledPawn = GetPawn();
-		if (ControlledPawn)
+		// 인디케이터 기능 사용 시
+		if (ControlledPawn->IsValidLowLevel() && CurrentAttackIndicator)
 		{
-			AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-			if (WTCharacter)
+			// 어택 인디케이터의 최종 위치를 저장
+			FinalAttackIndicatorLocation = CurrentAttackIndicator->GetActorLocation();
+
+			UE_LOG(LogTemp, Warning, TEXT("FinalAttackIndicatorLocation saved: %s"), *FinalAttackIndicatorLocation.ToString());
+
+			// 인디케이터 액터 파괴
+			CurrentAttackIndicator->Destroy();
+			CurrentAttackIndicator = nullptr;
+
+			// ControlledPawn과 어택 인디케이터 간의 벡터 차 계산
+			FVector DeltaVector = FinalAttackIndicatorLocation - ControlledPawn->GetActorLocation();
+			if (DeltaVector.Size() > 5.0f)
 			{
 				WTCharacter->AttackWithDirection(AttackAngleDegrees + 90); // 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
+				// 기존 방식대로 각도를 계산하여 공격 실행
+				float AttackAngleRadians = FMath::Atan2(DeltaVector.Y, DeltaVector.X);
+				float AttackAngleDegrees = FMath::RadiansToDegrees(AttackAngleRadians);
+				PlayerCharacter->AttackWithDirection(AttackAngleDegrees);
+			}
+			else
+			{
+				Attack();
+			}
+		}
+		else
+		{
+			// 인디케이터 기능이 없으면 기존 공격 처리
+			FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
+			FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
+			if (Delta.SizeSquared() > 5.f) // 임계값 조정
+			{
+				float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
+				float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
+
+				APawn* ExistPawn = GetPawn();
+				if (ExistPawn)
+				{
+					AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ExistPawn);
+					if (WTCharacter)
+					{
+						WTCharacter->AttackWithDirection(AttackAngleDegrees + 90); // 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
+					}
+				}
+			}
+			else 
+			{
+				// 클릭만 했을때 처리
+				Attack();
 			}
 		}
 	}
-	else
-	{
-		Attack();
-	}
 
+	// 입력 모드 복구
 	FInputModeGameAndUI InputMode;
 	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	SetInputMode(InputMode);
@@ -219,16 +340,12 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 void AWTPlayerController::Skill()
 {
 	APawn* ControlledPawn = GetPawn();
-
 	if (ControlledPawn)
 	{
 		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (WTCharacter && ShowSkillRangeActor)
 		{
 			WTCharacter->Skill();
-
-			ShowSkillRangeActor->ShowSkillRange();
-		}
 	}
 }
 
@@ -353,19 +470,19 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	if (WTTopBarWidget)
 	{
 		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(NewTime));
+
+		if (NewTime > 30.0f && NewTime <= 90.0f)
+		{
+			WTTopBarWidget->SetTimerTextColor(FLinearColor::Yellow);
+		}
+		else if (NewTime <= 30.0f)
+		{
+			WTTopBarWidget->SetTimerTextColor(FLinearColor::Red);
+		}
 	}
 	else
 	{
 		//UE_LOG(LogTemp, Log, TEXT("%s - %s"), TEXT("WTTopBarWidget is Null"), Log_GetLocalRole );
-	}
-
-	if (NewTime > 30.0f && NewTime <= 90.0f)
-	{
-		WTTopBarWidget->SetTimerTextColor(FLinearColor::Yellow);
-	}
-	else if (NewTime <= 30.0f)
-	{
-		WTTopBarWidget->SetTimerTextColor(FLinearColor::Red);
 	}
 }
 

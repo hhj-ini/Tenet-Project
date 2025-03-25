@@ -10,12 +10,10 @@
 // Sets default values for this component's properties
 UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
-	AttackRadius = 40.0f;
 	bWantsInitializeComponent = true;
 
 	// 리플리케이션 설정 
 	SetIsReplicatedByDefault(true);
-
 }
 
 void UWTCharacterStatComponent::InitializeComponent()
@@ -46,21 +44,9 @@ void UWTCharacterStatComponent::SetCharacter(FName CharName) {
 		
 		FWTCharacterBaseStat CommonStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName); 
 		checkf(CommonStat.MaxHp > 0.0f, TEXT("Character stat for %s is invalid!"), *CharacterName.ToString()); SetBaseStat(CommonStat);
-			// AttackTypeFlag에 따라 특화 스탯을 불러와 병합
-			if (CommonStat.AttackTypeFlag == 0.0f) // 근접 캐릭터인 경우
-			{
-				FWTCharacterBaseStat MeleeStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
-				AttackRange = MeleeStat.AttackRange;
-			}
-			else if (CommonStat.AttackTypeFlag == 1.0f) // 원거리 캐릭터인 경우
-			{
-				FWTCharacterBaseStat RangedStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
-				AttackRange = RangedStat.AttackRange;
-			}
-			else
-			{
-				// 기본값 사용 또는 오류 처리
-			}
+		
+		FWTCharacterBaseStat RangedStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
+		AttackRange = RangedStat.AttackRange;
 
 		SetHp(CommonStat.MaxHp);
 		SetEnergy(CommonStat.MaxEnergy);
@@ -126,8 +112,6 @@ void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 	}
 	
 }
-
-
 
 void UWTCharacterStatComponent::RegenerateEnergy()
 {

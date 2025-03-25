@@ -11,7 +11,7 @@
 AWTCharacterTabi::AWTCharacterTabi()
 {
 	// ½ºÄÌ·¹Å» ¸Å½¬
-	static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Tabi/SK_Tabi.SK_Tabi'"));
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Tabi/SM_Tabi.SM_Tabi'"));
 	if (CharacterMeshRef.Object)
 	{
 		GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
@@ -25,10 +25,10 @@ AWTCharacterTabi::AWTCharacterTabi()
 	}
 
 	// ¾Ö´Ô ¸ùÅ¸ÁÖ
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> ComboActionMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiAttack.AM_TabiAttack'"));
-	if (ComboActionMontageRef.Object)
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiAttack.AM_TabiAttack'"));
+	if (AttackMontageRef.Object)
 	{
-		ComboActionMontage = ComboActionMontageRef.Object;
+		AttackMontage = AttackMontageRef.Object;
 	}
 
 	static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiDead.AM_TabiDead'"));
@@ -48,10 +48,9 @@ AWTCharacterTabi::AWTCharacterTabi()
 
 	// Ä³¸¯ÅÍ ½ºÅÝ ÁöÁ¤
 	SelectedCharacter = FName("Tabi");
-	bEnableComboAttack = false;
 	 
-	SkillPlayRate = 2.0f;
-	AnimNotifyTime = 1.843f / SkillPlayRate;
+	SkillPlayRate = 1.0f;
+	SkillAnimNotifyTime = 0.557f / SkillPlayRate;
 }
 
 void AWTCharacterTabi::BeginPlay()

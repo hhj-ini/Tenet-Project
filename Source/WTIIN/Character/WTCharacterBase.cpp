@@ -18,6 +18,7 @@
 #include "UI/WTEnergyBarWidget.h"
 #include "Interface/WTProjectileInterface.h"
 #include "EnhancedInputComponent.h"
+#include "Actor/WTForcePortal.h"
 
 #include "Engine/Engine.h"
 #include "EngineUtils.h"	// Ranged - for 사용
@@ -28,6 +29,9 @@
 
 // 쿨타임위젯
 #include "UI/WTSkillCooldownWidget.h"
+
+// 
+#include "GameFramework/GameStateBase.h"
 
 
 
@@ -41,7 +45,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// Capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
-	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_ABCAPSULE);
+	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTCAPSULE);
 
 	// Movement
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -81,10 +85,10 @@ AWTCharacterBase::AWTCharacterBase()
 		CharacterControlManager.Add(ECharacterControlType::Top, TopDataRef.Object);
 	}
 
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> ComboActionMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_ComboAttack.AM_ComboAttack'"));
-	if (ComboActionMontageRef.Object)
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_ComboAttack.AM_ComboAttack'"));
+	if (AttackMontageRef.Object)
 	{
-		ComboActionMontage = ComboActionMontageRef.Object;
+		AttackMontage = AttackMontageRef.Object;
 	}
 
 	static ConstructorHelpers::FObjectFinder<UWTComboActionData> ComboActionDataRef(TEXT("/Script/WTIIN.WTComboActionData'/Game/WTIIN/CharacterAction/ABA_ComboAttack.ABA_ComboAttack'"));
@@ -103,6 +107,7 @@ AWTCharacterBase::AWTCharacterBase()
 	if (SkillMontageRef.Object)
 	{
 		SkillActionMontage = SkillMontageRef.Object;
+		SkillTime = SkillActionMontage->GetPlayLength();
 	}
 
 	// Stat Component 
@@ -168,11 +173,13 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
-	bEnableComboAttack = false;
 
 	// 기본 AnimNotifyTime 값을 설정 (필요에 따라 변경 가능)
-	AnimNotifyTime = 0.715267f;
+	SkillAnimNotifyTime = 0.715267f; // Tabi
 	SkillPlayRate = 1.0f; // 기본 스킬 애니메이션 재생 속도
+
+	bCanAttack = true;
+	bCanSkill = true;
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -214,138 +221,116 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 }
 
 //========================================================================================================================
-// Melee Attack Section 
+// Default Attack Section / 공통 공격 로직 
 //========================================================================================================================
 
-void AWTCharacterBase::ProcessComboCommand()
+void AWTCharacterBase::Attack()
 {
+	// Movement Settings
 	if (bIsSkillCasting)
 	{
 		return;
 	}
 
-	if (CurrentCombo == 0)
-	{
-		ComboActionBegin();
-		return;
-	}
+	bCanAttack = false;
 
-	if (!bEnableComboAttack)
-	{
-		return;
-	}
+	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	float MontageLength = AttackMontage->GetPlayLength(); 
 
-	if (!ComboTimerHandle.IsValid())
+	// 동적으로 AttackDelayFrameOffset을 계산합니다.
+	// 식: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
+	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
+
+	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
+	float AttackEndTime = MontageLength / AttackSpeedRate;
+
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
+		bCanAttack = true;
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+		}), AttackEndTime, false);
+	
+	if (HasAuthority())
 	{
-		HasNextComboCommand = false;
+		// 애니메이션 동기화 및 액터 실행 지시
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			{
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCPlayAttackAnimation(this);
+				}
+			}
+		}
 	}
 	else
 	{
-		HasNextComboCommand = true;
-	}
-}
-
-void AWTCharacterBase::ComboActionBegin()
-{
-	// Combo Status
-	CurrentCombo = 1;
-
-	// Movement Setting
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-
-	// Animation Setting
-	const float AttackDelayFrameOffset = 5.f; // 애니메이션 프레임에 맞게 수정되어야 함
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay * AttackDelayFrameOffset;
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	AnimInstance->Montage_Play(ComboActionMontage, AttackSpeedRate);
-
-	FOnMontageEnded EndDelegate;
-	EndDelegate.BindUObject(this, &AWTCharacterBase::ComboActionEnd);
-	AnimInstance->Montage_SetEndDelegate(EndDelegate, ComboActionMontage);
-
-	ComboTimerHandle.Invalidate();
-	SetComboCheckTimer();
-}
-
-void AWTCharacterBase::ComboActionEnd(UAnimMontage* TargetMontage, bool IsProperlyEnded)
-{
-	ensure(CurrentCombo != 0);
-	CurrentCombo = 0;
-
-	if (!bIsSkillCasting)
-	{
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-	}
-}
-
-void AWTCharacterBase::SetComboCheckTimer()
-{
-	int32 ComboIndex = CurrentCombo - 1;
-	ensure(ComboActionData->EffectiveFrameCount.IsValidIndex(ComboIndex));
-
-	const float AttackSpeedRate = Stat->GetTotalStat().AttackDelay;
-	float ComboEffectiveTime = (ComboActionData->EffectiveFrameCount[ComboIndex] / ComboActionData->FrameRate) / AttackSpeedRate;
-	if (ComboEffectiveTime > 0.0f)
-	{
-		GetWorld()->GetTimerManager().SetTimer(ComboTimerHandle, this, &AWTCharacterBase::ComboCheck, ComboEffectiveTime, false);
-	}
-}
-
-void AWTCharacterBase::ComboCheck()
-{
-	ComboTimerHandle.Invalidate();
-	if (HasNextComboCommand)
-	{
+		// Animation Setting
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-
-		CurrentCombo = FMath::Clamp(CurrentCombo + 1, 1, ComboActionData->MaxComboCount);
-		FName NextSection = *FString::Printf(TEXT("%s%d"), *ComboActionData->MontageSectionNamePrefix, CurrentCombo);
-		AnimInstance->Montage_JumpToSection(NextSection, ComboActionMontage);
-		SetComboCheckTimer();
-		HasNextComboCommand = false;
+		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
 	}
+
 }
 
-void AWTCharacterBase::MeleeAttackHitCheck()
+void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
 {
-	if (HasAuthority())		// 서버에서만 충돌 검사
+	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
+	FDamageEvent DamageEvent;
+	HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+}
+
+void AWTCharacterBase::AttackHitCheck()
+{
+	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
-		FHitResult OutHitResult;
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
-
-		const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-
-		// 가상 함수를 사용해 공격 시작 위치 계산
-		const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
-		const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
-
-		// 박스의 중심은 Start에서 전방으로 오프셋(가상 함수로 반환된 값)만큼 이동
-		FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
-
-		// 가상 함수를 사용해 박스 크기 결정 (기본 1x1m)
-		FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
-		FQuat Rotation = GetActorRotation().Quaternion();
-
-		bool HitDetected = GetWorld()->SweepSingleByChannel(
-			OutHitResult,
-			BoxCenter,
-			BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
-			Rotation,
-			CCHANNEL_ABACTION,
-			FCollisionShape::MakeBox(BoxHalfExtent),
-			Params
-		);
-
-		if (HitDetected && OutHitResult.GetActor())
+		// 디폴트 근접 공격 로직
+		if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사
 		{
-			FDamageEvent DamageEvent;
-			OutHitResult.GetActor()->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
-		}
+			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+			FHitResult OutHitResult;
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
+
+			// 가상 함수를 사용해 공격 시작 위치 계산
+			const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
+			const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
+
+			// 박스의 중심은 Start에서 전방으로 오프셋(가상 함수로 반환된 값)만큼 이동
+			FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
+
+			// 가상 함수를 사용해 박스 크기 결정 (기본 1x1m)
+			FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
+			FQuat Rotation = GetActorRotation().Quaternion();
+
+			bool HitDetected = GetWorld()->SweepSingleByChannel(
+				OutHitResult,
+				BoxCenter,
+				BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
+				Rotation,
+				CCHANNEL_WTACTION,
+				FCollisionShape::MakeBox(BoxHalfExtent),
+				Params
+			);
+
+			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
+
+			if (HitDetected)
+			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
+				ServerRPCAttackHit(OutHitResult, HitCheckTime);
+			}
 
 #if ENABLE_DRAW_DEBUG
-		FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
-		DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
+			FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
+			DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
 #endif
+		}
+	}
+	else
+	{
+		// 디폴트 원거리 공격 로직
+		ServerRPCSpawnProjectile(this);
 	}
 }
 
@@ -374,18 +359,15 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 {
 	if (!Projectile) return;
 
-	Projectile->SetOwner(this);
+	AWTCharacterBase* ProjectileOwner = Cast<AWTCharacterBase>(Projectile->GetOwner());
+	Projectile->SetOwner(ProjectileOwner);
 
 	// IWTProjectileInterface를 통해 데미지와 최대 범위를 설정
 	if (IWTProjectileInterface* ProjectileInterface = Cast<IWTProjectileInterface>(Projectile))
 	{
-		ProjectileInterface->SetMaxRange(Stat->GetTotalStat().AttackRange * 100);
-		ProjectileInterface->SetDamage(Stat->GetTotalStat().AttackDamage);
+		ProjectileInterface->SetMaxRange(ProjectileOwner->Stat->GetTotalStat().AttackRange * 100); // cm -> m
+		ProjectileInterface->SetDamage(ProjectileOwner->Stat->GetTotalStat().AttackDamage);
 	}
-
-	// 발사체의 초기 속도 설정       
-	float ProjectileSpeed = 1000.0f;
-	Projectile->InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
 }
 
 void AWTCharacterBase::ProjectileAttack()
@@ -399,32 +381,10 @@ void AWTCharacterBase::ProjectileAttack()
 	// 공격 실행 시 플래그 false로 변경
 	bCanRangedAttack = false;
 
-	if (ProjectileClass)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-		FActorSpawnParameters SpawnParams;
-		SpawnParams.Owner = this;
-		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
-		FVector SpawnLocation = GetProjectileSpawnLocation();
-
-		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
-			ProjectileClass,
-			SpawnLocation,
-			GetActorRotation(),
-			SpawnParams
-		);
-
-		if (SpawnedProjectile)
-		{
-			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
-			if (MyProjectile)
-			{
-				ConfigureProjectile(MyProjectile);
-			}
-		}
-	}
+	//if (HasAuthority())
+	//{
+	//	SpawnProjectile(this);
+	//}
 
 	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
@@ -437,8 +397,39 @@ void AWTCharacterBase::ProjectileAttack()
 void AWTCharacterBase::ResetRangedAttack()
 {
 	bCanRangedAttack = true;
+	bCanAttack = true;
 }
 
+void AWTCharacterBase::SpawnProjectile(AWTCharacterBase* CharacterToPlay)
+{
+	if (CharacterToPlay->ProjectileClass)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = CharacterToPlay;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+		// 오프셋이 적용된 발사체 스폰 위치를 가져옴
+		FVector SpawnLocation = CharacterToPlay->GetProjectileSpawnLocation();
+		
+		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+			CharacterToPlay->ProjectileClass,
+			SpawnLocation,
+			CharacterToPlay->GetActorRotation(),
+			SpawnParams
+		);
+
+		if (SpawnedProjectile)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Spawned Projectile Owner: %s"), *SpawnedProjectile->GetOwner()->GetName());
+			AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+			if (MyProjectile)
+			{
+				ConfigureProjectile(MyProjectile);
+			}
+		}
+	}
+}
 
 //========================================================================================================================
 // Skill Section
@@ -498,7 +489,7 @@ void AWTCharacterBase::Skill()
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlayAnimation(this);
+					OtherPlayer->ClientRPCPlaySkillAnimation(this);
 				}
 			}
 		}
@@ -507,11 +498,12 @@ void AWTCharacterBase::Skill()
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			SkillHitCheck();
-			}), AnimNotifyTime, false);
+			}), SkillAnimNotifyTime, false);
 
 	}
 	else
 	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
+		ServerRPCSkill();
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -523,7 +515,7 @@ void AWTCharacterBase::Skill()
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			ExecuteSkill();
-			}), AnimNotifyTime, false);
+			}), SkillAnimNotifyTime, false);
 
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
@@ -767,13 +759,53 @@ void AWTCharacterBase::OnSkillCooldownComplete()	// 스킬 쿨타임 끝나면 호출되는 
 	bCanSkill = true;
 	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
 	OnSkillCooldownFinished.Broadcast(); // 쿨타임이 끝남을 알림
-
-
 }
 
 float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) 
 {
 	return Stat->ConsumeEnergy(EnergyCost);
+}
+
+//========================================================================================================================
+// Teleport Section
+//========================================================================================================================
+
+void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
+{
+	UE_LOG(LogTemp, Log, TEXT("TeleportThroughPortal called on %s with EnteredPortal: %s"), *GetName(), *EnteredPortal->GetName());
+
+	// 이미 텔레포트가 실행 중이면 재호출 방지
+	if (!bCanTeleport)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Teleport blocked: already teleported, waiting for reset."));
+		return;
+	}
+	bCanTeleport = false;
+
+	// 'EnteredPortal'의 페어링 포탈을 이용 (AWTForcePortal 클래스에 PairedPortal 멤버 혹은 GetPairedPortal() 함수 구현 필요)
+	AWTForcePortal* TargetPortal = EnteredPortal->GetPairedPortal();
+	if (TargetPortal)
+	{
+		FVector TargetLocation = TargetPortal->GetActorLocation();
+		// 캐릭터의 높이는 유지
+		TargetLocation.Z = GetActorLocation().Z;
+		UE_LOG(LogTemp, Log, TEXT("Teleporting to location: %s"), *TargetLocation.ToString());
+		SetActorLocation(TargetLocation);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("TargetPortal is NULL, cannot teleport."));
+	}
+
+	// 텔레포트 후 5초 후에 다시 텔레포트 가능하도록 재설정
+	FTimerHandle TeleportCooldownHandle;
+	GetWorldTimerManager().SetTimer(TeleportCooldownHandle, this, &AWTCharacterBase::ResetTeleport, 5.0f, false);
+}
+
+void AWTCharacterBase::ResetTeleport()
+{
+	bCanTeleport = true;
+	UE_LOG(LogTemp, Log, TEXT("%s: Teleport reset."), *GetName());
 }
 
 //========================================================================================================================
@@ -843,6 +875,7 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 	}
 }
 
+
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -860,11 +893,12 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 // Replecation Section / 리플리케이션 섹션
 //========================================================================================================================
 
-void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
+void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 	if (AnimInstance && SkillActionMontage)
 	{
+		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 	}
 
@@ -873,9 +907,41 @@ void AWTCharacterBase::ClientRPCPlayAnimation_Implementation(AWTCharacterBase* C
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
-		}), AnimNotifyTime, false);
+		}), SkillAnimNotifyTime, false);
 }
 
+
+void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
+{
+	// Animation Setting
+	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	float MontageLength = AttackMontage->GetPlayLength();
+
+	// 동적으로 AttackDelayFrameOffset을 계산합니다.
+	// 식: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
+	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
+
+	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
+	float AttackEndTime = MontageLength / AttackSpeedRate;
+
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && AttackMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
+	}
+
+	if (CharacterToPlay->Stat->GetTotalStat().AttackTypeFlag < 0.5)
+	{
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Attack"));
+	}
+	else
+	{	
+		// Projectile Attack 
+		//SpawnProjectile(CharacterToPlay);
+		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
+	}
+}
 
 void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
 {
@@ -913,10 +979,47 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 }
 
 
-//========================================================================================================================
-// Skill Replication Section / 스킬 리플리케이션 섹션
-//========================================================================================================================
-void AWTCharacterBase::OnRep_CanSkill()
+
+void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, *GetName());
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	float AcceptCheckDistance = Cast<AWTCharacterBase>(HitResult.GetComponent()->GetOwner())->Stat->GetTotalStat().AttackRange * 100;	// 캐릭터 사이 허용 거리. 
+
+	AActor* HitActor = HitResult.GetActor();
+	if (::IsValid(HitActor))
+	{
+		const FVector HitLocation = HitResult.Location;
+		const FBox HitBox = HitActor->GetComponentsBoundingBox();
+		const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
+		if (FVector::DistSquared(HitLocation, ActorBoxCenter) <= AcceptCheckDistance * AcceptCheckDistance)
+		{
+			// 최종 확인 후 데미지를 전달하는 함수
+			AttackHitConfirm(HitActor);
+		}
+		else
+		{
+			UE_LOG(LogWTNetwork, Warning, TEXT("%s"), TEXT("HitTest Rejected!"));
+		}
+	}
+}
+
+void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
+{
+	
+}
+
+
+void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase* CharacterToPlay)
+{
+	SpawnProjectile(CharacterToPlay);
+}
+
+bool AWTCharacterBase::ServerRPCSkill_Validate()
+{
+	return true;
+}
+
+void AWTCharacterBase::ServerRPCSkill_Implementation()
+{
+	Skill();
 }

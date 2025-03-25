@@ -56,27 +56,13 @@ protected:
 	UPROPERTY(EditAnywhere, Category = CharacterControl, Meta = (AllowPrivateAccess = "true"))
 	TMap<ECharacterControlType, class UWTCharacterControlData*> CharacterControlManager;
 
-// Combo Action Section
+// Attack Data Section
 protected:
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attack")
-	bool bEnableComboAttack = true;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
-	TObjectPtr<class UAnimMontage> ComboActionMontage;
+	TObjectPtr<class UAnimMontage> AttackMontage;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Attack, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWTComboActionData> ComboActionData;
-
-	void ProcessComboCommand();
-	void ComboActionBegin();
-	void ComboActionEnd(class UAnimMontage* TargetMontage, bool IsProperlyEnded);
-	void SetComboCheckTimer();
-	void ComboCheck();
-
-	int32 CurrentCombo = 0;
-	FTimerHandle ComboTimerHandle;
-	bool HasNextComboCommand = false;
 
 // Attack Hit Section
 protected:
@@ -84,8 +70,10 @@ protected:
 	virtual float GetMeleeAttackBoxCenterOffset() const { return Stat->GetTotalStat().AttackRange * 0.5f; }
 	virtual FVector GetMeleeAttackBoxHalfExtent() const { return FVector(50.f, 50.f, 50.f); }
 
-	virtual void MeleeAttackHitCheck() override;
+	virtual void AttackHitCheck() override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
+
+	FTimerHandle ActionAnimTimerHandle;
 
 // Rnaged Attack Section
 protected:
@@ -107,6 +95,8 @@ protected:
 
 	void ResetRangedAttack();
 
+	void SpawnProjectile(AWTCharacterBase* CharacterToPlay);
+
 // Skill Section
 protected:
 	// 스킬 영역 관련 파라미터 (반지름, 지속시간, 효과 타입)
@@ -123,9 +113,6 @@ protected:
 	virtual void SkillHitCheck() override;
 	virtual void SkillHitCheck(FVector CastLocation);
 
-	// 스킬 애니메이션 재생 함수
-	virtual void PlaySkillAnimation();
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
@@ -136,7 +123,7 @@ protected:
 	float SkillRange = 0.f;
 
 	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)	
-	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
+	virtual void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
 
 	// 스킬 캐스팅 상태 플래그
 	bool bIsSkillCasting = false;
@@ -159,14 +146,42 @@ protected:
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
 
+// Default Attack Section
+protected:
+	virtual void Attack();
+
+	void AttackHitConfirm(AActor* HitActor);
+
 	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
-	float AnimNotifyTime;
+	float SkillAnimNotifyTime;
 
 	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
 
 	bool bUseSkillIndicator = false;
  
+// Attack Button Indicator Section
+public:
+	// 공격 인디케이터 기능 사용 여부
+	bool UseAttackIndicator() const { return bUseAttackIndicator; }
+	// 공격 인디케이터에서 사용할 최대 범위 (월드 유닛)
+	float GetAttackIndicatorRange() const { return AttackIndicatorRange; }
+
+protected:
+	bool bUseAttackIndicator = false;
+
+	float AttackIndicatorRange = 0.0f;
+
+// Teleport Section
+public:
+	UFUNCTION(BlueprintCallable, Category = "Teleport")
+	virtual void TeleportThroughPortal(class AWTForcePortal* EnteredPortal);
+	virtual void ResetTeleport();
+
+protected:
+	// 텔레포트 중복 실행 방지용 변수 (모든 캐릭터가 공통으로 사용)
+	bool bCanTeleport = true;
+
 // Dead Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
@@ -175,7 +190,7 @@ protected:
 	virtual void SetDead();
 	void PlayDeadAnimation();
 
-	float DeadEventDelayTime = 5.0f;
+	float DeadEventDelayTime = 10.0f;
 
 // Stat Section
 protected:
@@ -205,11 +220,24 @@ protected:
 
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
 
+public:
+	FORCEINLINE UWidgetComponent* GetHpBar()
+	{
+		return HpBar;
+	};
+
+	FORCEINLINE UWidgetComponent* GetEnergyBar()
+	{
+		return EnergyBar;
+	}
 
 // Replecation Section
 protected:
 	UFUNCTION(Client, Unreliable)
-	void ClientRPCPlayAnimation(AWTCharacterBase* CharacterToPlay);
+	void ClientRPCPlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
+
+	UFUNCTION(Client, Unreliable)
+	void ClientRPCPlayAttackAnimation(AWTCharacterBase* CharacterToPlay);
 
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCDead(AWTCharacterBase* DeadCharacter);
@@ -218,15 +246,30 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCCooldown(float CooldownTime);
 
+	UFUNCTION(Server, Reliable)
+	void ServerRPCAttackHit(const FHitResult& HitResult, float HitCheckTime);
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCAttackMiss();
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCSpawnProjectile(AWTCharacterBase* CharacterToPlay);
+
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSkill();
 
 // Skill Replecation Section
 protected:
-	UPROPERTY(ReplicatedUsing = OnRep_CanSkill)
-	uint8 bCanSkill;
+	UPROPERTY(Replicated)
+	uint8 bCanSkill : 1;
 
-	UFUNCTION()
-	void OnRep_CanSkill();
 
-	// 디포트 스킬 애니메이션 시간. 나중에 각 캐릭터별로 연동 해야됨!
-	float SkillTime = 1.2000f;
+	// 디폴트 스킬 애니메이션 시간, 생성자에서 GetPlayLength로 넘겨줌
+	float SkillTime = 0.0f;
+
+// Attack Replecation Section
+protected:
+	// 공격 가능 변수
+	UPROPERTY()
+	uint8 bCanAttack : 1;
 };

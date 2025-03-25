@@ -28,6 +28,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
     FVector InitialVelocity;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
+    float ProjectileSpeed;
+
 protected:
     // 충돌 처리를 위한 원형 Sphere 컴포넌트
     UPROPERTY(Blueprintable, VisibleAnywhere, Category = "Components")
@@ -43,6 +46,10 @@ protected:
 
     void CheckMovedDistance();
 
+protected:
+    // 투사체 중복 충돌처리 방지용 변수
+    bool bHasHit = false;
+
     UFUNCTION()
-    void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+    virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 };

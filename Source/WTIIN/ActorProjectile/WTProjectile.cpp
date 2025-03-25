@@ -1,7 +1,10 @@
 
 
 #include "ActorProjectile/WTProjectile.h"
+#include "Actor/WTForcePortal.h"
+#include "Engine/DamageEvents.h"
 #include "Kismet/GameplayStatics.h"
+#include "Physics/WTCollision.h"
 #include "Interface/WTProjectileInterface.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Components/SphereComponent.h"
@@ -14,10 +17,9 @@ AWTProjectile::AWTProjectile()
     ProjectileSphere = CreateDefaultSubobject<USphereComponent>(TEXT("ProjectileSphere"));
     RootComponent = ProjectileSphere;
     ProjectileSphere->InitSphereRadius(15.f);
+
     // 기본 충돌 설정
-    ProjectileSphere->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-    ProjectileSphere->SetCollisionProfileName(TEXT("OverlapAll"));
-    //ProjectileSphere->SetCollisionProfileName(TEXT("Projectile"));
+    ProjectileSphere->SetCollisionProfileName(CPROFILE_WTPROJECTILE);
 
     // 시각적 표현을 위한 Static Mesh 컴포넌트를 생성하고 Sphere에 부착
     ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ProjectileMesh"));
@@ -33,6 +35,14 @@ AWTProjectile::AWTProjectile()
         ProjectileMesh->SetStaticMesh(DefaultMesh.Object);
         ProjectileMesh->SetRelativeScale3D(FVector(0.3f));
     }
+
+    ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
+
+    InitialVelocity = FVector::ZeroVector;
+
+    bReplicates = true;
+
+    ProjectileSpeed = 1000.0f;
 }
 
 void AWTProjectile::BeginPlay()
@@ -46,7 +56,7 @@ void AWTProjectile::BeginPlay()
     }
 
     InitialLocation = GetActorLocation();
-    ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
+
     UE_LOG(LogTemp, Warning, TEXT("Projectile Spawned"));
 }
 
@@ -71,19 +81,52 @@ void AWTProjectile::SetDamage(float Damage)
     UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), ProjDamage);
 }
 
-void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
+void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
+    UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-    AActor* MyOwner = GetOwner();
-
-    if (OtherActor && OtherActor != this && OtherActor != MyOwner)
+    // 이미 충돌이 처리되었다면 무시
+    if (bHasHit)
     {
-        if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
-        {
-            StatComp->ApplyDamage(ProjDamage);
-        }
-        Destroy();
+        return;
     }
+    bHasHit = true;
+
+
+    UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit called: HitComp=%s, OtherActor=%s, OtherComp=%s, NormalImpulse=%s, Hit.Location=%s"),
+        *GetNameSafe(HitComp),
+        *GetNameSafe(OtherActor),
+        *GetNameSafe(OtherComp),
+        *NormalImpulse.ToString(),
+        *Hit.Location.ToString());
+
+    AActor* MyOwner = GetOwner();
+    // MyOwner가 null인 경우에도 안전하게 처리
+    if (!OtherActor || OtherActor == this || (MyOwner && OtherActor == MyOwner))
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit ignored due to invalid OtherActor"));
+        return;
+    }
+
+    // 포탈에 충돌한 경우
+    if (AWTForcePortal* Portal = Cast<AWTForcePortal>(OtherActor))
+    {
+        FDamageEvent DamageEvent;
+        // MyOwner가 있을 경우에만 InstigatorController를 가져옵니다.
+        AController* InstigatorController = MyOwner ? MyOwner->GetInstigatorController() : nullptr;
+        UE_LOG(LogTemp, Warning, TEXT("Projectile hit a portal: %s"), *Portal->GetName());
+        Portal->TakeDamage(ProjDamage, DamageEvent, InstigatorController, this);
+    }
+    // 적 캐릭터 등 다른 대상에 충돌한 경우
+    else if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Projectile hit an actor with StatComp: %s"), *OtherActor->GetName());
+        StatComp->ApplyDamage(ProjDamage);
+    }
+
+    UE_LOG(LogTemp, Warning, TEXT("Projectile is being destroyed after OnHit"));
+    Destroy();
 }
+
 
 void AWTProjectile::CheckMovedDistance()
 {

@@ -15,6 +15,7 @@ AWTGameMode::AWTGameMode()
 	// DefaultPawnClass
 
 	static ConstructorHelpers::FClassFinder<APawn> DefaultPawnClassRef(TEXT("/Game/WTIIN/Blueprint/Character/BP_WTCharacterPlayer.BP_WTCharacterPlayer_C"));
+
 	if (DefaultPawnClassRef.Class)
 	{
 		DefaultPawnClass = DefaultPawnClassRef.Class;

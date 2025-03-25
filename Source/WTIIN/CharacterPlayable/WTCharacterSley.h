@@ -21,7 +21,7 @@ protected:
 	virtual void BeginPlay() override;
 
 protected:
-	virtual void MeleeAttackHitCheck() override;
+	virtual void AttackHitCheck() override;
 
 	// 근접 공격에 디버프를 적용시킬 함수
 	void ApplySlowDebuffToTarget(AWTCharacterBase* Target, float SlowPercentage, float Duration);

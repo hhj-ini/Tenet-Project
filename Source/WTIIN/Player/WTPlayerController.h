@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "Actor/WTTargetIndicator.h"
 #include "WTPlayerController.generated.h"
 
 /**
@@ -97,4 +98,16 @@ public:
 	TObjectPtr<class AWTShowSkillRangeActor> ShowSkillRangeActor;
 
 	FVector GetMouseLocation();
+
+// Attack Indicator Sectoin
+public:
+	// ����� ���� ���� �ε������� ��ġ�� ��ȯ�ϴ� getter
+	FORCEINLINE FVector GetFinalAttackIndicatorLocation() const { return FinalAttackIndicatorLocation; }
+private:
+	UPROPERTY()
+	AWTTargetIndicator* CurrentAttackIndicator;
+
+	// ���� ������ �ܿ� ���� ���� �ε������� ��ġ�� ������ ��� ���� �߰�
+	FVector FinalAttackIndicatorLocation;
+
 };

@@ -25,7 +25,6 @@ protected:
 public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 // Character Control Section
 protected:
@@ -71,9 +70,12 @@ protected:
 
 	ECharacterControlType CurrentCharacterControlType;
 
+
 public:
+
 	virtual void Skill() override;
 	virtual void Skill(FVector CastLocation) override;
+
 	virtual void Attack();
 
 	// 각도를 받아 해당방향으로 공격하는 함수, 구현 완료 시 Attack을 대체
@@ -86,21 +88,13 @@ protected:
 // Attack Replecation Section / 
 protected:
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCAttack();
+	void ServerRPCAttack(FRotator NewRotation);
 
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSkill();
-
-	// 공격 가능 변수
-	UPROPERTY(ReplicatedUsing = OnRep_CanAttack)
-	uint8 bCanAttack : 1;
 
 	// 스킬 가능 여부 변수
 	//UPROPERTY(ReplicatedUsing = OnRep_CanSkill);
 	//uint8 bCanSkill : 1;
 
-	UFUNCTION()
-	void OnRep_CanAttack();
 
 	//UFUNCTION()
 	//void OnRep_CanSkill();

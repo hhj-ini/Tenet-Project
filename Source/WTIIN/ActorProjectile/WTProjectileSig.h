@@ -1,0 +1,53 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "ActorProjectile/WTProjectile.h"
+#include "WTProjectileSig.generated.h"
+
+/**
+ * 
+ */
+UCLASS()
+class WTIIN_API AWTProjectileSig : public AWTProjectile
+{
+	GENERATED_BODY()
+
+public: 
+	AWTProjectileSig();
+
+	virtual void BeginPlay() override; 
+	virtual void Tick(float DeltaTime) override;
+
+protected: 
+	FVector StartLocation;
+
+	// 최종 목표 위치 (플레이어 컨트롤러의 GetFinalAttackIndicatorLocation() 결과)
+	FVector TargetLocation;
+
+	// FlightTime 동안 이동하도록 할 비행 시간 (초 단위, 필요에 따라 조정)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
+	float FlightTime;
+
+	// 초기 속도 (BeginPlay에서 계산)
+	FVector InitialVelocity;
+
+	// Tick 함수에서 누적되는 경과 시간
+	float CurrentTime;
+
+	// 중력 값 (Unreal 단위: cm/s², 기본값 -980)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
+	FVector Gravity;
+
+	bool bHasHit = false;
+
+protected:
+	// DoT Area를 생성하는 함수
+	void SpawnDamageArea();
+
+	virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit) override;
+
+	// 모든 인스턴스가 공유하는 캐시된 머티리얼 (첫 번째 생성 시 로드)
+	static UMaterialInstance* StaticCachedBaseMaterial;
+};

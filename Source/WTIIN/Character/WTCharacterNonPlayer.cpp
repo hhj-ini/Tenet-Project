@@ -53,16 +53,15 @@ void AWTCharacterNonPlayer::SetDead()
 	// Destroy()를 여기서 호출하지 않고, 부활 시점에 초기화 및 위치 재설정
 }
 
+
 void AWTCharacterNonPlayer::RespawnAtLocation()
 {
+	UE_LOG(LogTemp, Log, TEXT("%s"), TEXT("AWTCharacterNonPlayer::RespawnAtLocation"));
     // 1안 : ameMode에 부활 함수를 호출하여 새로운 NonPlayer 액터를 생성
     // 2안 : 액터의 변수를 초기화하고 위치를 재설정하는 방식
 
 	// 부활할 위치로 이동 (명시적)
 	SetActorLocation(SavedDeadLocation);
-
-	// 이동 모드를 다시 걷기(Walking)로 전환
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
 	// 충돌 활성화
 	SetActorEnableCollision(true);
@@ -70,28 +69,12 @@ void AWTCharacterNonPlayer::RespawnAtLocation()
 	// 숨겨진 액터를 다시 보이게 함 (필요 시)
 	SetActorHiddenInGame(false);
 
-	// 위젯 다시 보이도록 설정
-	if (HpBar)
-	{
-		HpBar->SetHiddenInGame(false);
-	}
-	if (EnergyBar)
-	{
-		EnergyBar->SetHiddenInGame(false);
-	}
-
 	// 스텟 디폴트로 재설정
 	if (Stat)
 	{
 		Stat->SetCharacter(SelectedCharacter);
 
 	}
-
-	// 현재 재생 중인 모든 몽타주를 중지하여 Idle 애니메이션으로 복귀
-	if (GetMesh() && GetMesh()->GetAnimInstance())
-	{
-		GetMesh()->GetAnimInstance()->StopAllMontages(0.f);
-	}
-
 	UE_LOG(LogTemp, Log, TEXT("NonPlayer respawned at location: %s"), *SavedDeadLocation.ToString()); 
+
 }
