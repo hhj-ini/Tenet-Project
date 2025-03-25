@@ -20,7 +20,6 @@ protected:
     virtual void BeginPlay() override;
 
 private:
-    float Velocity = 300.f;
     float ElapsedTime = 0.f;
     FVector InitialForwardVector;
 

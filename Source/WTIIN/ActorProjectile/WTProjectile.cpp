@@ -33,6 +33,8 @@ AWTProjectile::AWTProjectile()
         ProjectileMesh->SetStaticMesh(DefaultMesh.Object);
         ProjectileMesh->SetRelativeScale3D(FVector(0.3f));
     }
+
+    CurrentVelocity = InitVelocity;
 }
 
 void AWTProjectile::BeginPlay()
