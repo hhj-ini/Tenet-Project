@@ -359,6 +359,7 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 {
 	if (!Projectile) return;
 
+	UE_LOG(LogTemp, Log, TEXT("ConfigureProjectile"));
 	AWTCharacterBase* ProjectileOwner = Cast<AWTCharacterBase>(Projectile->GetOwner());
 	Projectile->SetOwner(ProjectileOwner);
 

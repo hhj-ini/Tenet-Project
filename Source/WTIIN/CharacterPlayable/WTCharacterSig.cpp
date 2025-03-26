@@ -51,7 +51,7 @@ AWTCharacterSig::AWTCharacterSig()
     SkillAnimNotifyTime = 0.932f;
 
     // 투사체 설정
-    ProjectileClass = AWTProjectileSig::StaticClass(); 
+    ProjectileClass = AWTProjectileSig::StaticClass();
 
     // 공격 인디케이터 사용
     bUseAttackIndicator = true;
@@ -73,21 +73,20 @@ void AWTCharacterSig::AttackHitCheck()
             UE_LOG(LogTemp, Log, TEXT("AttackHitCheck SetTargetLocation"));
         }
     }
-    
-    UE_LOG(LogTemp, Warning, TEXT("SigAttackHitCheck: %s"), *TargetLocation.ToString());
 
     ServerRPCSigAttack(TargetLocation);
 }
 
 void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize IndicatorLocation)
-{
+{   // CharacterBase에서는 SpawnProjectile 호출.
     if (this->ProjectileClass)
     {
-        UE_LOG(LogTemp, Warning, TEXT("SigAttackHitCheck: %s"), *IndicatorLocation.ToString());
+        UE_LOG(LogTemp, Warning, TEXT("ServerRPCSigAttack - SigAttackHitCheck: %s"), *IndicatorLocation.ToString());
         //UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
         FActorSpawnParameters SpawnParams;
         SpawnParams.Owner = this;
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        SpawnParams.bDeferConstruction = true;  // 지연 생성 설정 
 
         // 오프셋이 적용된 발사체 스폰 위치를 가져옴
         FVector SpawnLocation = this->GetProjectileSpawnLocation();
@@ -108,7 +107,12 @@ void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize Indi
                 ConfigureProjectile(MyProjectile);
                 AWTProjectileSig* MySigProjectile = Cast<AWTProjectileSig>(MyProjectile);
                 // Indicator Location 초기화
-                MySigProjectile->SetTargetLocation(IndicatorLocation);
+                if (MySigProjectile)
+                {
+                    MySigProjectile->SetTargetLocation(IndicatorLocation);
+                    MySigProjectile->FinishSpawning(FTransform(this->GetActorRotation(), SpawnLocation));
+                    // 지연 생성 완료 함수 호출.
+                }
             }
         }
     }
