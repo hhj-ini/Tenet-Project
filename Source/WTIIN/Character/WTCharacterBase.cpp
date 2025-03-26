@@ -676,7 +676,7 @@ void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority()) 
 	{
-		Stat->DestroyComponent();
+		this->Stat->DestroyComponent();
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -735,8 +735,16 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		SetActorLocation(SavedDeadLocation);
 	}
 
-	Stat = NewObject<UWTCharacterStatComponent>(GetOwner());
+	this->Stat = NewObject<UWTCharacterStatComponent>(this);
+
+	this->Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
+	this->Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
 	
+	if (!this->SelectedCharacter.IsNone())
+	{
+		this->Stat->SetCharacter(this->SelectedCharacter);
+	}
+
 	// 이동 상태 및 물리 상태 초기화
 	if (GetCharacterMovement())
 	{
