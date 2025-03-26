@@ -6,14 +6,13 @@
 
 AWTProjectileDescent::AWTProjectileDescent()
 {
-    
+    ProjectileSpeed = 300.f;
 }
 
 void AWTProjectileDescent::BeginPlay()
 {
     Super::BeginPlay();
     InitialForwardVector = GetActorForwardVector();
-    ProjectileSpeed = 300.f;
 
     InitialVelocity = FVector(InitialForwardVector.X, InitialForwardVector.Y, 0.f) * ProjectileSpeed;
     InitialLocation = GetActorLocation();

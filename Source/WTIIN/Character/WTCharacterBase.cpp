@@ -595,6 +595,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 	}
 	else
 	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
+		ServerRPCSkill();
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -615,7 +616,6 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 		// Movement mode 되돌리는 타이머
 	}
 }
-
 
 
 void AWTCharacterBase::SkillHitCheck()
