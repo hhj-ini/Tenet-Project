@@ -137,7 +137,7 @@ void AWTProjectileSig::SpawnDamageArea()
 		DamageArea->SetSkillEffectClasses(NewEffects);
 
 		// 영역 초기화: 반지름 300, 지속시간 3초, 효과 타입 "DoT"
-		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial, 300.f, 3.f, FName("DoT"));
+		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial,150.f, 3.f, FName("DoT"));
 	}
 }
 
