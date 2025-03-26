@@ -6,7 +6,13 @@
 #include "UObject/ConstructorHelpers.h"
 #include "GameFramework/Character.h"
 #include "Engine/Engine.h"
-#include "ActorSkill/WTFreezeSkillEffect.h" // 디폴트 효과 헤더
+
+// 모든 효과 스킬들
+#include "ActorSkill/WTFreezeSkillEffect.h"
+#include "ActorSkill/WTProjectileSpeedSkillEffect.h"
+#include "ActorSkill/WTRegressionSkillEffect.h"
+#include "ActorSkill/WTResurrectionSkillEffect.h"
+#include "ActorSkill/WTSigAttackEffect.h"
 
 #include "WTIIN.h"	// 로그 확인용
 
@@ -39,6 +45,16 @@ AWTSkillArea::AWTSkillArea()
 			BaseVisualComponent->SetStaticMesh(SphereMesh.Object);
 		}
 
+	}
+
+	// 전역적으로 모든 효과 클래스를 등록합니다.
+	if (SkillEffectClasses.Num() == 0)
+	{
+		SkillEffectClasses.Add(UWTFreezeSkillEffect::StaticClass());
+		SkillEffectClasses.Add(UWTRegressionSkillEffect::StaticClass());
+		SkillEffectClasses.Add(UWTResurrectionSkillEffect::StaticClass());
+		SkillEffectClasses.Add(UWTProjectileSpeedSkillEffect::StaticClass());
+		SkillEffectClasses.Add(UWTSigAttackEffect::StaticClass());
 	}
 
 	// Default Settings
@@ -155,36 +171,47 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	SetLifeSpan(LifeTime);
 
 	float ScaleFactor = SkillRadius / 50.f;
-	if (GetNetMode() == ENetMode::NM_DedicatedServer) 
+	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		CollisionComponent->SetSphereRadius(SkillRadius);
 
-		// 만약 SkillEffectClasses가 비어있다면 디폴트 Freeze 효과를 추가
-		if (SkillEffectClasses.Num() == 0)
-		{
-			SkillEffectClasses.Add(UWTFreezeSkillEffect::StaticClass());
-		}
-
-		// 각 효과 클래스로부터 인스턴스를 생성
+		// SkillEffectClasses에 미리 저장된 모든 효과 클래스 중에서 원하는 효과를 찾음.
+		TSubclassOf<UWTSkillStatusEffect> SelectedEffectClass = nullptr;
 		for (TSubclassOf<UWTSkillStatusEffect> EffectClass : SkillEffectClasses)
 		{
 			if (EffectClass)
 			{
-				UWTSkillStatusEffect* EffectInstance = NewObject<UWTSkillStatusEffect>(this, EffectClass);
-				if (EffectInstance)
+				// GetDefaultObject()를 통해 기본 객체에서 효과 타입을 얻음
+				UWTSkillStatusEffect* DefaultEffect = EffectClass.GetDefaultObject();
+				if (DefaultEffect && DefaultEffect->GetEffectType() == InEffectType)
 				{
-					SkillEffects.Add(EffectInstance);
+					SelectedEffectClass = EffectClass;
+					break;
 				}
 			}
+		}
+
+		// 만약 원하는 효과가 없다면 기본 효과(예: Freeze)를 사용
+		if (!SelectedEffectClass)
+		{
+			UE_LOG(LogTemp, Log, TEXT("Can't find correct SkillEffect Name!"));
+			SelectedEffectClass = UWTFreezeSkillEffect::StaticClass();
+		}
+
+		// 선택된 효과 클래스로 인스턴스 생성
+		UWTSkillStatusEffect* EffectInstance = NewObject<UWTSkillStatusEffect>(this, SelectedEffectClass);
+		if (EffectInstance)
+		{
+			SkillEffects.Add(EffectInstance);
 		}
 
 		if (bDebugEnabled && GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue,
-				FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f"), SkillRadius, LifeTime));
+				FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f, Effect = %s"), SkillRadius, LifeTime, *InEffectType.ToString()));
 		}
 	}
-	else 
+	else
 	{
 		if (BaseMaterial)
 		{

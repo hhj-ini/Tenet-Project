@@ -20,5 +20,6 @@ public:
 
 	// Freeze 효과를 제거합니다.
 	virtual void RemoveEffect_Implementation(AActor* Target) override;
-	
+
+	virtual FName GetEffectType() const override { return FName("Freeze"); }
 };

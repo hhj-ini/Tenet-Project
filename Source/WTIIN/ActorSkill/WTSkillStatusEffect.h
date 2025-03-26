@@ -15,6 +15,9 @@ class WTIIN_API UWTSkillStatusEffect : public UObject
 	GENERATED_BODY()
 
 public:
+	// 효과 타입을 반환하는 함수 (기본은 "None")
+	virtual FName GetEffectType() const { return FName("None"); }
+
 	// 효과를 적용할 대상에게 효과를 부여합니다.
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SkillEffect")
 	void ApplyEffect(AActor* Target);

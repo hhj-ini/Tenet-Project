@@ -19,6 +19,8 @@ public:
     virtual void ApplyEffect_Implementation(AActor* Target) override;
     virtual void RemoveEffect_Implementation(AActor* Target) override;
 
+    virtual FName GetEffectType() const override { return FName("Regression"); }
+
 protected:
     // 각 대상의 원래 스탯을 저장하는 맵
     UPROPERTY()

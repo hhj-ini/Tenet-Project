@@ -133,10 +133,6 @@ void AWTProjectileSig::SpawnDamageArea()
 	AWTSkillArea* DamageArea = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
 	if (DamageArea)
 	{
-		TArray<TSubclassOf<UWTSkillStatusEffect>> NewEffects;
-		NewEffects.Add(UWTSigAttackEffect::StaticClass());
-		DamageArea->SetSkillEffectClasses(NewEffects);
-
 		// 영역 초기화: 반지름 300, 지속시간 1초, 효과 타입 "DoT"
 		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial,150.f, 1.f, FName("DoT"));
 	}
