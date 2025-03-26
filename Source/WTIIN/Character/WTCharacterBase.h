@@ -113,7 +113,7 @@ protected:
 	float SkillRangeRadius = 300.0f;
 
 	// 스킬 애니메이션 종료 후 호출되는 함수 (공통 로직)	
-	void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
+	virtual void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
 
 	// 스킬 캐스팅 상태 플래그
 	bool bIsSkillCasting = false;
@@ -171,14 +171,31 @@ protected:
 	bool bCanTeleport = true;
 
 // Dead Section
+public:
+	virtual void SetDead();
+
+	UFUNCTION()
+	virtual void OnRespawnCircleExpired();
+
+	// Sig 스킬에 의한 즉시 부활 함수 (Sig 스킬에서 호출)
+	UFUNCTION(BlueprintCallable, Category = "Respawn")
+	virtual void InstantRespawn();
+
 protected:
+	// 몽타주 관련 멤버 변수
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UAnimMontage> DeadMontage;
 
-	virtual void SetDead();
 	void PlayDeadAnimation();
 
-	float DeadEventDelayTime = 5.0f;
+	// 부활 관련 멤버 변수
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Respawn")
+	FVector SavedDeadLocation;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Respawn")
+	float RespawnTime = 10.0f; // 리스폰 대기시간 (초)
+
+	FTimerHandle RespawnTimerHandle;
 
 // Stat Section
 protected:

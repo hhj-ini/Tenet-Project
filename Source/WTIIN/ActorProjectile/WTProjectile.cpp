@@ -91,7 +91,6 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
     }
     bHasHit = true;
 
-    
     if (GetNetMode() != ENetMode::NM_Client)
     {
         UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit called: HitComp=%s, OtherActor=%s, OtherComp=%s, NormalImpulse=%s, Hit.Location=%s"),
