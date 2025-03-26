@@ -79,18 +79,8 @@ void AWTProjectileSig::Tick(float DeltaTime)
 
 	if (CurrentTime < FlightTime)
 	{
-		FVector NewPosition = StartLocation + CurrentVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
-		FHitResult HitResult;
-		// Sweep을 통해 충돌 감지
-		SetActorLocation(NewPosition, true, &HitResult);
-		if (HitResult.bBlockingHit)
-		{
-			// 충돌 발생 시 OnHit 호출
-			OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
-			bHasHit = true;
-			// OnHit 내에서 영역 생성 후 Destroy()를 호출하거나 여기서 Destroy()할 수 있음.
-			return;
-		}
+		FVector NewPosition = StartLocation + InitialVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
+		SetActorLocation(NewPosition, true);
 	}
 	else // FlightTime 만료 시, 아직 충돌이 없으면
 	{
