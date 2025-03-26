@@ -676,7 +676,8 @@ void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority()) 
 	{
-		this->Stat->DestroyComponent();
+		this->SetActorEnableCollision(false);
+
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -735,16 +736,6 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		SetActorLocation(SavedDeadLocation);
 	}
 
-	// 스텟 동적 할당 및 초기 세팅 -> 최후의 보루. 모든 방법 안되면 이거 써야함
-	this->Stat = NewObject<UWTCharacterStatComponent>(this);
-	this->Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
-	this->Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
-	
-	if (!this->SelectedCharacter.IsNone())
-	{
-		this->Stat->SetCharacter(this->SelectedCharacter);
-	}
-
 	// 이동 상태 및 물리 상태 초기화
 	if (GetCharacterMovement())
 	{
@@ -753,10 +744,11 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 	}
+
+	Stat->SetHp(Stat->GetBaseStat().MaxHp);
 	
 	// 충돌 및 가시성 복원
-	//SetActorEnableCollision(true);
-	//SetActorHiddenInGame(false);
+	this->SetActorEnableCollision(true);
 
 	// 부활 후 타이머 클리어
 	//GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
@@ -788,6 +780,12 @@ void AWTCharacterBase::PlayDeadAnimation()
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->StopAllMontages(0.0f);
 	AnimInstance->Montage_Play(DeadMontage, 1.0f);
+	float DeadTime = DeadMontage->GetPlayLength();
+
+	FTimerHandle DeadAnimEndHandle;
+	GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([&] {
+		this->SetActorHiddenInGame(true);
+		}), DeadTime, false);
 }
 
 //========================================================================================================================
@@ -895,8 +893,7 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	// 죽음 애니메이션 재생
 	DeadCharacter->PlayDeadAnimation();
-	// 충돌 비활성화 및 UI 숨김
-	//DeadCharacter->SetActorEnableCollision(false);
+	// UI 숨김
 	if (DeadCharacter->HpBar)
 	{
 		DeadCharacter->HpBar->SetHiddenInGame(true);
@@ -975,6 +972,7 @@ void AWTCharacterBase::ServerRPCSkill_Implementation()
 
 void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* RespawnCharacter)
 {
+	RespawnCharacter->SetActorHiddenInGame(false);
 	if (RespawnCharacter->HpBar)
 	{
 		RespawnCharacter->HpBar->SetHiddenInGame(false);
