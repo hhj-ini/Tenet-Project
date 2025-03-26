@@ -6,6 +6,7 @@
 
 AWTProjectileDescent::AWTProjectileDescent()
 {
+    
 }
 
 void AWTProjectileDescent::BeginPlay()

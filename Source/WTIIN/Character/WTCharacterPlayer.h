@@ -72,7 +72,6 @@ protected:
 
 
 public:
-
 	virtual void Skill() override;
 	virtual void Skill(FVector CastLocation) override;
 

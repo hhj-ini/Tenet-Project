@@ -225,11 +225,16 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 
 }
 
+void AWTCharacterPlayer::Skill()
+{
+	AWTCharacterBase::Skill();
+	//ServerRPCSkill();
+}
 
 void AWTCharacterPlayer::Skill(FVector CastLocation)
 {
 	AWTCharacterBase::Skill(CastLocation);
-	ServerRPCSkill();
+	//ServerRPCSkill();
 }
 
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
