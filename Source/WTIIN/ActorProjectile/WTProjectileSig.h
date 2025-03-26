@@ -20,10 +20,13 @@ public:
 	virtual void BeginPlay() override; 
 	virtual void Tick(float DeltaTime) override;
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 protected: 
 	FVector StartLocation;
 
 	// 최종 목표 위치 (플레이어 컨트롤러의 GetFinalAttackIndicatorLocation() 결과)
+	UPROPERTY(Replicated);
 	FVector TargetLocation;
 
 	// FlightTime 동안 이동하도록 할 비행 시간 (초 단위, 필요에 따라 조정)
@@ -46,8 +49,19 @@ protected:
 	// DoT Area를 생성하는 함수
 	void SpawnDamageArea();
 
-	virtual void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit) override;
+	UFUNCTION()
+	void OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
 	// 모든 인스턴스가 공유하는 캐시된 머티리얼 (첫 번째 생성 시 로드)
 	static UMaterialInstance* StaticCachedBaseMaterial;
+
+public:
+	void SetTargetLocation(FVector InVector);
+
+private:
+	UPROPERTY(ReplicatedUsing = OnRep_SpawnArea)
+	uint8 bSpawnArea : 1;
+
+	UFUNCTION()
+	void OnRep_SpawnArea();
 };

@@ -145,13 +145,13 @@ void UWTCharacterStatComponent::OnRep_BaseStat()
 
 void UWTCharacterStatComponent::OnRep_CurrentHp()
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	//UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 	OnHpChanged.Broadcast(CurrentHp);	
 }
 
 void UWTCharacterStatComponent::OnRep_CurrentEnergy()
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	//UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 	OnEnergyChanged.Broadcast(CurrentEnergy);
 }
 

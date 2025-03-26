@@ -19,6 +19,8 @@
 #include "Interface/WTProjectileInterface.h"
 #include "EnhancedInputComponent.h"
 #include "Actor/WTForcePortal.h"
+#include "Actor/WTRespawnCircle.h"
+#include "Game/WTPlayerStart.h"
 
 #include "Engine/Engine.h"
 #include "EngineUtils.h"	// Ranged - for 사용
@@ -30,7 +32,7 @@
 // 쿨타임위젯
 #include "UI/WTSkillCooldownWidget.h"
 
-// 
+//
 #include "GameFramework/GameStateBase.h"
 
 
@@ -359,6 +361,7 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 {
 	if (!Projectile) return;
 
+	UE_LOG(LogTemp, Log, TEXT("ConfigureProjectile"));
 	AWTCharacterBase* ProjectileOwner = Cast<AWTCharacterBase>(Projectile->GetOwner());
 	Projectile->SetOwner(ProjectileOwner);
 
@@ -803,27 +806,118 @@ void AWTCharacterBase::ResetTeleport()
 
 void AWTCharacterBase::SetDead()
 {
-	if (HasAuthority())
+	// 다른 플레이어에게 이 캐릭터의 죽음을 알림
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
-		SetActorEnableCollision(false);
-		//if (HpBar)
-		//{
-		//	HpBar->SetHiddenInGame(true);
-		//}
-		//if (EnergyBar)
-		//{
-		//	EnergyBar->SetHiddenInGame(true);
-		//}
-
-		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+		if (OtherPlayer)
 		{
-			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-			if (OtherPlayer)
+			OtherPlayer->ClientRPCDead(this);
+		}
+	}
+
+	// 현재 위치를 저장 (죽은 위치)
+	SavedDeadLocation = GetActorLocation();
+
+	// RespawnCircle을 스폰하여 부활 처리를 위한 델리게이트 연결
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Owner = this;
+	AWTRespawnCircle* RespawnCircle = GetWorld()->SpawnActor<AWTRespawnCircle>(
+		AWTRespawnCircle::StaticClass(), SavedDeadLocation, FRotator::ZeroRotator, SpawnParams);
+
+	if (RespawnCircle)
+	{
+		// RespawnCircle이 소멸할 때 OnRespawnCircleExpired()를 호출하도록 바인딩
+		RespawnCircle->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
+	}
+
+	// 만약 Sig 스킬 등으로 즉시 부활이 호출되지 않으면,
+	// RespawnTime(예: 10초) 후 자동으로 부활 처리하도록 타이머 설정
+	GetWorld()->GetTimerManager().SetTimer(RespawnTimerHandle, this, &AWTCharacterBase::OnRespawnCircleExpired, RespawnTime, false);
+	
+}
+
+// RespawnCircle의 소멸 또는 타이머 만료 시 호출됨
+void AWTCharacterBase::OnRespawnCircleExpired()
+{
+	
+	UE_LOG(LogTemp, Log, TEXT("OnRespawnCircleExpired() called on server."));
+	// 플레이어 컨트롤 여부로 Player와 NonPlayer 구분
+	if (IsPlayerControlled())
+	{
+		// GameMode 또는 PlayerStart 정보를 이용하여 부활 위치 설정
+		// 예시: GameMode에서 WTPlayerStart를 찾아 그 위치로 이동
+		APawn* Pawn = this;
+		if (Pawn)
+		{
+			// GameMode에서 플레이어 시작 위치를 가져오는 로직 (간단한 예시)
+			for (TActorIterator<AWTPlayerStart> It(GetWorld()); It; ++It)
 			{
-				OtherPlayer->ClientRPCDead(this);
+				AWTPlayerStart* PlayerStart = *It;
+				if (PlayerStart)
+				{
+					Pawn->SetActorLocation(PlayerStart->GetActorLocation());
+					break;
+				}
 			}
 		}
-	}	
+	}
+	else
+	{
+		// 넌플레이어: 죽은 자리(SavedDeadLocation)에서 부활
+		SetActorLocation(SavedDeadLocation);
+	}
+
+	// 이동 상태 및 물리 상태 초기화
+	if (GetCharacterMovement())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Character respawned and restored to idle state."));
+		// 즉시 이동 정지하고 걷기 모드로 전환
+		GetCharacterMovement()->StopMovementImmediately();
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+	}
+
+	// 충돌 및 가시성 복원
+	SetActorEnableCollision(true);
+	SetActorHiddenInGame(false);
+
+	// UI 위젯 복원
+	if (GetHpBar())
+	{
+		GetHpBar()->SetHiddenInGame(false);
+	}
+	if (GetEnergyBar())
+	{
+		GetEnergyBar()->SetHiddenInGame(false);
+	}
+
+	// 애니메이션 복원: DeadMontage 중지하여 Idle 상태로 전환
+	if (GetMesh() && GetMesh()->GetAnimInstance())
+	{
+		GetMesh()->GetAnimInstance()->StopAllMontages(0.1f);
+	}
+
+	// 플레이어 컨트롤러 입력 재활성화
+	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	{
+		PC->EnableInput(PC);
+	}
+
+	// 부활 후 타이머 클리어
+	GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
+
+	UE_LOG(LogTemp, Log, TEXT("Character respawned."));
+	
+}
+
+void AWTCharacterBase::InstantRespawn()
+{
+	
+	// Sig 스킬 등이 호출할 수 있는 즉시 부활 함수
+	// 타이머가 있다면 클리어하고, 즉시 부활 처리
+	GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
+	OnRespawnCircleExpired();
+	
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -934,8 +1028,11 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 
 void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
 {
+	// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
 	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	// 죽음 애니메이션 재생
 	DeadCharacter->PlayDeadAnimation();
+	// 충돌 비활성화 및 UI 숨김
 	DeadCharacter->SetActorEnableCollision(false);
 	if (DeadCharacter->HpBar)
 	{

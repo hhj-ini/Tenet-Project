@@ -91,40 +91,42 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
     }
     bHasHit = true;
 
-
-    UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit called: HitComp=%s, OtherActor=%s, OtherComp=%s, NormalImpulse=%s, Hit.Location=%s"),
-        *GetNameSafe(HitComp),
-        *GetNameSafe(OtherActor),
-        *GetNameSafe(OtherComp),
-        *NormalImpulse.ToString(),
-        *Hit.Location.ToString());
-
-    AActor* MyOwner = GetOwner();
-    // MyOwner가 null인 경우에도 안전하게 처리
-    if (!OtherActor || OtherActor == this || (MyOwner && OtherActor == MyOwner))
+    if (GetNetMode() != ENetMode::NM_Client)
     {
-        UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit ignored due to invalid OtherActor"));
-        return;
-    }
+        UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit called: HitComp=%s, OtherActor=%s, OtherComp=%s, NormalImpulse=%s, Hit.Location=%s"),
+            *GetNameSafe(HitComp),
+            *GetNameSafe(OtherActor),
+            *GetNameSafe(OtherComp),
+            *NormalImpulse.ToString(),
+            *Hit.Location.ToString());
 
-    // 포탈에 충돌한 경우
-    if (AWTForcePortal* Portal = Cast<AWTForcePortal>(OtherActor))
-    {
-        FDamageEvent DamageEvent;
-        // MyOwner가 있을 경우에만 InstigatorController를 가져옵니다.
-        AController* InstigatorController = MyOwner ? MyOwner->GetInstigatorController() : nullptr;
-        UE_LOG(LogTemp, Warning, TEXT("Projectile hit a portal: %s"), *Portal->GetName());
-        Portal->TakeDamage(ProjDamage, DamageEvent, InstigatorController, this);
-    }
-    // 적 캐릭터 등 다른 대상에 충돌한 경우
-    else if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
-    {
-        UE_LOG(LogTemp, Warning, TEXT("Projectile hit an actor with StatComp: %s"), *OtherActor->GetName());
-        StatComp->ApplyDamage(ProjDamage);
-    }
+        AActor* MyOwner = GetOwner();
+        // MyOwner가 null인 경우에도 안전하게 처리
+        if (!OtherActor || OtherActor == this || (MyOwner && OtherActor == MyOwner))
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit ignored due to invalid OtherActor"));
+            return;
+        }
 
-    UE_LOG(LogTemp, Warning, TEXT("Projectile is being destroyed after OnHit"));
-    Destroy();
+        // 포탈에 충돌한 경우
+        if (AWTForcePortal* Portal = Cast<AWTForcePortal>(OtherActor))
+        {
+            FDamageEvent DamageEvent;
+            // MyOwner가 있을 경우에만 InstigatorController를 가져옵니다.
+            AController* InstigatorController = MyOwner ? MyOwner->GetInstigatorController() : nullptr;
+            UE_LOG(LogTemp, Warning, TEXT("Projectile hit a portal: %s"), *Portal->GetName());
+            Portal->TakeDamage(ProjDamage, DamageEvent, InstigatorController, this);
+        }
+        // 적 캐릭터 등 다른 대상에 충돌한 경우
+        else if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Projectile hit an actor with StatComp: %s"), *OtherActor->GetName());
+            StatComp->ApplyDamage(ProjDamage);
+        }
+
+        UE_LOG(LogTemp, Warning, TEXT("Projectile is being destroyed after OnHit"));
+        Destroy();
+    }
 }
 
 

@@ -3,6 +3,8 @@
 
 #include "CharacterPlayable/WTCharacterSig.h"
 #include "ActorProjectile/WTProjectileSig.h"
+#include "Player/WTPlayerController.h"
+#include "Character/WTCharacterBase.h"
 
 AWTCharacterSig::AWTCharacterSig()
 {
@@ -49,10 +51,74 @@ AWTCharacterSig::AWTCharacterSig()
     SkillAnimNotifyTime = 0.932f;
 
     // 투사체 설정
-    ProjectileClass = AWTProjectileSig::StaticClass(); 
+    ProjectileClass = AWTProjectileSig::StaticClass();
 
     // 공격 인디케이터 사용
     bUseAttackIndicator = true;
 
     AttackIndicatorRange = 700.f; // AttackRange == 7
+}
+
+void AWTCharacterSig::AttackHitCheck()
+{
+    // 여기를 로컬에서 계산한 다음에 다른 플레이어들한테 전달해줘야됨.
+
+    FVector TargetLocation;
+
+    if (APlayerController* PC = Cast<APlayerController>(GetController()))
+    {
+        if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(PC))
+        {
+            TargetLocation = MyPC->GetFinalAttackIndicatorLocation();
+            UE_LOG(LogTemp, Log, TEXT("AttackHitCheck SetTargetLocation"));
+        }
+    }
+
+    ServerRPCSigAttack(TargetLocation);
+}
+
+void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize IndicatorLocation)
+{   // CharacterBase에서는 SpawnProjectile 호출.
+    if (this->ProjectileClass)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("ServerRPCSigAttack - SigAttackHitCheck: %s"), *IndicatorLocation.ToString());
+        //UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+        FActorSpawnParameters SpawnParams;
+        SpawnParams.Owner = this;
+        SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        SpawnParams.bDeferConstruction = true;  // 지연 생성 설정 
+
+        // 오프셋이 적용된 발사체 스폰 위치를 가져옴
+        FVector SpawnLocation = this->GetProjectileSpawnLocation();
+
+        AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
+            this->ProjectileClass,
+            SpawnLocation,
+            this->GetActorRotation(),
+            SpawnParams
+        );
+
+        if (SpawnedProjectile)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Spawned Projectile Owner: %s"), *SpawnedProjectile->GetOwner()->GetName());
+            AWTProjectile* MyProjectile = Cast<AWTProjectile>(SpawnedProjectile);
+            if (MyProjectile)
+            {
+                ConfigureProjectile(MyProjectile);
+                AWTProjectileSig* MySigProjectile = Cast<AWTProjectileSig>(MyProjectile);
+                // Indicator Location 초기화
+                if (MySigProjectile)
+                {
+                    MySigProjectile->SetTargetLocation(IndicatorLocation);
+                    MySigProjectile->FinishSpawning(FTransform(this->GetActorRotation(), SpawnLocation));
+                    // 지연 생성 완료 함수 호출.
+                }
+            }
+        }
+    }
+}
+
+bool AWTCharacterSig::ServerRPCSigAttack_Validate(FVector_NetQuantize IndicatorLocation)
+{
+    return true;
 }

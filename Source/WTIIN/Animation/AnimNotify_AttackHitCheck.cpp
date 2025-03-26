@@ -11,7 +11,7 @@ void UAnimNotify_AttackHitCheck::Notify(USkeletalMeshComponent* MeshComp, UAnimS
 	if (MeshComp)
 	{
 		IWTAnimationAttackInterface* AttackPawn = Cast<IWTAnimationAttackInterface>(MeshComp->GetOwner());
-		if (AttackPawn && MeshComp->GetOwner()->GetNetConnection())
+		if (AttackPawn && MeshComp->GetOwner()->GetNetConnection())	// 시전한 클라이언트에서만 실행되게 함.
 		{
 			AttackPawn->AttackHitCheck();
 		}

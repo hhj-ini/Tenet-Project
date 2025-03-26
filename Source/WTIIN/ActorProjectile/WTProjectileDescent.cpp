@@ -36,12 +36,7 @@ void AWTProjectileDescent::Tick(float DeltaTime)
 
     FVector NewLocation = FVector(InitialLocation.X, InitialLocation.Y, GetActorLocation().Z) + MoveDirection + CurveOffset;
 
-    FHitResult HitResult;
-    SetActorLocation(NewLocation, true, &HitResult);
-    if (HitResult.bBlockingHit)
-    {
-        OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
-    }
+    SetActorLocation(NewLocation, true);
 
     CheckMovedDistance();
 }
