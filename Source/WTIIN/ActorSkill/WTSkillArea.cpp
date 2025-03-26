@@ -51,7 +51,6 @@ AWTSkillArea::AWTSkillArea()
 void AWTSkillArea::BeginPlay()
 {
 	Super::BeginPlay();
-	SetLifeSpan(LifeTime);
 
 	// 영역 생성 후 짧은 지연을 준 뒤 겹치는 액터들을 체크합니다.
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
@@ -152,6 +151,8 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	SkillRadius = InSkillRadius;
 	LifeTime = InLifeTime;
 	EffectType = InEffectType;
+
+	SetLifeSpan(LifeTime);
 
 	float ScaleFactor = SkillRadius / 50.f;
 	if (GetNetMode() == ENetMode::NM_DedicatedServer) 
