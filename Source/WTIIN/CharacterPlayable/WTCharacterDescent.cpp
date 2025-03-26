@@ -3,6 +3,8 @@
 
 #include "CharacterPlayable/WTCharacterDescent.h"
 #include "ActorProjectile/WTProjectileDescent.h"
+#include "ActorSkill/WTSkillArea.h"
+#include "ActorSkill/WTProjectileSpeedSkillEffect.h"
 
 AWTCharacterDescent::AWTCharacterDescent()
 {
@@ -57,3 +59,4 @@ AWTCharacterDescent::AWTCharacterDescent()
     // 투사체 설정
     ProjectileClass = AWTProjectileDescent::StaticClass(); // 발사 방식을 직접 선택하도록 
 }
+

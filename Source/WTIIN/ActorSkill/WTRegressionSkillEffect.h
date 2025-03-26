@@ -13,5 +13,9 @@ UCLASS()
 class WTIIN_API UWTRegressionSkillEffect : public UWTSkillStatusEffect
 {
 	GENERATED_BODY()
-	
+
+public:
+	virtual void ApplyEffect_Implementation(AActor* Target) override;
+
+	virtual void RemoveEffect_Implementation(AActor* Target) override;
 };

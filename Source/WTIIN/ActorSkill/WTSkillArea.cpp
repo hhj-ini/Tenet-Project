@@ -180,7 +180,7 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 		if (bDebugEnabled && GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Blue,
-				FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f"), SkillRadius, LifeTime));
+				FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f, Name = %s"), SkillRadius, LifeTime, *EffectType.ToString()));
 		}
 	}
 	else 
