@@ -78,7 +78,7 @@ void UWTCharacterStatComponent::SetHp(float NewHp)
 	if (GetOwner()->HasAuthority())
 	{	// 체력 변경은 서버에서만
 		CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
-		if (GetNetMode() == ENetMode::NM_Standalone)
+		if (GetNetMode() == ENetMode::NM_Standalone)	// StandAlone 모드에서 실행할 때는 HP바 업데이트 하게 함. (디버깅용)
 		{
 			OnHpChanged.Broadcast(CurrentHp);
 		}

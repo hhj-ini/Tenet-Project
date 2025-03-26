@@ -23,4 +23,5 @@ public:
 
     virtual void RemoveEffect_Implementation(AActor* Target) override;
 	
+    virtual FName GetEffectType() const override { return FName("DoT"); }
 };

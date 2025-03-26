@@ -79,18 +79,8 @@ void AWTProjectileSig::Tick(float DeltaTime)
 
 	if (CurrentTime < FlightTime)
 	{
-		FVector NewPosition = StartLocation + CurrentVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
-		FHitResult HitResult;
-		// Sweep을 통해 충돌 감지
-		SetActorLocation(NewPosition, true, &HitResult);
-		if (HitResult.bBlockingHit)
-		{
-			// 충돌 발생 시 OnHit 호출
-			OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
-			bHasHit = true;
-			// OnHit 내에서 영역 생성 후 Destroy()를 호출하거나 여기서 Destroy()할 수 있음.
-			return;
-		}
+		FVector NewPosition = StartLocation + InitialVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
+		SetActorLocation(NewPosition, true);
 	}
 	else // FlightTime 만료 시, 아직 충돌이 없으면
 	{
@@ -143,12 +133,8 @@ void AWTProjectileSig::SpawnDamageArea()
 	AWTSkillArea* DamageArea = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
 	if (DamageArea)
 	{
-		TArray<TSubclassOf<UWTSkillStatusEffect>> NewEffects;
-		NewEffects.Add(UWTSigAttackEffect::StaticClass());
-		DamageArea->SetSkillEffectClasses(NewEffects);
-
-		// 영역 초기화: 반지름 300, 지속시간 3초, 효과 타입 "DoT"
-		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial,150.f, 3.f, FName("DoT"));
+		// 영역 초기화: 반지름 300, 지속시간 1초, 효과 타입 "DoT"
+		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial,150.f, 1.f, FName("DoT"));
 	}
 }
 

@@ -275,6 +275,9 @@ protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCSkill();
 
+	UFUNCTION(Client, Reliable)
+	void ClientRPCRespawn(AWTCharacterBase* RespawnCharacter);
+
 // Skill Replecation Section
 protected:
 	UPROPERTY(Replicated)

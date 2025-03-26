@@ -59,7 +59,7 @@ void AWTRespawnCircle::BeginPlay()
 
 void AWTRespawnCircle::Destroyed()
 {
-    Super::Destroyed();
     OnExpired.Broadcast();
+    Super::Destroyed();
 }
 

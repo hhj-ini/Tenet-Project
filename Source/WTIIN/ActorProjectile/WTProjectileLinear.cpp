@@ -8,24 +8,19 @@ AWTProjectileLinear::AWTProjectileLinear()
     CurrentVelocity = InitialVelocity;
 }
 
+
 void AWTProjectileLinear::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
+    // 만약 InitialVelocity가 아직 0이면, 기본값으로 설정
     if (InitialVelocity.IsNearlyZero())
     {
         InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
-        CurrentVelocity = InitialVelocity;
     }
 
-    FHitResult HitResult;
     FVector NewLocation = GetActorLocation() + (CurrentVelocity * DeltaTime);
-    SetActorLocation(NewLocation, true, &HitResult);
-
-    if (HitResult.bBlockingHit)
-    {
-        OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
-    }
+    SetActorLocation(NewLocation, true);
 
     CheckMovedDistance();
 }

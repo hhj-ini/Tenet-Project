@@ -10,6 +10,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Engine/DamageEvents.h"
 #include "GameFramework/GameState.h"
+#include "ActorSkill/WTSkillArea.h"
+#include "ActorSkill/WTRegressionSkillEffect.h"
 
 AWTCharacterMad::AWTCharacterMad()
 {

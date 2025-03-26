@@ -18,6 +18,7 @@ public:
 	AWTCharacterMad();
 
 	virtual void AttackHitCheck() override;
+    //virtual void ExecuteSkill() override;
 	
 protected:
     // 2초 후에 실제 충돌체크를 수행하는 함수
@@ -33,5 +34,11 @@ protected:
 
     // 공격 범위 박스의 반치수 (가로 100cm, 세로 700cm( → 반치수: (50, 50, 350)))
     virtual FVector GetMeleeAttackBoxHalfExtent() const override { return FVector(350.f, 50.f, 50.f); }
+
+protected:
+    // 기본 영역 반지름 350 (즉, 지름 7m), 지속시간 10초, 효과 타입 "Regression"
+    virtual float GetSkillAreaRadius() const { return 350.f; }
+    virtual float GetSkillAreaLifeTime() const { return 10.f; }
+    virtual FName GetSkillAreaEffectType() const { return FName("Regression"); }
 
 };

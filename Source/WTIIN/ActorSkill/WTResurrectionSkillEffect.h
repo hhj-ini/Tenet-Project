@@ -14,4 +14,5 @@ class WTIIN_API UWTResurrectionSkillEffect : public UWTSkillStatusEffect
 {
 	GENERATED_BODY()
 	
+	virtual FName GetEffectType() const override { return FName("Resurrection"); }
 };
