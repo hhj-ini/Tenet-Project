@@ -400,42 +400,14 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 				UE_LOG(LogTemp, Warning, TEXT("melee Skill"));
 				WTCharacter->Skill();
 			}
-			ShowSkillRangeActor->HideSkillRange();
+
+			if (ShowSkillRangeActor)
+			{
+				ShowSkillRangeActor->HideSkillRange();
+			}
 		}
 	}
 	bIsSkillButtonPressed = false;
-
-	//if (ShowSkillRangeActor)
-	//{
-	//	ShowSkillRangeActor->HideSkillRange();
-
-	//	if (bIsSkillButtonPressed)
-	//	{
-	//		FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
-	//		if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
-	//		{
-	//			APawn* ControlledPawn = GetPawn();
-
-	//			if (ControlledPawn)
-	//			{
-	//				AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-	//				if (WTCharacter)
-	//				{
-	//					if (WTCharacter->UseSkillIndicator())
-	//					{
-	//						WTCharacter->Skill(ShowSkillRangeActor->GetMouseLocation());
-	//						ShowSkillRangeActor->Destroy();
-	//					}
-	//					else
-	//					{
-	//						Skill();
-	//					}			
-	//				}
-	//			}
-	//		}
-	//	}
-	//	bIsSkillButtonPressed = false;
-	//}
 }
 
 void AWTPlayerController::SetupInputComponent()
