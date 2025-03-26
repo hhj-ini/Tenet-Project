@@ -171,14 +171,31 @@ protected:
 	bool bCanTeleport = true;
 
 // Dead Section
+public:
+	virtual void SetDead();
+
+	UFUNCTION()
+	virtual void OnRespawnCircleExpired();
+
+	// Sig 스킬에 의한 즉시 부활 함수 (Sig 스킬에서 호출)
+	UFUNCTION(BlueprintCallable, Category = "Respawn")
+	virtual void InstantRespawn();
+
 protected:
+	// 몽타주 관련 멤버 변수
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UAnimMontage> DeadMontage;
 
-	virtual void SetDead();
 	void PlayDeadAnimation();
 
-	float DeadEventDelayTime = 10.0f;
+	// 부활 관련 멤버 변수
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Respawn")
+	FVector SavedDeadLocation;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Respawn")
+	float RespawnTime = 10.0f; // 리스폰 대기시간 (초)
+
+	FTimerHandle RespawnTimerHandle;
 
 // Stat Section
 protected:

@@ -116,6 +116,7 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
         UE_LOG(LogTemp, Warning, TEXT("Projectile hit a portal: %s"), *Portal->GetName());
         Portal->TakeDamage(ProjDamage, DamageEvent, InstigatorController, this);
     }
+
     // 적 캐릭터 등 다른 대상에 충돌한 경우
     else if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
     {

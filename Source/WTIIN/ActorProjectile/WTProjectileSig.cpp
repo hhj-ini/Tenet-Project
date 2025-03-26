@@ -78,7 +78,7 @@ void AWTProjectileSig::Tick(float DeltaTime)
 		if (HitResult.bBlockingHit)
 		{
 			// 충돌 발생 시 OnHit 호출
-			OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
+			//OnHit(HitResult.Component.Get(), HitResult.GetActor(), HitResult.GetComponent(), FVector::ZeroVector, HitResult);
 			bHasHit = true;
 			// OnHit 내에서 영역 생성 후 Destroy()를 호출하거나 여기서 Destroy()할 수 있음.
 			return;
