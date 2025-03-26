@@ -578,7 +578,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlayAnimation(this);
+					OtherPlayer->ClientRPCPlaySkillAnimation(this);
 				}
 			}
 		}
@@ -587,7 +587,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
 			SkillHitCheck(CastLocation);
-			}), AnimNotifyTime, false);
+			}), SkillAnimNotifyTime, false);
 
 	}
 	else
@@ -603,7 +603,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
 			ExecuteSkill(CastLocation);
-			}), AnimNotifyTime, false);
+			}), SkillAnimNotifyTime, false);
 
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
@@ -613,18 +613,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 	}
 }
 
-// 스킬 애니메이션 재생 함수 
-void AWTCharacterBase::PlaySkillAnimation()
-{
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
-	{
-		AnimInstance->Montage_Play(SkillActionMontage, 1.0f);
-		FOnMontageEnded EndDelegate;
-		EndDelegate.BindUObject(this, &AWTCharacterBase::SkillActionEnd);
-		AnimInstance->Montage_SetEndDelegate(EndDelegate, SkillActionMontage);
-	}
-}
+
 
 void AWTCharacterBase::SkillHitCheck()
 {
