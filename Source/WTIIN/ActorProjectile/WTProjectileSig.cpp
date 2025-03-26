@@ -57,6 +57,7 @@ void AWTProjectileSig::BeginPlay()
 
 	// 초기 속도 계산식
 	InitialVelocity = (TargetLocation - StartLocation - 0.5f * Gravity * FlightTime * FlightTime) / FlightTime;
+	CurrentVelocity = InitialVelocity;
 	CurrentTime = 0.f;
 }
 
@@ -71,7 +72,7 @@ void AWTProjectileSig::Tick(float DeltaTime)
 
 	if (CurrentTime < FlightTime)
 	{
-		FVector NewPosition = StartLocation + InitialVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
+		FVector NewPosition = StartLocation + CurrentVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
 		FHitResult HitResult;
 		// Sweep을 통해 충돌 감지
 		SetActorLocation(NewPosition, true, &HitResult);

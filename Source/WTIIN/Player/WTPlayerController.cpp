@@ -346,6 +346,7 @@ void AWTPlayerController::Skill()
 		if (WTCharacter && ShowSkillRangeActor)
 		{
 			WTCharacter->Skill();
+		}
 	}
 }
 
@@ -357,7 +358,6 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (PlayerCharacter && PlayerCharacter->UseSkillIndicator())
 		{
-			UE_LOG(LogTemp, Warning, TEXT("Spawn"));
 			FActorSpawnParameters SpawnParams;
 			ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(),
 				FVector::ZeroVector,
