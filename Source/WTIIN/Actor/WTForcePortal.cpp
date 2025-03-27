@@ -41,7 +41,6 @@ AWTForcePortal::AWTForcePortal()
 	// 충돌은 오버랩 전용으로 설정
 	OverlapComponent->SetCollisionProfileName(CPROFILE_WTPORTAL);
 
-
 	// 6. 오버랩 이벤트 바인딩
 	OverlapComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
 	OverlapComponent->OnComponentEndOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapEnd);
