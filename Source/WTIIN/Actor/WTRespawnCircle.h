@@ -20,16 +20,18 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FOnRespawnCircleExpired OnExpired;
 
-
-
 protected:
 	virtual void BeginPlay() override;
 
-	// 충돌이 없는 원형 컴포넌트 (예: USphereComponent)
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
-	class USphereComponent* SphereComponent;
-
 	// 액터가 소멸될 때 델리게이트 호출
 	virtual void Destroyed() override;
+
+	// 충돌 영역 박스를 위한 컴포넌트 추가
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Collision")
+	class UBoxComponent* BoxComponent;
+
+	// Mesh Component 등 다른 컴포넌트도 선언되어 있을 것입니다.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Mesh")
+	class UStaticMeshComponent* MeshComp;
 
 };

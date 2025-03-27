@@ -2,33 +2,36 @@
 
 
 #include "WTRespawnCircle.h"
-#include "Components/SphereComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Character/WTCharacterNonPlayer.h"
 #include "Components/WidgetComponent.h"
 
 AWTRespawnCircle::AWTRespawnCircle()
 {
+    // BoxComponent를 생성하고 루트 컴포넌트로 설정
+    BoxComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxComponent"));
+    RootComponent = BoxComponent;
+    BoxComponent->SetBoxExtent(FVector(50.f, 50.f, 50.f)); // 필요에 따라 크기를 조정하세요.
+    BoxComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    BoxComponent->SetHiddenInGame(false); // 디버그용으로 보이게 하려면 false로 설정
 
-    SphereComponent = CreateDefaultSubobject<USphereComponent>(TEXT("SphereComponent"));
-    RootComponent = SphereComponent;
-    SphereComponent->InitSphereRadius(50.f);
-    SphereComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-    UStaticMeshComponent* MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
+    // Mesh 컴포넌트 생성 및 BoxComponent에 부착
+    MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
     MeshComp->SetupAttachment(RootComponent);
     MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("StaticMesh'/Game/WTIIN/Model/Player/WTGrave.WTGrave'"));
     if (MeshAsset.Succeeded())
     {
         MeshComp->SetStaticMesh(MeshAsset.Object);
-        MeshComp->SetRelativeLocation(FVector(0.f, 0.f, 10.f));
-        MeshComp->SetRelativeScale3D(FVector(0.5f));
+        MeshComp->SetRelativeLocation(FVector(0.f, 0.f, 0.f));
+        MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f)); // Yaw축 기준 90도 회전
     }
 
     UMaterialInterface* MaterialInstance = LoadObject<UMaterialInstance>(
-        nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
+        nullptr, TEXT("/Game/WTIIN/Model/Player/MI_Grave.MI_Grave'")
     );
 
     if (MaterialInstance)
@@ -36,14 +39,7 @@ AWTRespawnCircle::AWTRespawnCircle()
         UMaterialInstanceDynamic* DynMat = UMaterialInstanceDynamic::Create(MaterialInstance, this);
         if (DynMat)
         {
-        
-            DynMat->SetScalarParameterValue(FName("Opacity"), 3.0f);
-            DynMat->SetVectorParameterValue(FName("Areacolor"), FLinearColor(1.0f, 0.5f, 0.0f, 1.0f));
-            // 동적 머티리얼을 메쉬에 적용
-            if (MeshComp)
-            {
-                MeshComp->SetMaterial(0, DynMat);
-            }
+            MeshComp->SetMaterial(0, DynMat);
         }
     }
 
