@@ -14,38 +14,32 @@ AWTForcePortal::AWTForcePortal()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
-	// 1. 메쉬 컴포넌트 생성 및 루트로 설정
-	PortalMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PortalMesh"));
-	RootComponent = PortalMesh;
+	// BoxComponent를 생성하고 루트 컴포넌트로 설정
+	BoxComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxComponent"));
+	RootComponent = BoxComponent;
+	BoxComponent->SetBoxExtent(FVector(25.f, 25.f, 80.f)); // 필요에 따라 크기를 조정
+	BoxComponent->SetCollisionProfileName(CPROFILE_WTPORTAL);
+	BoxComponent->SetHiddenInGame(false); // 디버그용으로 보이게 하려면 false로 설정
 
-	// 2. 기본 큐브 메쉬 로드 및 0.5 스케일 적용 (50cm 크기)
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	if (CubeMesh.Succeeded())
+	// Mesh 컴포넌트 생성 및 BoxComponent에 부착
+	MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
+	MeshComp->SetupAttachment(RootComponent);
+	MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	// 포탈 스칼레탈 메쉬 로드 및 적용
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Player/Portal.Portal'"));
+	if (MeshAsset.Succeeded())
 	{
-		PortalMesh->SetStaticMesh(CubeMesh.Object);
-		PortalMesh->SetWorldScale3D(FVector(0.5f));
+		MeshComp->SetStaticMesh(MeshAsset.Object);
+		MeshComp->SetRelativeLocation(FVector(0.f, 0.f, -80.f));
+		MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
 	}
 
-	// 3. 메쉬 충돌 비활성화
-	PortalMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	PortalMesh->SetCollisionResponseToAllChannels(ECR_Ignore);
+	// 오버랩 이벤트 바인딩
+	BoxComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
+	BoxComponent->OnComponentEndOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapEnd);
 
-	// 4. 메쉬 피벗이 중앙이므로, Z축 25cm 올림 (포탈 하단이 원점과 일치)
-	PortalMesh->SetRelativeLocation(FVector(0.f, 0.f, 25.f));
-
-	// 5. 오버랩 감지를 위한 박스 컴포넌트 생성 및 메쉬의 바운드에 맞게 설정
-	OverlapComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("OverlapComponent"));
-	OverlapComponent->SetupAttachment(RootComponent);
-	// 메쉬가 50cm 크기이므로 half-extent는 (25,25,25)
-	OverlapComponent->SetBoxExtent(FVector(25.f, 25.f, 255.f));
-	// 충돌은 오버랩 전용으로 설정
-	OverlapComponent->SetCollisionProfileName(CPROFILE_WTPORTAL);
-
-	// 6. 오버랩 이벤트 바인딩
-	OverlapComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
-	OverlapComponent->OnComponentEndOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapEnd);
-
-	// 7. 피해 관련 변수 초기화
+	// 피해 관련 변수 초기화
 	DamageCount = 0;
 	MaxDamage = 4;
 }
@@ -53,25 +47,6 @@ AWTForcePortal::AWTForcePortal()
 void AWTForcePortal::BeginPlay()
 {
 	Super::BeginPlay();
-
-	FVector NewLocation = GetActorLocation();
-	NewLocation.Z = 25.f;
-	SetActorLocation(NewLocation);\
-
-	// 충돌 영역 디버그 박스
-	if (GetWorld() && OverlapComponent)
-	{
-		DrawDebugBox(GetWorld(),
-			OverlapComponent->GetComponentLocation(),
-			OverlapComponent->GetScaledBoxExtent(),
-			OverlapComponent->GetComponentQuat(),
-			FColor::Green,
-			false,    // 영구적이지 않게, 지속시간을 지정할 수 있음
-			100.0f,    // 디폴트 지속 시간 (Tick마다 갱신됨)
-			0,        // 우선순위
-			2.0f);    // 선 두께
-	}
-
 }
 
 void AWTForcePortal::Tick(float DeltaTime)
