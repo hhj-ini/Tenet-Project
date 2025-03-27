@@ -6,6 +6,7 @@
 #include "UObject/ConstructorHelpers.h"
 #include "GameFramework/Character.h"
 #include "Engine/Engine.h"
+#include "Components/PrimitiveComponent.h"
 
 // 모든 효과 스킬들
 #include "ActorSkill/WTFreezeSkillEffect.h"
@@ -15,6 +16,8 @@
 #include "ActorSkill/WTSigAttackEffect.h"
 
 #include "WTIIN.h"	// 로그 확인용
+
+#define WTSkillAreaChannel ECC_EngineTraceChannel4
 
 AWTSkillArea::AWTSkillArea()
 {
@@ -30,6 +33,7 @@ AWTSkillArea::AWTSkillArea()
 		CollisionComponent->SetCollisionObjectType(ECC_WorldDynamic);
 		CollisionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
 		CollisionComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+		CollisionComponent->SetCollisionResponseToChannel(WTSkillAreaChannel, ECR_Overlap);
 		CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
 		CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
 	}
@@ -44,7 +48,6 @@ AWTSkillArea::AWTSkillArea()
 		{
 			BaseVisualComponent->SetStaticMesh(SphereMesh.Object);
 		}
-
 	}
 
 	// 전역적으로 모든 효과 클래스를 등록합니다.
@@ -62,6 +65,9 @@ AWTSkillArea::AWTSkillArea()
 	LifeTime = 5.f;
 	EffectType = "None";
 	bDebugEnabled = true;
+
+	// Projectile 감지
+	
 }
 
 void AWTSkillArea::BeginPlay()

@@ -21,5 +21,10 @@ public:
 	// 대상에게 효과를 제거합니다.
 	virtual void RemoveEffect_Implementation(AActor* Target) override;
 
+	// 매 프레임 효과를 업데이트 합니다.
+	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime);
+
 	virtual FName GetEffectType() const override { return FName("ProjectileSpeed"); }
+
+	
 };
