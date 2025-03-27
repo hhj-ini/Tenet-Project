@@ -19,7 +19,7 @@
 #include "Interface/WTProjectileInterface.h"
 #include "EnhancedInputComponent.h"
 #include "Actor/WTForcePortal.h"
-#include "Actor/WTRespawnCircle.h"
+#include "Actor/WTPlayerGrave.h"
 #include "Game/WTPlayerStart.h"
 
 #include "Engine/Engine.h"
@@ -824,16 +824,16 @@ void AWTCharacterBase::SetDead()
 		// 현재 위치를 저장 (죽은 위치)
 		SavedDeadLocation = GetActorLocation();
 
-		// RespawnCircle을 스폰하여 부활 처리를 위한 델리게이트 연결
+		// PlayerGrave을 스폰하여 부활 처리를 위한 델리게이트 연결
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
-		AWTRespawnCircle* RespawnCircle = GetWorld()->SpawnActor<AWTRespawnCircle>(
-			AWTRespawnCircle::StaticClass(), SavedDeadLocation, FRotator::ZeroRotator, SpawnParams);
+		AWTPlayerGrave* PlayerGrave = GetWorld()->SpawnActor<AWTPlayerGrave>(
+			AWTPlayerGrave::StaticClass(), SavedDeadLocation, FRotator::ZeroRotator, SpawnParams);
 
-		if (RespawnCircle)
+		if (PlayerGrave)
 		{
 			// RespawnCircle이 소멸할 때 OnRespawnCircleExpired()를 호출하도록 바인딩
-			RespawnCircle->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
+			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
 		}
 	}
 }
@@ -902,11 +902,10 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 
 void AWTCharacterBase::InstantRespawn()
 {
-	
 	// Sig 스킬 등이 호출할 수 있는 즉시 부활 함수
 	// 타이머가 있다면 클리어하고, 즉시 부활 처리
 	GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
-	OnRespawnCircleExpired();
+	OnRespawnCircleExpired(); // 시그 부활 시 제자리에서 부활할 수 있는 로직 추가 필요
 }
 
 void AWTCharacterBase::PlayDeadAnimation()

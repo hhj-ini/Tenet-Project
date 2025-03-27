@@ -1,14 +1,14 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "WTRespawnCircle.h"
+#include "Actor/WTPlayerGrave.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Character/WTCharacterNonPlayer.h"
 #include "Components/WidgetComponent.h"
 
-AWTRespawnCircle::AWTRespawnCircle()
+AWTPlayerGrave::AWTPlayerGrave()
 {
     // BoxComponent를 생성하고 루트 컴포넌트로 설정
     BoxComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxComponent"));
@@ -46,7 +46,7 @@ AWTRespawnCircle::AWTRespawnCircle()
     bReplicates = true;
 }
 
-void AWTRespawnCircle::BeginPlay()
+void AWTPlayerGrave::BeginPlay()
 {
     Super::BeginPlay();
 
@@ -70,7 +70,7 @@ void AWTRespawnCircle::BeginPlay()
     SetLifeSpan(10.f); // 플레이어의 Respawn 타임과 동일, 일단 하드코딩
 }
 
-void AWTRespawnCircle::Destroyed()
+void AWTPlayerGrave::Destroyed()
 {
     OnExpired.Broadcast();
     Super::Destroyed();

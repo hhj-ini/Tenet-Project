@@ -4,21 +4,21 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "WTRespawnCircle.generated.h"
+#include "WTPlayerGrave.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRespawnCircleExpired);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerGraveExpired);
 
 UCLASS()
-class WTIIN_API AWTRespawnCircle : public AActor
+class WTIIN_API AWTPlayerGrave : public AActor
 {
 	GENERATED_BODY()
 	
 public:
-	AWTRespawnCircle();
+	AWTPlayerGrave();
 
 	// 원형 액터가 소멸되기 직전에 방송할 델리게이트
 	UPROPERTY(BlueprintAssignable)
-	FOnRespawnCircleExpired OnExpired;
+	FOnPlayerGraveExpired OnExpired;
 
 protected:
 	virtual void BeginPlay() override;
