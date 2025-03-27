@@ -237,7 +237,7 @@ void AWTCharacterBase::Attack()
 
 	bCanAttack = false;
 
-	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	float AttackDelay = this->Stat->GetTotalStat().AttackDelay;
 	float MontageLength = AttackMontage->GetPlayLength(); 
 
 	// 동적으로 AttackDelayFrameOffset을 계산합니다.
@@ -809,7 +809,8 @@ void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority()) 
 	{
-		this->Stat->DestroyComponent();
+		this->SetActorEnableCollision(false);
+
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -868,16 +869,6 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		SetActorLocation(SavedDeadLocation);
 	}
 
-	this->Stat = NewObject<UWTCharacterStatComponent>(this);
-
-	this->Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
-	this->Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
-	
-	if (!this->SelectedCharacter.IsNone())
-	{
-		this->Stat->SetCharacter(this->SelectedCharacter);
-	}
-
 	// 이동 상태 및 물리 상태 초기화
 	if (GetCharacterMovement())
 	{
@@ -886,15 +877,16 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 	}
+
+	Stat->SetHp(Stat->GetBaseStat().MaxHp);
 	
 	// 충돌 및 가시성 복원
-	SetActorEnableCollision(true);
-	SetActorHiddenInGame(false);
+	this->SetActorEnableCollision(true);
 
 	// 부활 후 타이머 클리어
 	//GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
 
-	// 다른 플레이어에게 이 캐릭터의 부활을 알림
+	// 다른햣 플레이어에게 이 캐릭터의 부활을 알림
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
 		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -921,6 +913,12 @@ void AWTCharacterBase::PlayDeadAnimation()
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->StopAllMontages(0.0f);
 	AnimInstance->Montage_Play(DeadMontage, 1.0f);
+	float DeadTime = DeadMontage->GetPlayLength();
+
+	FTimerHandle DeadAnimEndHandle;
+	GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([&] {
+		this->SetActorHiddenInGame(true);
+		}), DeadTime, false);
 }
 
 //========================================================================================================================
@@ -993,7 +991,7 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	// Animation Setting
-	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	float AttackDelay = CharacterToPlay->Stat->GetTotalStat().AttackDelay;
 	float MontageLength = AttackMontage->GetPlayLength();
 
 	// 동적으로 AttackDelayFrameOffset을 계산합니다.
@@ -1028,8 +1026,7 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	// 죽음 애니메이션 재생
 	DeadCharacter->PlayDeadAnimation();
-	// 충돌 비활성화 및 UI 숨김
-	DeadCharacter->SetActorEnableCollision(false);
+	// UI 숨김
 	if (DeadCharacter->HpBar)
 	{
 		DeadCharacter->HpBar->SetHiddenInGame(true);
@@ -1107,15 +1104,8 @@ void AWTCharacterBase::ServerRPCSkill_Implementation()
 }
 
 void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* RespawnCharacter)
-{	
-	// 애니메이션 복원: DeadMontage 중지하여 Idle 상태로 전환
-	if (RespawnCharacter->GetMesh() && RespawnCharacter->GetMesh()->GetAnimInstance())
-	{
-		RespawnCharacter->GetMesh()->GetAnimInstance()->StopAllMontages(0.1f);
-	}
-
-	// 충돌 활성화 및 UI 보이게
-	RespawnCharacter->SetActorEnableCollision(true);
+{
+	RespawnCharacter->SetActorHiddenInGame(false);
 	if (RespawnCharacter->HpBar)
 	{
 		RespawnCharacter->HpBar->SetHiddenInGame(false);
@@ -1123,6 +1113,12 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	if (RespawnCharacter->EnergyBar)
 	{
 		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
+	}
+
+	// 애니메이션 복원: DeadMontage 중지하여 Idle 상태로 전환
+	if (RespawnCharacter->GetMesh() && RespawnCharacter->GetMesh()->GetAnimInstance())
+	{
+		RespawnCharacter->GetMesh()->GetAnimInstance()->StopAllMontages(0.1f);
 	}
 
 	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 재활성화
