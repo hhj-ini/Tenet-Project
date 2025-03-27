@@ -25,6 +25,6 @@ void UWTProjectileSpeedSkillEffect::TickEffect_Implementation(AActor* Target, fl
 	if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("TickEffect_Implementation - Projectile Detected"));
-		Projectile->CurrentVelocity = Projectile->InitialVelocity * 0.7;
+		Projectile->CurrentVelocity = Projectile->InitialVelocity * 0.1;
 	}
 }

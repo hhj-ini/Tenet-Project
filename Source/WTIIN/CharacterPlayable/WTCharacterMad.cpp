@@ -56,6 +56,9 @@ AWTCharacterMad::AWTCharacterMad()
 
     // 애님 노티파이 설정
     SkillAnimNotifyTime = 0.465f;
+
+    // Skill Indicator 사용 설정
+    bUseSkillIndicator = true;
 }
 
 void AWTCharacterMad::AttackHitCheck()
