@@ -5,7 +5,7 @@
 #include "Character/WTCharacterPlayer.h"
 #include "Character/WTCharacterPlayerRanged.h"
 #include "UI/WTHUDWidget.h"
-#include "Actor/WTShowSkillRangeActor.h"
+#include "ActorIndicator/WTShowSkillRangeActor.h"
 #include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"

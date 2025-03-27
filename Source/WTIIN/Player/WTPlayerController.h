@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
-#include "Actor/WTTargetIndicator.h"
+#include "ActorIndicator/WTTargetIndicator.h"
 #include "WTPlayerController.generated.h"
 
 /**

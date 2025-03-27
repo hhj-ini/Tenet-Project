@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Actor/WTShowSkillRangeActor.h"
+#include "ActorIndicator/WTShowSkillRangeActor.h"
 #include "Components/DecalComponent.h"
 #include "Kismet/GameplayStatics.h"
 
