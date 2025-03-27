@@ -13,7 +13,7 @@ AWTRespawnCircle::AWTRespawnCircle()
     // BoxComponent를 생성하고 루트 컴포넌트로 설정
     BoxComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxComponent"));
     RootComponent = BoxComponent;
-    BoxComponent->SetBoxExtent(FVector(50.f, 50.f, 50.f)); // 필요에 따라 크기를 조정하세요.
+    BoxComponent->SetBoxExtent(FVector(20.f, 20.f, 20.f)); // 필요에 따라 크기를 조정하세요.
     BoxComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     BoxComponent->SetHiddenInGame(false); // 디버그용으로 보이게 하려면 false로 설정
 
@@ -26,7 +26,7 @@ AWTRespawnCircle::AWTRespawnCircle()
     if (MeshAsset.Succeeded())
     {
         MeshComp->SetStaticMesh(MeshAsset.Object);
-        MeshComp->SetRelativeLocation(FVector(0.f, 0.f, 0.f));
+        MeshComp->SetRelativeLocation(FVector(0.f, 0.f, -20.f));
         MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f)); // Yaw축 기준 90도 회전
     }
 
@@ -49,6 +49,23 @@ AWTRespawnCircle::AWTRespawnCircle()
 void AWTRespawnCircle::BeginPlay()
 {
     Super::BeginPlay();
+
+    // 현재 위치에서 아래 방향으로 라인 트레이스를 수행하여 지면을 찾습니다.
+    FVector StartLocation = GetActorLocation();
+    FVector EndLocation = StartLocation - FVector(0.f, 0.f, 1000.f); // 충분히 낮은 곳까지 추적
+
+    FHitResult HitResult;
+    FCollisionQueryParams QueryParams;
+    QueryParams.AddIgnoredActor(this);
+
+    if (GetWorld()->LineTraceSingleByChannel(HitResult, StartLocation, EndLocation, ECC_Visibility, QueryParams))
+    {
+
+        FVector NewLocation = HitResult.ImpactPoint;
+        NewLocation.Z += 20;
+        SetActorLocation(NewLocation);
+    }
+
     // 10초 후 자동 소멸
     SetLifeSpan(10.f); // 플레이어의 Respawn 타임과 동일, 일단 하드코딩
 }
