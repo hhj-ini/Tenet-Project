@@ -846,6 +846,7 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 	AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
 	if (PlayableCharacter)	
 	{
+		UE_LOG(LogTemp, Log, TEXT("Casting success"));
 		// GameMode 또는 PlayerStart 정보를 이용하여 부활 위치 설정
 		// 예시: GameMode에서 WTPlayerStart를 찾아 그 위치로 이동
 		APawn* Pawn = this;
@@ -886,7 +887,7 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 	// 부활 후 타이머 클리어
 	//GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
 
-	// 다른햣 플레이어에게 이 캐릭터의 부활을 알림
+	// 다른 플레이어에게 이 캐릭터의 부활을 알림
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
 		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -1035,6 +1036,17 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	{
 		DeadCharacter->EnergyBar->SetHiddenInGame(true);
 	}
+
+	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
+	if (DeadCharacter->IsLocallyControlled()) 
+	{
+		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
+		if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		{
+			UE_LOG(LogTemp, Log, TEXT("GetController"));
+			this->DisableInput(PC);
+		}
+	}
 }
 
 void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
@@ -1122,11 +1134,11 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	}
 
 	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 재활성화
-	if (GetController()->GetOwner() == RespawnCharacter->GetOwner())
+	if (RespawnCharacter->IsLocallyControlled())
 	{
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		{
-			PC->EnableInput(PC);
+			this->EnableInput(PC);
 		}
 	}
 }
