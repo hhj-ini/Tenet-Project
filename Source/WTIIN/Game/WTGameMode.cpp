@@ -10,6 +10,8 @@
 
 // Player Start 저장 위함
 #include "Game/WTPlayerStart.h"
+#include "Interface/WTPlayerStateInterface.h"
+#include "Game/WTPlayerState.h"
 
 AWTGameMode::AWTGameMode()
 {
@@ -34,6 +36,7 @@ AWTGameMode::AWTGameMode()
 	}
 
 	GameStateClass = AWTGameState::StaticClass();
+	PlayerStateClass = AWTPlayerState::StaticClass();
 
 }
 
@@ -67,9 +70,9 @@ void AWTGameMode::StartPlay()
 	UE_LOG(LogTemp, Log, TEXT("RedTeamStart : %d / BlueTeamStart : %d"), RedTeamStartArray.Num(), BlueTeamStartArray.Num());
 }
 
-FTransform AWTGameMode::GetPlayerStartTransform(AGameStateBase* InGameState) const
+FTransform AWTGameMode::GetPlayerStartTransform(APlayerState* InPlayerState) const
 {
-	IWTGameStateInterface* WTGameState = Cast<IWTGameStateInterface>(InGameState);
+	IWTPlayerStateInterface* WTGameState = Cast<IWTPlayerStateInterface>(InPlayerState);
 	
 	if (WTGameState->GetTeam() == 0)	// Red Team
 	{

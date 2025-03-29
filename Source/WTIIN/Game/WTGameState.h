@@ -30,13 +30,9 @@ protected:
 
 public:
 	float GetRemainingTime() const;
-	virtual uint8 GetTeam() const{ return Team; }
 
 protected:
 	void StartTimer();
 	void UpdateTimer();
 	void StopTimer();
-
-private:
-	uint8 Team : 1;	
 };

@@ -39,6 +39,8 @@
 // PlayerState 위치 지정위함
 #include "Interface/WTGameInterface.h"
 #include "GameFramework/GameModeBase.h"
+#include "GameFramework/PlayerState.h"
+#include "Interface/WTPlayerStateInterface.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -862,9 +864,10 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		// 예시: GameMode에서 WTPlayerStart를 찾아 그 위치로 이동
 		
 		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-		AGameStateBase* GameState = GetWorld()->GetGameState();
-
-		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GameState);
+		//APlayerState* PlayerState = GetPlayerState<APlayerState>();
+		//IWTPlayerState* PlayerState = GetPlayerState<IWTPlayerState>();
+	
+		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
 
 		APawn* Pawn = this;
 		if (Pawn)
@@ -914,15 +917,6 @@ void AWTCharacterBase::InstantRespawn()
 	// 타이머가 있다면 클리어하고, 즉시 부활 처리
 	GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
 	//OnRespawnCircleExpired(); // 시그 부활 시 제자리에서 부활할 수 있는 로직 추가 필요
-
-	// 이동 상태 및 물리 상태 초기화
-	if (GetCharacterMovement())
-	{
-		UE_LOG(LogTemp, Log, TEXT("Character respawned and restored to idle state."));
-		// 즉시 이동 정지하고 걷기 모드로 전환
-		GetCharacterMovement()->StopMovementImmediately();
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-	}
 
 	// 이동 상태 및 물리 상태 초기화
 	if (GetCharacterMovement())
