@@ -4,13 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameStateBase.h"
+#include "Interface/WTGameStateInterface.h"
 #include "WTGameState.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API AWTGameState : public AGameStateBase
+class WTIIN_API AWTGameState : public AGameStateBase, public IWTGameStateInterface
 {
 	GENERATED_BODY()
 
@@ -29,7 +30,7 @@ protected:
 
 public:
 	float GetRemainingTime() const;
-	uint8 GetTeam() const{ return Team; }
+	virtual uint8 GetTeam() const{ return Team; }
 
 protected:
 	void StartTimer();
