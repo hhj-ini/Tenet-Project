@@ -69,8 +69,7 @@ void AWTGameMode::StartPlay()
 
 FTransform AWTGameMode::GetPlayerStartTransform(AGameStateBase* InGameState) const
 {
-	AWTGameState* WTGameState = Cast<AWTGameState>(InGameState);
-
+	IWTGameStateInterface* WTGameState = Cast<IWTGameStateInterface>(InGameState);
 	
 	if (WTGameState->GetTeam() == 0)	// Red Team
 	{

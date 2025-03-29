@@ -36,6 +36,9 @@
 #include "GameFramework/GameStateBase.h"
 #include "Character/WTCharacterPlayer.h"
 
+// PlayerState 위치 지정위함
+#include "Interface/WTGameInterface.h"
+#include "GameFramework/GameModeBase.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -858,21 +861,15 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		// GameMode 또는 PlayerStart 정보를 이용하여 부활 위치 설정
 		// 예시: GameMode에서 WTPlayerStart를 찾아 그 위치로 이동
 		
-		//IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		AGameStateBase* GameState = GetWorld()->GetGameState();
+
+		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GameState);
 
 		APawn* Pawn = this;
 		if (Pawn)
 		{
-			// GameMode에서 플레이어 시작 위치를 가져오는 로직 (간단한 예시)
-			for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
-			{
-				APlayerStart* PlayerStart = *It;
-				if (PlayerStart)
-				{
-					Pawn->SetActorLocation(PlayerStart->GetActorLocation());
-					break;
-				}
-			}
+			Pawn->SetActorTransform(NewLocation);
 		}
 	}
 	else
@@ -1160,16 +1157,6 @@ void AWTCharacterBase::ServerRPCSkill_Implementation()
 
 void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* RespawnCharacter)
 {
-	RespawnCharacter->SetActorHiddenInGame(false);
-	if (RespawnCharacter->HpBar)
-	{
-		RespawnCharacter->HpBar->SetHiddenInGame(false);
-	}
-	if (RespawnCharacter->EnergyBar)
-	{
-		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
-	}
-
 	// 애니메이션 복원: DeadMontage 중지하여 Idle 상태로 전환
 	if (RespawnCharacter->GetMesh() && RespawnCharacter->GetMesh()->GetAnimInstance())
 	{
@@ -1183,5 +1170,15 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 		{
 			this->EnableInput(PC);
 		}
+	}
+
+	RespawnCharacter->SetActorHiddenInGame(false);
+	if (RespawnCharacter->HpBar)
+	{
+		RespawnCharacter->HpBar->SetHiddenInGame(false);
+	}
+	if (RespawnCharacter->EnergyBar)
+	{
+		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
 	}
 }

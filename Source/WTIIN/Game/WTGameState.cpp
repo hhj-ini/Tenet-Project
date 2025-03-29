@@ -9,7 +9,7 @@
 
 AWTGameState::AWTGameState()
 {
-	
+	Team = 0;	// 일단 red 팀으로 지정
 }
 
 void AWTGameState::BeginPlay()
