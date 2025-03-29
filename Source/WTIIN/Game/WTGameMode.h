@@ -19,7 +19,7 @@ public:
 	AWTGameMode();
 	virtual void OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter) override;
 	virtual void StartPlay() override;
-	FTransform GetPlayerStartTransform(AGameStateBase* GameState) const;
+	virtual FTransform GetPlayerStartTransform(AGameStateBase* GameState) const override;
 protected:
 	void BeginPlay();
 
