@@ -37,7 +37,6 @@
 #include "Character/WTCharacterPlayer.h"
 
 
-
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
 {
@@ -339,11 +338,11 @@ void AWTCharacterBase::AttackHitCheck()
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-	Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	Stat->ApplyDamage(DamageAmount);
-
-	return DamageAmount;
+	
+	return ReturnDamage;
 }
 
 //========================================================================================================================
@@ -834,6 +833,10 @@ void AWTCharacterBase::SetDead()
 		{
 			// RespawnCircle이 소멸할 때 OnRespawnCircleExpired()를 호출하도록 바인딩
 			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
+
+			// 자동 소멸과 스킬로 인한 소멸 구분 필요.
+			// 시그가 스킬 시전하면 위에 바인딩한거 해제하고 스킬전용 바로 살아나는 함수 바인딩하면 되지 않을까?
+			// 자동 소멸 시 일반적인 부활 로직
 		}
 	}
 }

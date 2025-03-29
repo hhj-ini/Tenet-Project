@@ -36,5 +36,11 @@ void AWTGameMode::BeginPlay()
 	Super::BeginPlay();
 }
 
+void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter)
+{
+	UE_LOG(LogTemp, Log, TEXT("OnPlayerKilled"));
+	// 팀 킬수 스코어 관리
+}
+
 
  

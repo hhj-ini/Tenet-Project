@@ -17,6 +17,10 @@
 // 움직임 관리 로직 추가 위함
 #include "GameFramework/CharacterMovementComponent.h"
 
+// 게임모드에서 사망 스코어 관리하는 로직 추가 위함
+#include "GameFramework/GameStateBase.h"
+#include "Interface/WTGameInterface.h"
+
 
 AWTCharacterPlayer::AWTCharacterPlayer()
 {
@@ -223,6 +227,22 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 	// (옵션) 몽타주 노티파이나 타이머를 통해 몽타주가 끝난 후,
 	// 다시 이동 입력에 따른 회전 모드로 전환하도록 처리할 수 있습니다.
 
+}
+
+float AWTCharacterPlayer::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{	// NPC 에서는 스코어 추가 안하기 위해서 CharacterPlayer 에서 구현. 
+	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+
+	if (Stat->GetCurrentHp() < KINDA_SMALL_NUMBER)
+	{
+		IWTGameInterface* WTGameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		if (WTGameMode)
+		{
+			WTGameMode->OnPlayerKilled(EventInstigator, GetController(), this);
+		}
+	}
+
+	return ReturnDamage;
 }
 
 void AWTCharacterPlayer::Skill()
