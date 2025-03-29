@@ -857,6 +857,9 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		UE_LOG(LogTemp, Log, TEXT("Casting success"));
 		// GameMode 또는 PlayerStart 정보를 이용하여 부활 위치 설정
 		// 예시: GameMode에서 WTPlayerStart를 찾아 그 위치로 이동
+		
+		//IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+
 		APawn* Pawn = this;
 		if (Pawn)
 		{

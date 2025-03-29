@@ -67,5 +67,22 @@ void AWTGameMode::StartPlay()
 	UE_LOG(LogTemp, Log, TEXT("RedTeamStart : %d / BlueTeamStart : %d"), RedTeamStartArray.Num(), BlueTeamStartArray.Num());
 }
 
+FTransform AWTGameMode::GetPlayerStartTransform(AGameStateBase* InGameState) const
+{
+	AWTGameState* WTGameState = Cast<AWTGameState>(InGameState);
+
+	
+	if (WTGameState->GetTeam() == 0)	// Red Team
+	{
+		int32 RandIndex = FMath::RandRange(0, RedTeamStartArray.Num() - 1);
+		return RedTeamStartArray[RandIndex]->GetActorTransform();
+	}
+	else
+	{
+		int32 RandIndex = FMath::RandRange(0, BlueTeamStartArray.Num() - 1);
+		return BlueTeamStartArray[RandIndex]->GetActorTransform();
+	}
+}
+
 
  
