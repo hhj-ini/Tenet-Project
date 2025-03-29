@@ -836,6 +836,11 @@ void AWTCharacterBase::SetDead()
 
 			// 자동 소멸과 스킬로 인한 소멸 구분 필요.
 			// 시그가 스킬 시전하면 위에 바인딩한거 해제하고 스킬전용 바로 살아나는 함수 바인딩하면 되지 않을까?
+			// 어디서 아래 코드를 추가해야할지는 시그 스킬 로직담당자가.
+			// PlayerGrave->OnExpired.RemoveDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
+			// PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::InstantRespawn);
+			// 이런식으로
+			// 다른방법 있으면 알아서 해주세요. 해주시고 이쪽 주석은 지워주시면 됩니다.
 			// 자동 소멸 시 일반적인 부활 로직
 		}
 	}
@@ -856,9 +861,9 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		if (Pawn)
 		{
 			// GameMode에서 플레이어 시작 위치를 가져오는 로직 (간단한 예시)
-			for (TActorIterator<AWTPlayerStart> It(GetWorld()); It; ++It)
+			for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
 			{
-				AWTPlayerStart* PlayerStart = *It;
+				APlayerStart* PlayerStart = *It;
 				if (PlayerStart)
 				{
 					Pawn->SetActorLocation(PlayerStart->GetActorLocation());
@@ -908,7 +913,40 @@ void AWTCharacterBase::InstantRespawn()
 	// Sig 스킬 등이 호출할 수 있는 즉시 부활 함수
 	// 타이머가 있다면 클리어하고, 즉시 부활 처리
 	GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
-	OnRespawnCircleExpired(); // 시그 부활 시 제자리에서 부활할 수 있는 로직 추가 필요
+	//OnRespawnCircleExpired(); // 시그 부활 시 제자리에서 부활할 수 있는 로직 추가 필요
+
+	// 이동 상태 및 물리 상태 초기화
+	if (GetCharacterMovement())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Character respawned and restored to idle state."));
+		// 즉시 이동 정지하고 걷기 모드로 전환
+		GetCharacterMovement()->StopMovementImmediately();
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+	}
+
+	// 이동 상태 및 물리 상태 초기화
+	if (GetCharacterMovement())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Character respawned and restored to idle state."));
+		// 즉시 이동 정지하고 걷기 모드로 전환
+		GetCharacterMovement()->StopMovementImmediately();
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+	}
+
+	Stat->SetHp(Stat->GetBaseStat().MaxHp);
+
+	// 충돌 및 가시성 복원
+	this->SetActorEnableCollision(true);
+
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+		if (OtherPlayer)
+		{
+			OtherPlayer->ClientRPCRespawn(this);
+		}
+	}
+
 }
 
 void AWTCharacterBase::PlayDeadAnimation()

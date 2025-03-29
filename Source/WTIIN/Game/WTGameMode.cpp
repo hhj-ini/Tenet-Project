@@ -5,6 +5,12 @@
 #include "WTGameMode.h"
 #include "Game/WTGameState.h"
 
+// Ranged-for
+#include "EngineUtils.h"
+
+// Player Start 저장 위함
+#include "Game/WTPlayerStart.h"
+
 AWTGameMode::AWTGameMode()
 {
 	//static ConstructorHelpers::FClassFinder<APawn> ThirdPersonClassRef(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
@@ -40,6 +46,25 @@ void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* Dea
 {
 	UE_LOG(LogTemp, Log, TEXT("OnPlayerKilled"));
 	// 팀 킬수 스코어 관리
+}
+
+void AWTGameMode::StartPlay()
+{
+	Super::StartPlay();
+
+	for (AWTPlayerStart* PlayerStart : TActorRange<AWTPlayerStart>(GetWorld()))
+	{
+		if (PlayerStart->Team == 0)
+		{
+			RedTeamStartArray.Add(PlayerStart);
+		} 
+		else
+		{
+			BlueTeamStartArray.Add(PlayerStart);
+		}
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("RedTeamStart : %d / BlueTeamStart : %d"), RedTeamStartArray.Num(), BlueTeamStartArray.Num());
 }
 
 

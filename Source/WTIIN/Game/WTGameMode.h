@@ -18,13 +18,11 @@ class WTIIN_API AWTGameMode : public AGameModeBase, public IWTGameInterface
 public:
 	AWTGameMode();
 	virtual void OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter) override;
-
+	virtual void StartPlay() override;
 protected:
 	void BeginPlay();
 
-
 private:
-	
-	
-
+	TArray<TObjectPtr<class AWTPlayerStart>> RedTeamStartArray;
+	TArray<TObjectPtr<class AWTPlayerStart>> BlueTeamStartArray;
 };

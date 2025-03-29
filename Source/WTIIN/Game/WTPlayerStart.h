@@ -13,5 +13,9 @@ UCLASS()
 class WTIIN_API AWTPlayerStart : public APlayerStart
 {
 	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Team Settings")
+	bool Team;		// 0 = Red / 1 = Blue
 	
 };
