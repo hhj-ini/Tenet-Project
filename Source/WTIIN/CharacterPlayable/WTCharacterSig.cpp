@@ -74,6 +74,13 @@ void AWTCharacterSig::AttackHitCheck()
         }
     }
 
+    float NewLocationDistance = FVector::Dist(TargetLocation, GetActorLocation());
+    float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f;
+    if (NewLocationDistance > AllowedRange)
+    {   // 설정한 범위보다 멀다면 아무것도 하지 않기
+        return;
+    }
+
     ServerRPCSigAttack(TargetLocation);
 }
 
@@ -120,5 +127,15 @@ void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize Indi
 
 bool AWTCharacterSig::ServerRPCSigAttack_Validate(FVector_NetQuantize IndicatorLocation)
 {
-    return true;
+    // 인자로 들어온 위치가 이 캐릭터 반경 허용 범위 넘으면 false. 아니면 true.
+    float NewLocationDistance = FVector::Dist(IndicatorLocation, GetActorLocation());
+    float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f;
+    if (NewLocationDistance < AllowedRange)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
 }
