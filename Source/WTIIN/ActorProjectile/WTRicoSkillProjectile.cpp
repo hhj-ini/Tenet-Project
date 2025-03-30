@@ -3,3 +3,7 @@
 
 #include "ActorProjectile/WTRicoSkillProjectile.h"
 
+AWTRicoSkillProjectile::AWTRicoSkillProjectile()
+{
+	ProjectileSpeed = 700.0f; // 7 m/s
+}

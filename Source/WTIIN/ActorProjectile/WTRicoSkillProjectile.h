@@ -14,4 +14,7 @@ class WTIIN_API AWTRicoSkillProjectile : public AWTProjectileLinear
 {
 	GENERATED_BODY()
 	
+public:
+	AWTRicoSkillProjectile();
+	
 };
