@@ -586,7 +586,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlaySkillAnimation(this);
+					OtherPlayer->ClientRPCPlaySkillAnimationUseIndicator(this, CastLocation);
 				}
 			}
 		}
@@ -600,7 +600,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 	}
 	else
 	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
-		ServerRPCSkill();
+		ServerRPCSkillUseIndicator(CastLocation);
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -864,8 +864,6 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		// 예시: GameMode에서 WTPlayerStart를 찾아 그 위치로 이동
 		
 		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-		//APlayerState* PlayerState = GetPlayerState<APlayerState>();
-		//IWTPlayerState* PlayerState = GetPlayerState<IWTPlayerState>();
 	
 		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
 
@@ -1176,3 +1174,32 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
 	}
 }
+
+void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation)
+{
+	Skill(CastLocation);
+}
+
+bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation)
+{
+	return true;
+}
+
+void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation)
+{
+
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && SkillActionMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
+	}
+
+	//CharacterToPlay->ExecuteSkill();
+
+	FTimerHandle AnimNotifyHandle;
+	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
+		CharacterToPlay->ExecuteSkill(CastLocation);
+		}), SkillAnimNotifyTime, false);
+}
+
