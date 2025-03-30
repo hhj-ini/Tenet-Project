@@ -1139,6 +1139,10 @@ void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase*
 
 bool AWTCharacterBase::ServerRPCSkill_Validate()
 {
+	if (!bCanSkill)
+	{
+		return false;
+	}
 	return true;
 }
 
