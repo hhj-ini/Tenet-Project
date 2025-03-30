@@ -85,6 +85,9 @@ public:
 	UFUNCTION()
 	void OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Skill")
+	FRotator CachedSkillRotation;
+
 protected:
 	// Skill Widget 터치 종료 감지
 	virtual void SetupInputComponent() override;
@@ -101,13 +104,11 @@ public:
 
 // Attack Indicator Sectoin
 public:
-	// ����� ���� ���� �ε������� ��ġ�� ��ȯ�ϴ� getter
 	FORCEINLINE FVector GetFinalAttackIndicatorLocation() const { return FinalAttackIndicatorLocation; }
 private:
 	UPROPERTY()
 	AWTTargetIndicator* CurrentAttackIndicator;
 
-	// ���� ������ �ܿ� ���� ���� �ε������� ��ġ�� ������ ��� ���� �߰�
 	FVector FinalAttackIndicatorLocation;
 
 };

@@ -349,6 +349,9 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	APawn* ControlledPawn = GetPawn();
 	if (ControlledPawn)
 	{
+		CachedSkillRotation = ControlledPawn->GetActorRotation();
+		UE_LOG(LogTemp, Warning, TEXT("Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
+
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (PlayerCharacter && PlayerCharacter->UseSkillIndicator())
 		{

@@ -4,6 +4,7 @@
 #include "CharacterPlayable/WTCharacterRico.h"
 #include "ActorProjectile/WTProjectileRico.h"
 #include "ActorProjectile/WTRicoSkillProjectile.h"
+#include "Player/WTPlayerController.h"
 
 AWTCharacterRico::AWTCharacterRico()
 {
@@ -68,20 +69,23 @@ void AWTCharacterRico::ExecuteSkill()
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
         FVector SpawnLocation = GetProjectileSpawnLocation();
-        // 캐릭터가 실제로 바라보는 방향으로 발사하도록, 컨트롤러 회전 대신 캐릭터의 현재 회전을 사용합니다.
-        FRotator SpawnRotation = GetActorRotation();
+        // 컨트롤러의 CachedSkillRotation을 사용합니다.
+        FRotator SpawnRotation = GetActorRotation(); // 기본값
+        if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(GetController()))
+        {
+            SpawnRotation = MyPC->CachedSkillRotation;
+            UE_LOG(LogTemp, Warning, TEXT("Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
+        }
 
-        UE_LOG(LogTemp, Warning, TEXT("Spawning projectile at location: %s, rotation: %s"), 
+        UE_LOG(LogTemp, Warning, TEXT("Spawning projectile at location: %s, rotation: %s"),
             *SpawnLocation.ToString(), *SpawnRotation.ToString());
 
-        // AWTRicoSkillProjectile 클래스로 발사체를 스폰
         AWTRicoSkillProjectile* SkillProjectile = World->SpawnActor<AWTRicoSkillProjectile>(
             AWTRicoSkillProjectile::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
 
         if (SkillProjectile)
         {
             UE_LOG(LogTemp, Warning, TEXT("RicoSkillProjectile spawned on server."));
-            // 데미지는 필요없으므로 MaxRange만  직접 설정
             SkillProjectile->SetMaxRange(1000.f);
         }
         else
