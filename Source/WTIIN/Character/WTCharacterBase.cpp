@@ -389,11 +389,6 @@ void AWTCharacterBase::ProjectileAttack()
 	// 공격 실행 시 플래그 false로 변경
 	bCanRangedAttack = false;
 
-	//if (HasAuthority())
-	//{
-	//	SpawnProjectile(this);
-	//}
-
 	// 원거리 공격 딜레이를 적용
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
 	if (GetWorld())
@@ -510,8 +505,10 @@ void AWTCharacterBase::Skill()
 
 	}
 	else
-	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
+	{	
+		// 클라이언트에서 스킬 시전한 플레이어는, 로컬에서 바로 재생.
 		ServerRPCSkill();
+
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -622,7 +619,6 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 	}
 }
 
-
 void AWTCharacterBase::SkillHitCheck()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
@@ -713,7 +709,6 @@ void AWTCharacterBase::ExecuteSkill(FVector CastLocation)
 	}
 }
 
-
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	// 스킬 애니메이션이 끝났으면
@@ -734,10 +729,6 @@ void AWTCharacterBase::ApplySkillCooldown(float CooldownTime)
 		// 쿨타임 타이머 시작
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
-		//OnSkillCooldownStarted.Broadcast(CooldownTime);
-		//SkillCooldownTotal = CooldownTime;
-		//SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
-		//GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
 	}
 
 	ClientRPCCooldown(CooldownTime);
@@ -817,6 +808,10 @@ void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority()) 
 	{
+		// 부활 플래그 초기화
+		bInstantResurrected = false;
+
+		// 충돌 비활성화
 		this->SetActorEnableCollision(false);
 
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
@@ -846,20 +841,46 @@ void AWTCharacterBase::SetDead()
 	}
 }
 
-// PlayerGrave의 소멸 시 자동으로 호출됨
+void AWTCharacterBase::PlayDeadAnimation()
+{
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+	if (AnimInstance && DeadMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(DeadMontage, 1.0f);
+		float DeadTime = DeadMontage->GetPlayLength();
+
+		// 타이머 콜백: 부활 플래그가 false일 때만 캐릭터를 숨깁니다.
+		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]()
+			{
+				if (!bInstantResurrected)
+				{
+					this->SetActorHiddenInGame(true);
+				}
+			}), DeadTime, false);
+	}
+}
+
+// 기본 부활 처리 (Grave의 OnExpired로 호출)
 void AWTCharacterBase::OnRespawnTimeExpired()
 {
-	UE_LOG(LogTemp, Log, TEXT("OnRespawnCircleExpired() called on server."));
+	// 즉시 부활 처리가 이미 이루어졌으면 추가 작업하지 않음
+	if (bInstantResurrected)
+	{
+		UE_LOG(LogTemp, Log, TEXT("OnRespawnTimeExpired() skipped due to instant resurrection."));
+		return;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("OnRespawnTimeExpired() called on server."));
+
 	// 캐스팅 성공 여부로 Player와 NonPlayer 구분
 	AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
 	if (PlayableCharacter)	
 	{
 		UE_LOG(LogTemp, Log, TEXT("Casting success"));
-		// GameMode 또는 PlayerStart 정보를 이용하여 부활 위치 설정
-		// 예시: GameMode에서 WTPlayerStart를 찾아 그 위치로 이동
-		
+
+		// 플레이어 부활 위치를 지정하는 로직
 		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-	
 		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
 
 		APawn* Pawn = this;
@@ -883,10 +904,12 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 	}
 
+	// 스테이터스 복원
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);
 	
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
+	this->SetActorHiddenInGame(false);
 
 	// 다른 플레이어에게 이 캐릭터의 부활을 알림
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
@@ -904,10 +927,17 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 // Sig 스킬 등이 호출할 수 있는 즉시 부활 함수
 void AWTCharacterBase::InstantRespawn()
 {
+	// 즉시 부활 플래그 설정
+	bInstantResurrected = true;
+
+	// 제자리에서 부활하도록 설정
+	SetActorLocation(SavedDeadLocation);
+
 	// 이동 상태 및 물리 상태 초기화
 	if (GetCharacterMovement())
 	{
 		UE_LOG(LogTemp, Log, TEXT("Character respawned and restored to idle state."));
+
 		// 즉시 이동 정지하고 걷기 모드로 전환
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
@@ -918,6 +948,7 @@ void AWTCharacterBase::InstantRespawn()
 
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
+	this->SetActorHiddenInGame(false);
 
 	// 다른 플레이어에게 이 캐릭터의 부활을 알림
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
@@ -928,19 +959,8 @@ void AWTCharacterBase::InstantRespawn()
 			OtherPlayer->ClientRPCRespawn(this);
 		}
 	}
-}
 
-void AWTCharacterBase::PlayDeadAnimation()
-{
-	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-	AnimInstance->StopAllMontages(0.0f);
-	AnimInstance->Montage_Play(DeadMontage, 1.0f);
-	float DeadTime = DeadMontage->GetPlayLength();
-
-	FTimerHandle DeadAnimEndHandle;
-	GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([&] {
-		this->SetActorHiddenInGame(true);
-		}), DeadTime, false);
+	UE_LOG(LogTemp, Log, TEXT("%s has been instantly respawned."), *GetName());
 }
 
 //========================================================================================================================
@@ -973,7 +993,6 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		OnSkillCooldownFinished.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
 	}
 }
-
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
@@ -1009,15 +1028,13 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 		}), SkillAnimNotifyTime, false);
 }
 
-
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	// Animation Setting
 	float AttackDelay = CharacterToPlay->Stat->GetTotalStat().AttackDelay;
 	float MontageLength = AttackMontage->GetPlayLength();
 
-	// 동적으로 AttackDelayFrameOffset을 계산합니다.
-	// 식: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
+	// 동적으로 AttackDelayFrameOffset을 계산
 	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
 
 	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
@@ -1036,37 +1053,8 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	}
 	else
 	{	
-		// Projectile Attack 
-		//SpawnProjectile(CharacterToPlay);
+
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
-	}
-}
-
-void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
-{
-	// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
-	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	// 죽음 애니메이션 재생
-	DeadCharacter->PlayDeadAnimation();
-	// UI 숨김
-	if (DeadCharacter->HpBar)
-	{
-		DeadCharacter->HpBar->SetHiddenInGame(true);
-	}
-	if (DeadCharacter->EnergyBar)
-	{
-		DeadCharacter->EnergyBar->SetHiddenInGame(true);
-	}
-
-	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
-	if (DeadCharacter->IsLocallyControlled()) 
-	{
-		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			UE_LOG(LogTemp, Log, TEXT("GetController"));
-			this->DisableInput(PC);
-		}
 	}
 }
 
@@ -1089,7 +1077,6 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 			}), CooldownTime, false);
 	}
 }
-
 
 
 void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
@@ -1140,12 +1127,62 @@ void AWTCharacterBase::ServerRPCSkill_Implementation()
 	Skill();
 }
 
+
+void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
+{
+	// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
+	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+	// 죽음 애니메이션 재생
+	DeadCharacter->PlayDeadAnimation();
+
+	// 충돌 비활성화
+	DeadCharacter->SetActorEnableCollision(false);
+
+	// UI 숨김
+	if (DeadCharacter->HpBar)
+	{
+		DeadCharacter->HpBar->SetHiddenInGame(true);
+	}
+	if (DeadCharacter->EnergyBar)
+	{
+		DeadCharacter->EnergyBar->SetHiddenInGame(true);
+	}
+
+	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
+	if (DeadCharacter->IsLocallyControlled())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
+		if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		{
+			UE_LOG(LogTemp, Log, TEXT("GetController"));
+			this->DisableInput(PC);
+		}
+	}
+}
+
 void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* RespawnCharacter)
 {
+	// 죽음 애니메이션으로 인한 플레이어 숨김 타이머 취소
+	GetWorldTimerManager().ClearTimer(RespawnCharacter->DeadAnimEndHandle);
+
 	// 애니메이션 복원: DeadMontage 중지하여 Idle 상태로 전환
 	if (RespawnCharacter->GetMesh() && RespawnCharacter->GetMesh()->GetAnimInstance())
 	{
 		RespawnCharacter->GetMesh()->GetAnimInstance()->StopAllMontages(0.1f);
+	}
+
+	// 플레이어 & UI 복원
+	RespawnCharacter->SetActorEnableCollision(true);
+	RespawnCharacter->SetActorHiddenInGame(false);
+
+	if (RespawnCharacter->HpBar)
+	{
+		RespawnCharacter->HpBar->SetHiddenInGame(false);
+	}
+	if (RespawnCharacter->EnergyBar)
+	{
+		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
 	}
 
 	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 재활성화
@@ -1155,16 +1192,6 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 		{
 			this->EnableInput(PC);
 		}
-	}
-
-	RespawnCharacter->SetActorHiddenInGame(false);
-	if (RespawnCharacter->HpBar)
-	{
-		RespawnCharacter->HpBar->SetHiddenInGame(false);
-	}
-	if (RespawnCharacter->EnergyBar)
-	{
-		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
 	}
 }
 

@@ -209,24 +209,32 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
 
 	// UI상의 최대 드래그 거리를 결정합니다.
-	float MaxScreenRadius = 200.0f; // 기본값
+	float MaxScreenRadius = 0.0f;
 	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
 	{
 		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
 		{
 			FVector2D CircleSize = CanvasSlotCircle->GetSize();
-			MaxScreenRadius = CircleSize.X * 0.5f;
+			MaxScreenRadius = CircleSize.X * 0.25; // 왜 0.25??
 		}
 	}
 
-	// UI 드래그 거리를 클램핑
-	if (DragDelta.Size() > MaxScreenRadius)
+	// 마우스 포인터가 위젯 영역을 벗어난 경우, 또는 드래그 거리가 최대 범위를 초과하는 경우 처리
+	if (!MyGeometry.IsUnderLocation(CurrentScreenPos))
 	{
+		// 위젯 영역 밖이면 최대 드래그 값 적용
+		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
+	}
+	else if (DragDelta.Size() > MaxScreenRadius)
+	{
+		// 내부에 있지만 최대 범위를 초과하면 클램핑
 		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
 	}
 
-	// UI 드래그 비율 (0 ~ 1)
-	float Ratio = DragDelta.Size() / MaxScreenRadius;
+	// UI 드래그 비율 (0 ~ 1), 드래그 거리가 최대 범위를 초과하면 Ratio를 1로 설정
+	float DragDistance = DragDelta.Size();
+	float Ratio = (DragDistance >= MaxScreenRadius) ? 1.0f : (DragDistance / MaxScreenRadius);
+
 
 	// 플레이어의 기준 위치 (예: 액터의 중심)
 	APawn* ControlledPawn = GetPawn();
@@ -239,7 +247,7 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
 
-	// 캐릭터 회전에 의존하지 않고 고정된 월드 좌표계를 사용하여 UI 드래그 방향을 월드 방향으로 변환
+	// UI 드래그 방향을 월드 방향으로 변환
 	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
 	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
 	if (!WorldDragDir.IsNearlyZero())
@@ -247,14 +255,12 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		WorldDragDir.Normalize();
 	}
 
-	// 최대 이동 거리는 캐릭터의 AttackIndicatorRange에 따라 결정
+	// AttackRange 보다 살짝 작은 값 적용 (예: 95%)
 	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
-	FVector WorldOffset = WorldDragDir * (Ratio * MaxWorldOffset);
+	float AdjustedMaxWorldOffset = MaxWorldOffset * 0.95f;
+	FVector WorldOffset = WorldDragDir * (Ratio * AdjustedMaxWorldOffset);
 
-	// 최종 인디케이터 위치는 기준 위치에 WorldOffset을 더한 값
 	FVector NewIndicatorLocation = PlayerBaseLocation + WorldOffset;
-
-	// 인디케이터 위치 업데이트
 	CurrentAttackIndicator->UpdateLocation(NewIndicatorLocation);
 }
 
@@ -394,14 +400,14 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 				FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
 				if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
 				{
-					UE_LOG(LogTemp, Warning, TEXT("Range Skill"));
+					UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
 					WTCharacter->Skill(ShowSkillRangeActor->GetMouseLocation());
 					ShowSkillRangeActor->Destroy();
 				}
 			}
 			else
 			{
-				UE_LOG(LogTemp, Warning, TEXT("melee Skill"));
+				UE_LOG(LogTemp, Warning, TEXT("Default Skill Logic"));
 				WTCharacter->Skill();
 			}
 
