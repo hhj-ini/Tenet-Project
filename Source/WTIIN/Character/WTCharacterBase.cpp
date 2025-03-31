@@ -769,35 +769,38 @@ float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost)
 
 void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
 {
-	UE_LOG(LogTemp, Log, TEXT("TeleportThroughPortal called on %s with EnteredPortal: %s"), *GetName(), *EnteredPortal->GetName());
-
-	// 이미 텔레포트가 실행 중이면 재호출 방지
-	if (!bCanTeleport)
+	if (HasAuthority())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Teleport blocked: already teleported, waiting for reset."));
-		return;
-	}
-	bCanTeleport = false;
+		UE_LOG(LogTemp, Log, TEXT("TeleportThroughPortal called on %s with EnteredPortal: %s"), *GetName(), *EnteredPortal->GetName());
 
-	// 'EnteredPortal'의 페어링 포탈을 이용 (AWTForcePortal 클래스에 PairedPortal 멤버 혹은 GetPairedPortal() 함수 구현 필요)
-	AWTForcePortal* TargetPortal = EnteredPortal->GetPairedPortal();
-	if (TargetPortal)
-	{
-		FVector TargetLocation = TargetPortal->GetActorLocation();
-		// 캐릭터의 높이는 유지
-		TargetLocation.Z = GetActorLocation().Z;
-		UE_LOG(LogTemp, Log, TEXT("Teleporting to location: %s"), *TargetLocation.ToString());
-		SetActorLocation(TargetLocation);
-		SetActorRotation(TargetPortal->GetActorRotation());
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("TargetPortal is NULL, cannot teleport."));
-	}
+		// 이미 텔레포트가 실행 중이면 재호출 방지
+		if (!bCanTeleport)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Teleport blocked: already teleported, waiting for reset."));
+			return;
+		}
+		bCanTeleport = false;
 
-	// 텔레포트 후 5초 후에 다시 텔레포트 가능하도록 재설정
-	FTimerHandle TeleportCooldownHandle;
-	GetWorldTimerManager().SetTimer(TeleportCooldownHandle, this, &AWTCharacterBase::ResetTeleport, 5.0f, false);
+		// 'EnteredPortal'의 페어링 포탈을 이용 (AWTForcePortal 클래스에 PairedPortal 멤버 혹은 GetPairedPortal() 함수 구현 필요)
+		AWTForcePortal* TargetPortal = EnteredPortal->GetPairedPortal();
+		if (TargetPortal)
+		{
+			FVector TargetLocation = TargetPortal->GetActorLocation();
+			// 캐릭터의 높이는 유지
+			TargetLocation.Z = GetActorLocation().Z;
+			UE_LOG(LogTemp, Log, TEXT("Teleporting to location: %s"), *TargetLocation.ToString());
+			SetActorLocation(TargetLocation);
+			SetActorRotation(TargetPortal->GetActorRotation());
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("TargetPortal is NULL, cannot teleport."));
+		}
+
+		// 텔레포트 후 5초 후에 다시 텔레포트 가능하도록 재설정
+		FTimerHandle TeleportCooldownHandle;
+		GetWorldTimerManager().SetTimer(TeleportCooldownHandle, this, &AWTCharacterBase::ResetTeleport, 5.0f, false);
+	}
 }
 
 void AWTCharacterBase::ResetTeleport()
