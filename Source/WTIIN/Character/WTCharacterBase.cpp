@@ -879,6 +879,7 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 	}
 
+	// 스테이터스 복원
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);
 	
 	// 충돌 및 가시성 복원
@@ -900,6 +901,9 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 // Sig 스킬 등이 호출할 수 있는 즉시 부활 함수
 void AWTCharacterBase::InstantRespawn()
 {
+	// 제자리에서 부활하도록 설정
+	SetActorLocation(SavedDeadLocation);
+
 	// 이동 상태 및 물리 상태 초기화
 	if (GetCharacterMovement())
 	{
@@ -1154,6 +1158,7 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	}
 
 	RespawnCharacter->SetActorHiddenInGame(false);
+
 	if (RespawnCharacter->HpBar)
 	{
 		RespawnCharacter->HpBar->SetHiddenInGame(false);

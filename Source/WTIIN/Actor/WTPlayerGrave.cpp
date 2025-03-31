@@ -14,7 +14,7 @@ AWTPlayerGrave::AWTPlayerGrave()
     BoxComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxComponent"));
     RootComponent = BoxComponent;
     BoxComponent->SetBoxExtent(FVector(20.f, 20.f, 20.f)); // 필요에 따라 크기를 조정하세요.
-    BoxComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    BoxComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     BoxComponent->SetHiddenInGame(false); // 디버그용으로 보이게 하려면 false로 설정
 
     // Mesh 컴포넌트 생성 및 BoxComponent에 부착
