@@ -105,6 +105,10 @@ public:
 // Attack Indicator Sectoin
 public:
 	FORCEINLINE FVector GetFinalAttackIndicatorLocation() const { return FinalAttackIndicatorLocation; }
+
+// Replication Section
+	UFUNCTION(Server, Reliable)
+	void ServerRPCSetCachedSkillRotation(FVector_NetQuantize NewRotation);
 private:
 	UPROPERTY()
 	AWTTargetIndicator* CurrentAttackIndicator;

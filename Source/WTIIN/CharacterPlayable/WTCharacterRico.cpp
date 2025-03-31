@@ -74,7 +74,7 @@ void AWTCharacterRico::ExecuteSkill()
         if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(GetController()))
         {
             SpawnRotation = MyPC->CachedSkillRotation;
-            UE_LOG(LogTemp, Warning, TEXT("Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
+            UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill (Server)- Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
         }
 
         UE_LOG(LogTemp, Warning, TEXT("Spawning projectile at location: %s, rotation: %s"),
