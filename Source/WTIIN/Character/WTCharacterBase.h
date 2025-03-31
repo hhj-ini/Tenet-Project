@@ -204,6 +204,12 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Respawn")
 	FVector SavedDeadLocation;
 
+	// 죽음 애니메이션 종료 타이머 핸들 (부활 시 취소하기 위해 멤버 변수로 선언)
+	FTimerHandle DeadAnimEndHandle;
+
+	// 즉시 부활 처리되었는지 여부 플래그
+	bool bInstantResurrected = false;
+
 
 // Stat Section
 protected:
