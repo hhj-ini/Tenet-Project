@@ -3,6 +3,8 @@
 
 #include "CharacterPlayable/WTCharacterDescent.h"
 #include "ActorProjectile/WTProjectileDescent.h"
+#include "ActorSkill/WTSkillArea.h"
+#include "ActorSkill/WTProjectileSpeedSkillEffect.h"
 
 AWTCharacterDescent::AWTCharacterDescent()
 {
@@ -56,3 +58,4 @@ AWTCharacterDescent::AWTCharacterDescent()
     SkillRangeRadius = 350.f;
     SkillRange = 500.f;
 }
+

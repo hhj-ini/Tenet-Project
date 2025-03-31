@@ -9,6 +9,8 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Components/SphereComponent.h"
 
+#define WTSkillAreaChannel ECC_EngineTraceChannel4
+
 AWTProjectile::AWTProjectile()
 {
     PrimaryActorTick.bCanEverTick = true;
@@ -20,6 +22,7 @@ AWTProjectile::AWTProjectile()
 
     // 기본 충돌 설정
     ProjectileSphere->SetCollisionProfileName(CPROFILE_WTPROJECTILE);
+    // ProjectileSphere->SetCollisionObjectType(WTSkillAreaChannel);
 
     // 시각적 표현을 위한 Static Mesh 컴포넌트를 생성하고 Sphere에 부착
     ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ProjectileMesh"));

@@ -18,6 +18,7 @@ void AWTProjectileLinear::Tick(float DeltaTime)
     {
         InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
     }
+    CurrentVelocity = GetActorForwardVector() * ProjectileSpeed;
 
     CurrentVelocity = GetActorForwardVector() * ProjectileSpeed;
 
