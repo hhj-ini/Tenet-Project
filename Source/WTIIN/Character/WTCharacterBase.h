@@ -187,7 +187,7 @@ public:
 	virtual void SetDead();
 
 	UFUNCTION()
-	virtual void OnRespawnCircleExpired();
+	virtual void OnRespawnTimeExpired();
 
 	// Sig 스킬에 의한 즉시 부활 함수 (Sig 스킬에서 호출)
 	UFUNCTION(BlueprintCallable, Category = "Respawn")
@@ -204,10 +204,6 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Respawn")
 	FVector SavedDeadLocation;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Respawn")
-	float RespawnTime = 10.0f; // 리스폰 대기시간 (초)
-
-	FTimerHandle RespawnTimerHandle;
 
 // Stat Section
 protected:

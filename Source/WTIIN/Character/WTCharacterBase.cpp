@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Character/WTCharacterBase.h"
@@ -23,20 +23,20 @@
 #include "Game/WTPlayerStart.h"
 
 #include "Engine/Engine.h"
-#include "EngineUtils.h"	// Ranged - for »ç¿ë
-#include "WTIIN.h"			// ·Î±×
+#include "EngineUtils.h"	// Ranged - for ì‚¬ìš©
+#include "WTIIN.h"			// ë¡œê·¸
 
-// ¸®ÇÃ¸®ÄÉÀÌ¼Ç µî·Ï ¸ÅÅ©·Î
+// ë¦¬í”Œë¦¬ì¼€ì´ì…˜ ë“±ë¡ ë§¤í¬ë¡œ
 #include "Net/UnrealNetwork.h"
 
-// ÄğÅ¸ÀÓÀ§Á¬
+// ì¿¨íƒ€ì„ìœ„ì ¯
 #include "UI/WTSkillCooldownWidget.h"
 
 //
 #include "GameFramework/GameStateBase.h"
 #include "Character/WTCharacterPlayer.h"
 
-// PlayerState À§Ä¡ ÁöÁ¤À§ÇÔ
+// PlayerState ìœ„ì¹˜ ì§€ì •ìœ„í•¨
 #include "Interface/WTGameInterface.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerState.h"
@@ -150,7 +150,7 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
-	// ÄğÅ¸ÀÓ Å¬¶óÀÌ¾ğÆ® º° ¾Ë¸².
+	// ì¿¨íƒ€ì„ í´ë¼ì´ì–¸íŠ¸ ë³„ ì•Œë¦¼.
 	Cooldown = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("CooldownWidget"));
 	Cooldown->SetupAttachment(WidgetContainer);
 	Cooldown->SetRelativeLocation(FVector(20.f, 0.f, 0.f));
@@ -172,18 +172,18 @@ AWTCharacterBase::AWTCharacterBase()
 	//	ProjectileClass = ProjectileBPClass.Class;
 	//}
 
-	ProjectileClass = AWTProjectileLinear::StaticClass(); // ¹ß»ç ¹æ½ÄÀ» Á÷Á¢ ¼±ÅÃÇÏµµ·Ï 
+	ProjectileClass = AWTProjectileLinear::StaticClass(); // ë°œì‚¬ ë°©ì‹ì„ ì§ì ‘ ì„ íƒí•˜ë„ë¡ 
 
 	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
 	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
 	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
 
-	// ÇöÀç µğ¹ö±×¿ë Ä³¸¯ÅÍ ¼±ÅÃ
+	// í˜„ì¬ ë””ë²„ê·¸ìš© ìºë¦­í„° ì„ íƒ
 	SelectedCharacter = FName("Tabi");
 
-	// ±âº» AnimNotifyTime °ªÀ» ¼³Á¤ (ÇÊ¿ä¿¡ µû¶ó º¯°æ °¡´É)
+	// ê¸°ë³¸ AnimNotifyTime ê°’ì„ ì„¤ì • (í•„ìš”ì— ë”°ë¼ ë³€ê²½ ê°€ëŠ¥)
 	SkillAnimNotifyTime = 0.715267f; // Tabi
-	SkillPlayRate = 1.0f; // ±âº» ½ºÅ³ ¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ¼Óµµ
+	SkillPlayRate = 1.0f; // ê¸°ë³¸ ìŠ¤í‚¬ ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ì†ë„
 
 	bCanAttack = true;
 	bCanSkill = true;
@@ -228,7 +228,7 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 }
 
 //========================================================================================================================
-// Default Attack Section / °øÅë °ø°İ ·ÎÁ÷ 
+// Default Attack Section / ê³µí†µ ê³µê²© ë¡œì§ 
 //========================================================================================================================
 
 void AWTCharacterBase::Attack()
@@ -244,8 +244,8 @@ void AWTCharacterBase::Attack()
 	float AttackDelay = this->Stat->GetTotalStat().AttackDelay;
 	float MontageLength = AttackMontage->GetPlayLength(); 
 
-	// µ¿ÀûÀ¸·Î AttackDelayFrameOffsetÀ» °è»êÇÕ´Ï´Ù.
-	// ½Ä: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
+	// ë™ì ìœ¼ë¡œ AttackDelayFrameOffsetì„ ê³„ì‚°í•©ë‹ˆë‹¤.
+	// ì‹: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
 	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
 
 	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
@@ -260,10 +260,10 @@ void AWTCharacterBase::Attack()
 	
 	if (HasAuthority())
 	{
-		// ¾Ö´Ï¸ŞÀÌ¼Ç µ¿±âÈ­ ¹× ¾×ÅÍ ½ÇÇà Áö½Ã
+		// ì• ë‹ˆë©”ì´ì…˜ ë™ê¸°í™” ë° ì•¡í„° ì‹¤í–‰ ì§€ì‹œ
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			if (PlayerController && GetController() != PlayerController)	// ½ºÅ³ ½ÃÀüÇÑ ÇÃ·¹ÀÌ¾î Á¦¿Ü. 
+			if (PlayerController && GetController() != PlayerController)	// ìŠ¤í‚¬ ì‹œì „í•œ í”Œë ˆì´ì–´ ì œì™¸. 
 			{
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
@@ -293,28 +293,28 @@ void AWTCharacterBase::AttackHitCheck()
 {
 	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
-		// µğÆúÆ® ±ÙÁ¢ °ø°İ ·ÎÁ÷
-		if (!HasAuthority())		// Å¬¶óÀÌ¾ğÆ®¿¡¼­ 1Â÷ÀûÀ¸·Î Ãæµ¹ °Ë»ç
+		// ë””í´íŠ¸ ê·¼ì ‘ ê³µê²© ë¡œì§
+		if (!HasAuthority())		// í´ë¼ì´ì–¸íŠ¸ì—ì„œ 1ì°¨ì ìœ¼ë¡œ ì¶©ëŒ ê²€ì‚¬
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 			FHitResult OutHitResult;
 			FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
-			// °¡»ó ÇÔ¼ö¸¦ »ç¿ëÇØ °ø°İ ½ÃÀÛ À§Ä¡ °è»ê
+			// ê°€ìƒ í•¨ìˆ˜ë¥¼ ì‚¬ìš©í•´ ê³µê²© ì‹œì‘ ìœ„ì¹˜ ê³„ì‚°
 			const float ExtraForwardOffset = GetMeleeAttackExtraForwardOffset();
 			const FVector Start = GetActorLocation() + GetActorForwardVector() * (GetCapsuleComponent()->GetScaledCapsuleRadius() + ExtraForwardOffset);
 
-			// ¹Ú½ºÀÇ Áß½ÉÀº Start¿¡¼­ Àü¹æÀ¸·Î ¿ÀÇÁ¼Â(°¡»ó ÇÔ¼ö·Î ¹İÈ¯µÈ °ª)¸¸Å­ ÀÌµ¿
+			// ë°•ìŠ¤ì˜ ì¤‘ì‹¬ì€ Startì—ì„œ ì „ë°©ìœ¼ë¡œ ì˜¤í”„ì…‹(ê°€ìƒ í•¨ìˆ˜ë¡œ ë°˜í™˜ëœ ê°’)ë§Œí¼ ì´ë™
 			FVector BoxCenter = Start + GetActorForwardVector() * GetMeleeAttackBoxCenterOffset();
 
-			// °¡»ó ÇÔ¼ö¸¦ »ç¿ëÇØ ¹Ú½º Å©±â °áÁ¤ (±âº» 1x1m)
+			// ê°€ìƒ í•¨ìˆ˜ë¥¼ ì‚¬ìš©í•´ ë°•ìŠ¤ í¬ê¸° ê²°ì • (ê¸°ë³¸ 1x1m)
 			FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
 			FQuat Rotation = GetActorRotation().Quaternion();
 
 			bool HitDetected = GetWorld()->SweepSingleByChannel(
 				OutHitResult,
 				BoxCenter,
-				BoxCenter, // ½ÃÀÛ°ú ³¡ÀÌ µ¿ÀÏÇÏ¿© °íÁ¤µÈ ¹Ú½º °Ë»ç ¼öÇà
+				BoxCenter, // ì‹œì‘ê³¼ ëì´ ë™ì¼í•˜ì—¬ ê³ ì •ëœ ë°•ìŠ¤ ê²€ì‚¬ ìˆ˜í–‰
 				Rotation,
 				CCHANNEL_WTACTION,
 				FCollisionShape::MakeBox(BoxHalfExtent),
@@ -324,7 +324,7 @@ void AWTCharacterBase::AttackHitCheck()
 			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 
 			if (HitDetected)
-			{	// Å¬¶óÀÌ¾ğÆ®¿¡¼­ Ãæµ¹ÀÌ °¨ÁöµÇ¸é ¼­¹ö¿¡ ½ÅÈ£ º¸³»±â
+			{	// í´ë¼ì´ì–¸íŠ¸ì—ì„œ ì¶©ëŒì´ ê°ì§€ë˜ë©´ ì„œë²„ì— ì‹ í˜¸ ë³´ë‚´ê¸°
 				ServerRPCAttackHit(OutHitResult, HitCheckTime);
 			}
 
@@ -336,7 +336,7 @@ void AWTCharacterBase::AttackHitCheck()
 	}
 	else
 	{
-		// µğÆúÆ® ¿ø°Å¸® °ø°İ ·ÎÁ÷
+		// ë””í´íŠ¸ ì›ê±°ë¦¬ ê³µê²© ë¡œì§
 		ServerRPCSpawnProjectile(this);
 	}
 }
@@ -357,7 +357,7 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 FVector AWTCharacterBase::GetProjectileSpawnLocation() const
 {
 	float CapsuleRadius = GetCapsuleComponent()->GetScaledCapsuleRadius();
-	float ExtraOffset = 30.0f; // Ä³¸¯ÅÍ Ä¸½¶ ³»ºÎ¿¡¼­ ½ºÆùµÇ¸é Ãæµ¹ ¹®Á¦°¡ ÀÖÀ¸¹Ç·Î Ãß°¡ ¿ÀÇÁ¼Â Àû¿ë
+	float ExtraOffset = 30.0f; // ìºë¦­í„° ìº¡ìŠ ë‚´ë¶€ì—ì„œ ìŠ¤í°ë˜ë©´ ì¶©ëŒ ë¬¸ì œê°€ ìˆìœ¼ë¯€ë¡œ ì¶”ê°€ ì˜¤í”„ì…‹ ì ìš©
 	FVector SpawnOffset = GetActorForwardVector() * (CapsuleRadius + ExtraOffset);
 	return ProjectileSpawnPoint->GetComponentLocation() + SpawnOffset;
 }
@@ -370,7 +370,7 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 	AWTCharacterBase* ProjectileOwner = Cast<AWTCharacterBase>(Projectile->GetOwner());
 	Projectile->SetOwner(ProjectileOwner);
 
-	// IWTProjectileInterface¸¦ ÅëÇØ µ¥¹ÌÁö¿Í ÃÖ´ë ¹üÀ§¸¦ ¼³Á¤
+	// IWTProjectileInterfaceë¥¼ í†µí•´ ë°ë¯¸ì§€ì™€ ìµœëŒ€ ë²”ìœ„ë¥¼ ì„¤ì •
 	if (IWTProjectileInterface* ProjectileInterface = Cast<IWTProjectileInterface>(Projectile))
 	{
 		ProjectileInterface->SetMaxRange(ProjectileOwner->Stat->GetTotalStat().AttackRange * 100); // cm -> m
@@ -380,13 +380,13 @@ void AWTCharacterBase::ConfigureProjectile(AWTProjectile* Projectile)
 
 void AWTCharacterBase::ProjectileAttack()
 {
-	// °ø°İ °£°İÀÌ ³¡³ªÁö ¾Ê¾ÒÀ¸¸é °ø°İ ½ÇÇàÇÏÁö ¾ÊÀ½
+	// ê³µê²© ê°„ê²©ì´ ëë‚˜ì§€ ì•Šì•˜ìœ¼ë©´ ê³µê²© ì‹¤í–‰í•˜ì§€ ì•ŠìŒ
 	if (!bCanRangedAttack)
 	{
 		return;
 	}
 
-	// °ø°İ ½ÇÇà ½Ã ÇÃ·¡±× false·Î º¯°æ
+	// ê³µê²© ì‹¤í–‰ ì‹œ í”Œë˜ê·¸ falseë¡œ ë³€ê²½
 	bCanRangedAttack = false;
 
 	//if (HasAuthority())
@@ -394,7 +394,7 @@ void AWTCharacterBase::ProjectileAttack()
 	//	SpawnProjectile(this);
 	//}
 
-	// ¿ø°Å¸® °ø°İ µô·¹ÀÌ¸¦ Àû¿ë
+	// ì›ê±°ë¦¬ ê³µê²© ë”œë ˆì´ë¥¼ ì ìš©
 	float AttackDelay = Stat->GetTotalStat().AttackDelay;
 	if (GetWorld())
 	{
@@ -417,7 +417,7 @@ void AWTCharacterBase::SpawnProjectile(AWTCharacterBase* CharacterToPlay)
 		SpawnParams.Owner = CharacterToPlay;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-		// ¿ÀÇÁ¼ÂÀÌ Àû¿ëµÈ ¹ß»çÃ¼ ½ºÆù À§Ä¡¸¦ °¡Á®¿È
+		// ì˜¤í”„ì…‹ì´ ì ìš©ëœ ë°œì‚¬ì²´ ìŠ¤í° ìœ„ì¹˜ë¥¼ ê°€ì ¸ì˜´
 		FVector SpawnLocation = CharacterToPlay->GetProjectileSpawnLocation();
 		
 		AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
@@ -443,7 +443,7 @@ void AWTCharacterBase::SpawnProjectile(AWTCharacterBase* CharacterToPlay)
 // Skill Section
 //========================================================================================================================
 
-// ½ºÅ³ ±âº» ·ÎÁ÷
+// ìŠ¤í‚¬ ê¸°ë³¸ ë¡œì§
 void AWTCharacterBase::Skill()
 {
 	if (!bCanSkill)
@@ -452,7 +452,7 @@ void AWTCharacterBase::Skill()
 		return;
 	}
 
-	// ¿¡³ÊÁö Ã¼Å© (ÇÊ¿ä½Ã, ¿¹¸¦ µé¾î ÃÖ´ë ¿¡³ÊÁö°¡ ¿ä±¸µÈ´Ù¸é)
+	// ì—ë„ˆì§€ ì²´í¬ (í•„ìš”ì‹œ, ì˜ˆë¥¼ ë“¤ì–´ ìµœëŒ€ ì—ë„ˆì§€ê°€ ìš”êµ¬ëœë‹¤ë©´)
 	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
 	{
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("Low Energy"));
@@ -464,35 +464,35 @@ void AWTCharacterBase::Skill()
 
 	if (HasAuthority())
 	{
-		// ½ºÅ³ Ä³½ºÆÃ ÁßÀÌ°Å³ª ÄğÅ¸ÀÓ ÁßÀÌ¸é ½ÇÇà ºÒ°¡
+		// ìŠ¤í‚¬ ìºìŠ¤íŒ… ì¤‘ì´ê±°ë‚˜ ì¿¨íƒ€ì„ ì¤‘ì´ë©´ ì‹¤í–‰ ë¶ˆê°€
 		if (bIsSkillCasting || bIsSkillOnCooldown)
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillCooldown"));
 			return;
 		}
 
-		// ¿¡³ÊÁö ¼Ò¸ğ
+		// ì—ë„ˆì§€ ì†Œëª¨
 		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
 
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - complete Consume Energy"), Log_GetFuncName);
 
-		// ½ºÅ³ Ä³½ºÆÃ »óÅÂ·Î ÀüÈ¯ ¹× ÀÌµ¿ Á¤Áö
+		// ìŠ¤í‚¬ ìºìŠ¤íŒ… ìƒíƒœë¡œ ì „í™˜ ë° ì´ë™ ì •ì§€
 		bIsSkillCasting = true;
 		
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 
-			// SkillActionEnd ÇÔ¼öÀÇ ³»¿ë. ¼­¹ö ÃÖÀûÈ­¸¦ À§ÇØ ¸ùÅ¸ÁÖ µ¨¸®°ÔÀÌÆ®¿¡¼­ ºĞ¸®½ÃÅ´.
+			// SkillActionEnd í•¨ìˆ˜ì˜ ë‚´ìš©. ì„œë²„ ìµœì í™”ë¥¼ ìœ„í•´ ëª½íƒ€ì£¼ ë¸ë¦¬ê²Œì´íŠ¸ì—ì„œ ë¶„ë¦¬ì‹œí‚´.
 			bIsSkillCasting = false;
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-		// ¾Ö´Ï¸ŞÀÌ¼Ç µ¿±âÈ­
+		// ì• ë‹ˆë©”ì´ì…˜ ë™ê¸°í™”
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			if (PlayerController && GetController() != PlayerController)	// ½ºÅ³ ½ÃÀüÇÑ ÇÃ·¹ÀÌ¾î Á¦¿Ü. 
+			if (PlayerController && GetController() != PlayerController)	// ìŠ¤í‚¬ ì‹œì „í•œ í”Œë ˆì´ì–´ ì œì™¸. 
 			{
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
@@ -502,7 +502,7 @@ void AWTCharacterBase::Skill()
 			}
 		}
 
-		// ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ¼­¹ö¿¡¼­ ¼öÇàµÇÁö ¾Ê´Â »çÀ¯·Î ÀÎÇØ Å¸ÀÌ¸Ó·Î È£Ãâ.
+		// ì• ë‹˜ ë…¸í‹°íŒŒì´ ì„œë²„ì—ì„œ ìˆ˜í–‰ë˜ì§€ ì•ŠëŠ” ì‚¬ìœ ë¡œ ì¸í•´ íƒ€ì´ë¨¸ë¡œ í˜¸ì¶œ.
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			SkillHitCheck();
@@ -510,7 +510,7 @@ void AWTCharacterBase::Skill()
 
 	}
 	else
-	{	// Å¬¶óÀÌ¾ğÆ®¿¡¼­. ½ºÅ³ ½ÃÀüÇÑ ÇÃ·¹ÀÌ¾î´Â ·ÎÄÃ¿¡¼­ ¹Ù·Î Àç»ıÇÔ.
+	{	// í´ë¼ì´ì–¸íŠ¸ì—ì„œ. ìŠ¤í‚¬ ì‹œì „í•œ í”Œë ˆì´ì–´ëŠ” ë¡œì»¬ì—ì„œ ë°”ë¡œ ì¬ìƒí•¨.
 		ServerRPCSkill();
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
@@ -519,7 +519,7 @@ void AWTCharacterBase::Skill()
 			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 		}
 
-		// ¼­¹ö ³×Æ®¿öÅ© ´ë¿ªÆø ÃÖÀûÈ­·Î ÀÎÇØ ½ÇÇàÇÑ Å¬¶ó¿¡¼­´Â Á÷Á¢ Å¸ÀÌ¸Ó·Î È£Ãâ.
+		// ì„œë²„ ë„¤íŠ¸ì›Œí¬ ëŒ€ì—­í­ ìµœì í™”ë¡œ ì¸í•´ ì‹¤í–‰í•œ í´ë¼ì—ì„œëŠ” ì§ì ‘ íƒ€ì´ë¨¸ë¡œ í˜¸ì¶œ.
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			ExecuteSkill();
@@ -529,7 +529,7 @@ void AWTCharacterBase::Skill()
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 			}), SkillTime, false);	
-		// Movement mode µÇµ¹¸®´Â Å¸ÀÌ¸Ó
+		// Movement mode ë˜ëŒë¦¬ëŠ” íƒ€ì´ë¨¸
 	}
 }
 
@@ -541,7 +541,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 		return;
 	}
 
-	// ¿¡³ÊÁö Ã¼Å© (ÇÊ¿ä½Ã, ¿¹¸¦ µé¾î ÃÖ´ë ¿¡³ÊÁö°¡ ¿ä±¸µÈ´Ù¸é)
+	// ì—ë„ˆì§€ ì²´í¬ (í•„ìš”ì‹œ, ì˜ˆë¥¼ ë“¤ì–´ ìµœëŒ€ ì—ë„ˆì§€ê°€ ìš”êµ¬ëœë‹¤ë©´)
 	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
 	{
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("Low Energy"));
@@ -553,35 +553,35 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 
 	if (HasAuthority())
 	{
-		// ½ºÅ³ Ä³½ºÆÃ ÁßÀÌ°Å³ª ÄğÅ¸ÀÓ ÁßÀÌ¸é ½ÇÇà ºÒ°¡
+		// ìŠ¤í‚¬ ìºìŠ¤íŒ… ì¤‘ì´ê±°ë‚˜ ì¿¨íƒ€ì„ ì¤‘ì´ë©´ ì‹¤í–‰ ë¶ˆê°€
 		if (bIsSkillCasting || bIsSkillOnCooldown)
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillCooldown"));
 			return;
 		}
 
-		// ¿¡³ÊÁö ¼Ò¸ğ
+		// ì—ë„ˆì§€ ì†Œëª¨
 		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
 
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - complete Consume Energy"), Log_GetFuncName);
 
-		// ½ºÅ³ Ä³½ºÆÃ »óÅÂ·Î ÀüÈ¯ ¹× ÀÌµ¿ Á¤Áö
+		// ìŠ¤í‚¬ ìºìŠ¤íŒ… ìƒíƒœë¡œ ì „í™˜ ë° ì´ë™ ì •ì§€
 		bIsSkillCasting = true;
 
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 
-			// SkillActionEnd ÇÔ¼öÀÇ ³»¿ë. ¼­¹ö ÃÖÀûÈ­¸¦ À§ÇØ ¸ùÅ¸ÁÖ µ¨¸®°ÔÀÌÆ®¿¡¼­ ºĞ¸®½ÃÅ´.
+			// SkillActionEnd í•¨ìˆ˜ì˜ ë‚´ìš©. ì„œë²„ ìµœì í™”ë¥¼ ìœ„í•´ ëª½íƒ€ì£¼ ë¸ë¦¬ê²Œì´íŠ¸ì—ì„œ ë¶„ë¦¬ì‹œí‚´.
 			bIsSkillCasting = false;
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-		// ¾Ö´Ï¸ŞÀÌ¼Ç µ¿±âÈ­
+		// ì• ë‹ˆë©”ì´ì…˜ ë™ê¸°í™”
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			if (PlayerController && GetController() != PlayerController)	// ½ºÅ³ ½ÃÀüÇÑ ÇÃ·¹ÀÌ¾î Á¦¿Ü. 
+			if (PlayerController && GetController() != PlayerController)	// ìŠ¤í‚¬ ì‹œì „í•œ í”Œë ˆì´ì–´ ì œì™¸. 
 			{
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
@@ -591,7 +591,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 			}
 		}
 
-		// ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ¼­¹ö¿¡¼­ ¼öÇàµÇÁö ¾Ê´Â »çÀ¯·Î ÀÎÇØ Å¸ÀÌ¸Ó·Î È£Ãâ.
+		// ì• ë‹˜ ë…¸í‹°íŒŒì´ ì„œë²„ì—ì„œ ìˆ˜í–‰ë˜ì§€ ì•ŠëŠ” ì‚¬ìœ ë¡œ ì¸í•´ íƒ€ì´ë¨¸ë¡œ í˜¸ì¶œ.
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
 			SkillHitCheck(CastLocation);
@@ -599,7 +599,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 
 	}
 	else
-	{	// Å¬¶óÀÌ¾ğÆ®¿¡¼­. ½ºÅ³ ½ÃÀüÇÑ ÇÃ·¹ÀÌ¾î´Â ·ÎÄÃ¿¡¼­ ¹Ù·Î Àç»ıÇÔ.
+	{	// í´ë¼ì´ì–¸íŠ¸ì—ì„œ. ìŠ¤í‚¬ ì‹œì „í•œ í”Œë ˆì´ì–´ëŠ” ë¡œì»¬ì—ì„œ ë°”ë¡œ ì¬ìƒí•¨.
 		ServerRPCSkillUseIndicator(CastLocation);
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
@@ -608,7 +608,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 		}
 
-		// ¼­¹ö ³×Æ®¿öÅ© ´ë¿ªÆø ÃÖÀûÈ­·Î ÀÎÇØ ½ÇÇàÇÑ Å¬¶ó¿¡¼­´Â Á÷Á¢ Å¸ÀÌ¸Ó·Î È£Ãâ.
+		// ì„œë²„ ë„¤íŠ¸ì›Œí¬ ëŒ€ì—­í­ ìµœì í™”ë¡œ ì¸í•´ ì‹¤í–‰í•œ í´ë¼ì—ì„œëŠ” ì§ì ‘ íƒ€ì´ë¨¸ë¡œ í˜¸ì¶œ.
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
 			ExecuteSkill(CastLocation);
@@ -618,7 +618,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 			}), SkillTime, false);
-		// Movement mode µÇµ¹¸®´Â Å¸ÀÌ¸Ó
+		// Movement mode ë˜ëŒë¦¬ëŠ” íƒ€ì´ë¨¸
 	}
 }
 
@@ -626,10 +626,10 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 void AWTCharacterBase::SkillHitCheck()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
-	// ½ºÅ³ Ä³½ºÆÃ ÁßÀÏ ¶§(= ÀûÀıÈ÷ ½ºÅ³ÀÌ ¼öÇàµÇ¾úÀ» ¶§)
+	// ìŠ¤í‚¬ ìºìŠ¤íŒ… ì¤‘ì¼ ë•Œ(= ì ì ˆíˆ ìŠ¤í‚¬ì´ ìˆ˜í–‰ë˜ì—ˆì„ ë•Œ)
 	if (bIsSkillCasting)
 	{
-		// ½ºÅ³ È¿°ú¸¦ ½ÇÇà
+		// ìŠ¤í‚¬ íš¨ê³¼ë¥¼ ì‹¤í–‰
 		ExecuteSkill();
 	}
 }
@@ -637,10 +637,10 @@ void AWTCharacterBase::SkillHitCheck()
 void AWTCharacterBase::SkillHitCheck(FVector CastLocation)
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
-	// ½ºÅ³ Ä³½ºÆÃ ÁßÀÏ ¶§(= ÀûÀıÈ÷ ½ºÅ³ÀÌ ¼öÇàµÇ¾úÀ» ¶§)
+	// ìŠ¤í‚¬ ìºìŠ¤íŒ… ì¤‘ì¼ ë•Œ(= ì ì ˆíˆ ìŠ¤í‚¬ì´ ìˆ˜í–‰ë˜ì—ˆì„ ë•Œ)
 	if (bIsSkillCasting)
 	{
-		// ½ºÅ³ È¿°ú¸¦ ½ÇÇà
+		// ìŠ¤í‚¬ íš¨ê³¼ë¥¼ ì‹¤í–‰
 		ExecuteSkill(CastLocation);
 	}
 }
@@ -648,7 +648,7 @@ void AWTCharacterBase::SkillHitCheck(FVector CastLocation)
 void AWTCharacterBase::ExecuteSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, *GetName());
-	// ½ÇÁ¦ ±¸ÇöÇÒ ½ºÅ³ È¿°ú¸¦ ´ã´Â ÇÔ¼ö
+	// ì‹¤ì œ êµ¬í˜„í•  ìŠ¤í‚¬ íš¨ê³¼ë¥¼ ë‹´ëŠ” í•¨ìˆ˜
 
 	if (GetWorld())
 	{
@@ -716,22 +716,22 @@ void AWTCharacterBase::ExecuteSkill(FVector CastLocation)
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
-	// ½ºÅ³ ¾Ö´Ï¸ŞÀÌ¼ÇÀÌ ³¡³µÀ¸¸é
+	// ìŠ¤í‚¬ ì• ë‹ˆë©”ì´ì…˜ì´ ëë‚¬ìœ¼ë©´
 	bIsSkillCasting = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 
-	// ½ºÅ³ ÄğÅ¸ÀÓ Àû¿ë (±âº» ½ºÅÈÀÇ °ª »ç¿ë)
+	// ìŠ¤í‚¬ ì¿¨íƒ€ì„ ì ìš© (ê¸°ë³¸ ìŠ¤íƒ¯ì˜ ê°’ ì‚¬ìš©)
 	StartSkillCooldown();
 }
 
 void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) 
 {
-	// ½ºÅ³ ÄğÅ¸ÀÓ ÁßÀ¸·Î ÀüÈ¯
+	// ìŠ¤í‚¬ ì¿¨íƒ€ì„ ì¤‘ìœ¼ë¡œ ì „í™˜
 	bIsSkillOnCooldown = true;
 
 	if (GetWorld()) 
 	{
-		// ÄğÅ¸ÀÓ Å¸ÀÌ¸Ó ½ÃÀÛ
+		// ì¿¨íƒ€ì„ íƒ€ì´ë¨¸ ì‹œì‘
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
 		//OnSkillCooldownStarted.Broadcast(CooldownTime);
@@ -743,19 +743,19 @@ void AWTCharacterBase::ApplySkillCooldown(float CooldownTime)
 	ClientRPCCooldown(CooldownTime);
 }
 
-void AWTCharacterBase::StartSkillCooldown() // ½ºÅ³ ÄğÅ¸ÀÓ ½ÃÀÛÇÏ´Â ÇÔ¼ö
+void AWTCharacterBase::StartSkillCooldown() // ìŠ¤í‚¬ ì¿¨íƒ€ì„ ì‹œì‘í•˜ëŠ” í•¨ìˆ˜
 {
 	float DefaultCooldown = Stat->GetTotalStat().SkillCooldown;
 	ApplySkillCooldown(DefaultCooldown);
 }
 
-void AWTCharacterBase::OnSkillCooldownComplete()	// ½ºÅ³ ÄğÅ¸ÀÓ ³¡³ª¸é È£ÃâµÇ´Â ÇÔ¼ö.
+void AWTCharacterBase::OnSkillCooldownComplete()	// ìŠ¤í‚¬ ì¿¨íƒ€ì„ ëë‚˜ë©´ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜.
 {
-	// ½ºÅ³ ÄğÅ¸ÀÓÀÌ ³¡³µÀ¸¸é
+	// ìŠ¤í‚¬ ì¿¨íƒ€ì„ì´ ëë‚¬ìœ¼ë©´
 	bIsSkillOnCooldown = false; 
 	bCanSkill = true;
 	UE_LOG(LogTemp, Log, TEXT("Skill cooldown completed for %s"), *GetName());
-	OnSkillCooldownFinished.Broadcast(); // ÄğÅ¸ÀÓÀÌ ³¡³²À» ¾Ë¸²
+	OnSkillCooldownFinished.Broadcast(); // ì¿¨íƒ€ì„ì´ ëë‚¨ì„ ì•Œë¦¼
 }
 
 float AWTCharacterBase::ConsumeSkillEnergy(float EnergyCost) 
@@ -771,7 +771,7 @@ void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
 {
 	UE_LOG(LogTemp, Log, TEXT("TeleportThroughPortal called on %s with EnteredPortal: %s"), *GetName(), *EnteredPortal->GetName());
 
-	// ÀÌ¹Ì ÅÚ·¹Æ÷Æ®°¡ ½ÇÇà ÁßÀÌ¸é ÀçÈ£Ãâ ¹æÁö
+	// ì´ë¯¸ í…”ë ˆí¬íŠ¸ê°€ ì‹¤í–‰ ì¤‘ì´ë©´ ì¬í˜¸ì¶œ ë°©ì§€
 	if (!bCanTeleport)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Teleport blocked: already teleported, waiting for reset."));
@@ -779,12 +779,12 @@ void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
 	}
 	bCanTeleport = false;
 
-	// 'EnteredPortal'ÀÇ Æä¾î¸µ Æ÷Å»À» ÀÌ¿ë (AWTForcePortal Å¬·¡½º¿¡ PairedPortal ¸â¹ö È¤Àº GetPairedPortal() ÇÔ¼ö ±¸Çö ÇÊ¿ä)
+	// 'EnteredPortal'ì˜ í˜ì–´ë§ í¬íƒˆì„ ì´ìš© (AWTForcePortal í´ë˜ìŠ¤ì— PairedPortal ë©¤ë²„ í˜¹ì€ GetPairedPortal() í•¨ìˆ˜ êµ¬í˜„ í•„ìš”)
 	AWTForcePortal* TargetPortal = EnteredPortal->GetPairedPortal();
 	if (TargetPortal)
 	{
 		FVector TargetLocation = TargetPortal->GetActorLocation();
-		// Ä³¸¯ÅÍÀÇ ³ôÀÌ´Â À¯Áö
+		// ìºë¦­í„°ì˜ ë†’ì´ëŠ” ìœ ì§€
 		TargetLocation.Z = GetActorLocation().Z;
 		UE_LOG(LogTemp, Log, TEXT("Teleporting to location: %s"), *TargetLocation.ToString());
 		SetActorLocation(TargetLocation);
@@ -794,7 +794,7 @@ void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
 		UE_LOG(LogTemp, Warning, TEXT("TargetPortal is NULL, cannot teleport."));
 	}
 
-	// ÅÚ·¹Æ÷Æ® ÈÄ 5ÃÊ ÈÄ¿¡ ´Ù½Ã ÅÚ·¹Æ÷Æ® °¡´ÉÇÏµµ·Ï Àç¼³Á¤
+	// í…”ë ˆí¬íŠ¸ í›„ 5ì´ˆ í›„ì— ë‹¤ì‹œ í…”ë ˆí¬íŠ¸ ê°€ëŠ¥í•˜ë„ë¡ ì¬ì„¤ì •
 	FTimerHandle TeleportCooldownHandle;
 	GetWorldTimerManager().SetTimer(TeleportCooldownHandle, this, &AWTCharacterBase::ResetTeleport, 5.0f, false);
 }
@@ -815,7 +815,7 @@ void AWTCharacterBase::SetDead()
 	{
 		this->SetActorEnableCollision(false);
 
-		// ´Ù¸¥ ÇÃ·¹ÀÌ¾î¿¡°Ô ÀÌ Ä³¸¯ÅÍÀÇ Á×À½À» ¾Ë¸²
+		// ë‹¤ë¥¸ í”Œë ˆì´ì–´ì—ê²Œ ì´ ìºë¦­í„°ì˜ ì£½ìŒì„ ì•Œë¦¼
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -825,10 +825,10 @@ void AWTCharacterBase::SetDead()
 			}
 		}
 
-		// ÇöÀç À§Ä¡¸¦ ÀúÀå (Á×Àº À§Ä¡)
+		// í˜„ì¬ ìœ„ì¹˜ë¥¼ ì €ì¥ (ì£½ì€ ìœ„ì¹˜)
 		SavedDeadLocation = GetActorLocation();
 
-		// PlayerGraveÀ» ½ºÆùÇÏ¿© ºÎÈ° Ã³¸®¸¦ À§ÇÑ µ¨¸®°ÔÀÌÆ® ¿¬°á
+		// PlayerGraveì„ ìŠ¤í°í•˜ì—¬ ë¶€í™œ ì²˜ë¦¬ë¥¼ ìœ„í•œ ë¸ë¦¬ê²Œì´íŠ¸ ì—°ê²°
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
 		AWTPlayerGrave* PlayerGrave = GetWorld()->SpawnActor<AWTPlayerGrave>(
@@ -836,32 +836,23 @@ void AWTCharacterBase::SetDead()
 
 		if (PlayerGrave)
 		{
-			// RespawnCircleÀÌ ¼Ò¸êÇÒ ¶§ OnRespawnCircleExpired()¸¦ È£ÃâÇÏµµ·Ï ¹ÙÀÎµù
-			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
-
-			// ÀÚµ¿ ¼Ò¸ê°ú ½ºÅ³·Î ÀÎÇÑ ¼Ò¸ê ±¸ºĞ ÇÊ¿ä.
-			// ½Ã±×°¡ ½ºÅ³ ½ÃÀüÇÏ¸é À§¿¡ ¹ÙÀÎµùÇÑ°Å ÇØÁ¦ÇÏ°í ½ºÅ³Àü¿ë ¹Ù·Î »ì¾Æ³ª´Â ÇÔ¼ö ¹ÙÀÎµùÇÏ¸é µÇÁö ¾ÊÀ»±î?
-			// ¾îµğ¼­ ¾Æ·¡ ÄÚµå¸¦ Ãß°¡ÇØ¾ßÇÒÁö´Â ½Ã±× ½ºÅ³ ·ÎÁ÷´ã´çÀÚ°¡.
-			// PlayerGrave->OnExpired.RemoveDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
-			// PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::InstantRespawn);
-			// ÀÌ·±½ÄÀ¸·Î
-			// ´Ù¸¥¹æ¹ı ÀÖÀ¸¸é ¾Ë¾Æ¼­ ÇØÁÖ¼¼¿ä. ÇØÁÖ½Ã°í ÀÌÂÊ ÁÖ¼®Àº Áö¿öÁÖ½Ã¸é µË´Ï´Ù.
-			// ÀÚµ¿ ¼Ò¸ê ½Ã ÀÏ¹İÀûÀÎ ºÎÈ° ·ÎÁ÷
+			// PlayerGraveê°€ ì†Œë©¸í•  ë•Œ OnRespawnTimeExpired()ë¥¼ í˜¸ì¶œí•˜ë„ë¡ ë°”ì¸ë”©
+			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
 		}
 	}
 }
 
-// RespawnCircleÀÇ ¼Ò¸ê ¶Ç´Â Å¸ÀÌ¸Ó ¸¸·á ½Ã È£ÃâµÊ
-void AWTCharacterBase::OnRespawnCircleExpired()
+// PlayerGraveì˜ ì†Œë©¸ ì‹œ ìë™ìœ¼ë¡œ í˜¸ì¶œë¨
+void AWTCharacterBase::OnRespawnTimeExpired()
 {
 	UE_LOG(LogTemp, Log, TEXT("OnRespawnCircleExpired() called on server."));
-	// Ä³½ºÆÃ ¼º°ø ¿©ºÎ·Î Player¿Í NonPlayer ±¸ºĞ
+	// ìºìŠ¤íŒ… ì„±ê³µ ì—¬ë¶€ë¡œ Playerì™€ NonPlayer êµ¬ë¶„
 	AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
 	if (PlayableCharacter)	
 	{
 		UE_LOG(LogTemp, Log, TEXT("Casting success"));
-		// GameMode ¶Ç´Â PlayerStart Á¤º¸¸¦ ÀÌ¿ëÇÏ¿© ºÎÈ° À§Ä¡ ¼³Á¤
-		// ¿¹½Ã: GameMode¿¡¼­ WTPlayerStart¸¦ Ã£¾Æ ±× À§Ä¡·Î ÀÌµ¿
+		// GameMode ë˜ëŠ” PlayerStart ì •ë³´ë¥¼ ì´ìš©í•˜ì—¬ ë¶€í™œ ìœ„ì¹˜ ì„¤ì •
+		// ì˜ˆì‹œ: GameModeì—ì„œ WTPlayerStartë¥¼ ì°¾ì•„ ê·¸ ìœ„ì¹˜ë¡œ ì´ë™
 		
 		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
 	
@@ -875,28 +866,25 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 	}
 	else
 	{
-		// ³ÍÇÃ·¹ÀÌ¾î: Á×Àº ÀÚ¸®(SavedDeadLocation)¿¡¼­ ºÎÈ°
+		// ë„Œí”Œë ˆì´ì–´: ì£½ì€ ìë¦¬(SavedDeadLocation)ì—ì„œ ë¶€í™œ
 		SetActorLocation(SavedDeadLocation);
 	}
 
-	// ÀÌµ¿ »óÅÂ ¹× ¹°¸® »óÅÂ ÃÊ±âÈ­
+	// ì´ë™ ìƒíƒœ ë° ë¬¼ë¦¬ ìƒíƒœ ì´ˆê¸°í™”
 	if (GetCharacterMovement())
 	{
 		UE_LOG(LogTemp, Log, TEXT("Character respawned and restored to idle state."));
-		// Áï½Ã ÀÌµ¿ Á¤ÁöÇÏ°í °È±â ¸ğµå·Î ÀüÈ¯
+		// ì¦‰ì‹œ ì´ë™ ì •ì§€í•˜ê³  ê±·ê¸° ëª¨ë“œë¡œ ì „í™˜
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 	}
 
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);
 	
-	// Ãæµ¹ ¹× °¡½Ã¼º º¹¿ø
+	// ì¶©ëŒ ë° ê°€ì‹œì„± ë³µì›
 	this->SetActorEnableCollision(true);
 
-	// ºÎÈ° ÈÄ Å¸ÀÌ¸Ó Å¬¸®¾î
-	//GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
-
-	// ´Ù¸¥ ÇÃ·¹ÀÌ¾î¿¡°Ô ÀÌ Ä³¸¯ÅÍÀÇ ºÎÈ°À» ¾Ë¸²
+	// ë‹¤ë¥¸ í”Œë ˆì´ì–´ì—ê²Œ ì´ ìºë¦­í„°ì˜ ë¶€í™œì„ ì•Œë¦¼
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
 		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -909,27 +897,25 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 	UE_LOG(LogTemp, Log, TEXT("Character respawned."));
 }
 
+// Sig ìŠ¤í‚¬ ë“±ì´ í˜¸ì¶œí•  ìˆ˜ ìˆëŠ” ì¦‰ì‹œ ë¶€í™œ í•¨ìˆ˜
 void AWTCharacterBase::InstantRespawn()
 {
-	// Sig ½ºÅ³ µîÀÌ È£ÃâÇÒ ¼ö ÀÖ´Â Áï½Ã ºÎÈ° ÇÔ¼ö
-	// Å¸ÀÌ¸Ó°¡ ÀÖ´Ù¸é Å¬¸®¾îÇÏ°í, Áï½Ã ºÎÈ° Ã³¸®
-	GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
-	//OnRespawnCircleExpired(); // ½Ã±× ºÎÈ° ½Ã Á¦ÀÚ¸®¿¡¼­ ºÎÈ°ÇÒ ¼ö ÀÖ´Â ·ÎÁ÷ Ãß°¡ ÇÊ¿ä
-
-	// ÀÌµ¿ »óÅÂ ¹× ¹°¸® »óÅÂ ÃÊ±âÈ­
+	// ì´ë™ ìƒíƒœ ë° ë¬¼ë¦¬ ìƒíƒœ ì´ˆê¸°í™”
 	if (GetCharacterMovement())
 	{
 		UE_LOG(LogTemp, Log, TEXT("Character respawned and restored to idle state."));
-		// Áï½Ã ÀÌµ¿ Á¤ÁöÇÏ°í °È±â ¸ğµå·Î ÀüÈ¯
+		// ì¦‰ì‹œ ì´ë™ ì •ì§€í•˜ê³  ê±·ê¸° ëª¨ë“œë¡œ ì „í™˜
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 	}
 
+	// ìŠ¤í…Œì´í„°ìŠ¤ ë³µì›
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);
 
-	// Ãæµ¹ ¹× °¡½Ã¼º º¹¿ø
+	// ì¶©ëŒ ë° ê°€ì‹œì„± ë³µì›
 	this->SetActorEnableCollision(true);
 
+	// ë‹¤ë¥¸ í”Œë ˆì´ì–´ì—ê²Œ ì´ ìºë¦­í„°ì˜ ë¶€í™œì„ ì•Œë¦¼
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
 		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -938,7 +924,6 @@ void AWTCharacterBase::InstantRespawn()
 			OtherPlayer->ClientRPCRespawn(this);
 		}
 	}
-
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -1000,7 +985,7 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 }
 
 //========================================================================================================================
-// Replecation Section / ¸®ÇÃ¸®ÄÉÀÌ¼Ç ¼½¼Ç
+// Replecation Section / ë¦¬í”Œë¦¬ì¼€ì´ì…˜ ì„¹ì…˜
 //========================================================================================================================
 
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
@@ -1027,8 +1012,8 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	float AttackDelay = CharacterToPlay->Stat->GetTotalStat().AttackDelay;
 	float MontageLength = AttackMontage->GetPlayLength();
 
-	// µ¿ÀûÀ¸·Î AttackDelayFrameOffsetÀ» °è»êÇÕ´Ï´Ù.
-	// ½Ä: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
+	// ë™ì ìœ¼ë¡œ AttackDelayFrameOffsetì„ ê³„ì‚°í•©ë‹ˆë‹¤.
+	// ì‹: AttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay)
 	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
 
 	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
@@ -1055,11 +1040,11 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 
 void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
 {
-	// ÀÌµ¿ ¹× È¸Àü ÀÔ·ÂÀ» ¸·±â À§ÇØ ÀÌµ¿ ¸ğµå¸¦ NoneÀ¸·Î ¼³Á¤
+	// ì´ë™ ë° íšŒì „ ì…ë ¥ì„ ë§‰ê¸° ìœ„í•´ ì´ë™ ëª¨ë“œë¥¼ Noneìœ¼ë¡œ ì„¤ì •
 	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-	// Á×À½ ¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı
+	// ì£½ìŒ ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ
 	DeadCharacter->PlayDeadAnimation();
-	// UI ¼û±è
+	// UI ìˆ¨ê¹€
 	if (DeadCharacter->HpBar)
 	{
 		DeadCharacter->HpBar->SetHiddenInGame(true);
@@ -1069,7 +1054,7 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 		DeadCharacter->EnergyBar->SetHiddenInGame(true);
 	}
 
-	// ºÎÈ°ÇÏ´Â Ä³¸¯ÅÍ°¡ ·ÎÄÃ ÇÃ·¹ÀÌ¾î¶ó¸é ÇÃ·¹ÀÌ¾î ÄÁÆ®·Ñ·¯ ÀÔ·Â ºñÈ°¼ºÈ­
+	// ë¶€í™œí•˜ëŠ” ìºë¦­í„°ê°€ ë¡œì»¬ í”Œë ˆì´ì–´ë¼ë©´ í”Œë ˆì´ì–´ ì»¨íŠ¸ë¡¤ëŸ¬ ì…ë ¥ ë¹„í™œì„±í™”
 	if (DeadCharacter->IsLocallyControlled()) 
 	{
 		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
@@ -1086,7 +1071,7 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 	if (GetWorld())
 	{
 		Cooldown->SetHiddenInGame(false);
-		// ÄğÅ¸ÀÓ Å¸ÀÌ¸Ó ½ÃÀÛ
+		// ì¿¨íƒ€ì„ íƒ€ì´ë¨¸ ì‹œì‘
 		//GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
 		OnSkillCooldownStarted.Broadcast(CooldownTime);
@@ -1106,7 +1091,7 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-	float AcceptCheckDistance = Cast<AWTCharacterBase>(HitResult.GetComponent()->GetOwner())->Stat->GetTotalStat().AttackRange * 100;	// Ä³¸¯ÅÍ »çÀÌ Çã¿ë °Å¸®. 
+	float AcceptCheckDistance = Cast<AWTCharacterBase>(HitResult.GetComponent()->GetOwner())->Stat->GetTotalStat().AttackRange * 100;	// ìºë¦­í„° ì‚¬ì´ í—ˆìš© ê±°ë¦¬. 
 
 	AActor* HitActor = HitResult.GetActor();
 	if (::IsValid(HitActor))
@@ -1116,7 +1101,7 @@ void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitRe
 		const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
 		if (FVector::DistSquared(HitLocation, ActorBoxCenter) <= AcceptCheckDistance * AcceptCheckDistance)
 		{
-			// ÃÖÁ¾ È®ÀÎ ÈÄ µ¥¹ÌÁö¸¦ Àü´ŞÇÏ´Â ÇÔ¼ö
+			// ìµœì¢… í™•ì¸ í›„ ë°ë¯¸ì§€ë¥¼ ì „ë‹¬í•˜ëŠ” í•¨ìˆ˜
 			AttackHitConfirm(HitActor);
 		}
 		else
@@ -1153,13 +1138,13 @@ void AWTCharacterBase::ServerRPCSkill_Implementation()
 
 void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* RespawnCharacter)
 {
-	// ¾Ö´Ï¸ŞÀÌ¼Ç º¹¿ø: DeadMontage ÁßÁöÇÏ¿© Idle »óÅÂ·Î ÀüÈ¯
+	// ì• ë‹ˆë©”ì´ì…˜ ë³µì›: DeadMontage ì¤‘ì§€í•˜ì—¬ Idle ìƒíƒœë¡œ ì „í™˜
 	if (RespawnCharacter->GetMesh() && RespawnCharacter->GetMesh()->GetAnimInstance())
 	{
 		RespawnCharacter->GetMesh()->GetAnimInstance()->StopAllMontages(0.1f);
 	}
 
-	// ºÎÈ°ÇÏ´Â Ä³¸¯ÅÍ°¡ ·ÎÄÃ ÇÃ·¹ÀÌ¾î¶ó¸é ÇÃ·¹ÀÌ¾î ÄÁÆ®·Ñ·¯ ÀÔ·Â ÀçÈ°¼ºÈ­
+	// ë¶€í™œí•˜ëŠ” ìºë¦­í„°ê°€ ë¡œì»¬ í”Œë ˆì´ì–´ë¼ë©´ í”Œë ˆì´ì–´ ì»¨íŠ¸ë¡¤ëŸ¬ ì…ë ¥ ì¬í™œì„±í™”
 	if (RespawnCharacter->IsLocallyControlled())
 	{
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
