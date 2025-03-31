@@ -151,6 +151,9 @@ void AWTCharacterForce::OnPortalDestroyed(AActor* DestroyedActor)
 
 void AWTCharacterForce::ExecuteSkill()
 {
-    FVector SpawnLocation = GetActorLocation() + (GetActorForwardVector()* 100.0f); // 캐릭터가 바라보는 방향 1m 앞에 액터 설치
-    DeployPortal(SpawnLocation);
+    if (HasAuthority())
+    {
+        FVector SpawnLocation = GetActorLocation() + (GetActorForwardVector() * 100.0f); // 캐릭터가 바라보는 방향 1m 앞에 액터 설치
+        DeployPortal(SpawnLocation);
+    }
 }

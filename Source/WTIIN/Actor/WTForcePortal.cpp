@@ -42,6 +42,8 @@ AWTForcePortal::AWTForcePortal()
 	// 피해 관련 변수 초기화
 	DamageCount = 0;
 	MaxDamage = 4;
+
+	bReplicates = true;
 }
 
 void AWTForcePortal::BeginPlay()

@@ -788,6 +788,7 @@ void AWTCharacterBase::TeleportThroughPortal(AWTForcePortal* EnteredPortal)
 		TargetLocation.Z = GetActorLocation().Z;
 		UE_LOG(LogTemp, Log, TEXT("Teleporting to location: %s"), *TargetLocation.ToString());
 		SetActorLocation(TargetLocation);
+		SetActorRotation(TargetPortal->GetActorRotation());
 	}
 	else
 	{
