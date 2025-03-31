@@ -8,12 +8,6 @@
 
 AWTCharacterDescent::AWTCharacterDescent()
 {
-	ProjectileClass = AWTProjectileDescent::StaticClass(); // 발사 방식을 직접 선택하도록
-
-	bUseSkillIndicator = true;
-	SkillRangeRadius = 350.f;
-	SkillRange = 500.f;
-
     // 스켈레탈 매쉬
     static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Descent/SM_Descent.SM_Descent'"));
     if (CharacterMeshRef.Object)
@@ -58,5 +52,10 @@ AWTCharacterDescent::AWTCharacterDescent()
 
     // 투사체 설정
     ProjectileClass = AWTProjectileDescent::StaticClass(); // 발사 방식을 직접 선택하도록 
+
+    // 스킬 인디케이터 설정
+    bUseSkillIndicator = true;
+    SkillRangeRadius = 350.f;
+    SkillRange = 500.f;
 }
 

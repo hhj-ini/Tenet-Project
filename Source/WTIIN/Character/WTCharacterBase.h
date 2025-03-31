@@ -278,6 +278,12 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRespawn(AWTCharacterBase* RespawnCharacter);
 
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSkillUseIndicator(FVector_NetQuantize CastLocation);
+
+	UFUNCTION(Client, Reliable)
+	void ClientRPCPlaySkillAnimationUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation);
+
 // Skill Replecation Section
 protected:
 	UPROPERTY(Replicated)

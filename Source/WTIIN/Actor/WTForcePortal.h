@@ -29,13 +29,13 @@ public:
 	AWTForcePortal* GetPairedPortal() const { return PairedPortal; }
 
 protected:
-	// 디버깅용 포탈 메쉬 컴포넌트 (0.5×0.5×0.5m 크기의 박스)
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
-	UStaticMeshComponent* PortalMesh;
-
 	// 오버랩 감지를 위한 박스 컴포넌트 (메쉬와 동일한 크기)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
-	class UBoxComponent* OverlapComponent;
+	class UBoxComponent* BoxComponent;
+
+	// 디버깅용 포탈 메쉬 컴포넌트 (0.5×0.5×0.5m 크기의 박스)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
+	UStaticMeshComponent* MeshComp;
 
 	// 포탈이 받은 피해 횟수 (4회 이상이면 파괴)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Portal")

@@ -9,7 +9,7 @@
 
 AWTGameState::AWTGameState()
 {
-	
+
 }
 
 void AWTGameState::BeginPlay()

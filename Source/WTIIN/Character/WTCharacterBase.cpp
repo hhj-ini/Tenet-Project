@@ -19,7 +19,7 @@
 #include "Interface/WTProjectileInterface.h"
 #include "EnhancedInputComponent.h"
 #include "Actor/WTForcePortal.h"
-#include "Actor/WTRespawnCircle.h"
+#include "Actor/WTPlayerGrave.h"
 #include "Game/WTPlayerStart.h"
 
 #include "Engine/Engine.h"
@@ -36,7 +36,11 @@
 #include "GameFramework/GameStateBase.h"
 #include "Character/WTCharacterPlayer.h"
 
-
+// PlayerState 위치 지정위함
+#include "Interface/WTGameInterface.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/PlayerState.h"
+#include "Interface/WTPlayerStateInterface.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -237,7 +241,7 @@ void AWTCharacterBase::Attack()
 
 	bCanAttack = false;
 
-	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	float AttackDelay = this->Stat->GetTotalStat().AttackDelay;
 	float MontageLength = AttackMontage->GetPlayLength(); 
 
 	// 동적으로 AttackDelayFrameOffset을 계산합니다.
@@ -339,11 +343,11 @@ void AWTCharacterBase::AttackHitCheck()
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-	Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	Stat->ApplyDamage(DamageAmount);
-
-	return DamageAmount;
+	
+	return ReturnDamage;
 }
 
 //========================================================================================================================
@@ -582,7 +586,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlaySkillAnimation(this);
+					OtherPlayer->ClientRPCPlaySkillAnimationUseIndicator(this, CastLocation);
 				}
 			}
 		}
@@ -596,7 +600,7 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 	}
 	else
 	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
-		ServerRPCSkill();
+		ServerRPCSkillUseIndicator(CastLocation);
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -809,7 +813,8 @@ void AWTCharacterBase::SetDead()
 {
 	if (HasAuthority()) 
 	{
-		this->Stat->DestroyComponent();
+		this->SetActorEnableCollision(false);
+
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -823,16 +828,25 @@ void AWTCharacterBase::SetDead()
 		// 현재 위치를 저장 (죽은 위치)
 		SavedDeadLocation = GetActorLocation();
 
-		// RespawnCircle을 스폰하여 부활 처리를 위한 델리게이트 연결
+		// PlayerGrave을 스폰하여 부활 처리를 위한 델리게이트 연결
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
-		AWTRespawnCircle* RespawnCircle = GetWorld()->SpawnActor<AWTRespawnCircle>(
-			AWTRespawnCircle::StaticClass(), SavedDeadLocation, FRotator::ZeroRotator, SpawnParams);
+		AWTPlayerGrave* PlayerGrave = GetWorld()->SpawnActor<AWTPlayerGrave>(
+			AWTPlayerGrave::StaticClass(), SavedDeadLocation, FRotator::ZeroRotator, SpawnParams);
 
-		if (RespawnCircle)
+		if (PlayerGrave)
 		{
 			// RespawnCircle이 소멸할 때 OnRespawnCircleExpired()를 호출하도록 바인딩
-			RespawnCircle->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
+			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
+
+			// 자동 소멸과 스킬로 인한 소멸 구분 필요.
+			// 시그가 스킬 시전하면 위에 바인딩한거 해제하고 스킬전용 바로 살아나는 함수 바인딩하면 되지 않을까?
+			// 어디서 아래 코드를 추가해야할지는 시그 스킬 로직담당자가.
+			// PlayerGrave->OnExpired.RemoveDynamic(this, &AWTCharacterBase::OnRespawnCircleExpired);
+			// PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::InstantRespawn);
+			// 이런식으로
+			// 다른방법 있으면 알아서 해주세요. 해주시고 이쪽 주석은 지워주시면 됩니다.
+			// 자동 소멸 시 일반적인 부활 로직
 		}
 	}
 }
@@ -845,37 +859,24 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 	AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
 	if (PlayableCharacter)	
 	{
+		UE_LOG(LogTemp, Log, TEXT("Casting success"));
 		// GameMode 또는 PlayerStart 정보를 이용하여 부활 위치 설정
 		// 예시: GameMode에서 WTPlayerStart를 찾아 그 위치로 이동
+		
+		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+	
+		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
+
 		APawn* Pawn = this;
 		if (Pawn)
 		{
-			// GameMode에서 플레이어 시작 위치를 가져오는 로직 (간단한 예시)
-			for (TActorIterator<AWTPlayerStart> It(GetWorld()); It; ++It)
-			{
-				AWTPlayerStart* PlayerStart = *It;
-				if (PlayerStart)
-				{
-					Pawn->SetActorLocation(PlayerStart->GetActorLocation());
-					break;
-				}
-			}
+			Pawn->SetActorTransform(NewLocation);
 		}
 	}
 	else
 	{
 		// 넌플레이어: 죽은 자리(SavedDeadLocation)에서 부활
 		SetActorLocation(SavedDeadLocation);
-	}
-
-	this->Stat = NewObject<UWTCharacterStatComponent>(this);
-
-	this->Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
-	this->Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
-	
-	if (!this->SelectedCharacter.IsNone())
-	{
-		this->Stat->SetCharacter(this->SelectedCharacter);
 	}
 
 	// 이동 상태 및 물리 상태 초기화
@@ -886,10 +887,11 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 	}
+
+	Stat->SetHp(Stat->GetBaseStat().MaxHp);
 	
 	// 충돌 및 가시성 복원
-	SetActorEnableCollision(true);
-	SetActorHiddenInGame(false);
+	this->SetActorEnableCollision(true);
 
 	// 부활 후 타이머 클리어
 	//GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
@@ -909,11 +911,34 @@ void AWTCharacterBase::OnRespawnCircleExpired()
 
 void AWTCharacterBase::InstantRespawn()
 {
-	
 	// Sig 스킬 등이 호출할 수 있는 즉시 부활 함수
 	// 타이머가 있다면 클리어하고, 즉시 부활 처리
 	GetWorld()->GetTimerManager().ClearTimer(RespawnTimerHandle);
-	OnRespawnCircleExpired();
+	//OnRespawnCircleExpired(); // 시그 부활 시 제자리에서 부활할 수 있는 로직 추가 필요
+
+	// 이동 상태 및 물리 상태 초기화
+	if (GetCharacterMovement())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Character respawned and restored to idle state."));
+		// 즉시 이동 정지하고 걷기 모드로 전환
+		GetCharacterMovement()->StopMovementImmediately();
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+	}
+
+	Stat->SetHp(Stat->GetBaseStat().MaxHp);
+
+	// 충돌 및 가시성 복원
+	this->SetActorEnableCollision(true);
+
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+		if (OtherPlayer)
+		{
+			OtherPlayer->ClientRPCRespawn(this);
+		}
+	}
+
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -921,6 +946,12 @@ void AWTCharacterBase::PlayDeadAnimation()
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	AnimInstance->StopAllMontages(0.0f);
 	AnimInstance->Montage_Play(DeadMontage, 1.0f);
+	float DeadTime = DeadMontage->GetPlayLength();
+
+	FTimerHandle DeadAnimEndHandle;
+	GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([&] {
+		this->SetActorHiddenInGame(true);
+		}), DeadTime, false);
 }
 
 //========================================================================================================================
@@ -993,7 +1024,7 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	// Animation Setting
-	float AttackDelay = Stat->GetTotalStat().AttackDelay;
+	float AttackDelay = CharacterToPlay->Stat->GetTotalStat().AttackDelay;
 	float MontageLength = AttackMontage->GetPlayLength();
 
 	// 동적으로 AttackDelayFrameOffset을 계산합니다.
@@ -1028,8 +1059,7 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 	// 죽음 애니메이션 재생
 	DeadCharacter->PlayDeadAnimation();
-	// 충돌 비활성화 및 UI 숨김
-	DeadCharacter->SetActorEnableCollision(false);
+	// UI 숨김
 	if (DeadCharacter->HpBar)
 	{
 		DeadCharacter->HpBar->SetHiddenInGame(true);
@@ -1037,6 +1067,17 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	if (DeadCharacter->EnergyBar)
 	{
 		DeadCharacter->EnergyBar->SetHiddenInGame(true);
+	}
+
+	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
+	if (DeadCharacter->IsLocallyControlled()) 
+	{
+		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
+		if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		{
+			UE_LOG(LogTemp, Log, TEXT("GetController"));
+			this->DisableInput(PC);
+		}
 	}
 }
 
@@ -1098,6 +1139,10 @@ void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase*
 
 bool AWTCharacterBase::ServerRPCSkill_Validate()
 {
+	if (!bCanSkill)
+	{
+		return false;
+	}
 	return true;
 }
 
@@ -1107,15 +1152,23 @@ void AWTCharacterBase::ServerRPCSkill_Implementation()
 }
 
 void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* RespawnCharacter)
-{	
+{
 	// 애니메이션 복원: DeadMontage 중지하여 Idle 상태로 전환
 	if (RespawnCharacter->GetMesh() && RespawnCharacter->GetMesh()->GetAnimInstance())
 	{
 		RespawnCharacter->GetMesh()->GetAnimInstance()->StopAllMontages(0.1f);
 	}
 
-	// 충돌 활성화 및 UI 보이게
-	RespawnCharacter->SetActorEnableCollision(true);
+	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 재활성화
+	if (RespawnCharacter->IsLocallyControlled())
+	{
+		if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		{
+			this->EnableInput(PC);
+		}
+	}
+
+	RespawnCharacter->SetActorHiddenInGame(false);
 	if (RespawnCharacter->HpBar)
 	{
 		RespawnCharacter->HpBar->SetHiddenInGame(false);
@@ -1124,13 +1177,33 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	{
 		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
 	}
-
-	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 재활성화
-	if (GetController()->GetOwner() == RespawnCharacter->GetOwner())
-	{
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			PC->EnableInput(PC);
-		}
-	}
 }
+
+void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation)
+{
+	Skill(CastLocation);
+}
+
+bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation)
+{
+	return true;
+}
+
+void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation)
+{
+
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && SkillActionMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
+	}
+
+	//CharacterToPlay->ExecuteSkill();
+
+	FTimerHandle AnimNotifyHandle;
+	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
+		CharacterToPlay->ExecuteSkill(CastLocation);
+		}), SkillAnimNotifyTime, false);
+}
+

@@ -3,7 +3,7 @@
 
 #include "Character/WTCharacterNonPlayer.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
-#include "Actor/WTRespawnCircle.h"
+#include "Actor/WTPlayerGrave.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"

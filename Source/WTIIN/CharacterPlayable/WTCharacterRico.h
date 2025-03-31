@@ -16,5 +16,9 @@ class WTIIN_API AWTCharacterRico : public AWTCharacterPlayerRanged
 
 public:
 	AWTCharacterRico();
+
+protected:
+	// Rico 스킬 구현
+	virtual void ExecuteSkill() override;
 	
 };
