@@ -349,8 +349,6 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	APawn* ControlledPawn = GetPawn();
 	if (ControlledPawn)
 	{
-		CachedSkillRotation = ControlledPawn->GetActorRotation();
-		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
 
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (PlayerCharacter && PlayerCharacter->UseSkillIndicator())
@@ -368,11 +366,6 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 				ShowSkillRangeActor->ShowSkillRange();
 			}
 		}
-		FVector NewRotation;
-		NewRotation.X = CachedSkillRotation.Pitch;
-		NewRotation.Y = CachedSkillRotation.Yaw;
-		NewRotation.Z = CachedSkillRotation.Roll;
-		ServerRPCSetCachedSkillRotation(NewRotation);
 	}
 	bIsSkillButtonPressed = true;
 }
@@ -389,6 +382,9 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	APawn* ControlledPawn = GetPawn();
 	if (ControlledPawn)
 	{
+		CachedSkillRotation = ControlledPawn->GetActorRotation();
+		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
+
 		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (WTCharacter)
 		{
@@ -414,6 +410,11 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 				ShowSkillRangeActor->HideSkillRange();
 			}
 		}
+		FVector NewRotation;
+		NewRotation.X = CachedSkillRotation.Pitch;
+		NewRotation.Y = CachedSkillRotation.Yaw;
+		NewRotation.Z = CachedSkillRotation.Roll;
+		ServerRPCSetCachedSkillRotation(NewRotation);
 	}
 	bIsSkillButtonPressed = false;
 }
