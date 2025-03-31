@@ -28,8 +28,6 @@ AWTSkillArea::AWTSkillArea()
 		CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
 		RootComponent = CollisionComponent;
 		CollisionComponent->InitSphereRadius(300.f);
-		CollisionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-		CollisionComponent->SetCollisionObjectType(ECC_WorldDynamic);
 		CollisionComponent->SetCollisionProfileName(CPROFILE_WTSKILLAREA);
 		CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
 		CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
