@@ -93,16 +93,4 @@ protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCAttack(FRotator NewRotation);
 
-
-	// 스킬 가능 여부 변수
-	//UPROPERTY(ReplicatedUsing = OnRep_CanSkill);
-	//uint8 bCanSkill : 1;
-
-
-	//UFUNCTION()
-	//void OnRep_CanSkill();
-
-	// 스킬 애니메이션 재생 시간
-	float SkillTime = 1.2000f;
-	
 };
