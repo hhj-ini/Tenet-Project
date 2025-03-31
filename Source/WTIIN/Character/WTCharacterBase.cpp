@@ -1132,6 +1132,9 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	// 죽음 애니메이션 재생
 	DeadCharacter->PlayDeadAnimation();
 
+	// 충돌 비활성화
+	DeadCharacter->SetActorEnableCollision(false);
+
 	// UI 숨김
 	if (DeadCharacter->HpBar)
 	{
@@ -1166,6 +1169,7 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	}
 
 	// 플레이어 & UI 복원
+	RespawnCharacter->SetActorEnableCollision(true);
 	RespawnCharacter->SetActorHiddenInGame(false);
 
 	if (RespawnCharacter->HpBar)
