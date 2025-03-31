@@ -209,13 +209,13 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
 
 	// UI상의 최대 드래그 거리를 결정합니다.
-	float MaxScreenRadius = 200.0f; // 기본값
+	float MaxScreenRadius = 0.0f;
 	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
 	{
 		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
 		{
 			FVector2D CircleSize = CanvasSlotCircle->GetSize();
-			MaxScreenRadius = CircleSize.X * 0.5f;
+			MaxScreenRadius = CircleSize.X * 0.25; // 왜 0.25??
 		}
 	}
 
@@ -225,8 +225,10 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
 	}
 
-	// UI 드래그 비율 (0 ~ 1)
-	float Ratio = DragDelta.Size() / MaxScreenRadius;
+	// UI 드래그 비율 (0 ~ 1), 드래그 거리가 최대 범위를 초과하면 Ratio를 1로 설정
+	float DragDistance = DragDelta.Size();
+	float Ratio = (DragDistance >= MaxScreenRadius) ? 1.0f : (DragDistance / MaxScreenRadius);
+
 
 	// 플레이어의 기준 위치 (예: 액터의 중심)
 	APawn* ControlledPawn = GetPawn();
