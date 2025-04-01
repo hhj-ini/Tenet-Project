@@ -349,18 +349,6 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	Stat->ApplyDamage(DamageAmount);
-	APawn* KillerCharacter = EventInstigator->GetPawn();
-
-	if (Stat->GetCurrentHp() <= KINDA_SMALL_NUMBER)
-	{
-		UE_LOG(LogTemp, Log, TEXT("Player Die"));
-		AWTGameMode* WTGameMode = Cast<AWTGameMode>(GetWorld()->GetAuthGameMode());
-
-		if (WTGameMode)
-		{
-			WTGameMode->OnPlayerKilled(EventInstigator, GetController(), KillerCharacter);
-		}
-	}
 	
 	return ReturnDamage;
 }

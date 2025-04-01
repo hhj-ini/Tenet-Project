@@ -238,7 +238,8 @@ float AWTCharacterPlayer::TakeDamage(float DamageAmount, FDamageEvent const& Dam
 		IWTGameInterface* WTGameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
 		if (WTGameMode)
 		{
-			WTGameMode->OnPlayerKilled(EventInstigator, GetController(), this);
+			APawn* CauserPawn = Cast<APawn>(DamageCauser);
+			WTGameMode->OnPlayerKilled(EventInstigator, GetController(), CauserPawn);
 		}
 	}
 

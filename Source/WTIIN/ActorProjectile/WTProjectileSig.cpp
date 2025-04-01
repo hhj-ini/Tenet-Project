@@ -7,6 +7,7 @@
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTSigAttackEffect.h" 
 #include "Net/UnrealNetwork.h"
+#include "Kismet/GameplayStatics.h"
 
 UMaterialInstance* AWTProjectileSig::StaticCachedBaseMaterial = nullptr;
 
@@ -158,10 +159,11 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 		if (OtherActor && OtherActor != this && OtherActor != MyOwner)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("SpawnDamageArea Call"));
-			if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
-			{
-				StatComp->ApplyDamage(ProjDamage);
-			}
+			
+			APawn* ProjectileOwner = Cast<APawn>(MyOwner);
+			AController* CauserController = ProjectileOwner->GetController();
+			UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
+
 			SpawnDamageArea();
 			bSpawnArea = true;
 
