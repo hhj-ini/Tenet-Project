@@ -28,3 +28,9 @@ FText UWTTopBar::CreateTimerText(const float& seconds)
 
 	return FText::FromString(Result);
 }
+
+void UWTTopBar::SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum)
+{
+	RedTeamScore->SetText(FText::FromString(FString::FromInt(RedTeamScoreNum)));
+	BlueTeamScore->SetText(FText::FromString(FString::FromInt(BlueTeamScoreNum)));
+}

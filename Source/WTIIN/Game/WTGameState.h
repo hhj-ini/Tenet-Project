@@ -38,6 +38,10 @@ protected:
 
 	// Team Score Section
 public:
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = OnRep_TeamScore)
 	TArray<uint8> TeamScore;	// Team, Score
+
+private:
+	UFUNCTION()
+	void OnRep_TeamScore();
 };

@@ -46,6 +46,10 @@ protected:
 public:
 	void ChangeTimerText(float RemainingTime);
 
+// Team Score Section
+public:
+	void UpdateTeamScore(uint8 Team, uint8 Score);
+
 // Player Input Button Section
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
@@ -114,5 +118,6 @@ private:
 	AWTTargetIndicator* CurrentAttackIndicator;
 
 	FVector FinalAttackIndicatorLocation;
+
 
 };

@@ -24,4 +24,14 @@ public:
 	void SetTimerTextColor(FLinearColor NewColor);
 
 	FText CreateTimerText(const float& seconds);
+
+private:
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* RedTeamScore;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BlueTeamScore;
+
+public:
+	void SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum);
 };

@@ -510,3 +510,11 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	}
 }
 
+void AWTPlayerController::UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore)
+{
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->SetTeamScore(RedTeamScore, BlueTeamScore);
+	}
+}
+

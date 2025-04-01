@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Player/WTPlayerController.h"
 #include "Net/UnrealNetwork.h"
+#include "EngineUtils.h"
 
 AWTGameState::AWTGameState()
 {
@@ -47,6 +48,18 @@ void AWTGameState::StopTimer()
 	GetWorld()->GetTimerManager().ClearTimer(TimerHandle);
 }
 
+void AWTGameState::OnRep_TeamScore()
+{
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		AWTPlayerController* WTController = Cast<AWTPlayerController>(PlayerController);
+		if (WTController && WTController->IsLocalController())
+		{
+			WTController->UpdateTeamScore(TeamScore[0], TeamScore[1]);
+		}
+	}
+}
+
 void AWTGameState::UpdateTimer()
 {
 	if (HasAuthority())
@@ -61,3 +74,4 @@ void AWTGameState::UpdateTimer()
 		}
 	}
 }
+
