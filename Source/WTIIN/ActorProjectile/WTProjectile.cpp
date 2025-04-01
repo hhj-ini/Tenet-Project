@@ -8,6 +8,7 @@
 #include "Interface/WTProjectileInterface.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Components/SphereComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 #define WTSkillAreaChannel ECC_EngineTraceChannel4
 
@@ -124,7 +125,10 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
         else if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
         {
             UE_LOG(LogTemp, Warning, TEXT("Projectile hit an actor with StatComp: %s"), *OtherActor->GetName());
-            StatComp->ApplyDamage(ProjDamage);
+
+            APawn* ProjectileOwner = Cast<APawn>(MyOwner);
+            AController* CauserController = ProjectileOwner->GetController();
+            UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
         }
 
         UE_LOG(LogTemp, Warning, TEXT("Projectile is being destroyed after OnHit"));
