@@ -9,7 +9,8 @@
 
 AWTGameState::AWTGameState()
 {
-
+	TeamScore.Add(0);
+	TeamScore.Add(0);
 }
 
 void AWTGameState::BeginPlay()
@@ -27,6 +28,7 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTGameState, RemainingTime);
+	DOREPLIFETIME(AWTGameState, TeamScore);
 }
 
 

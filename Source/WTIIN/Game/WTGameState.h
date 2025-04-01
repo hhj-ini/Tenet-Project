@@ -35,4 +35,9 @@ protected:
 	void StartTimer();
 	void UpdateTimer();
 	void StopTimer();
+
+	// Team Score Section
+public:
+	UPROPERTY(Replicated)
+	TArray<uint8> TeamScore;	// Team, Score
 };

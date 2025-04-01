@@ -42,6 +42,8 @@
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerStateInterface.h"
 
+#include "Game/WTGameMode.h"
+
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
 {
@@ -343,9 +345,22 @@ void AWTCharacterBase::AttackHitCheck()
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+	UE_LOG(LogTemp, Log, TEXT("TakeDamage"));
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	Stat->ApplyDamage(DamageAmount);
+	APawn* KillerCharacter = EventInstigator->GetPawn();
+
+	if (Stat->GetCurrentHp() <= KINDA_SMALL_NUMBER)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Player Die"));
+		AWTGameMode* WTGameMode = Cast<AWTGameMode>(GetWorld()->GetAuthGameMode());
+
+		if (WTGameMode)
+		{
+			WTGameMode->OnPlayerKilled(EventInstigator, GetController(), KillerCharacter);
+		}
+	}
 	
 	return ReturnDamage;
 }

@@ -49,6 +49,16 @@ void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* Dea
 {
 	UE_LOG(LogTemp, Log, TEXT("OnPlayerKilled"));
 	// 팀 킬수 스코어 관리
+
+	AWTGameState* WTGameState = Cast<AWTGameState>(GameState);
+
+	if (WTGameState)
+	{
+		AWTPlayerState* KillerState = Cast<AWTPlayerState>(KillerController->GetPlayerState<APlayerState>());
+		const uint8 KillerTeam = KillerState->GetTeam();
+		WTGameState->TeamScore[KillerTeam]++;
+		
+	}
 }
 
 void AWTGameMode::StartPlay()
