@@ -1118,11 +1118,7 @@ void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase*
 
 bool AWTCharacterBase::ServerRPCSkill_Validate()
 {
-	if (!bCanSkill)
-	{
-		return false;
-	}
-	return true;
+	return bCanSkill;
 }
 
 void AWTCharacterBase::ServerRPCSkill_Implementation()
@@ -1205,7 +1201,7 @@ void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuan
 
 bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation)
 {
-	return true;
+	return bCanSkill;
 }
 
 void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation)

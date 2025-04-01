@@ -48,7 +48,7 @@ public:
 
 // Team Score Section
 public:
-	void UpdateTeamScore(uint8 Team, uint8 Score);
+	void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore);
 
 // Player Input Button Section
 public:
