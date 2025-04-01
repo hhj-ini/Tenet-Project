@@ -110,7 +110,7 @@ void AWTSkillArea::Tick(float DeltaTime)
 		{
 			if (Effect)
 			{
-				Effect->TickEffect(Actor, DeltaTime);
+				Effect->TickEffect(Actor, DeltaTime, GetOwner());
 			}
 		}
 	}

@@ -30,6 +30,6 @@ public:
 
 	// (옵션) 매 프레임 효과를 업데이트합니다.
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "SkillEffect")
-	void TickEffect(AActor* Target, float DeltaTime);
-	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime);
+	void TickEffect(AActor* Target, float DeltaTime, AActor* SkillOnwer);
+	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOnwer);
 };

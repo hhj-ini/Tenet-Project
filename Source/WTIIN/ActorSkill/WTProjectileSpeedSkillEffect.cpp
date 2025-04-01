@@ -20,7 +20,7 @@ void UWTProjectileSpeedSkillEffect::RemoveEffect_Implementation(AActor* Target)
 	}
 }
 
-void UWTProjectileSpeedSkillEffect::TickEffect_Implementation(AActor* Target, float DeltaTime)
+void UWTProjectileSpeedSkillEffect::TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOwner)
 {
 	if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
 	{

@@ -10,7 +10,7 @@ void UWTSkillStatusEffect::ApplyEffect_Implementation(AActor* Target)
 }
 
 
-void UWTSkillStatusEffect::TickEffect_Implementation(AActor* Target, float DeltaTime)
+void UWTSkillStatusEffect::TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOnwer)
 {
 	// 매 프레임 효과를 업데이트
 }

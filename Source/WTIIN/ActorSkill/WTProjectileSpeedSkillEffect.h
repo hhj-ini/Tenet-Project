@@ -22,7 +22,7 @@ public:
 	virtual void RemoveEffect_Implementation(AActor* Target) override;
 
 	// 매 프레임 효과를 업데이트 합니다.
-	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime);
+	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOwner);
 
 	virtual FName GetEffectType() const override { return FName("ProjectileSpeed"); }
 
