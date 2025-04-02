@@ -9,6 +9,8 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Components/SphereComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Net/UnrealNetwork.h"
+
 
 #define WTSkillAreaChannel ECC_EngineTraceChannel4
 
@@ -144,4 +146,10 @@ void AWTProjectile::CheckMovedDistance()
     {
         Destroy();
     }
+}
+
+void AWTProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AWTProjectile, ProjectileSpeed);
 }

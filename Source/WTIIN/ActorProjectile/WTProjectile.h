@@ -30,7 +30,7 @@ public:
 
     FVector CurrentVelocity;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, Category = "Projectile")
     float ProjectileSpeed;
 
 protected:

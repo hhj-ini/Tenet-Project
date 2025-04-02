@@ -264,7 +264,6 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 			return;
 		}
 
-
 		DetectedActors.Remove(OtherActor);
 
 		// 영역을 벗어나는 대상에 대해 모든 효과를 제거합니다.
