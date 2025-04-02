@@ -1254,6 +1254,8 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 			this->EnableInput(PC);
 		}
 	}
+
+	RespawnCharacter->EnableInvincibility();
 }
 
 void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation, float ClientSkillTime)
