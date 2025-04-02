@@ -268,8 +268,6 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerRPCAttackHit(const FHitResult& HitResult, float HitCheckTime);
 
-	UFUNCTION(Server, Reliable)
-	void ServerRPCAttackMiss();
 
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSpawnProjectile(AWTCharacterBase* CharacterToPlay);

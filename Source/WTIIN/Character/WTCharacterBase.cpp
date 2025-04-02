@@ -1105,11 +1105,6 @@ void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitRe
 	}
 }
 
-void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
-{
-	
-}
-
 
 void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase* CharacterToPlay)
 {
