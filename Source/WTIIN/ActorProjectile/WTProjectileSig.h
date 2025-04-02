@@ -36,14 +36,14 @@ protected:
 	// 초기 속도 (BeginPlay에서 계산)
 	FVector InitialVelocity;
 
-	// Tick 함수에서 누적되는 경과 시간
-	float CurrentTime;
-
 	// 중력 값 (Unreal 단위: cm/s², 기본값 -980)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 	FVector Gravity;
 
 	bool bHasHit = false;
+
+	float AccumulatedDistance = 0.f;
+	float TotalDistance = 0.f;
 
 protected:
 	// DoT Area를 생성하는 함수

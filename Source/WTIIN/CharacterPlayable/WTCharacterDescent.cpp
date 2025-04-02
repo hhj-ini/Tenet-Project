@@ -1,29 +1,33 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "CharacterPlayable/WTCharacterDescent.h"
+
+// ìŠ¤í‚¬ ë””ë²„ê·¸ë¥¼ ìœ„í•¨
 #include "ActorProjectile/WTProjectileDescent.h"
 #include "ActorProjectile/WTProjectileLinear.h"
+#include "ActorProjectile/WTProjectileSig.h"
+
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTProjectileSpeedSkillEffect.h"
 
 AWTCharacterDescent::AWTCharacterDescent()
 {
-    // ½ºÄÌ·¹Å» ¸Å½¬
+    // ìŠ¤ì¼ˆë ˆíƒˆ ë§¤ì‰¬
     static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Descent/SM_Descent.SM_Descent'"));
     if (CharacterMeshRef.Object)
     {
         GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
     }
 
-    // ¾Ö´Ï¸ŞÀÌ¼Ç ºí·çÇÁ¸°Æ®
+    // ì• ë‹ˆë©”ì´ì…˜ ë¸”ë£¨í”„ë¦°íŠ¸
     static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Descent/ABP_Descent.ABP_Descent_C"));
     if (AnimInstanceClassRef.Class)
     {
         GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
     }
 
-    // ¾Ö´Ô ¸ùÅ¸ÁÖ
+    // ì• ë‹˜ ëª½íƒ€ì£¼
     static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Descent/AM_DescentAttack.AM_DescentAttack'"));
     if (AttackMontageRef.Object)
     {
@@ -41,22 +45,23 @@ AWTCharacterDescent::AWTCharacterDescent()
     {
         SkillActionMontage = SkillMontageRef.Object;
 
-        // »õ ¾Ö´Ï¸ŞÀÌ¼Ç ±æÀÌ·Î SkillTime ¾÷µ¥ÀÌÆ® (¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ½Ã°£ÀÌ GetPlayLength()·Î ¹İÈ¯µÊ)
+        // ìƒˆ ì• ë‹ˆë©”ì´ì…˜ ê¸¸ì´ë¡œ SkillTime ì—…ë°ì´íŠ¸ (ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ì‹œê°„ì´ GetPlayLength()ë¡œ ë°˜í™˜ë¨)
         SkillTime = SkillActionMontage->GetPlayLength();
     }
 
-    // Ä³¸¯ÅÍ ½ºÅİ ÁöÁ¤
+    // ìºë¦­í„° ìŠ¤í…Ÿ ì§€ì •
 	SelectedCharacter = FName("Descent");
 
-    // ½ºÅ³ ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ¼³Á¤
+    // ìŠ¤í‚¬ ì• ë‹˜ ë…¸í‹°íŒŒì´ ì„¤ì •
     SkillAnimNotifyTime = 0.932f;
 
-    // Åõ»çÃ¼ ¼³Á¤
-    ProjectileClass = AWTProjectileDescent::StaticClass(); // ¹ß»ç ¹æ½ÄÀ» Á÷Á¢ ¼±ÅÃÇÏµµ·Ï 
+    // íˆ¬ì‚¬ì²´ ì„¤ì •
+    ProjectileClass = AWTProjectileDescent::StaticClass(); // ë°œì‚¬ ë°©ì‹ì„ ì§ì ‘ ì„ íƒí•˜ë„ë¡ 
 
-    // ½ºÅ³ ÀÎµğÄÉÀÌÅÍ ¼³Á¤
+    // ìŠ¤í‚¬ ì¸ë””ì¼€ì´í„° ì„¤ì •
     bUseSkillIndicator = true;
     SkillRangeRadius = 350.f;
     SkillRange = 500.f;
+
 }
 
