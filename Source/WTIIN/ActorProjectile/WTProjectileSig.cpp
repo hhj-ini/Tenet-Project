@@ -143,6 +143,7 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 {
 	if (bHasHit) return;
 	bHasHit = true;
+	SetActorHiddenInGame(true);
 	UE_LOG(LogTemp, Log, TEXT("OnHitSig"));
 	if (GetNetMode() != ENetMode::NM_Client) 
 	{
@@ -165,7 +166,7 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 
 			SpawnDamageArea();
 			bSpawnArea = true;
-
+			
 			FTimerHandle DestroyTimerHandle;
 			GetWorldTimerManager().SetTimer(DestroyTimerHandle, FTimerDelegate::CreateLambda([&] {
 				Destroy();

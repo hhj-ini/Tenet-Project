@@ -81,7 +81,6 @@ void AWTCharacterSig::AttackHitCheck()
     {   // 설정한 범위보다 멀다면 아무것도 하지 않기
         return;
     }
-
     ServerRPCSigAttack(TargetLocation);
 }
 
