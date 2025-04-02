@@ -286,12 +286,16 @@ bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation, float At
 	}
 	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - AttackTime;
 	float AttackDiffTime = LastAttackTime - AttackTime + ServerClientDiffTime;	// 서버와 클라이언트 지연 시간을 보정.
-	return AttackDiffTime > Stat->GetBaseStat().AttackDelay;
+	LastAttackTime = GetWorld()->GetTimeSeconds();
+	if (AttackDiffTime <= Stat->GetTotalStat().AttackDelay)
+	{
+		UE_LOG(LogTemp, Log, TEXT("ServerRPC Validate false"));
+	}
+	return AttackDiffTime > Stat->GetTotalStat().AttackDelay;
 }
 
 void AWTCharacterPlayer::ServerRPCAttack_Implementation(FRotator NewRotation, float AttackTime)
 {
 	SetActorRotation(NewRotation);
 	Super::Attack();
-	LastAttackTime = GetWorld()->GetTimeSeconds();
 }
