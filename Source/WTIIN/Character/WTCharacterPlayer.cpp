@@ -284,8 +284,8 @@ bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation, float At
 	{
 		return true;
 	}
-	float CurrentServerTime = GetWorld()->GetTimeSeconds() - AttackTime;
-	float AttackDiffTime = LastAttackTime - AttackTime + CurrentServerTime;	// 서버와 클라이언트 지연 시간을 보정.
+	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - AttackTime;
+	float AttackDiffTime = LastAttackTime - AttackTime + ServerClientDiffTime;	// 서버와 클라이언트 지연 시간을 보정.
 	return AttackDiffTime > Stat->GetBaseStat().AttackDelay;
 }
 

@@ -510,7 +510,8 @@ void AWTCharacterBase::Skill()
 	else
 	{	
 		// 클라이언트에서 스킬 시전한 플레이어는, 로컬에서 바로 재생.
-		ServerRPCSkill();
+		float CurrentClientTime = GetWorld()->GetTimeSeconds();
+		ServerRPCSkill(CurrentClientTime);
 
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
@@ -1111,14 +1112,21 @@ void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase*
 	SpawnProjectile(CharacterToPlay);
 }
 
-bool AWTCharacterBase::ServerRPCSkill_Validate()
+bool AWTCharacterBase::ServerRPCSkill_Validate(float SkillClientTime)
 {
-	return bCanSkill;
+	if (LastSkillTime <= 0.0f)
+	{
+		return bCanSkill;
+	}
+	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - SkillTime;
+	float SkillDiffTime = LastSkillTime - SkillTime + ServerClientDiffTime;
+	return bCanSkill && (SkillDiffTime >= SkillCooldownTotal);
 }
 
-void AWTCharacterBase::ServerRPCSkill_Implementation()
+void AWTCharacterBase::ServerRPCSkill_Implementation(float SkillClientTime)
 {
 	Skill();
+	LastSkillTime = GetWorld()->GetTimeSeconds();
 }
 
 

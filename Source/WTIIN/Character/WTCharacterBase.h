@@ -273,7 +273,7 @@ protected:
 	void ServerRPCSpawnProjectile(AWTCharacterBase* CharacterToPlay);
 
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSkill();
+	void ServerRPCSkill(float SkillClientTime);
 
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRespawn(AWTCharacterBase* RespawnCharacter);
@@ -298,4 +298,8 @@ protected:
 	// 공격 가능 변수
 	UPROPERTY()
 	uint8 bCanAttack : 1;
+
+// Skill Validation Section
+private:
+	float LastSkillTime = 0.0f;
 };
