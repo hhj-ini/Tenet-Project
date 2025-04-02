@@ -1001,7 +1001,7 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
-	float Remaining = FMath::Max(SkillCooldownTotal - Elapsed, 0.f);
+	float Remaining = FMath::Max(Stat->GetTotalStat().SkillCooldown - Elapsed, 0.f);
 
 	OnSkillCooldownUpdated.Broadcast(Remaining);
 
@@ -1071,7 +1071,6 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 		//GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
 		OnSkillCooldownStarted.Broadcast(CooldownTime);
-		SkillCooldownTotal = CooldownTime;
 		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
 
@@ -1120,7 +1119,7 @@ bool AWTCharacterBase::ServerRPCSkill_Validate(float SkillClientTime)
 	}
 	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - SkillTime;
 	float SkillDiffTime = LastSkillTime - SkillTime + ServerClientDiffTime;
-	return bCanSkill && (SkillDiffTime >= SkillCooldownTotal);
+	return bCanSkill && (SkillDiffTime >= Stat->GetTotalStat().SkillCooldown);
 }
 
 void AWTCharacterBase::ServerRPCSkill_Implementation(float SkillClientTime)
