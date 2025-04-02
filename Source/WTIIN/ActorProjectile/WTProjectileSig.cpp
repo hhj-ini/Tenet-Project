@@ -88,13 +88,6 @@ void AWTProjectileSig::Tick(float DeltaTime)
 	// 탄도 공식으로 새 위치 계산: 시작위치 + 초기속도*t + 0.5*Gravity*t^2
 	FVector NewPosition = StartLocation + InitialVelocity * t + 0.5f * Gravity * t * t;
 	SetActorLocation(NewPosition, true);
-
-	// u가 1.0에 도달하면 (즉, 총 거리를 이동하면) 최종 처리 실행
-	if (u >= 1.0f)
-	{
-		SpawnDamageArea();
-		Destroy();
-	}
 }
 
 void AWTProjectileSig::SpawnDamageArea()
