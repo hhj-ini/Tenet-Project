@@ -166,6 +166,13 @@ AWTCharacterBase::AWTCharacterBase()
 		Cooldown->SetHiddenInGame(true);
 	}
 
+	// InvincibilitySphere Component
+	InvincibilitySphere = CreateDefaultSubobject<USphereComponent>(TEXT("InvincibilitySphere"));
+	InvincibilitySphere->SetupAttachment(RootComponent);
+	InvincibilitySphere->SetSphereRadius(100.f); // 원하는 크기로 조정
+	InvincibilitySphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	InvincibilitySphere->SetHiddenInGame(true);
+
 	// Projectile Component
 	//static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile_C"));
 	//if (ProjectileBPClass.Class != nullptr)
@@ -235,7 +242,13 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 
 void AWTCharacterBase::Attack()
 {
-	// Movement Settings
+	// 무적 상태일 때 공격 입력 무시
+	if (bIsInvincible)
+	{
+		return;
+	}
+	
+	// 스킬 시전 중이면 공격 입력 무시
 	if (bIsSkillCasting)
 	{
 		return;
@@ -345,6 +358,13 @@ void AWTCharacterBase::AttackHitCheck()
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+	// 무적 상태이면 데미지 무시
+	if (bIsInvincible)
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s is invincible, ignoring damage."), *GetName());
+		return 0.0f;
+	}
+
 	UE_LOG(LogTemp, Log, TEXT("TakeDamage"));
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
@@ -447,6 +467,12 @@ void AWTCharacterBase::Skill()
 	if (!bCanSkill)
 	{
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("bCanSkill is false"));
+		return;
+	}
+
+	// 무적 상태일 때 스킬 입력 무시
+	if (bIsInvincible)
+	{ 
 		return;
 	}
 	
@@ -926,7 +952,10 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 		}
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Character respawned."));
+	// 부활 후 무적 상태 활성화
+	EnableInvincibility();
+
+	UE_LOG(LogTemp, Log, TEXT("Character respawned at playerstart."));
 }
 
 // Sig 스킬 등이 호출할 수 있는 즉시 부활 함수
@@ -965,7 +994,44 @@ void AWTCharacterBase::InstantRespawn()
 		}
 	}
 
+	// 부활 후 무적 상태 활성화
+	EnableInvincibility();
+
 	UE_LOG(LogTemp, Log, TEXT("%s has been instantly respawned."), *GetName());
+}
+
+//========================================================================================================================
+// Invincible Section
+//========================================================================================================================
+
+void AWTCharacterBase::EnableInvincibility()
+{
+	bIsInvincible = true;
+
+	if (InvincibilitySphere)
+	{
+		InvincibilitySphere->SetHiddenInGame(false);
+
+		// 예: 무적 시 적용할 머티리얼 로드 (경로 수정 필요)
+		UMaterialInstance* InvincibleMaterial = LoadObject<UMaterialInstance>(nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_Invincible.MI_Invincible"));
+		if (InvincibleMaterial)
+		{
+			InvincibilitySphere->SetMaterial(0, InvincibleMaterial);
+		}
+	}
+
+	// 3초 후 무적 상태 해제
+	GetWorldTimerManager().SetTimer(InvincibilityTimerHandle, this, &AWTCharacterBase::DisableInvincibility, 3.0f, false);
+}
+
+void AWTCharacterBase::DisableInvincibility()
+{
+	bIsInvincible = false;
+
+	if (InvincibilitySphere)
+	{
+		InvincibilitySphere->SetHiddenInGame(true);
+	}
 }
 
 //========================================================================================================================

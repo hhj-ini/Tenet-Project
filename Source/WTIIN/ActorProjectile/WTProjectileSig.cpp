@@ -56,7 +56,7 @@ void AWTProjectileSig::BeginPlay()
 	// 총 이동 거리 계산 (cm 단위)
 	TotalDistance = (TargetLocation - StartLocation).Size();
 
-	// 초기 속도 계산식 (원래 공식 유지)
+	// 초기 속도 계산식
 	InitialVelocity = (TargetLocation - StartLocation - 0.5f * Gravity * FlightTime * FlightTime) / FlightTime;
 
 	// AccumulatedDistance로 이동 누적 처리

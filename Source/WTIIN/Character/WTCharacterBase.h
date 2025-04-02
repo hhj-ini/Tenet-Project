@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ // Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -208,6 +208,21 @@ protected:
 	// 즉시 부활 처리되었는지 여부 플래그
 	bool bInstantResurrected = false;
 
+// Invincible Section
+protected:
+	// 무적 상태 플래그
+	bool bIsInvincible = false;
+
+	// 무적 상태를 표시할 구 컴포넌트
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Invincibility")
+	TObjectPtr<USphereComponent> InvincibilitySphere;
+
+	// 무적 타이머 핸들
+	FTimerHandle InvincibilityTimerHandle;
+
+	// 무적 상태 활성화/비활성화 함수
+	void EnableInvincibility();
+	void DisableInvincibility();
 
 // Stat Section
 protected:
@@ -248,7 +263,10 @@ public:
 		return EnergyBar;
 	}
 
+//========================================================================================================================
 // Replecation Section
+//========================================================================================================================
+
 protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
