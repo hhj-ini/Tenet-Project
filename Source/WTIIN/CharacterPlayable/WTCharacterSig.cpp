@@ -62,7 +62,6 @@ AWTCharacterSig::AWTCharacterSig()
 void AWTCharacterSig::AttackHitCheck()
 {
     // 여기를 로컬에서 계산한 다음에 다른 플레이어들한테 전달해줘야됨.
-
     FVector TargetLocation;
 
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
