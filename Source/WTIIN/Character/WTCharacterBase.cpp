@@ -449,7 +449,7 @@ void AWTCharacterBase::Skill()
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("bCanSkill is false"));
 		return;
 	}
-
+	
 	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
 	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
 	{

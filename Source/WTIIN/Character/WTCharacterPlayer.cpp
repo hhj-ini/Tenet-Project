@@ -218,8 +218,8 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 	FRotator NewRotation = GetActorRotation();
 	NewRotation.Yaw = AttackAngleDegrees;
 	SetActorRotation(NewRotation);
-
-	ServerRPCAttack(NewRotation);
+	float CurrentTime = GetWorld()->GetTimeSeconds();
+	ServerRPCAttack(NewRotation, CurrentTime);
 	Super::Attack();
 
 	// 공격 몽타주를 재생합니다.
@@ -278,13 +278,20 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 //========================================================================================================================
 // Attack Replication Section / 공격 리플리케이션 섹션
 //========================================================================================================================
-bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation)
+bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation, float AttackTime)
 {
-	return true;
+	if (LastAttackTime <= 0.0f)
+	{
+		return true;
+	}
+	float CurrentServerTime = GetWorld()->GetTimeSeconds() - AttackTime;
+	float AttackDiffTime = LastAttackTime - AttackTime + CurrentServerTime;	// 서버와 클라이언트 지연 시간을 보정.
+	return AttackDiffTime > Stat->GetBaseStat().AttackDelay;
 }
 
-void AWTCharacterPlayer::ServerRPCAttack_Implementation(FRotator NewRotation)
+void AWTCharacterPlayer::ServerRPCAttack_Implementation(FRotator NewRotation, float AttackTime)
 {
 	SetActorRotation(NewRotation);
 	Super::Attack();
+	LastAttackTime = GetWorld()->GetTimeSeconds();
 }
