@@ -141,8 +141,6 @@ protected:
 	FTimerHandle SkillCooldownHandle;
 
 	bool bIsSkillOnCooldown = false;
-
-	float SkillCooldownTotal;
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
 
