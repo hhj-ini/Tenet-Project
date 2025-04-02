@@ -26,4 +26,6 @@ private:
     UPROPERTY(EditAnywhere, Category = "Movement")
     float CurveAmplitude = 200.f;
 
+    float AccumulatedDistance = 0.f;
+
 };

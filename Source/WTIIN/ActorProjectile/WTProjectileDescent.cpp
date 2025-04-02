@@ -24,16 +24,15 @@ void AWTProjectileDescent::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    // 누적 시간에 따라 전방 이동 거리 계산 (cm 단위)
-    ElapsedTime += DeltaTime;
-    float ForwardDistance = ProjectileSpeed * ElapsedTime;
+    // 매 프레임 실제 이동한 거리(현재 속도 반영)를 누적
+    AccumulatedDistance += ProjectileSpeed * DeltaTime;
 
     // 8m(800cm)를 기준으로 정규화된 변수 u (0 ~ 1)
-    float u = ForwardDistance / 800.0f;
+    float u = AccumulatedDistance / 800.0f;
     u = FMath::Clamp(u, 0.0f, 1.0f);
 
     // 초기 전방 벡터 방향으로 선형 이동
-    FVector LinearOffset = InitialForwardVector * ForwardDistance;
+    FVector LinearOffset = InitialForwardVector * AccumulatedDistance;
 
     // 옆(측면) 이동 방향: 초기 전방 벡터에 수직인 오른쪽 방향
     FVector SideDirection = FVector(-InitialForwardVector.Y, InitialForwardVector.X, 0.f).GetSafeNormal();
