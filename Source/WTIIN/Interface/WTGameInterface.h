@@ -24,4 +24,7 @@ class WTIIN_API IWTGameInterface
 public:
 	virtual void OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter) = 0;
 	virtual FTransform GetPlayerStartTransform(APlayerState* InPlayerState) const = 0;
+
+protected:
+	virtual void GameTimerUpdate() = 0;
 };

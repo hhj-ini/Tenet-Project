@@ -17,11 +17,6 @@ AWTGameState::AWTGameState()
 void AWTGameState::BeginPlay()
 {
 	Super::BeginPlay();
-
-	if (HasAuthority())
-	{
-		StartTimer();
-	}
 }
 
 void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -38,15 +33,6 @@ float AWTGameState::GetRemainingTime() const
 	return RemainingTime;
 }
 
-void AWTGameState::StartTimer()
-{
-	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &AWTGameState::UpdateTimer, 1.0f, true);
-}
-
-void AWTGameState::StopTimer()
-{
-	GetWorld()->GetTimerManager().ClearTimer(TimerHandle);
-}
 
 void AWTGameState::OnRep_TeamScore()
 {
@@ -56,21 +42,6 @@ void AWTGameState::OnRep_TeamScore()
 		if (WTController && WTController->IsLocalController())
 		{
 			WTController->UpdateTeamScore(TeamScore[0], TeamScore[1]);
-		}
-	}
-}
-
-void AWTGameState::UpdateTimer()
-{
-	if (HasAuthority())
-	{
-		RemainingTime -= 1.0f;
-
-		if (RemainingTime <= 0.0f)
-		{
-			StopTimer();
-			RemainingTime = 0;
-			// 게임 종료 처리
 		}
 	}
 }

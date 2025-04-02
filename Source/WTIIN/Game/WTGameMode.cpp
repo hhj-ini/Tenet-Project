@@ -40,9 +40,32 @@ AWTGameMode::AWTGameMode()
 
 }
 
+void AWTGameMode::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+
+	GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::GameTimerUpdate, 1.0f, true);
+}
+
 void AWTGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+}
+
+void AWTGameMode::GameTimerUpdate()
+{
+	AWTGameState* const WTGameState = Cast<AWTGameState>(GameState);
+
+	if (WTGameState && WTGameState->GetRemainingTime() > 0)
+	{
+		WTGameState->RemainingTime -= 1.0f;
+
+		if (WTGameState->RemainingTime <= 0.0f)
+		{
+			GetWorldTimerManager().ClearTimer(InGameTimerHandle);
+			WTGameState->RemainingTime = 0.0f;
+		}
+	}
 }
 
 void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter)

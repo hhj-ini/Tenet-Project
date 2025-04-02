@@ -25,6 +25,7 @@ protected:
 	// Timer Section
 	FTimerHandle TimerHandle;
 
+public:
 	UPROPERTY(Replicated)
 	float RemainingTime = 210.0f;
 

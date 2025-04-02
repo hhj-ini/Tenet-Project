@@ -20,8 +20,13 @@ public:
 	virtual void OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter) override;
 	virtual void StartPlay() override;
 	virtual FTransform GetPlayerStartTransform(APlayerState* InPlayerState) const override;
+
 protected:
+	virtual void PostInitializeComponents() override;
 	void BeginPlay();
+	virtual void GameTimerUpdate() override;
+
+	FTimerHandle InGameTimerHandle;
 
 private:
 	TArray<TObjectPtr<class AWTPlayerStart>> RedTeamStartArray;
