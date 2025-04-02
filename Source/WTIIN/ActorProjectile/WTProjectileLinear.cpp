@@ -5,7 +5,6 @@
 AWTProjectileLinear::AWTProjectileLinear()
 {
     InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
-    CurrentVelocity = InitialVelocity;
 }
 
 
@@ -19,9 +18,9 @@ void AWTProjectileLinear::Tick(float DeltaTime)
         InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
     }
 
-    CurrentVelocity = GetActorForwardVector() * ProjectileSpeed;
+    InitialVelocity = GetActorForwardVector() * ProjectileSpeed;
 
-    FVector NewLocation = GetActorLocation() + (CurrentVelocity * DeltaTime);
+    FVector NewLocation = GetActorLocation() + (InitialVelocity * DeltaTime);
     SetActorLocation(NewLocation, true);
 
     CheckMovedDistance();

@@ -12,8 +12,6 @@
 #include "Net/UnrealNetwork.h"
 
 
-#define WTSkillAreaChannel ECC_EngineTraceChannel4
-
 AWTProjectile::AWTProjectile()
 {
     PrimaryActorTick.bCanEverTick = true;
@@ -137,7 +135,6 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
         Destroy();
     }
 }
-
 
 void AWTProjectile::CheckMovedDistance()
 {

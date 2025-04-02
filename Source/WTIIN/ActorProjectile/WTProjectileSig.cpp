@@ -60,7 +60,6 @@ void AWTProjectileSig::BeginPlay()
 
 	// 초기 속도 계산식
 	InitialVelocity = (TargetLocation - StartLocation - 0.5f * Gravity * FlightTime * FlightTime) / FlightTime;
-	CurrentVelocity = InitialVelocity;
 	CurrentTime = 0.f;
 
 	if (HasAuthority())

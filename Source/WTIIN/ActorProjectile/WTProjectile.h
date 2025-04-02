@@ -28,8 +28,6 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
     FVector InitialVelocity;
 
-    FVector CurrentVelocity;
-
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Replicated, Category = "Projectile")
     float ProjectileSpeed;
 

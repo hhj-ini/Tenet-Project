@@ -52,7 +52,7 @@ AWTCharacterDescent::AWTCharacterDescent()
     SkillAnimNotifyTime = 0.932f;
 
     // 투사체 설정
-    ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
+    ProjectileClass = AWTProjectileDescent::StaticClass(); // 발사 방식을 직접 선택하도록 
 
     // 스킬 인디케이터 설정
     bUseSkillIndicator = true;

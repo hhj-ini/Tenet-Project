@@ -24,8 +24,6 @@ private:
     FVector InitialForwardVector;
 
     UPROPERTY(EditAnywhere, Category = "Movement")
-    float CurveAmplitude = 100.f;
+    float CurveAmplitude = 200.f;
 
-    UPROPERTY(EditAnywhere, Category = "Movement")
-    float CurveFrequency = 6.f;
 };
