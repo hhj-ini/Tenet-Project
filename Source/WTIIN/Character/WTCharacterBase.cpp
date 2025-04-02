@@ -601,7 +601,8 @@ void AWTCharacterBase::Skill(FVector CastLocation)
 	}
 	else
 	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
-		ServerRPCSkillUseIndicator(CastLocation);
+		float CurrentTime = GetWorld()->GetTimeSeconds();
+		ServerRPCSkillUseIndicator(CastLocation, CurrentTime);
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -1113,19 +1114,12 @@ void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase*
 
 bool AWTCharacterBase::ServerRPCSkill_Validate(float SkillClientTime)
 {
-	if (LastSkillTime <= 0.0f)
-	{
-		return bCanSkill;
-	}
-	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - SkillTime;
-	float SkillDiffTime = LastSkillTime - SkillTime + ServerClientDiffTime;
-	return bCanSkill && (SkillDiffTime >= Stat->GetTotalStat().SkillCooldown);
+	return VerifySkill(SkillClientTime);
 }
 
 void AWTCharacterBase::ServerRPCSkill_Implementation(float SkillClientTime)
 {
 	Skill();
-	LastSkillTime = GetWorld()->GetTimeSeconds();
 }
 
 
@@ -1196,14 +1190,14 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	}
 }
 
-void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation)
+void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation, float ClientSkillTime)
 {
 	Skill(CastLocation);
 }
 
-bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation)
+bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation, float ClientSkillTime)
 {
-	return bCanSkill;
+	return VerifySkill(ClientSkillTime);
 }
 
 void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation)
@@ -1224,3 +1218,14 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AW
 		}), SkillAnimNotifyTime, false);
 }
 
+bool AWTCharacterBase::VerifySkill(float SkillClientTime)
+{
+	if (LastSkillTime <= 0.0f)
+	{
+		return bCanSkill;
+	}
+	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - SkillTime;
+	float SkillDiffTime = LastSkillTime - SkillTime + ServerClientDiffTime;
+	LastSkillTime = GetWorld()->GetTimeSeconds();
+	return bCanSkill && (SkillDiffTime >= Stat->GetTotalStat().SkillCooldown);
+}

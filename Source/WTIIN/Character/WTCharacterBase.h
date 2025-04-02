@@ -277,7 +277,7 @@ protected:
 	void ClientRPCRespawn(AWTCharacterBase* RespawnCharacter);
 
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSkillUseIndicator(FVector_NetQuantize CastLocation);
+	void ServerRPCSkillUseIndicator(FVector_NetQuantize CastLocation, float ClientSkillTime);
 
 	UFUNCTION(Client, Reliable)
 	void ClientRPCPlaySkillAnimationUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation);
@@ -300,4 +300,6 @@ protected:
 // Skill Validation Section
 private:
 	float LastSkillTime = 0.0f;
+
+	bool VerifySkill(float SkillClientTime);
 };
