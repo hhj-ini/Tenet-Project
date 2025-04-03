@@ -22,33 +22,33 @@ AWTCharacterSley::AWTCharacterSley()
     }
 
     // 애니메이션 블루프린트
-    static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Sley/ABP_Sley.ABP_Sley_C"));
-    if (AnimInstanceClassRef.Class)
-    {
-        GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
-    }
+    //static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Sley/ABP_Sley.ABP_Sley_C"));
+    //if (AnimInstanceClassRef.Class)
+    //{
+    //    GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
+    //}
 
-    // 애님 몽타주
-    static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleyAttack.AM_SleyAttack'"));
-    if (AttackMontageRef.Object)
-    {
-        AttackMontage = AttackMontageRef.Object;
-    }
+    //// 애님 몽타주
+    //static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleyAttack.AM_SleyAttack'"));
+    //if (AttackMontageRef.Object)
+    //{
+    //    AttackMontage = AttackMontageRef.Object;
+    //}
 
-    static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleyDead.AM_SleyDead'"));
-    if (DeadMontageRef.Object)
-    {
-        DeadMontage = DeadMontageRef.Object;
-    }
+    //static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleyDead.AM_SleyDead'"));
+    //if (DeadMontageRef.Object)
+    //{
+    //    DeadMontage = DeadMontageRef.Object;
+    //}
 
-    static ConstructorHelpers::FObjectFinder<UAnimMontage> SkillMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleySkill.AM_SleySkill'"));
-    if (SkillMontageRef.Object)
-    {
-        SkillActionMontage = SkillMontageRef.Object;
+    //static ConstructorHelpers::FObjectFinder<UAnimMontage> SkillMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sley/AM_SleySkill.AM_SleySkill'"));
+    //if (SkillMontageRef.Object)
+    //{
+    //    SkillActionMontage = SkillMontageRef.Object;
 
-        // 새 애니메이션 길이로 SkillTime 업데이트 (애니메이션 재생 시간이 GetPlayLength()로 반환됨)
-        SkillTime = SkillActionMontage->GetPlayLength();
-    }
+    //    // 새 애니메이션 길이로 SkillTime 업데이트 (애니메이션 재생 시간이 GetPlayLength()로 반환됨)
+    //    SkillTime = SkillActionMontage->GetPlayLength();
+    //}
 
     // 캐릭터 스텟 지정
     SelectedCharacter = FName("Sley");

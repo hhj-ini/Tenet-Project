@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "CharacterPlayable/WTCharacterSig.h"
@@ -8,52 +8,52 @@
 
 AWTCharacterSig::AWTCharacterSig()
 {
-    // ½ºÄÌ·¹Å» ¸Å½¬
+    // ìŠ¤ì¼ˆë ˆíƒˆ ë§¤ì‰¬
     static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Sig/SM_Sig.SM_Sig'"));
     if (CharacterMeshRef.Object)
     {
         GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
     }
 
-    // ¾Ö´Ï¸ŞÀÌ¼Ç ºí·çÇÁ¸°Æ®
-    static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Sig/ABP_Sig.ABP_Sig_C"));
-    if (AnimInstanceClassRef.Class)
-    {
-        GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
-    }
+    // ì• ë‹ˆë©”ì´ì…˜ ë¸”ë£¨í”„ë¦°íŠ¸
+    //static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Sig/ABP_Sig.ABP_Sig_C"));
+    //if (AnimInstanceClassRef.Class)
+    //{
+    //    GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
+    //}
 
-    // ¾Ö´Ô ¸ùÅ¸ÁÖ
-    static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sig/AM_SigAttack.AM_SigAttack'"));
-    if (AttackMontageRef.Object)
-    {
-        AttackMontage = AttackMontageRef.Object;
-    }
+    //// ì• ë‹˜ ëª½íƒ€ì£¼
+    //static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sig/AM_SigAttack.AM_SigAttack'"));
+    //if (AttackMontageRef.Object)
+    //{
+    //    AttackMontage = AttackMontageRef.Object;
+    //}
 
-    static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sig/AM_SigDead.AM_SigDead'"));
-    if (DeadMontageRef.Object)
-    {
-        DeadMontage = DeadMontageRef.Object;
-    }
+    //static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sig/AM_SigDead.AM_SigDead'"));
+    //if (DeadMontageRef.Object)
+    //{
+    //    DeadMontage = DeadMontageRef.Object;
+    //}
 
-    static ConstructorHelpers::FObjectFinder<UAnimMontage> SkillMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sig/AM_SigSkill.AM_SigSkill'"));
-    if (SkillMontageRef.Object)
-    {
-        SkillActionMontage = SkillMontageRef.Object;
+    //static ConstructorHelpers::FObjectFinder<UAnimMontage> SkillMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Sig/AM_SigSkill.AM_SigSkill'"));
+    //if (SkillMontageRef.Object)
+    //{
+    //    SkillActionMontage = SkillMontageRef.Object;
 
-        // »õ ¾Ö´Ï¸ŞÀÌ¼Ç ±æÀÌ·Î SkillTime ¾÷µ¥ÀÌÆ® (¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ½Ã°£ÀÌ GetPlayLength()·Î ¹İÈ¯µÊ)
-        SkillTime = SkillActionMontage->GetPlayLength();
-    }
+    //    // ìƒˆ ì• ë‹ˆë©”ì´ì…˜ ê¸¸ì´ë¡œ SkillTime ì—…ë°ì´íŠ¸ (ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ì‹œê°„ì´ GetPlayLength()ë¡œ ë°˜í™˜ë¨)
+    //    SkillTime = SkillActionMontage->GetPlayLength();
+    //}
 
-    // Ä³¸¯ÅÍ ½ºÅİ ÁöÁ¤
+    // ìºë¦­í„° ìŠ¤í…Ÿ ì§€ì •
     SelectedCharacter = FName("Sig");
 
-    // ½ºÅ³ ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ¼³Á¤
+    // ìŠ¤í‚¬ ì• ë‹˜ ë…¸í‹°íŒŒì´ ì„¤ì •
     SkillAnimNotifyTime = 0.932f;
 
-    // Åõ»çÃ¼ ¼³Á¤
+    // íˆ¬ì‚¬ì²´ ì„¤ì •
     ProjectileClass = AWTProjectileSig::StaticClass();
 
-    // °ø°İ ÀÎµğÄÉÀÌÅÍ »ç¿ë
+    // ê³µê²© ì¸ë””ì¼€ì´í„° ì‚¬ìš©
     bUseAttackIndicator = true;
 
     AttackIndicatorRange = 700.f; // AttackRange == 7
@@ -61,7 +61,7 @@ AWTCharacterSig::AWTCharacterSig()
 
 void AWTCharacterSig::AttackHitCheck()
 {
-    // ¿©±â¸¦ ·ÎÄÃ¿¡¼­ °è»êÇÑ ´ÙÀ½¿¡ ´Ù¸¥ ÇÃ·¹ÀÌ¾îµéÇÑÅ× Àü´ŞÇØÁà¾ßµÊ.
+    // ì—¬ê¸°ë¥¼ ë¡œì»¬ì—ì„œ ê³„ì‚°í•œ ë‹¤ìŒì— ë‹¤ë¥¸ í”Œë ˆì´ì–´ë“¤í•œí…Œ ì „ë‹¬í•´ì¤˜ì•¼ë¨.
     FVector TargetLocation;
 
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
@@ -75,16 +75,16 @@ void AWTCharacterSig::AttackHitCheck()
 
     float NewLocationDistance = FVector::Dist(TargetLocation, GetActorLocation());
     float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f;
-    // Å×ÀÌºí¿¡ cm´ÜÀ§·Î ÀúÀåµÇ¾î ÀÖÀ½. ¼öÁ¤µÈ´Ù¸é ÀÌÂÊ ÄÚµå *100 Áö¿ö¾ß ÇÔ.
+    // í…Œì´ë¸”ì— cmë‹¨ìœ„ë¡œ ì €ì¥ë˜ì–´ ìˆìŒ. ìˆ˜ì •ëœë‹¤ë©´ ì´ìª½ ì½”ë“œ *100 ì§€ì›Œì•¼ í•¨.
     if (NewLocationDistance > AllowedRange)
-    {   // ¼³Á¤ÇÑ ¹üÀ§º¸´Ù ¸Ö´Ù¸é ¾Æ¹«°Íµµ ÇÏÁö ¾Ê±â
+    {   // ì„¤ì •í•œ ë²”ìœ„ë³´ë‹¤ ë©€ë‹¤ë©´ ì•„ë¬´ê²ƒë„ í•˜ì§€ ì•Šê¸°
         return;
     }
     ServerRPCSigAttack(TargetLocation);
 }
 
 void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize IndicatorLocation)
-{   // CharacterBase¿¡¼­´Â SpawnProjectile È£Ãâ.
+{   // CharacterBaseì—ì„œëŠ” SpawnProjectile í˜¸ì¶œ.
     if (this->ProjectileClass)
     {
         UE_LOG(LogTemp, Warning, TEXT("ServerRPCSigAttack - SigAttackHitCheck: %s"), *IndicatorLocation.ToString());
@@ -92,9 +92,9 @@ void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize Indi
         FActorSpawnParameters SpawnParams;
         SpawnParams.Owner = this;
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        SpawnParams.bDeferConstruction = true;  // Áö¿¬ »ı¼º ¼³Á¤ 
+        SpawnParams.bDeferConstruction = true;  // ì§€ì—° ìƒì„± ì„¤ì • 
 
-        // ¿ÀÇÁ¼ÂÀÌ Àû¿ëµÈ ¹ß»çÃ¼ ½ºÆù À§Ä¡¸¦ °¡Á®¿È
+        // ì˜¤í”„ì…‹ì´ ì ìš©ëœ ë°œì‚¬ì²´ ìŠ¤í° ìœ„ì¹˜ë¥¼ ê°€ì ¸ì˜´
         FVector SpawnLocation = this->GetProjectileSpawnLocation();
 
         AActor* SpawnedProjectile = GetWorld()->SpawnActor<AActor>(
@@ -112,12 +112,12 @@ void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize Indi
             {
                 ConfigureProjectile(MyProjectile);
                 AWTProjectileSig* MySigProjectile = Cast<AWTProjectileSig>(MyProjectile);
-                // Indicator Location ÃÊ±âÈ­
+                // Indicator Location ì´ˆê¸°í™”
                 if (MySigProjectile)
                 {
                     MySigProjectile->SetTargetLocation(IndicatorLocation);
                     MySigProjectile->FinishSpawning(FTransform(this->GetActorRotation(), SpawnLocation));
-                    // Áö¿¬ »ı¼º ¿Ï·á ÇÔ¼ö È£Ãâ.
+                    // ì§€ì—° ìƒì„± ì™„ë£Œ í•¨ìˆ˜ í˜¸ì¶œ.
                 }
             }
         }
@@ -126,9 +126,9 @@ void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize Indi
 
 bool AWTCharacterSig::ServerRPCSigAttack_Validate(FVector_NetQuantize IndicatorLocation)
 {
-    // ÀÎÀÚ·Î µé¾î¿Â À§Ä¡°¡ ÀÌ Ä³¸¯ÅÍ ¹İ°æ Çã¿ë ¹üÀ§ ³ÑÀ¸¸é false. ¾Æ´Ï¸é true.
+    // ì¸ìë¡œ ë“¤ì–´ì˜¨ ìœ„ì¹˜ê°€ ì´ ìºë¦­í„° ë°˜ê²½ í—ˆìš© ë²”ìœ„ ë„˜ìœ¼ë©´ false. ì•„ë‹ˆë©´ true.
     float NewLocationDistance = FVector::Dist(IndicatorLocation, GetActorLocation());
-    float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f;  // Å×ÀÌºí¿¡ cm´ÜÀ§·Î ÀúÀåµÇ¾î ÀÖÀ½. ¼öÁ¤µÈ´Ù¸é ÀÌÂÊ ÄÚµå *100 Áö¿ö¾ß ÇÔ.
+    float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f;  // í…Œì´ë¸”ì— cmë‹¨ìœ„ë¡œ ì €ì¥ë˜ì–´ ìˆìŒ. ìˆ˜ì •ëœë‹¤ë©´ ì´ìª½ ì½”ë“œ *100 ì§€ì›Œì•¼ í•¨.
     if (NewLocationDistance <= AllowedRange)
     {
         return true;

@@ -179,12 +179,6 @@ AWTCharacterBase::AWTCharacterBase()
 	}
 	InvincibilitySphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	InvincibilitySphere->SetHiddenInGame(true);
-#if WITH_EDITOR
-	if (GetWorld() && GetWorld()->WorldType == EWorldType::Editor)
-	{
-		InvincibilitySphere->SetVisibility(false, true);
-	}
-#endif
 
 	// Projectile Component
 	ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
@@ -218,11 +212,17 @@ void AWTCharacterBase::PostInitializeComponents()
 	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
 	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
 
-
 	if (!SelectedCharacter.IsNone())
 	{
 		Stat->SetCharacter(SelectedCharacter);
 	}
+
+#if WITH_EDITOR
+	if (InvincibilitySphere)
+	{
+		InvincibilitySphere->SetIsTemporarilyHiddenInEditor(true);
+	}
+#endif
 }
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
