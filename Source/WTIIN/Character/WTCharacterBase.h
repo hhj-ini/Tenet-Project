@@ -214,8 +214,8 @@ protected:
 	bool bIsInvincible = false;
 
 	// 무적 상태를 표시할 구 컴포넌트
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Invincibility")
-	TObjectPtr<USphereComponent> InvincibilitySphere;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Invincibility", meta = (HideInEditor))
+	TObjectPtr<UStaticMeshComponent> InvincibilitySphere;
 
 	// 무적 타이머 핸들
 	FTimerHandle InvincibilityTimerHandle;

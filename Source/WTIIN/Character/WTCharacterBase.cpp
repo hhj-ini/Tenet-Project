@@ -21,6 +21,8 @@
 #include "Actor/WTForcePortal.h"
 #include "Actor/WTPlayerGrave.h"
 #include "Game/WTPlayerStart.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/SphereComponent.h"
 
 #include "Engine/Engine.h"
 #include "EngineUtils.h"	// Ranged - for 사용
@@ -167,9 +169,14 @@ AWTCharacterBase::AWTCharacterBase()
 	}
 
 	// InvincibilitySphere Component
-	InvincibilitySphere = CreateDefaultSubobject<USphereComponent>(TEXT("InvincibilitySphere"));
+	InvincibilitySphere = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("InvincibilitySphere"));
 	InvincibilitySphere->SetupAttachment(RootComponent);
-	InvincibilitySphere->SetSphereRadius(100.f); // 원하는 크기로 조정
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	if (SphereMesh.Succeeded())
+	{
+		InvincibilitySphere->SetStaticMesh(SphereMesh.Object);
+		InvincibilitySphere->SetRelativeScale3D(FVector(2.5f));
+	}
 	InvincibilitySphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	InvincibilitySphere->SetHiddenInGame(true);
 
@@ -1012,7 +1019,7 @@ void AWTCharacterBase::EnableInvincibility()
 	{
 		InvincibilitySphere->SetHiddenInGame(false);
 
-		// 예: 무적 시 적용할 머티리얼 로드 (경로 수정 필요)
+		// 머터리얼 적용
 		UMaterialInstance* InvincibleMaterial = LoadObject<UMaterialInstance>(nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_Invincible.MI_Invincible"));
 		if (InvincibleMaterial)
 		{
