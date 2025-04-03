@@ -179,16 +179,22 @@ AWTCharacterBase::AWTCharacterBase()
 	}
 	InvincibilitySphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	InvincibilitySphere->SetHiddenInGame(true);
+#if WITH_EDITOR
+	if (GetWorld() && GetWorld()->WorldType == EWorldType::Editor)
+	{
+		InvincibilitySphere->SetVisibility(false, true);
+	}
+#endif
 
 	// Projectile Component
+	ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
+
 	//static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile_C"));
 	//if (ProjectileBPClass.Class != nullptr)
 	//{
 	//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("ProgectileBPClass != nullptr"));
 	//	ProjectileClass = ProjectileBPClass.Class;
 	//}
-
-	ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
 
 	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
 	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
