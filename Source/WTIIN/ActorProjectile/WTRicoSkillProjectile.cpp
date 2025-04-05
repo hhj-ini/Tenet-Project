@@ -1,9 +1,77 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "ActorProjectile/WTRicoSkillProjectile.h"
+#include "Character/WTCharacterBase.h"
+#include "CharacterStat/WTRewindComponent.h"
 
 AWTRicoSkillProjectile::AWTRicoSkillProjectile()
 {
 	ProjectileSpeed = 700.0f; // 7 m/s
+
+	if (ProjectileSphere)
+	{
+		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
+		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTRicoSkillProjectile::OnHitRico);
+	}
+}
+
+void AWTRicoSkillProjectile::OnHitRico(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
+{
+    if (bHasHit)
+    {
+        return;
+    }
+    bHasHit = true;
+
+    UE_LOG(LogTemp, Log, TEXT("OnHit RicoSkillProjectile"));
+
+	if (GetNetMode() != ENetMode::NM_Client)
+	{
+		AActor* MyOwner = GetOwner();
+		UE_LOG(LogTemp, Warning, TEXT("OnHit Authority: %s"), HasAuthority() ? TEXT("Server") : TEXT("Client"));
+
+		if (MyOwner)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("OnHit: Projectile Owner: %s, Hit Actor: %s"), *MyOwner->GetName(), *OtherActor->GetName());
+		}
+
+		// 충돌한 대상이 유효하고, 발사체 자신 및 소유자가 아니라면
+		if (OtherActor && OtherActor != this && OtherActor != MyOwner)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("ReWind Rogic Call"));
+
+			// 리코(발사체 소유자) 되감기
+			if (AWTCharacterBase* OwnerCharacter = Cast<AWTCharacterBase>(GetOwner()))
+			{
+				if (UWTRewindComponent* RewindComp = OwnerCharacter->FindComponentByClass<UWTRewindComponent>())
+				{
+					// 3초 전의 스냅샷을 가져옵니다.
+					float QueryTime = GetWorld()->GetTimeSeconds() - 3.f;
+					FWTRewindState Snapshot = RewindComp->GetSnapshotAtTime(QueryTime);
+					// 보간 리와인드 시작 (3초 동안 진행)
+					IWTRewindableInterface::Execute_RewindToState(OwnerCharacter, Snapshot);
+				}
+			}
+
+			// 맞은 대상이 리와인드 가능한 경우 되감기 호출
+			if (OtherActor && OtherActor->GetClass()->ImplementsInterface(UWTRewindableInterface::StaticClass()))
+			{
+				if (UWTRewindComponent* OtherRewindComp = OtherActor->FindComponentByClass<UWTRewindComponent>())
+				{
+					float RewindTime = GetWorld()->GetTimeSeconds() - 3.f;
+					FWTRewindState Snapshot = OtherRewindComp->GetSnapshotAtTime(RewindTime);
+					IWTRewindableInterface::Execute_RewindToState(OtherActor, Snapshot);
+				}
+			}
+
+			FTimerHandle DestroyTimerHandle;
+			GetWorldTimerManager().SetTimer(DestroyTimerHandle, FTimerDelegate::CreateLambda([&] {
+				Destroy();
+				}), 0.1f, false);
+			// 네트워크 레이턴시 고려해서 0.1 초 후에 서버에서 destroy 실행.
+		}
+	}
+
+    
 }

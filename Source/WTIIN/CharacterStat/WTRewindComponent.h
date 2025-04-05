@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+
 
 #pragma once
 
@@ -7,35 +7,53 @@
 #include "Actor/WTRewindState.h"
 #include "WTRewindComponent.generated.h"
 
-
-UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
+UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class WTIIN_API UWTRewindComponent : public UActorComponent
 {
-	GENERATED_BODY()
+    GENERATED_BODY()
 
-public:	
-	// Sets default values for this component's properties
-	UWTRewindComponent();
+public:
+    UWTRewindComponent();
+
+    // 매 프레임 호출되는 함수
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+    // 리와인드 시작 함수 (TargetState는 기존 호출 인터페이스와의 호환을 위해 전달되지만, 내부에서는 사용하지 않습니다)
+    UFUNCTION(BlueprintCallable, Category = "Rewind")
+    void StartRewind(const FWTRewindState& TargetState, float Duration);
+
+    // 스냅샷 저장 함수
+    UFUNCTION(BlueprintCallable, Category = "Rewind")
+    void CaptureSnapshot();
+
+    // 지정된 QueryTime과 가장 근접한 스냅샷을 반환합니다.
+    UFUNCTION(BlueprintCallable, Category = "Rewind")
+    FWTRewindState GetSnapshotAtTime(float QueryTime) const;
+
+    // 현재 리와인드 진행 여부
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
+    bool bIsRewinding;
 
 protected:
     virtual void BeginPlay() override;
-    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-    // 저장할 스냅샷 버퍼, 예: 최대 3초 동안의 데이터를 저장 (예: 30개)
+private:
+    // 리와인드 진행 시간 관련 변수
+    float RewindDuration;
+    float RewindElapsedTime;
+
+    // 스냅샷 캡처 관련 변수
+    float TimeSinceLastSnapshot; // 마지막 스냅샷 이후 경과 시간
+    float SnapshotInterval;      // 스냅샷 캡처 간격 (예: 0.1초)
+
+    // 입력 제어를 위한 소유자 컨트롤러 캐시
+    APlayerController* OwnerPC;
+
+    // 입력 비활성화/재활성화 함수
+    void DisableOwnerInput();
+    void EnableOwnerInput();
+
+    // 3초 분량의 스냅샷 배열
     UPROPERTY()
     TArray<FWTRewindState> Snapshots;
-
-    // 스냅샷 저장 주기 (예: 0.1초)
-    UPROPERTY(EditDefaultsOnly, Category = "Rewind")
-    float SnapshotInterval;
-
-    // 시간 누적
-    float TimeSinceLastSnapshot;
-
-public:
-    // 현재 시간(예: 3초 전)의 스냅샷을 반환
-    FWTRewindState GetSnapshotAtTime(float QueryTime) const;
-
-    // 컴포넌트가 부착된 액터의 상태를 캡처하여 스냅샷으로 저장합니다.
-    void CaptureSnapshot();
 };

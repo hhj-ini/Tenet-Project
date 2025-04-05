@@ -16,5 +16,9 @@ class WTIIN_API AWTRicoSkillProjectile : public AWTProjectileLinear
 	
 public:
 	AWTRicoSkillProjectile();
+
+protected:
+	UFUNCTION()
+	void OnHitRico(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 	
 };

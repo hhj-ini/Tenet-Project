@@ -23,8 +23,15 @@ class WTIIN_API IWTRewindableInterface
 
 public:
     // 현재 상태를 스냅샷으로 저장합니다.
-    virtual void SaveRewindState(const FWTRewindState& NewState) = 0;
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Rewind") 
+	void SaveRewindState(const FWTRewindState& NewState); 
+	
+	virtual void SaveRewindState_Implementation(const FWTRewindState& NewState) {}
 
-    // 지정된 시간(예: 3초 전)의 상태로 복원합니다.
-    virtual void RewindToState(const FWTRewindState& RewindState) = 0;
+	// 지정된 시간(예: 3초 전)의 상태로 복원합니다.
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Rewind")
+	void RewindToState(const FWTRewindState& RewindState);
+
+	virtual void RewindToState_Implementation(const FWTRewindState& RewindState) {}
+
 };

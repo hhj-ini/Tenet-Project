@@ -13,6 +13,7 @@
 #include "Physics/WTCollision.h"
 #include "Engine/DamageEvents.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "CharacterStat/WTRewindComponent.h"
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"
 #include "UI/WTEnergyBarWidget.h"
@@ -193,6 +194,8 @@ AWTCharacterBase::AWTCharacterBase()
 	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
 	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
 	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
+
+	RewindComponent = CreateDefaultSubobject<UWTRewindComponent>(TEXT("RewindComponent"));
 
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
@@ -1044,6 +1047,30 @@ void AWTCharacterBase::DisableInvincibility()
 	if (InvincibilitySphere)
 	{
 		InvincibilitySphere->SetHiddenInGame(true);
+	}
+}
+
+//========================================================================================================================
+// Rewind Section
+//========================================================================================================================
+
+void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& RewindState)
+{
+	if (UWTRewindComponent* RewindComp = FindComponentByClass<UWTRewindComponent>())
+	{
+		// 3초 동안 보간되도록 시작 (Duration = 3.0f)
+		RewindComp->StartRewind(RewindState, 3.0f);
+	}
+	else
+	{
+		// 컴포넌트가 없으면 즉시 복원
+		SetActorLocation(RewindState.Location);
+		SetActorRotation(RewindState.Rotation);
+		if (UWTCharacterStatComponent* StatComp = FindComponentByClass<UWTCharacterStatComponent>())
+		{
+			StatComp->SetHp(RewindState.HP);
+			StatComp->SetEnergy(RewindState.Energy);
+		}
 	}
 }
 

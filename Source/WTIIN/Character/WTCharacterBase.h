@@ -7,6 +7,7 @@
 #include "Interface/WTAnimationAttackInterface.h"
 #include "Interface/WTAnimationSkillInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
+#include "Interface/WTRewindableInterface.h"
 #include "Components/SphereComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
@@ -26,7 +27,8 @@ enum class ECharacterControlType : uint8
 };
 
 UCLASS()
-class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTAnimationSkillInterface, public IWTCharacterWidgetInterface
+class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTAnimationSkillInterface, 
+	public IWTCharacterWidgetInterface, public IWTRewindableInterface
 {
 	GENERATED_BODY()
 
@@ -234,6 +236,17 @@ protected:
 	TObjectPtr<class UWTCharacterStatComponent> Stat;
 
 	void ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat);
+
+// Rewind Section
+public:
+	// IWTRewindableInterface 구현
+	virtual void SaveRewindState_Implementation(const FWTRewindState& NewState) override {} // 필요시 구현
+	virtual void RewindToState_Implementation(const FWTRewindState& RewindState) override;
+
+protected:
+	// 기존 멤버들 외에 리와인드 컴포넌트 추가
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
+	class UWTRewindComponent* RewindComponent;
 
 // UI Widget Section
 protected:
