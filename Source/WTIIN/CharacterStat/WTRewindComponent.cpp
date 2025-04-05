@@ -63,15 +63,7 @@ void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/)
         RewindElapsedTime = 0.f;
         bIsRewinding = true;
 
-        // 입력 차단 (Owner가 Pawn인 경우)
-        if (APawn* PawnOwner = Cast<APawn>(Owner))
-        {
-            if (APlayerController* PC = Cast<APlayerController>(PawnOwner->GetController()))
-            {
-                OwnerPC = PC;
-                PC->DisableInput(PC);
-            }
-        }
+        DisableOwnerInput();
     }
 }
 
