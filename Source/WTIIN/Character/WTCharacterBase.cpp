@@ -1060,6 +1060,14 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 	{
 		FWTRewindState ModifiedState = RewindState;
 		RewindComp->StartRewind(ModifiedState);
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+			if (OtherPlayer)
+			{
+				OtherPlayer->ClientRPCRewind(this);
+			}
+		}
 	}
 	else
 	{
@@ -1101,6 +1109,17 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		OnSkillCooldownStarted.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
 		OnSkillCooldownUpdated.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
 		OnSkillCooldownFinished.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
+	}
+}
+
+void AWTCharacterBase::DisableController()
+{
+	if (this->IsLocallyControlled())
+	{
+		if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		{
+			this->DisableInput(PC);
+		}
 	}
 }
 
@@ -1335,4 +1354,10 @@ bool AWTCharacterBase::VerifySkill(float SkillClientTime)
 	float SkillDiffTime = LastSkillTime - SkillTime + ServerClientDiffTime;
 	LastSkillTime = GetWorld()->GetTimeSeconds();
 	return bCanSkill && (SkillDiffTime >= Stat->GetTotalStat().SkillCooldown);
+}
+
+void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* CharacterToPlay)
+{
+	CharacterToPlay->EnableInvincibility();
+	CharacterToPlay->DisableController();
 }
