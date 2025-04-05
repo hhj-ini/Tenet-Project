@@ -10,9 +10,13 @@ UWTRewindComponent::UWTRewindComponent()
     RewindDuration = 0.f;
     RewindElapsedTime = 0.f;
     OwnerPC = nullptr;
-    TimeSinceLastSnapshot = 0.f;          // 추가: 마지막 스냅샷 이후 경과 시간
-    SnapshotInterval = 0.1f;              // 추가: 스냅샷 캡처 간격 (0.1초)
-    bForceZeroEnergy = false; // 기본값 false
+    TimeSinceLastSnapshot = 0.f;  // 마지막 스냅샷 이후 경과 시간
+    SnapshotInterval = 0.1f;      // 스냅샷 캡처 간격 (0.1초)
+    bForceZeroEnergy = false;    
+
+    // 기본 설정: 6초 동안 되감기, 6초 분량의 스냅샷 저장
+    RewindSeconds = 6.0f;
+    StoredSnapshotTime = 6.0f;
 }
 
 void UWTRewindComponent::BeginPlay()
@@ -51,11 +55,11 @@ void UWTRewindComponent::EnableOwnerInput()
 }
 
 // StartRewind는 기존 보간 변수들을 제거하고, 리와인드 duration만 설정합니다.
-void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/, float Duration)
+void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/)
 {
     if (AActor* Owner = GetOwner())
     {
-        RewindDuration = Duration;
+        RewindDuration = RewindSeconds;
         RewindElapsedTime = 0.f;
         bIsRewinding = true;
 

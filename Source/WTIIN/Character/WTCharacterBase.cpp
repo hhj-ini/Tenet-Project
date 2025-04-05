@@ -1058,10 +1058,8 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 {
 	if (UWTRewindComponent* RewindComp = FindComponentByClass<UWTRewindComponent>())
 	{
-		// 스킬 시전자의 경우 Energy 복원을 막기 위해 현재 Energy 값을 그대로 사용합니다.
 		FWTRewindState ModifiedState = RewindState;
-		ModifiedState.Energy = 0.0f;
-		RewindComp->StartRewind(ModifiedState, 6.0f);
+		RewindComp->StartRewind(ModifiedState);
 	}
 	else
 	{
@@ -1071,8 +1069,6 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 		if (UWTCharacterStatComponent* StatComp = FindComponentByClass<UWTCharacterStatComponent>())
 		{
 			StatComp->SetHp(RewindState.HP);
-			// Energy는 복원하지 않고 현재 상태 유지
-			StatComp->SetEnergy(0.0f);
 		}
 	}
 }

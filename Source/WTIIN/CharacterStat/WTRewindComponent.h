@@ -20,7 +20,7 @@ public:
 
     // 리와인드 시작 함수 (TargetState는 기존 호출 인터페이스와의 호환을 위해 전달되지만, 내부에서는 사용하지 않습니다)
     UFUNCTION(BlueprintCallable, Category = "Rewind")
-    void StartRewind(const FWTRewindState& TargetState, float Duration);
+    void StartRewind(const FWTRewindState& TargetState);
 
     // 스냅샷 저장 함수
     UFUNCTION(BlueprintCallable, Category = "Rewind")
@@ -34,8 +34,16 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
     bool bIsRewinding;
 
-    // 시전자 모드 설정 함수
+    // 시전자 모드 설정 함수 (Energy 보간 여부)
     void SetForceZeroEnergy(bool bForce);
+
+    // 몇 초 동안 되감기할지 결정하는 값 (예: 기본 6초)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rewind")
+    float RewindSeconds;
+
+    // 배열에 저장할 시간 (예: 기본 6초 분량)
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rewind")
+    float StoredSnapshotTime;
 
 protected:
     virtual void BeginPlay() override;
@@ -56,7 +64,7 @@ private:
     void DisableOwnerInput();
     void EnableOwnerInput();
 
-    // 3초 분량의 스냅샷 배열
+    // 스냅샷 배열
     UPROPERTY()
     TArray<FWTRewindState> Snapshots;
 
