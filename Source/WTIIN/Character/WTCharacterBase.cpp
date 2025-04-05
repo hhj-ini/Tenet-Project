@@ -1119,6 +1119,11 @@ void AWTCharacterBase::DisableController()
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		{
 			this->DisableInput(PC);
+
+			FTimerHandle EnputTimerHandle;
+			GetWorldTimerManager().SetTimer(EnputTimerHandle, FTimerDelegate::CreateLambda([&]() {
+				this->EnableInput(PC);
+				}), 6.0f, false);
 		}
 	}
 }
