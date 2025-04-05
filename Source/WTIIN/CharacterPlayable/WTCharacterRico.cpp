@@ -69,8 +69,8 @@ void AWTCharacterRico::ExecuteSkill()
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
         FVector SpawnLocation = GetProjectileSpawnLocation();
-        // 컨트롤러의 CachedSkillRotation을 사용합니다.
-        FRotator SpawnRotation = GetActorRotation(); // 기본값
+        FRotator SpawnRotation = GetActorRotation();
+        // 컨트롤러의 CachedSkillRotation을 사용
         if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(GetController()))
         {
             SpawnRotation = MyPC->CachedSkillRotation;
@@ -86,6 +86,7 @@ void AWTCharacterRico::ExecuteSkill()
         if (SkillProjectile)
         {
             UE_LOG(LogTemp, Warning, TEXT("RicoSkillProjectile spawned on server."));
+            // ConfigureProjectile을 거치지 않고 직접 설정
             SkillProjectile->SetMaxRange(1000.f);
         }
         else
