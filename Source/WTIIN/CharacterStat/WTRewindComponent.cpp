@@ -12,6 +12,7 @@ UWTRewindComponent::UWTRewindComponent()
     OwnerPC = nullptr;
     TimeSinceLastSnapshot = 0.f;          // 추가: 마지막 스냅샷 이후 경과 시간
     SnapshotInterval = 0.1f;              // 추가: 스냅샷 캡처 간격 (0.1초)
+    bForceZeroEnergy = false; // 기본값 false
 }
 
 void UWTRewindComponent::BeginPlay()
@@ -19,14 +20,23 @@ void UWTRewindComponent::BeginPlay()
     Super::BeginPlay();
 }
 
+void UWTRewindComponent::SetForceZeroEnergy(bool bForce)
+{
+    bForceZeroEnergy = bForce;
+}
+
 void UWTRewindComponent::DisableOwnerInput()
 {
     if (AActor* Owner = GetOwner())
     {
-        if (APlayerController* PC = Cast<APlayerController>(Owner->GetInstigatorController()))
+        if (APawn* PawnOwner = Cast<APawn>(Owner))
         {
-            OwnerPC = PC;
-            PC->DisableInput(PC);
+            if (APlayerController* PC = Cast<APlayerController>(PawnOwner->GetController()))
+            {
+                // PC를 사용하여 입력을 차단합니다.
+                OwnerPC = PC;
+                PC->DisableInput(PC);
+            }
         }
     }
 }
@@ -45,15 +55,19 @@ void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/, floa
 {
     if (AActor* Owner = GetOwner())
     {
-        // 기존 보간 변수들은 사용하지 않으므로 제거합니다.
         RewindDuration = Duration;
         RewindElapsedTime = 0.f;
         bIsRewinding = true;
 
-        // 리와인드 시작 시 캡처된 스냅샷 배열은 그대로 사용하거나 초기화할 수 있습니다.
-        // 예) Snapshots.Empty();
-
-        DisableOwnerInput();
+        // 입력 차단 (Owner가 Pawn인 경우)
+        if (APawn* PawnOwner = Cast<APawn>(Owner))
+        {
+            if (APlayerController* PC = Cast<APlayerController>(PawnOwner->GetController()))
+            {
+                OwnerPC = PC;
+                PC->DisableInput(PC);
+            }
+        }
     }
 }
 
@@ -61,7 +75,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-    // 리와인드 중이 아니면 정해진 간격으로 스냅샷을 캡처합니다.
+    // 리와인드 중이 아닐 때: 정해진 간격마다 스냅샷 캡처
     if (!bIsRewinding)
     {
         TimeSinceLastSnapshot += DeltaTime;
@@ -80,41 +94,53 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
         int32 SnapshotCount = Snapshots.Num();
         if (SnapshotCount > 0)
         {
-            // Alpha가 0일 때 최신 스냅샷, 1일 때 가장 오래된 스냅샷을 사용하도록 역순 인덱스 계산
-            int32 Index = FMath::Clamp(SnapshotCount - 1 - FMath::FloorToInt(Alpha * (SnapshotCount - 1)), 0, SnapshotCount - 1);
-            const FWTRewindState& CurrentSnapshot = Snapshots[Index];
+            // 최신 스냅샷 인덱스: SnapshotCount - 1, 가장 오래된 스냅샷: 인덱스 0
+            float fIndex = (SnapshotCount - 1) - (Alpha * (SnapshotCount - 1));
+            int32 LowerIndex = FMath::FloorToInt(fIndex);
+            int32 UpperIndex = FMath::Clamp(LowerIndex + 1, 0, SnapshotCount - 1);
+            float Fraction = fIndex - LowerIndex;
+
+            const FWTRewindState& LowerSnapshot = Snapshots[LowerIndex];
+            const FWTRewindState& UpperSnapshot = Snapshots[UpperIndex];
+
+            FVector NewLocation = FMath::Lerp(LowerSnapshot.Location, UpperSnapshot.Location, Fraction);
+            FQuat NewRotation = FQuat::Slerp(FQuat(LowerSnapshot.Rotation), FQuat(UpperSnapshot.Rotation), Fraction);
 
             if (AActor* Owner = GetOwner())
             {
-                Owner->SetActorLocation(CurrentSnapshot.Location);
-                Owner->SetActorRotation(CurrentSnapshot.Rotation);
+                Owner->SetActorLocation(NewLocation);
+                Owner->SetActorRotation(NewRotation);
             }
 
+            // HP, Energy 보간
             if (AActor* Owner = GetOwner())
             {
                 if (UWTCharacterStatComponent* StatComp = Owner->FindComponentByClass<UWTCharacterStatComponent>())
                 {
-                    // 스냅샷에 기록된 HP와 Energy를 그대로 적용합니다.
-                    StatComp->SetHp(CurrentSnapshot.HP);
-                    StatComp->SetEnergy(CurrentSnapshot.Energy);
+                    float NewHP = FMath::Lerp(LowerSnapshot.HP, UpperSnapshot.HP, Fraction);
+                    StatComp->SetHp(NewHP);
+
+                    if (bForceZeroEnergy)
+                    {
+                        StatComp->SetEnergy(0.0f);
+                    }
+                    else
+                    {
+                        float NewEnergy = FMath::Lerp(LowerSnapshot.Energy, UpperSnapshot.Energy, Fraction);
+                        StatComp->SetEnergy(NewEnergy);
+                    }
                 }
             }
-        }
-        else
-        {
-            // Snapshots 배열이 비어있는 경우: 원하는 처리(예: 아무것도 하지 않음)를 할 수 있습니다.
         }
 
         if (RewindElapsedTime >= RewindDuration)
         {
             bIsRewinding = false;
-            // 리와인드 완료 후 스냅샷 배열 초기화(필요시)
             Snapshots.Empty();
             EnableOwnerInput();
         }
     }
 }
-
 void UWTRewindComponent::CaptureSnapshot()
 {
     if (AActor* Owner = GetOwner())
@@ -131,12 +157,13 @@ void UWTRewindComponent::CaptureSnapshot()
         }
         else
         {
+            // 배열에 아무것도 들어있지 않을 때 (디폴트 값)
             NewState.HP = 100.f;
             NewState.Energy = 50.f;
         }
 
-        // 3초 분량 스냅샷 (최대 약 30개, 0.1초 간격)
-        const int32 MaxSnapshotCount = FMath::CeilToInt(3.f / SnapshotInterval);
+        // 6초 분량 스냅샷 (0.1초 간격)
+        const int32 MaxSnapshotCount = FMath::CeilToInt(6.f / SnapshotInterval);
         if (Snapshots.Num() >= MaxSnapshotCount)
         {
             Snapshots.RemoveAt(0);

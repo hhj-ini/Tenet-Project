@@ -41,24 +41,29 @@ void AWTRicoSkillProjectile::OnHitRico(UPrimitiveComponent* HitComp, AActor* Oth
 		{
 			UE_LOG(LogTemp, Warning, TEXT("ReWind Rogic Call"));
 
-			// 리코(발사체 소유자) 되감기
+			// 시전자(발사체 소유자) 리와인드 호출
 			if (AWTCharacterBase* OwnerCharacter = Cast<AWTCharacterBase>(GetOwner()))
 			{
 				if (UWTRewindComponent* RewindComp = OwnerCharacter->FindComponentByClass<UWTRewindComponent>())
 				{
-					// 3초 전의 스냅샷을 가져옵니다.
+					// 시전자이므로 Energy를 강제로 0으로 유지
+					RewindComp->SetForceZeroEnergy(true);
+
 					float QueryTime = GetWorld()->GetTimeSeconds() - 3.f;
 					FWTRewindState Snapshot = RewindComp->GetSnapshotAtTime(QueryTime);
-					// 보간 리와인드 시작 (3초 동안 진행)
+					// 여기서 Snapshot은 그대로 사용 (이미 시전자 모드가 켜짐)
 					IWTRewindableInterface::Execute_RewindToState(OwnerCharacter, Snapshot);
 				}
 			}
 
-			// 맞은 대상이 리와인드 가능한 경우 되감기 호출
+			// 피격자 리와인드 호출 (에너지 변경 없이 원본 스냅샷 사용)
 			if (OtherActor && OtherActor->GetClass()->ImplementsInterface(UWTRewindableInterface::StaticClass()))
 			{
 				if (UWTRewindComponent* OtherRewindComp = OtherActor->FindComponentByClass<UWTRewindComponent>())
 				{
+					// 피격자는 시전자 모드가 아닌 상태여야 하므로 강제하지 않음 (기본 false)
+					OtherRewindComp->SetForceZeroEnergy(false);
+
 					float RewindTime = GetWorld()->GetTimeSeconds() - 3.f;
 					FWTRewindState Snapshot = OtherRewindComp->GetSnapshotAtTime(RewindTime);
 					IWTRewindableInterface::Execute_RewindToState(OtherActor, Snapshot);

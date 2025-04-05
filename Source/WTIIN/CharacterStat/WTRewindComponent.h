@@ -34,6 +34,9 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
     bool bIsRewinding;
 
+    // 시전자 모드 설정 함수
+    void SetForceZeroEnergy(bool bForce);
+
 protected:
     virtual void BeginPlay() override;
 
@@ -56,4 +59,7 @@ private:
     // 3초 분량의 스냅샷 배열
     UPROPERTY()
     TArray<FWTRewindState> Snapshots;
+
+    // 시전자 모드 여부 (Energy를 강제로 0으로 유지할지 여부)
+    bool bForceZeroEnergy;
 };
