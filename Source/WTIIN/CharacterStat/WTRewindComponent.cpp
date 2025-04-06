@@ -9,7 +9,6 @@ UWTRewindComponent::UWTRewindComponent()
     bIsRewinding = false;
     RewindDuration = 0.f;
     RewindElapsedTime = 0.f;
-    OwnerPC = nullptr;
     TimeSinceLastSnapshot = 0.f;  // 마지막 스냅샷 이후 경과 시간
     SnapshotInterval = 0.1f;      // 스냅샷 캡처 간격 (0.1초)
     bForceZeroEnergy = false;    
@@ -29,31 +28,6 @@ void UWTRewindComponent::SetForceZeroEnergy(bool bForce)
     bForceZeroEnergy = bForce;
 }
 
-void UWTRewindComponent::DisableOwnerInput()
-{
-    if (AActor* Owner = GetOwner())
-    {
-        if (APawn* PawnOwner = Cast<APawn>(Owner))
-        {
-            if (APlayerController* PC = Cast<APlayerController>(PawnOwner->GetController()))
-            {
-                // PC를 사용하여 입력을 차단합니다.
-                OwnerPC = PC;
-                PC->DisableInput(PC);
-            }
-        }
-    }
-}
-
-void UWTRewindComponent::EnableOwnerInput()
-{
-    if (OwnerPC)
-    {
-        OwnerPC->EnableInput(OwnerPC);
-        OwnerPC = nullptr;
-    }
-}
-
 // StartRewind는 기존 보간 변수들을 제거하고, 리와인드 duration만 설정합니다.
 void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/)
 {
@@ -62,8 +36,6 @@ void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/)
         RewindDuration = RewindSeconds;
         RewindElapsedTime = 0.f;
         bIsRewinding = true;
-
-        DisableOwnerInput();
     }
 }
 
@@ -82,6 +54,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
         }
     }
 
+    // 리와인드 중일 때 되감는 로직
     if (bIsRewinding)
     {
         RewindElapsedTime += DeltaTime;
@@ -116,7 +89,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
                     float NewHP = FMath::Lerp(LowerSnapshot.HP, UpperSnapshot.HP, Fraction);
                     StatComp->SetHp(NewHP);
 
-                    if (bForceZeroEnergy)
+                    if (bForceZeroEnergy) // 시전자인지 판단
                     {
                         StatComp->SetEnergy(0.0f);
                     }
@@ -129,11 +102,11 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
             }
         }
 
+        // 되감기가 끝났을 때 처리
         if (RewindElapsedTime >= RewindDuration)
         {
             bIsRewinding = false;
             Snapshots.Empty();
-            EnableOwnerInput();
         }
     }
 }

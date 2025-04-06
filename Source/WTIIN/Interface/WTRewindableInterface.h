@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
-#include "Actor/WTRewindState.h"
+#include "CharacterStat/WTRewindState.h"
 #include "WTRewindableInterface.generated.h"
 
 // This class does not need to be modified.
