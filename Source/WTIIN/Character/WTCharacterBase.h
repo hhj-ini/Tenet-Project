@@ -276,6 +276,10 @@ public:
 		return EnergyBar;
 	}
 
+// Controller Setting Section
+private:
+	void DisableController();
+
 //========================================================================================================================
 // Replecation Section
 //========================================================================================================================
@@ -312,6 +316,9 @@ protected:
 
 	UFUNCTION(Client, Reliable)
 	void ClientRPCPlaySkillAnimationUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation);
+
+	UFUNCTION(Client, Reliable)
+	void ClientRPCRewind(AWTCharacterBase* CharacterToPlay);
 
 // Skill Replecation Section
 protected:
