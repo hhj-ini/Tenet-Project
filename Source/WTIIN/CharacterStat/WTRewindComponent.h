@@ -57,13 +57,6 @@ private:
     float TimeSinceLastSnapshot; // 마지막 스냅샷 이후 경과 시간
     float SnapshotInterval;      // 스냅샷 캡처 간격 (예: 0.1초)
 
-    // 입력 제어를 위한 소유자 컨트롤러 캐시
-    APlayerController* OwnerPC;
-
-    // 입력 비활성화/재활성화 함수
-    void DisableOwnerInput();
-    void EnableOwnerInput();
-
     // 스냅샷 배열
     UPROPERTY()
     TArray<FWTRewindState> Snapshots;
