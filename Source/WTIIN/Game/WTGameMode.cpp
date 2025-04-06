@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Game/WTGameMode.h"
@@ -8,12 +8,12 @@
 // Ranged-for
 #include "EngineUtils.h"
 
-// Player Start ÀúÀå À§ÇÔ
+// Player Start ì €ì¥ ìœ„í•¨
 #include "Game/WTPlayerStart.h"
 #include "Interface/WTPlayerStateInterface.h"
 #include "Game/WTPlayerState.h"
 
-// Ä³¸¯ÅÍ Àü¿ª ¹è¿­À» ¸¸µé±â À§ÇÔ
+// ìºë¦­í„° ì „ì—­ ë°°ì—´ì„ ë§Œë“¤ê¸° ìœ„í•¨
 #include "Character/WTCharacterBase.h"
 #include "CharacterPlayable/WTCharacterSig.h"
 #include "CharacterPlayable/WTCharacterSley.h"
@@ -25,13 +25,13 @@
 #include "Player/WTPlayerController.h"
 
 TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
-	AWTCharacterSig::StaticClass(),   // 1¹ø
-	AWTCharacterSley::StaticClass(),   // 2¹ø
-	AWTCharacterTabi::StaticClass(),   // 3¹ø
-	AWTCharacterRico::StaticClass(),   // 4¹ø
-	AWTCharacterDescent::StaticClass(),// 5¹ø
-	AWTCharacterForce::StaticClass(),  // 6¹ø
-	AWTCharacterMad::StaticClass()     // 7¹ø
+	AWTCharacterSig::StaticClass(),   // 1ë²ˆ
+	AWTCharacterSley::StaticClass(),   // 2ë²ˆ
+	AWTCharacterTabi::StaticClass(),   // 3ë²ˆ
+	AWTCharacterRico::StaticClass(),   // 4ë²ˆ
+	AWTCharacterDescent::StaticClass(),// 5ë²ˆ
+	AWTCharacterForce::StaticClass(),  // 6ë²ˆ
+	AWTCharacterMad::StaticClass()     // 7ë²ˆ
 };
 
 AWTGameMode::AWTGameMode()
@@ -92,7 +92,7 @@ void AWTGameMode::GameTimerUpdate()
 void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter)
 {
 	UE_LOG(LogTemp, Log, TEXT("OnPlayerKilled"));
-	// ÆÀ Å³¼ö ½ºÄÚ¾î °ü¸®
+	// íŒ€ í‚¬ìˆ˜ ìŠ¤ì½”ì–´ ê´€ë¦¬
 
 	AWTGameState* WTGameState = Cast<AWTGameState>(GameState);
 
@@ -143,17 +143,21 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 {
 	if (NewPlayer)
 	{
+		// í”Œë ˆì´ì–´ ì»¨íŠ¸ë¡¤ëŸ¬ì—ì„œ ì„ íƒëœ ìºë¦­í„° ì¸ë±ìŠ¤ì™€ íŒ€ ì •ë³´ë¥¼ ì½ì–´ì˜´
 		AWTPlayerController* PC = Cast<AWTPlayerController>(NewPlayer);
 		int32 DesiredIndex = 1;
 		if (PC)
 		{
 			DesiredIndex = PC->DesiredCharacterIndex;
 		}
+
+		// í”Œë ˆì´ì–´ ì»¨íŠ¸ë¡¤ëŸ¬ì—ì„œ ì„ íƒëœ ìºë¦­í„° ì¸ë±ìŠ¤ì™€ íŒ€ ì •ë³´ë¥¼ ì½ì–´ì˜´
 		TSubclassOf<APawn> PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(DesiredIndex - 1) ?
 			AvailableCharacterClasses[DesiredIndex - 1] : DefaultPawnClass;
 
 		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
 
+		// ì ì ˆí•œ PlayerStartì„ ì„ íƒ
 		AActor* StartSpot = ChoosePlayerStart(NewPlayer);
 		if (!StartSpot)
 		{
@@ -166,6 +170,7 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 		{
 			NewPlayer->Possess(NewPawn);
 
+			// ìƒˆ Pawnì˜ PlayerStateì— DesiredTeam ê°’ì„ ì ìš©
 			if (PC && PC->PlayerState)
 			{
 				if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->PlayerState))
