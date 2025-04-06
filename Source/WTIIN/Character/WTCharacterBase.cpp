@@ -73,18 +73,21 @@ AWTCharacterBase::AWTCharacterBase()
 	GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	GetMesh()->SetCollisionProfileName(TEXT("NoCollision"));
 
+	// 스켈레탈 매쉬
 	static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/InfinityBladeWarriors/Character/CompleteCharacters/SK_CharM_Cardboard.SK_CharM_Cardboard'"));
 	if (CharacterMeshRef.Object)
 	{
 		GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
 	}
 
+	// 애니메이션 블루프린트
 	static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/ABP_WTCharacter.ABP_WTCharacter_C"));
 	if (AnimInstanceClassRef.Class)
 	{
 		GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
 	}
 
+	// 데이터 에셋
 	static ConstructorHelpers::FObjectFinder<UWTCharacterControlData> ShoulderDataRef(TEXT("/Script/WTIIN.WTCharacterControlData'/Game/WTIIN/CharacterControl/ABC_Shoulder.ABC_Shoulder'"));
 	if (ShoulderDataRef.Object)
 	{
@@ -97,16 +100,17 @@ AWTCharacterBase::AWTCharacterBase()
 		CharacterControlManager.Add(ECharacterControlType::Top, TopDataRef.Object);
 	}
 
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_ComboAttack.AM_ComboAttack'"));
-	if (AttackMontageRef.Object)
-	{
-		AttackMontage = AttackMontageRef.Object;
-	}
-
 	static ConstructorHelpers::FObjectFinder<UWTComboActionData> ComboActionDataRef(TEXT("/Script/WTIIN.WTComboActionData'/Game/WTIIN/CharacterAction/ABA_ComboAttack.ABA_ComboAttack'"));
 	if (ComboActionDataRef.Object)
 	{
 		ComboActionData = ComboActionDataRef.Object;
+	}
+
+	// 애님 몽타주
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_ComboAttack.AM_ComboAttack'"));
+	if (AttackMontageRef.Object)
+	{
+		AttackMontage = AttackMontageRef.Object;
 	}
 
 	static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_Dead.AM_Dead'"));
@@ -120,6 +124,12 @@ AWTCharacterBase::AWTCharacterBase()
 	{
 		SkillActionMontage = SkillMontageRef.Object;
 		SkillTime = SkillActionMontage->GetPlayLength();
+	}
+
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> RewindMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Rico/AM_RicoRewind.AM_RicoRewind'"));
+	if (AttackMontageRef.Object)
+	{
+		RewindMontage = RewindMontageRef.Object;
 	}
 
 	// Stat Component 

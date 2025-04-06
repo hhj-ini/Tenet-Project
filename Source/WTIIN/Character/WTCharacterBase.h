@@ -244,6 +244,9 @@ public:
 	virtual void RewindToState_Implementation(const FWTRewindState& RewindState) override;
 
 protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
+	TObjectPtr<class UAnimMontage> RewindMontage;
+
 	// 기존 멤버들 외에 리와인드 컴포넌트 추가
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
 	class UWTRewindComponent* RewindComponent;
@@ -324,7 +327,6 @@ protected:
 protected:
 	UPROPERTY(Replicated)
 	uint8 bCanSkill : 1;
-
 
 	// 디폴트 스킬 애니메이션 시간, 생성자에서 GetPlayLength로 넘겨줌
 	float SkillTime = 0.0f;
