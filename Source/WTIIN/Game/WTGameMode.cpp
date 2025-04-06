@@ -13,6 +13,27 @@
 #include "Interface/WTPlayerStateInterface.h"
 #include "Game/WTPlayerState.h"
 
+// 캐릭터 전역 배열을 만들기 위함
+#include "Character/WTCharacterBase.h"
+#include "CharacterPlayable/WTCharacterSig.h"
+#include "CharacterPlayable/WTCharacterSley.h"
+#include "CharacterPlayable/WTCharacterTabi.h"
+#include "CharacterPlayable/WTCharacterRico.h"
+#include "CharacterPlayable/WTCharacterDescent.h"
+#include "CharacterPlayable/WTCharacterForce.h"
+#include "CharacterPlayable/WTCharacterMad.h"
+#include "Player/WTPlayerController.h"
+
+TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
+	AWTCharacterSig::StaticClass(),   // 1번
+	AWTCharacterSley::StaticClass(),   // 2번
+	AWTCharacterTabi::StaticClass(),   // 3번
+	AWTCharacterRico::StaticClass(),   // 4번
+	AWTCharacterDescent::StaticClass(),// 5번
+	AWTCharacterForce::StaticClass(),  // 6번
+	AWTCharacterMad::StaticClass()     // 7번
+};
+
 AWTGameMode::AWTGameMode()
 {
 	//static ConstructorHelpers::FClassFinder<APawn> ThirdPersonClassRef(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
@@ -118,5 +139,40 @@ FTransform AWTGameMode::GetPlayerStartTransform(APlayerState* InPlayerState) con
 	}
 }
 
+void AWTGameMode::RestartPlayer(AController* NewPlayer)
+{
+	if (NewPlayer)
+	{
+		AWTPlayerController* PC = Cast<AWTPlayerController>(NewPlayer);
+		int32 DesiredIndex = 1;
+		if (PC)
+		{
+			DesiredIndex = PC->DesiredCharacterIndex;
+		}
+		TSubclassOf<APawn> PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(DesiredIndex - 1) ?
+			AvailableCharacterClasses[DesiredIndex - 1] : DefaultPawnClass;
 
- 
+		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
+
+		AActor* StartSpot = ChoosePlayerStart(NewPlayer);
+		if (!StartSpot)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("RestartPlayer: No PlayerStart found"));
+			return;
+		}
+		FTransform SpawnTransform = StartSpot->GetActorTransform();
+		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
+		if (NewPawn)
+		{
+			NewPlayer->Possess(NewPawn);
+
+			if (PC && PC->PlayerState)
+			{
+				if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->PlayerState))
+				{
+					WTPS->SetTeam(PC->DesiredTeam);
+				}
+			}
+		}
+	}
+}

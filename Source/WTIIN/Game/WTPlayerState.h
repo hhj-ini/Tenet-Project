@@ -19,6 +19,12 @@ public:
 	AWTPlayerState();
 
 	virtual uint8 GetTeam() const override{ return Team; }
+	virtual uint8 SetTeam(uint8 NewTeam)
+	{ 
+		Team = NewTeam;
+		return Team;
+	}
+
 	
 private:
 	uint8 Team : 1;

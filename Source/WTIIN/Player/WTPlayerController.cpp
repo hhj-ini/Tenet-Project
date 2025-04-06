@@ -15,8 +15,9 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
+#include "Game/WTPlayerState.h"
 #include "WTIIN.h"
-
+#include "Net/UnrealNetwork.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -144,6 +145,87 @@ void AWTPlayerController::BeginPlay()
 	bShowMouseCursor = true;
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
+
+	// 캐릭터 & 팀 선택
+	DesiredCharacterIndex = 1;  // 기본값
+
+	// 기본 팀은 PlayerState에 이미 설정되어 있겠지만, 초기값 설정 (예: 0)
+	DesiredTeam = 0;
+
+	// 입력 바인딩 추가 (키보드 입력은 InputComponent를 통해)
+	if (InputComponent)
+	{
+		InputComponent->BindKey(EKeys::One, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter1);
+		InputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter2);
+		InputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter3);
+		InputComponent->BindKey(EKeys::Four, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter4);
+		InputComponent->BindKey(EKeys::Five, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter5);
+		InputComponent->BindKey(EKeys::Six, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter6);
+		InputComponent->BindKey(EKeys::Seven, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter7);
+		// 팀 전환 (T키)
+		InputComponent->BindKey(EKeys::T, IE_Pressed, this, &AWTPlayerController::OnToggleTeam);
+	}
+}
+
+//========================================================================================================================
+// Character & Team Selection Logic
+//========================================================================================================================
+
+void AWTPlayerController::OnSelectCharacter1() { ServerChangeSelection(1, DesiredTeam); }
+void AWTPlayerController::OnSelectCharacter2() { ServerChangeSelection(2, DesiredTeam); }
+void AWTPlayerController::OnSelectCharacter3() { ServerChangeSelection(3, DesiredTeam); }
+void AWTPlayerController::OnSelectCharacter4() { ServerChangeSelection(4, DesiredTeam); }
+void AWTPlayerController::OnSelectCharacter5() { ServerChangeSelection(5, DesiredTeam); }
+void AWTPlayerController::OnSelectCharacter6() { ServerChangeSelection(6, DesiredTeam); }
+void AWTPlayerController::OnSelectCharacter7() { ServerChangeSelection(7, DesiredTeam); }
+
+void AWTPlayerController::OnToggleTeam()
+{
+	// 토글 방식
+	uint8 NewTeam = (DesiredTeam == 0) ? 1 : 0;
+	ServerChangeSelection(DesiredCharacterIndex, NewTeam);
+}
+
+void AWTPlayerController::ServerChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
+{
+	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
+
+	// 업데이트된 값 저장 (검증 가능)
+	DesiredCharacterIndex = FMath::Clamp(NewCharacterIndex, 1, 7);
+	DesiredTeam = NewTeam;
+
+	// 플레이어 컨트롤러가 소유한 PlayerState에 팀 정보 적용
+	if (APlayerState* PS = PlayerState)
+	{
+		if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(PS))
+		{
+			WTPS->SetTeam(DesiredTeam);
+		}
+	}
+
+	// 업데이트가 완료되면, 현재 컨트롤 중인 Pawn(캐릭터)을 강제로 죽여 부활시키도록 요청합니다.
+	APawn* CurrentPawn = GetPawn();
+	if (CurrentPawn)
+	{
+		if (AWTCharacterBase* PlayedCharacter = Cast<AWTCharacterBase>(CurrentPawn))
+		{
+			// 캐릭터의 SetDead()를 호출하여 부활 로직(플레이어그레이브 생성 등)이 진행되게 함.
+			PlayedCharacter->SetDead();
+		}
+	}
+}
+
+bool AWTPlayerController::ServerChangeSelection_Validate(int32 NewCharacterIndex, uint8 NewTeam)
+{
+	return true;  // 필요 시 추가 검증 가능
+}
+
+void AWTPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AWTPlayerController, DesiredCharacterIndex);
+	DOREPLIFETIME(AWTPlayerController, DesiredTeam);
 }
 
 //========================================================================================================================

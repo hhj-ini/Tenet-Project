@@ -21,6 +21,8 @@ public:
 	virtual void StartPlay() override;
 	virtual FTransform GetPlayerStartTransform(APlayerState* InPlayerState) const override;
 
+	void RestartPlayer(AController* NewPlayer);
+
 protected:
 	virtual void PostInitializeComponents() override;
 	void BeginPlay();

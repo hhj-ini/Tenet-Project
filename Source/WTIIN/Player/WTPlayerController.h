@@ -110,6 +110,40 @@ public:
 public:
 	FORCEINLINE FVector GetFinalAttackIndicatorLocation() const { return FinalAttackIndicatorLocation; }
 
+// Character Selection & Team Selection Section
+public:
+	UPROPERTY(Replicated)
+	int32 DesiredCharacterIndex;  // 1 ~ 7
+
+	UPROPERTY(Replicated)
+	uint8 DesiredTeam;            // 예: 0 (Red), 1 (Blue)
+
+protected:
+	// 입력 처리 함수 (1~7번 키, 팀 전환 키)
+	UFUNCTION()
+	void OnSelectCharacter1();
+	UFUNCTION()
+	void OnSelectCharacter2();
+	UFUNCTION()
+	void OnSelectCharacter3();
+	UFUNCTION()
+	void OnSelectCharacter4();
+	UFUNCTION()
+	void OnSelectCharacter5();
+	UFUNCTION()
+	void OnSelectCharacter6();
+	UFUNCTION()
+	void OnSelectCharacter7();
+
+	UFUNCTION()
+	void OnToggleTeam();
+
+	// 서버 RPC로 변경 요청 전달하는 함수
+	UFUNCTION(Server, Reliable)
+	void ServerChangeSelection(int32 NewCharacterIndex, uint8 NewTeam);
+	void ServerChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam);
+	bool ServerChangeSelection_Validate(int32 NewCharacterIndex, uint8 NewTeam);
+
 // Replication Section
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSetCachedSkillRotation(FVector_NetQuantize NewRotation);
