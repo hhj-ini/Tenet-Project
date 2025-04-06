@@ -1070,6 +1070,13 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 	{
 		FWTRewindState ModifiedState = RewindState;
 		RewindComp->StartRewind(ModifiedState);
+
+		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		
+		FTimerHandle CollisionHandle;
+		GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([&] {
+			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+			}), 6.0f, false);
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -1124,15 +1131,23 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 
 void AWTCharacterBase::DisableController()
 {
-	if (this->IsLocallyControlled())
+	if (IsLocallyControlled())
 	{
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		{
-			this->DisableInput(PC);
+			DisableInput(PC);
 
 			FTimerHandle EnputTimerHandle;
-			GetWorldTimerManager().SetTimer(EnputTimerHandle, FTimerDelegate::CreateLambda([&]() {
-				this->EnableInput(PC);
+			GetWorldTimerManager().SetTimer(EnputTimerHandle, FTimerDelegate::CreateLambda([&] {
+				if (IsLocallyControlled())
+				{
+					if (APlayerController* LocalPlayerController = Cast<APlayerController>(GetController()))
+					{
+						this->EnableInput(LocalPlayerController);
+					}
+				}
+				UE_LOG(LogTemp, Log, TEXT("Enable Input"));
+
 				}), 6.0f, false);
 		}
 	}
@@ -1375,4 +1390,10 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 {
 	CharacterToPlay->EnableInvincibility();
 	CharacterToPlay->DisableController();
+	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);	
+
+	FTimerHandle CollisionHandle;
+	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
+		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		}), 6.0f, false);
 }
