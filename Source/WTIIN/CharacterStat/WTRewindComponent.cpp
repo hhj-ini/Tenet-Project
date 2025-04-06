@@ -104,7 +104,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 
             if (AActor* Owner = GetOwner())
             {
-                Owner->SetActorLocation(NewLocation);
+                Owner->SetActorLocation(NewLocation, false);
                 Owner->SetActorRotation(NewRotation);
             }
 
