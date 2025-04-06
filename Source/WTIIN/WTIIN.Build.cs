@@ -12,7 +12,7 @@ public class WTIIN : ModuleRules
 
         PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Slate", 
 															"SlateCore", "UMG", "NavigationSystem", "AIModule", "GameplayTasks", 
-															"Chaos", "ChaosSolverEngine", "ChaosCore", "FieldSystemEngine", "GeometryCollectionEngine"});
+															"Chaos", "ChaosSolverEngine", "ChaosCore", "ChaosCaching", "GeometryCollectionEngine"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

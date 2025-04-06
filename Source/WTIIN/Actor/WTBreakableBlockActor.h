@@ -18,7 +18,7 @@ public:
 	AWTBreakableBlockActor();
 
 	UFUNCTION(BlueprintCallable, Category = "Chaos Destruction")
-	void DestroyActor(FVector HitLocation);
+	void DestroyActor();
 
 	UFUNCTION(BlueprintCallable, Category = "Chaos Destruction")
 	void RestoreActor();
@@ -29,10 +29,27 @@ protected:
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
+	virtual void Tick(float DeltaTime) override;
+
 private:
 	UPROPERTY()
 	class UGeometryCollection* OriginalGC;
 
 	int32 HitNumber = 0;
-	bool IsDestroyed = false;
+	bool bIsDestroyed = false;
+
+	UPROPERTY(EditAnywhere, Category = "Geometry Collection")
+	TObjectPtr<UGeometryCollection> GeometryAsset;
+
+	UPROPERTY()
+	TObjectPtr<UGeometryCollectionComponent> GCComponent;
+
+	UPROPERTY()
+	TObjectPtr<class AChaosCacheManager> CacheManager;
+
+	float BeginTime;
+	float MaxCacheTime;
+
+	bool bIsRestoring = false;
+	float CurrentRestoringTime;
 };
