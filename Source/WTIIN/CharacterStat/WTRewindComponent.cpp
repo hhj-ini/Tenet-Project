@@ -28,7 +28,6 @@ void UWTRewindComponent::SetForceZeroEnergy(bool bForce)
     bForceZeroEnergy = bForce;
 }
 
-// StartRewind는 기존 보간 변수들을 제거하고, 리와인드 duration만 설정합니다.
 void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/)
 {
     if (AActor* Owner = GetOwner())
@@ -57,7 +56,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
     // 리와인드 중일 때 되감는 로직
     if (bIsRewinding)
     {
-        RewindElapsedTime += DeltaTime;
+        RewindElapsedTime += DeltaTime * 2;
         float Alpha = FMath::Clamp(RewindElapsedTime / RewindDuration, 0.f, 1.f);
 
         int32 SnapshotCount = Snapshots.Num();
@@ -141,6 +140,7 @@ void UWTRewindComponent::CaptureSnapshot()
     }
 }
 
+// QueryTime과 각 스냅샷의 TimeStamp 차이를 계산하여, 가장 가까운 스냅샷을 반환
 FWTRewindState UWTRewindComponent::GetSnapshotAtTime(float QueryTime) const
 {
     FWTRewindState ClosestSnapshot;
