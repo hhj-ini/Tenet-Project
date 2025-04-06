@@ -1060,11 +1060,12 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 	{
 		FWTRewindState ModifiedState = RewindState;
 		RewindComp->StartRewind(ModifiedState);
-		//this->SetActorEnableCollision(false);
+
+		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 		
 		FTimerHandle CollisionHandle;
 		GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([&] {
-			//this->SetActorEnableCollision(true);
+			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
 			}), 6.0f, false);
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -1379,10 +1380,10 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 {
 	CharacterToPlay->EnableInvincibility();
 	CharacterToPlay->DisableController();
-	//CharacterToPlay->SetActorEnableCollision(false);
+	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);	
 
 	FTimerHandle CollisionHandle;
 	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
-		CharacterToPlay->SetActorEnableCollision(true);
+		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
 		}), 6.0f, false);
 }
