@@ -1076,7 +1076,7 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 		FTimerHandle CollisionHandle;
 		GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([&] {
 			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-			}), 3.0f, false);
+			}), 6.0f, false);
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -1094,6 +1094,27 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 		if (UWTCharacterStatComponent* StatComp = FindComponentByClass<UWTCharacterStatComponent>())
 		{
 			StatComp->SetHp(RewindState.HP);
+		}
+	}
+}
+
+void AWTCharacterBase::RewindMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (!bInterrupted)
+	{
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		if (AnimInstance && Montage == RewindMontage)
+		{
+			FAlphaBlend LoopingBlend;
+			LoopingBlend.SetBlendTime(0.25f);
+			LoopingBlend.SetBlendOption(EAlphaBlendOption::Linear);
+			RewindMontage->BlendIn = LoopingBlend;
+			RewindMontage->BlendOut = LoopingBlend;
+			
+			AnimInstance->Montage_Play(RewindMontage, 2.0f);
+
+			FOnMontageEnded EndDelegate = FOnMontageEnded::CreateUObject(this, &AWTCharacterBase::RewindMontageEnded);
+			AnimInstance->Montage_SetEndDelegate(EndDelegate, RewindMontage);
 		}
 	}
 }
@@ -1148,7 +1169,7 @@ void AWTCharacterBase::DisableController()
 				}
 				UE_LOG(LogTemp, Log, TEXT("Enable Input"));
 
-				}), 3.0f, false);
+				}), 6.0f, false);
 		}
 	}
 }
@@ -1388,6 +1409,16 @@ bool AWTCharacterBase::VerifySkill(float SkillClientTime)
 
 void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* CharacterToPlay)
 {
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && CharacterToPlay->RewindMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(CharacterToPlay->RewindMontage, 2.0f);
+
+		FOnMontageEnded EndDelegate = FOnMontageEnded::CreateUObject(CharacterToPlay, &AWTCharacterBase::RewindMontageEnded);
+		AnimInstance->Montage_SetEndDelegate(EndDelegate, CharacterToPlay->RewindMontage);
+	}
+
 	CharacterToPlay->EnableInvincibility();
 	CharacterToPlay->DisableController();
 	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);	
@@ -1395,5 +1426,10 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 	FTimerHandle CollisionHandle;
 	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+		if (AnimInstance)
+		{
+			AnimInstance->StopAllMontages(0.0f);
+		}
 		}), 3.0f, false);
 }

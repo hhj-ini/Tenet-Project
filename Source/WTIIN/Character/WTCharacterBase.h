@@ -243,6 +243,8 @@ public:
 	virtual void SaveRewindState_Implementation(const FWTRewindState& NewState) override {} // 필요시 구현
 	virtual void RewindToState_Implementation(const FWTRewindState& RewindState) override;
 
+	void RewindMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> RewindMontage;
