@@ -146,7 +146,8 @@ void AWTPlayerController::BeginPlay()
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
 
-	// 캐릭터 & 팀 선택
+	//======== 캐릭터 & 팀 선택 =========//
+
 	DesiredCharacterIndex = 1;  // 기본값
 
 	// 기본 팀은 PlayerState에 이미 설정되어 있겠지만, 초기값 설정 (예: 0)
@@ -193,15 +194,6 @@ void AWTPlayerController::ServerChangeSelection_Implementation(int32 NewCharacte
 	// 업데이트된 값 저장 (검증 가능)
 	DesiredCharacterIndex = FMath::Clamp(NewCharacterIndex, 1, 7);
 	DesiredTeam = NewTeam;
-
-	// 플레이어 컨트롤러가 소유한 PlayerState에 팀 정보 적용
-	if (APlayerState* PS = PlayerState)
-	{
-		if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(PS))
-		{
-			WTPS->SetTeam(DesiredTeam);
-		}
-	}
 
 	// 업데이트가 완료되면, 현재 컨트롤 중인 Pawn(캐릭터)을 강제로 죽여 부활시키도록 요청합니다.
 	APawn* CurrentPawn = GetPawn();
