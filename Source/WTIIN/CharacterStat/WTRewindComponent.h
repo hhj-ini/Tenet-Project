@@ -45,6 +45,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rewind")
     float StoredSnapshotTime;
 
+    const float GetRewindTime() { return ( RewindDuration / RewindSpeed ); }
+
 protected:
     virtual void BeginPlay() override;
 
@@ -52,6 +54,7 @@ private:
     // 리와인드 진행 시간 관련 변수
     float RewindDuration;
     float RewindElapsedTime;
+    float RewindSpeed;
 
     // 스냅샷 캡처 관련 변수
     float TimeSinceLastSnapshot; // 마지막 스냅샷 이후 경과 시간

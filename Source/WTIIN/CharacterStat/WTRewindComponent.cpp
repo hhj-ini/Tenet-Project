@@ -15,6 +15,7 @@ UWTRewindComponent::UWTRewindComponent()
 
     // 기본 설정: 6초 동안 되감기, 6초 분량의 스냅샷 저장
     RewindSeconds = 6.0f;
+    RewindSpeed = 2.0f;
     StoredSnapshotTime = 6.0f;
 }
 
@@ -56,7 +57,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
     // 리와인드 중일 때 되감는 로직
     if (bIsRewinding)
     {
-        RewindElapsedTime += DeltaTime * 2;
+        RewindElapsedTime += DeltaTime * RewindSpeed;
         float Alpha = FMath::Clamp(RewindElapsedTime / RewindDuration, 0.f, 1.f);
 
         int32 SnapshotCount = Snapshots.Num();

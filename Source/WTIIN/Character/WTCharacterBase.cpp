@@ -1076,7 +1076,7 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 		FTimerHandle CollisionHandle;
 		GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([&] {
 			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-			}), 6.0f, false);
+			}), 3.0f, false);
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -1148,7 +1148,7 @@ void AWTCharacterBase::DisableController()
 				}
 				UE_LOG(LogTemp, Log, TEXT("Enable Input"));
 
-				}), 6.0f, false);
+				}), 3.0f, false);
 		}
 	}
 }
@@ -1395,5 +1395,5 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 	FTimerHandle CollisionHandle;
 	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-		}), 6.0f, false);
+		}), 3.0f, false);
 }
