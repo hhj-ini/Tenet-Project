@@ -45,6 +45,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rewind")
     float StoredSnapshotTime;
 
+    // 되감는 재생속도 Get 함수
     const float GetRewindTime() { return ( RewindDuration / RewindSpeed ); }
 
 protected:

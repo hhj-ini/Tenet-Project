@@ -132,7 +132,7 @@ void UWTRewindComponent::CaptureSnapshot()
         }
 
         // 6ÃÊ ºÐ·® ½º³À¼¦ (0.1ÃÊ °£°Ý)
-        const int32 MaxSnapshotCount = FMath::CeilToInt(6.f / SnapshotInterval);
+        const int32 MaxSnapshotCount = FMath::CeilToInt(StoredSnapshotTime / SnapshotInterval);
         if (Snapshots.Num() >= MaxSnapshotCount)
         {
             Snapshots.RemoveAt(0);
