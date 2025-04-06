@@ -1098,6 +1098,27 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 	}
 }
 
+void AWTCharacterBase::RewindMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (!bInterrupted)
+	{
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		if (AnimInstance && Montage == RewindMontage)
+		{
+			FAlphaBlend LoopingBlend;
+			LoopingBlend.SetBlendTime(0.25f);
+			LoopingBlend.SetBlendOption(EAlphaBlendOption::Linear);
+			RewindMontage->BlendIn = LoopingBlend;
+			RewindMontage->BlendOut = LoopingBlend;
+			
+			AnimInstance->Montage_Play(RewindMontage, 2.0f);
+
+			FOnMontageEnded EndDelegate = FOnMontageEnded::CreateUObject(this, &AWTCharacterBase::RewindMontageEnded);
+			AnimInstance->Montage_SetEndDelegate(EndDelegate, RewindMontage);
+		}
+	}
+}
+
 //========================================================================================================================
 // Widget Section
 //========================================================================================================================
@@ -1388,6 +1409,16 @@ bool AWTCharacterBase::VerifySkill(float SkillClientTime)
 
 void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* CharacterToPlay)
 {
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && CharacterToPlay->RewindMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(CharacterToPlay->RewindMontage, 2.0f);
+
+		FOnMontageEnded EndDelegate = FOnMontageEnded::CreateUObject(CharacterToPlay, &AWTCharacterBase::RewindMontageEnded);
+		AnimInstance->Montage_SetEndDelegate(EndDelegate, CharacterToPlay->RewindMontage);
+	}
+
 	CharacterToPlay->EnableInvincibility();
 	CharacterToPlay->DisableController();
 	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);	
@@ -1395,5 +1426,10 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 	FTimerHandle CollisionHandle;
 	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-		}), 6.0f, false);
+		UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+		if (AnimInstance)
+		{
+			AnimInstance->StopAllMontages(0.0f);
+		}
+		}), 3.0f, false);
 }
