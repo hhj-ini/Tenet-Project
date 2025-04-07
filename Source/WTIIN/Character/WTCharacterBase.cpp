@@ -165,20 +165,7 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
-	// 쿨타임 클라이언트 별 알림.
-	Cooldown = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("CooldownWidget"));
-	Cooldown->SetupAttachment(WidgetContainer);
-	Cooldown->SetRelativeLocation(FVector(20.f, 0.f, 0.f));
-	static ConstructorHelpers::FClassFinder<UUserWidget> CooldownWidgetRef(TEXT("/Game/WTIIN/UI/WBP_SkillCooldown.WBP_SkillCooldown_C"));
-	if (CooldownWidgetRef.Class)
-	{
-		Cooldown->SetWidgetClass(CooldownWidgetRef.Class);
-		Cooldown->SetWidgetSpace(EWidgetSpace::Screen);
-		Cooldown->SetDrawSize(FVector2D(150.0f, 15.0f));
-		Cooldown->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Cooldown->SetHiddenInGame(true);
-	}
-
+	// 쿨타임 위젯 레퍼런스 초기화
 	SkillCooldownWidgetInstance = nullptr;
 
 	// InvincibilitySphere Component
@@ -1283,9 +1270,7 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 {
 	if (GetWorld())
 	{
-		Cooldown->SetHiddenInGame(false);
 		// 쿨타임 타이머 시작
-		//GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
 		OnSkillCooldownStarted.Broadcast(CooldownTime);
 		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
@@ -1293,7 +1278,6 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 
 		FTimerHandle Handle;
 		GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda([&] {
-			Cooldown->SetHiddenInGame(true);
 			}), CooldownTime, false);
 	}
 }
