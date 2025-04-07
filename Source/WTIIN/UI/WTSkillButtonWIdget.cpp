@@ -3,13 +3,13 @@
 
 #include "UI/WTSkillButtonWidget.h"
 #include "Components/Button.h"
+#include "Blueprint/WidgetTree.h"
 #include "Player/WTPlayerController.h"
 #include "Blueprint/DragDropOperation.h"
 
 void UWTSkillButtonWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-
 }
 
 AWTPlayerController* UWTSkillButtonWidget::GetWTPlayerController()
@@ -56,4 +56,14 @@ FReply UWTSkillButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, con
 		return FReply::Handled();
 	}
 	return FReply::Unhandled();
+}
+
+UWTSkillCooldownWidget* UWTSkillButtonWidget::GetSkillCooldownWidget() const
+{
+	// 블루프린트에서 "CooldownWidget"이라는 이름으로 바인딩한 위젯을 찾아 반환
+	if (WidgetTree)
+	{
+		return Cast<UWTSkillCooldownWidget>(WidgetTree->FindWidget(TEXT("CooldownWidget")));
+	}
+	return nullptr;
 }

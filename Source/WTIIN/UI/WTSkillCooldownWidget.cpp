@@ -25,21 +25,6 @@ void UWTSkillCooldownWidget::NativeConstruct()
 		CharacterWidget->SetupCharacterWidget(this);
 	}
 
-
-
-	// Player Binding
-	//if (APlayerController* PC = GetOwningPlayer())
-	//{
-	//    if (APawn* Pawn = PC->GetPawn())
-	//    {
-	//        if (AWTCharacterBase* Character = Cast<AWTCharacterBase>(Pawn))
-	//        {
-	//            Character->OnSkillCooldownStarted.AddUObject(this, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
-	//            Character->OnSkillCooldownUpdated.AddUObject(this, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
-	//            Character->OnSkillCooldownFinished.AddUObject(this, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
-	//        }
-	//    }
-	//}
 }
 
 void UWTSkillCooldownWidget::SetMaxCooldown(float InMaxCooldown)

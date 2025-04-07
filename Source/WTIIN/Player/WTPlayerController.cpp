@@ -80,6 +80,18 @@ void AWTPlayerController::BeginPlay()
 		if (SkillButtonWidget)
 		{
 			SkillButtonWidget->AddToViewport();
+
+			// HUD 내에 배치된 SkillButtonWidget에서 Cooldown 위젯 참조를 얻어 캐릭터에 전달
+			UWTSkillCooldownWidget* CooldownWidget = SkillButtonWidget->GetSkillCooldownWidget();
+			APawn* PlayerPawn = GetPawn();
+			if (PlayerPawn)
+			{
+				AWTCharacterBase* PlayCharacter = Cast<AWTCharacterBase>(PlayerPawn);
+				if (PlayCharacter && CooldownWidget)
+				{
+					PlayCharacter->SetSkillCooldownWidget(CooldownWidget);
+				}
+			}
 		}
 
 		// 터치 시작 이벤트 바인딩

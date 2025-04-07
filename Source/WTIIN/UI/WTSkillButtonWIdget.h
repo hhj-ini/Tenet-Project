@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/WTSkillCooldownWidget.h"
 #include "WTSkillButtonWidget.generated.h"
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnSkillTouchStartedDelegate, const FGeometry&, const FPointerEvent&);
@@ -37,4 +38,8 @@ public:
 
 private:
 	bool bIsButtenPressed = false;
+
+public:
+	UFUNCTION(BlueprintCallable, Category = "Skill")
+	class UWTSkillCooldownWidget* GetSkillCooldownWidget() const;
 };

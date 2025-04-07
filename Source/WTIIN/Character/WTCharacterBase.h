@@ -134,7 +134,16 @@ protected:
 	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-	// Skill Cooldown 관련 멤버 및 함수
+	// Skill Cooldown 관련 멤버 및 함
+public:
+	// 추가: HUD의 Cooldown 위젯 인스턴스를 저장할 포인터 및 설정 함수
+	UPROPERTY(BlueprintReadOnly, Category = "Skill")
+	class UWTSkillCooldownWidget* SkillCooldownWidgetInstance;
+
+	UFUNCTION(BlueprintCallable, Category = "Skill")
+	void SetSkillCooldownWidget(class UWTSkillCooldownWidget* InCooldownWidget);
+
+protected:
 	void ApplySkillCooldown(float CooldownTime);
 	virtual void StartSkillCooldown();
 	void UpdateSkillCooldownWidget();
@@ -305,7 +314,6 @@ protected:
 
 	UFUNCTION(Server, Reliable)
 	void ServerRPCAttackHit(const FHitResult& HitResult, float HitCheckTime);
-
 
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSpawnProjectile(AWTCharacterBase* CharacterToPlay);

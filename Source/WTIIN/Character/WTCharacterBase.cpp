@@ -179,6 +179,8 @@ AWTCharacterBase::AWTCharacterBase()
 		Cooldown->SetHiddenInGame(true);
 	}
 
+	SkillCooldownWidgetInstance = nullptr;
+
 	// InvincibilitySphere Component
 	InvincibilitySphere = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("InvincibilitySphere"));
 	InvincibilitySphere->SetupAttachment(RootComponent);
@@ -224,6 +226,13 @@ void AWTCharacterBase::PostInitializeComponents()
 
 	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
 	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
+
+	if (SkillCooldownWidgetInstance)
+	{
+		OnSkillCooldownStarted.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
+		OnSkillCooldownUpdated.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
+		OnSkillCooldownFinished.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
+	}
 
 	if (!SelectedCharacter.IsNone())
 	{
@@ -774,6 +783,18 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 
 	// 스킬 쿨타임 적용 (기본 스탯의 값 사용)
 	StartSkillCooldown();
+}
+
+void AWTCharacterBase::SetSkillCooldownWidget(UWTSkillCooldownWidget* InCooldownWidget)
+{
+	SkillCooldownWidgetInstance = InCooldownWidget;
+	if (SkillCooldownWidgetInstance)
+	{
+		// 이벤트 델리게이트를 바인딩하여, 스킬 쿨다운 시작, 업데이트, 종료 시 HUD 위젯이 갱신되도록 함
+		OnSkillCooldownStarted.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
+		OnSkillCooldownUpdated.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
+		OnSkillCooldownFinished.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
+	}
 }
 
 void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) 
