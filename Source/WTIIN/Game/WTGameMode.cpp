@@ -143,6 +143,12 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 {
 	if (NewPlayer)
 	{
+		// 기존 Pawn이 있다면 제거합니다. 
+		if (APawn* OldPawn = NewPlayer->GetPawn()) 
+		{ 
+			OldPawn->Destroy(); 
+		}
+
 		// 플레이어 컨트롤러에서 선택된 캐릭터 인덱스와 팀 정보를 읽어옴
 		AWTPlayerController* PC = Cast<AWTPlayerController>(NewPlayer);
 		int32 DesiredIndex = 1;
@@ -151,7 +157,7 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 			DesiredIndex = PC->DesiredCharacterIndex;
 		}
 
-		// 플레이어 컨트롤러에서 선택된 캐릭터 인덱스와 팀 정보를 읽어옴
+		// 선택된 캐릭터 인덱스에 해당하는 Pawn 클래스를 선택
 		TSubclassOf<APawn> PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(DesiredIndex - 1) ?
 			AvailableCharacterClasses[DesiredIndex - 1] : DefaultPawnClass;
 

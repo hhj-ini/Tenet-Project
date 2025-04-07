@@ -145,7 +145,7 @@ public:
 
 protected:
 	void ApplySkillCooldown(float CooldownTime);
-	virtual void StartSkillCooldown();
+	void StartSkillCooldown();
 	void UpdateSkillCooldownWidget();
 	void OnSkillCooldownComplete();
 
