@@ -214,13 +214,6 @@ void AWTCharacterBase::PostInitializeComponents()
 	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
 	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
 
-	if (SkillCooldownWidgetInstance)
-	{
-		OnSkillCooldownStarted.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
-		OnSkillCooldownUpdated.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
-		OnSkillCooldownFinished.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
-	}
-
 	if (!SelectedCharacter.IsNone())
 	{
 		Stat->SetCharacter(SelectedCharacter);
@@ -1169,14 +1162,6 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		EnergyBarWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
 		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
 	}
-
-	UWTSkillCooldownWidget* SkillCooldownWidget = Cast<UWTSkillCooldownWidget>(InUserWidget);
-	if (SkillCooldownWidget)
-	{
-		OnSkillCooldownStarted.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
-		OnSkillCooldownUpdated.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
-		OnSkillCooldownFinished.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
-	}
 }
 
 void AWTCharacterBase::DisableController()
@@ -1281,7 +1266,6 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 			}), CooldownTime, false);
 	}
 }
-
 
 void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
 {
