@@ -46,6 +46,7 @@
 #include "Interface/WTPlayerStateInterface.h"
 
 #include "Game/WTGameMode.h"
+#include "GameFramework/PlayerState.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -56,8 +57,7 @@ AWTCharacterBase::AWTCharacterBase()
 	bUseControllerRotationRoll = false;
 
 	// Capsule
-	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
-	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTCAPSULE);
+	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);	
 
 	// Movement
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -219,12 +219,38 @@ void AWTCharacterBase::PostInitializeComponents()
 		Stat->SetCharacter(SelectedCharacter);
 	}
 
+
 #if WITH_EDITOR
 	if (InvincibilitySphere)
 	{
 		InvincibilitySphere->SetIsTemporarilyHiddenInEditor(true);
 	}
 #endif
+}
+
+
+void AWTCharacterBase::OnRep_PlayerState()
+{
+	Super::OnRep_PlayerState();
+	if (GetPlayerState())
+	{
+		UE_LOG(LogTemp, Log, TEXT("GetPS"));
+	}
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
+	if (WTPlayerState)
+	{
+		if (WTPlayerState->GetTeam() == 0)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
+		}
+		else if (WTPlayerState->GetTeam() == 1)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
+		}
+
+	}
 }
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)

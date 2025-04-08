@@ -10,7 +10,9 @@
 #include "Components/SphereComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
-
+#include "Interface/WTPlayerStateInterface.h"
+#include "GameFramework/PlayerState.h"
+#include "GameFramework/Character.h"
 
 AWTProjectile::AWTProjectile()
 {
@@ -21,9 +23,6 @@ AWTProjectile::AWTProjectile()
     RootComponent = ProjectileSphere;
     ProjectileSphere->InitSphereRadius(15.f);
 
-    // 기본 충돌 설정
-    ProjectileSphere->SetCollisionProfileName(CPROFILE_WTPROJECTILE);
-    // ProjectileSphere->SetCollisionObjectType(WTSkillAreaChannel);
 
     // 시각적 표현을 위한 Static Mesh 컴포넌트를 생성하고 Sphere에 부착
     ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ProjectileMesh"));
@@ -59,6 +58,28 @@ void AWTProjectile::BeginPlay()
         ProjectileSphere->IgnoreActorWhenMoving(MyOwner, true);
     }
 
+    // 기본 충돌 설정
+    ACharacter* PjOwnerCharacter = Cast<ACharacter>(GetOwner());
+    if (PjOwnerCharacter)
+    {
+        APlayerState* OwnerPlayerState = PjOwnerCharacter->GetPlayerState();
+        if (OwnerPlayerState)
+        {
+            IWTPlayerStateInterface* OwnerWTPlayerState = Cast<IWTPlayerStateInterface>(OwnerPlayerState);
+            if (OwnerWTPlayerState && OwnerWTPlayerState->GetTeam() == 0)
+            {
+
+                ProjectileSphere->SetCollisionProfileName(CPROFILE_WTREDPROJECTILE);
+                UE_LOG(LogTemp, Log, TEXT("RedProjectile"));
+            }
+            else
+            {
+                ProjectileSphere->SetCollisionProfileName(CPROFILE_WTBLUEPROJECTILE);
+                UE_LOG(LogTemp, Log, TEXT("BlueProjectile"));
+            }
+        }
+    }
+
     InitialLocation = GetActorLocation();
 
     UE_LOG(LogTemp, Warning, TEXT("Projectile Spawned"));
@@ -84,6 +105,7 @@ void AWTProjectile::SetDamage(float Damage)
     ProjDamage = Damage;
     UE_LOG(LogTemp, Warning, TEXT("Projectile Damage: %f"), ProjDamage);
 }
+
 
 void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
     UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)

@@ -37,6 +37,7 @@ public:
 	AWTCharacterBase();
 
 	virtual void PostInitializeComponents() override;
+	virtual void OnRep_PlayerState() override;
 
 	FOnSkillCooldownStartedDelegate OnSkillCooldownStarted;
 	FOnSkillCooldownUpdatedDelegate  OnSkillCooldownUpdated;
