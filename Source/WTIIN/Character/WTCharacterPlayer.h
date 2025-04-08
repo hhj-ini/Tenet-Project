@@ -22,10 +22,12 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	void Tick(float DeltaTime);
+
 public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-
+	bool IsInvertInputEnabled() const { return bInvertInput; }
 // Character Control Section
 protected:
 	void ChangeCharacterControl();
@@ -39,6 +41,13 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UCameraComponent> FollowCamera;
+
+protected:
+	bool bVerticalFollowOnly = false;
+	float FixedHorizontalCoordinate = 0.0f;
+
+private:
+	bool bInvertInput = false;
 
 // Input Section
 protected:
@@ -70,7 +79,7 @@ protected:
 
 	ECharacterControlType CurrentCharacterControlType;
 
-
+// Player Skill & Attack Section
 public:
 	virtual void Skill() override;
 	virtual void Skill(FVector CastLocation) override;

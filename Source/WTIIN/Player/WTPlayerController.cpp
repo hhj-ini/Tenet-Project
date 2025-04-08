@@ -12,7 +12,7 @@
 #include "UI/WTSkillCooldownWidget.h"
 #include "UI/WTTopBar.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/CanvasPanelSlot.h"
+#include "Components/CanvasPanelSlot.h" 
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
 #include "Game/WTPlayerState.h"
@@ -21,6 +21,7 @@
 
 AWTPlayerController::AWTPlayerController()
 {
+
 	static ConstructorHelpers::FClassFinder<UWTHUDWidget> WTHUDWidgetRef(TEXT("/Game/WTIIN/UI/WBP_WTHUD.WBP_WTHUD_C"));
 	if (WTHUDWidgetRef.Class)
 	{
@@ -309,6 +310,13 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
 	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
+
+	// 입력이 반전된 플레이어 처리
+	AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+	if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
+	{
+		DragDelta *= -1.0f;
+	}
 
 	// UI상의 최대 드래그 거리를 결정합니다.
 	float MaxScreenRadius = 0.0f;

@@ -53,5 +53,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = SpringArm)
 	uint32 bDoCollisionTest : 1;
 
-	
+	UPROPERTY(EditAnywhere, Category = CameraCustomization)
+	bool bVerticalFollowOnly; 
+
+	UPROPERTY(EditAnywhere, Category = CameraCustomization, meta = (EditCondition = bVerticalFollowOnly))
+	float FixedHorizontalCoordinate; 
 };

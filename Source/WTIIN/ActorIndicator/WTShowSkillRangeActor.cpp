@@ -19,14 +19,14 @@ AWTShowSkillRangeActor::AWTShowSkillRangeActor()
 	CircleDecalComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
 	CircleDecalComponent->SetVisibility(false);
 	CircleDecalComponent->SetHiddenInGame(false);
-	CircleDecalComponent->DecalSize = FVector(10.f, 200.f, 200.f);
+	CircleDecalComponent->DecalSize = FVector(50.f, 200.f, 200.f);
 
 	RangeDecalComponent = CreateDefaultSubobject<UDecalComponent>(TEXT("Range Decal Component"));
 	RangeDecalComponent->SetupAttachment(RootComponent);
 	RangeDecalComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
 	RangeDecalComponent->SetVisibility(false);
 	RangeDecalComponent->SetHiddenInGame(false);
-	RangeDecalComponent->DecalSize = FVector(10.f, 300.f, 300.f);
+	RangeDecalComponent->DecalSize = FVector(50.f, 300.f, 300.f);
 	
 	static ConstructorHelpers::FObjectFinder<UMaterialInstance> CircleDecalMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_ShowSkillRangeDecal"));
 	if (CircleDecalMaterial.Succeeded())

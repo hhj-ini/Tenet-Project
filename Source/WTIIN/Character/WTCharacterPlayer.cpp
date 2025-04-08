@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Character/WTCharacterPlayer.h"
@@ -12,12 +12,12 @@
 #include "UI/WTHUDWidget.h"
 #include "Player/WTPlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "Game/WTPlayerState.h"
 
-
-// ¿òÁ÷ÀÓ °ü¸® ·ÎÁ÷ Ãß°¡ À§ÇÔ
+// ì›€ì§ìž„ ê´€ë¦¬ ë¡œì§ ì¶”ê°€ ìœ„í•¨
 #include "GameFramework/CharacterMovementComponent.h"
 
-// °ÔÀÓ¸ðµå¿¡¼­ »ç¸Á ½ºÄÚ¾î °ü¸®ÇÏ´Â ·ÎÁ÷ Ãß°¡ À§ÇÔ
+// ê²Œìž„ëª¨ë“œì—ì„œ ì‚¬ë§ ìŠ¤ì½”ì–´ ê´€ë¦¬í•˜ëŠ” ë¡œì§ ì¶”ê°€ ìœ„í•¨
 #include "GameFramework/GameStateBase.h"
 #include "Interface/WTGameInterface.h"
 
@@ -78,16 +78,45 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 	}
 
 	CurrentCharacterControlType = ECharacterControlType::Top;
-
-
 }
 
 void AWTCharacterPlayer::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// í”Œë ˆì´ì–´ì˜ ì´ˆê¸° Yawë¥¼ í†µí•´ ìž…ë ¥ ë³´ì • ì—¬ë¶€ ê²°ì •
+	float CurrentYaw = GetActorRotation().Yaw;
+	// ì˜ˆë¥¼ ë“¤ì–´ 0ì™€ 180ë„ì˜ ì°¨ì´ê°€ 90ë„ë³´ë‹¤ í¬ë©´ 180ë„ ìŠ¤í°ì´ë¼ê³  íŒë‹¨
+	bInvertInput = (FMath::Abs(FMath::FindDeltaAngleDegrees(CurrentYaw, 0.0f)) > 90.0f);
+
 	SetCharacterControl(CurrentCharacterControlType);
+
+	// Top ëª¨ë“œì¼ ê²½ìš° ì¹´ë©”ë¼ Detach (íšŒì „ ë³´ì •ì€ ì—¬ê¸°ì„œëŠ” ë”°ë¡œ í•˜ì§€ ì•ŠìŒ)
+	if (CurrentCharacterControlType == ECharacterControlType::Top)
+	{
+		FollowCamera->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+	}
 }
+
+void AWTCharacterPlayer::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	if (CurrentCharacterControlType == ECharacterControlType::Top && bVerticalFollowOnly)
+	{
+		// í”Œë ˆì´ì–´ì˜ í˜„ìž¬ ìœ„ì¹˜ë¥¼ ê°€ì ¸ì˜´
+		FVector PlayerPos = GetActorLocation();
+
+		const float HeightOffset = 1200.f;
+		FVector NewCamPos;
+		NewCamPos.X = PlayerPos.X;
+		NewCamPos.Y = FixedHorizontalCoordinate;
+		NewCamPos.Z = PlayerPos.Z + HeightOffset;
+
+		FollowCamera->SetWorldLocation(NewCamPos);
+	}
+}
+
 
 void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent)
 {
@@ -104,7 +133,6 @@ void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* Player
 	EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Attack);
 	EnhancedInputComponent->BindAction(SkillAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Skill);
 }
-
 
 void AWTCharacterPlayer::ChangeCharacterControl()
 {
@@ -142,6 +170,19 @@ void AWTCharacterPlayer::SetCharacterControl(ECharacterControlType NewCharacterC
 		}
 	}
 
+	// ì»¨íŠ¸ë¡¤ íƒ€ìž…ì— ë”°ë¼ ì¹´ë©”ë¼ Attach / Detach ì²˜ë¦¬
+	if (NewCharacterControlType == ECharacterControlType::Top)
+	{
+		// Top ëª¨ë“œì¼ ê²½ìš°, SpringArmì˜ ìžë™ ì—…ë°ì´íŠ¸ ì˜í–¥ ì—†ì´ ì§ì ‘ ìœ„ì¹˜ ì œì–´ë¥¼ ìœ„í•´ Detach
+		FollowCamera->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+	}
+	else if (NewCharacterControlType == ECharacterControlType::Shoulder)
+	{
+		// Shoulder ëª¨ë“œì¼ ê²½ìš°, SpringArmì˜ ìžë™ ê¸°ëŠ¥ì„ ì´ìš©í•˜ê¸° ìœ„í•´ ìž¬ë¶€ì°©
+		FollowCamera->AttachToComponent(CameraBoom, FAttachmentTransformRules::SnapToTargetNotIncludingScale, USpringArmComponent::SocketName);
+	}
+
+
 	CurrentCharacterControlType = NewCharacterControlType;
 }
 
@@ -156,6 +197,17 @@ void AWTCharacterPlayer::SetCharacterControlData(const UWTCharacterControlData* 
 	CameraBoom->bInheritYaw = CharacterControlData->bInheritYaw;
 	CameraBoom->bInheritRoll = CharacterControlData->bInheritRoll;
 	CameraBoom->bDoCollisionTest = CharacterControlData->bDoCollisionTest;
+
+	if (CharacterControlData->bVerticalFollowOnly)
+	{
+		// ì˜ˆë¥¼ ë“¤ì–´, ë‹¤ìŒ Tick()ì—ì„œ ì‚¬ìš©í•  ê³ ì • ìˆ˜í‰ ê°’ ì €ìž¥ (í´ëž˜ìŠ¤ ë³€ìˆ˜ì— ë³´ê´€)
+		FixedHorizontalCoordinate = CharacterControlData->FixedHorizontalCoordinate;
+		bVerticalFollowOnly = true;
+	}
+	else
+	{
+		bVerticalFollowOnly = false;
+	}
 }
 
 void AWTCharacterPlayer::ShoulderMove(const FInputActionValue& Value)
@@ -183,29 +235,36 @@ void AWTCharacterPlayer::TopMove(const FInputActionValue& Value)
 {
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
-	float InputSizeSquared = MovementVector.SquaredLength();
-	float MovementVectorSize = 1.0f;
-	float MovementVectorSizeSquared = MovementVector.SquaredLength();
-	if (MovementVectorSizeSquared > 1.0f)
+	// ë§Œì•½ 180ë„ ìŠ¤í°ë˜ì–´ ìž…ë ¥ì´ ë°˜ì „ë˜ì–´ì•¼ í•œë‹¤ë©´, ìž…ë ¥ ë²¡í„° ë°˜ì „
+	if (bInvertInput)
+	{
+		MovementVector *= -1;
+	}
+
+	float MovementVectorSize = MovementVector.Size();
+	if (MovementVectorSize > 1.0f)
 	{
 		MovementVector.Normalize();
-		MovementVectorSizeSquared = 1.0f;
-	}
-	else
-	{
-		MovementVectorSize = FMath::Sqrt(MovementVectorSizeSquared);
+		MovementVectorSize = 1.0f;
 	}
 
 	FVector MoveDirection = FVector(MovementVector.X, MovementVector.Y, 0.0f);
-	GetController()->SetControlRotation(FRotationMatrix::MakeFromX(MoveDirection).Rotator());
+
+	FRotator InputRotation = FRotationMatrix::MakeFromX(MoveDirection).Rotator();
+
+	GetController()->SetControlRotation(InputRotation);
 	AddMovementInput(MoveDirection, MovementVectorSize);
 }
+
+//========================================================================================================================
+// Player Logic
+//========================================================================================================================
 
 void AWTCharacterPlayer::Attack()
 {
 	if (bCanAttack)
 	{
-		// ÇöÀç ÄÁÆ®·Ñ·¯ÀÇ È¸Àü°ªÀ» ÀÌ¿ëÇÏ¿© °ø°Ý °¢µµ¸¦ °áÁ¤ÇÕ´Ï´Ù.
+		// í˜„ìž¬ ì»¨íŠ¸ë¡¤ëŸ¬ì˜ íšŒì „ê°’ì„ ì´ìš©í•˜ì—¬ ê³µê²© ê°ë„ë¥¼ ê²°ì •í•©ë‹ˆë‹¤.
 		float AttackAngle = (Controller) ? Controller->GetControlRotation().Yaw : GetActorRotation().Yaw;
 		AttackWithDirection(AttackAngle);
 	}
@@ -214,7 +273,7 @@ void AWTCharacterPlayer::Attack()
 void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 {
 
-	// ¸ùÅ¸ÁÖ Àç»ý Àü, Ä³¸¯ÅÍ È¸ÀüÀ» µå·¡±× ¹æÇâÀ¸·Î ¼³Á¤
+	// ëª½íƒ€ì£¼ ìž¬ìƒ ì „, ìºë¦­í„° íšŒì „ì„ ë“œëž˜ê·¸ ë°©í–¥ìœ¼ë¡œ ì„¤ì •
 	FRotator NewRotation = GetActorRotation();
 	NewRotation.Yaw = AttackAngleDegrees;
 	SetActorRotation(NewRotation);
@@ -222,15 +281,15 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 	ServerRPCAttack(NewRotation, CurrentTime);
 	Super::Attack();
 
-	// °ø°Ý ¸ùÅ¸ÁÖ¸¦ Àç»ýÇÕ´Ï´Ù.
+	// ê³µê²© ëª½íƒ€ì£¼ë¥¼ ìž¬ìƒí•©ë‹ˆë‹¤.
 
-	// (¿É¼Ç) ¸ùÅ¸ÁÖ ³ëÆ¼ÆÄÀÌ³ª Å¸ÀÌ¸Ó¸¦ ÅëÇØ ¸ùÅ¸ÁÖ°¡ ³¡³­ ÈÄ,
-	// ´Ù½Ã ÀÌµ¿ ÀÔ·Â¿¡ µû¸¥ È¸Àü ¸ðµå·Î ÀüÈ¯ÇÏµµ·Ï Ã³¸®ÇÒ ¼ö ÀÖ½À´Ï´Ù.
+	// (ì˜µì…˜) ëª½íƒ€ì£¼ ë…¸í‹°íŒŒì´ë‚˜ íƒ€ì´ë¨¸ë¥¼ í†µí•´ ëª½íƒ€ì£¼ê°€ ëë‚œ í›„,
+	// ë‹¤ì‹œ ì´ë™ ìž…ë ¥ì— ë”°ë¥¸ íšŒì „ ëª¨ë“œë¡œ ì „í™˜í•˜ë„ë¡ ì²˜ë¦¬í•  ìˆ˜ ìžˆìŠµë‹ˆë‹¤.
 
 }
 
 float AWTCharacterPlayer::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
-{	// NPC ¿¡¼­´Â ½ºÄÚ¾î Ãß°¡ ¾ÈÇÏ±â À§ÇØ¼­ CharacterPlayer ¿¡¼­ ±¸Çö. 
+{	// NPC ì—ì„œëŠ” ìŠ¤ì½”ì–´ ì¶”ê°€ ì•ˆí•˜ê¸° ìœ„í•´ì„œ CharacterPlayer ì—ì„œ êµ¬í˜„. 
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	if (Stat->GetCurrentHp() < KINDA_SMALL_NUMBER)
@@ -273,11 +332,10 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 	}
 }
 
-
-
 //========================================================================================================================
-// Attack Replication Section / °ø°Ý ¸®ÇÃ¸®ÄÉÀÌ¼Ç ¼½¼Ç
+// Attack Replication Section / ê³µê²© ë¦¬í”Œë¦¬ì¼€ì´ì…˜ ì„¹ì…˜
 //========================================================================================================================
+
 bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation, float AttackTime)
 {
 	if (LastAttackTime <= 0.0f)
@@ -285,7 +343,7 @@ bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation, float At
 		return true;
 	}
 	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - AttackTime;
-	float AttackDiffTime = LastAttackTime - AttackTime + ServerClientDiffTime;	// ¼­¹ö¿Í Å¬¶óÀÌ¾ðÆ® Áö¿¬ ½Ã°£À» º¸Á¤.
+	float AttackDiffTime = LastAttackTime - AttackTime + ServerClientDiffTime;	// ì„œë²„ì™€ í´ë¼ì´ì–¸íŠ¸ ì§€ì—° ì‹œê°„ì„ ë³´ì •.
 	LastAttackTime = GetWorld()->GetTimeSeconds();
 	if (AttackDiffTime <= Stat->GetTotalStat().AttackDelay)
 	{
