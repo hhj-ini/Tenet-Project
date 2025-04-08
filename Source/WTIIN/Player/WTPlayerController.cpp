@@ -414,6 +414,14 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 			// 인디케이터 기능이 없으면 기존 공격 처리
 			FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
 			FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
+
+			// 현재 컨트롤되는 캐릭터가 bInvertInput 상태이면 Delta 반전
+			AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+			if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
+			{
+				Delta *= -1.0f;
+			}
+
 			if (Delta.SizeSquared() > 5.f) // 임계값 조정
 			{
 				float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
