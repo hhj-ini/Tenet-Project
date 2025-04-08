@@ -180,6 +180,22 @@ void AWTPlayerController::BeginPlay()
 	}
 }
 
+void AWTPlayerController::OnPossess(APawn* aPawn) 
+{
+	Super::OnPossess(aPawn);
+
+	// 기존 HUD 위젯이 존재하는 경우
+	if (UWTHUDWidget* HUDWidget = Cast<UWTHUDWidget>(WTHUDWidget))
+	{
+		// 새 Pawn이 IWTCharacterHUDInterface를 구현하고 있다면, HUD 위젯의 재설정을 요청합니다.
+		IWTCharacterHUDInterface* CharacterHUD = Cast<IWTCharacterHUDInterface>(aPawn);
+		if (CharacterHUD)
+		{
+			CharacterHUD->SetupHUDWidget(HUDWidget);
+		}
+	}
+}
+
 //========================================================================================================================
 // Character & Team Selection Logic
 //========================================================================================================================
