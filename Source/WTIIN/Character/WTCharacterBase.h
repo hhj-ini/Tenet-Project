@@ -38,6 +38,7 @@ public:
 
 	virtual void PostInitializeComponents() override;
 	virtual void OnRep_PlayerState() override;
+	virtual void PossessedBy(AController* NewController) override;
 
 	FOnSkillCooldownStartedDelegate OnSkillCooldownStarted;
 	FOnSkillCooldownUpdatedDelegate  OnSkillCooldownUpdated;

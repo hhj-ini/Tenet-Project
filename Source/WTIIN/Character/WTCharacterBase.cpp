@@ -232,6 +232,7 @@ void AWTCharacterBase::PostInitializeComponents()
 void AWTCharacterBase::OnRep_PlayerState()
 {
 	Super::OnRep_PlayerState();
+	UE_LOG(LogTemp, Log, TEXT("OnRep_PlayerState"));
 	if (GetPlayerState())
 	{
 		UE_LOG(LogTemp, Log, TEXT("GetPS"));
@@ -239,17 +240,47 @@ void AWTCharacterBase::OnRep_PlayerState()
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
 	if (WTPlayerState)
 	{
+		UCapsuleComponent* Capsule = GetCapsuleComponent();
 		if (WTPlayerState->GetTeam() == 0)
 		{
 			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
 			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
+			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
+
 		}
 		else if (WTPlayerState->GetTeam() == 1)
 		{
 			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
 			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
+			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
 		}
+	}
+}
 
+void AWTCharacterBase::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
+	if (WTPlayerState)
+	{
+		UCapsuleComponent* Capsule = GetCapsuleComponent();
+		if (WTPlayerState->GetTeam() == 0)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
+			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
+
+		}
+		else if (WTPlayerState->GetTeam() == 1)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
+			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
+		}
 	}
 }
 

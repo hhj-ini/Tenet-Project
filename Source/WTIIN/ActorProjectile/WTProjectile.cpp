@@ -22,7 +22,7 @@ AWTProjectile::AWTProjectile()
     ProjectileSphere = CreateDefaultSubobject<USphereComponent>(TEXT("ProjectileSphere"));
     RootComponent = ProjectileSphere;
     ProjectileSphere->InitSphereRadius(15.f);
-
+    
 
     // 시각적 표현을 위한 Static Mesh 컴포넌트를 생성하고 Sphere에 부착
     ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ProjectileMesh"));
@@ -38,8 +38,6 @@ AWTProjectile::AWTProjectile()
         ProjectileMesh->SetStaticMesh(DefaultMesh.Object);
         ProjectileMesh->SetRelativeScale3D(FVector(0.3f));
     }
-
-    ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
 
     InitialVelocity = FVector::ZeroVector;
 
@@ -63,22 +61,32 @@ void AWTProjectile::BeginPlay()
     if (PjOwnerCharacter)
     {
         APlayerState* OwnerPlayerState = PjOwnerCharacter->GetPlayerState();
+        UE_LOG(LogTemp, Log, TEXT("GetPS"));
         if (OwnerPlayerState)
         {
             IWTPlayerStateInterface* OwnerWTPlayerState = Cast<IWTPlayerStateInterface>(OwnerPlayerState);
-            if (OwnerWTPlayerState && OwnerWTPlayerState->GetTeam() == 0)
+            UE_LOG(LogTemp, Log, TEXT("CastingPS"));
+            if (OwnerWTPlayerState->GetTeam() == 0)
             {
-
                 ProjectileSphere->SetCollisionProfileName(CPROFILE_WTREDPROJECTILE);
+                ProjectileSphere->SetCollisionObjectType(CCHANNEL_WTREDPROJECTILECHANNEL);
+                ProjectileSphere->SetCollisionObjectType(ECC_GameTraceChannel7);
                 UE_LOG(LogTemp, Log, TEXT("RedProjectile"));
+                UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *ProjectileSphere->GetCollisionProfileName().ToString());
+                UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)ProjectileSphere->GetCollisionObjectType());
             }
-            else
+            else if (OwnerWTPlayerState->GetTeam() == 1)
             {
                 ProjectileSphere->SetCollisionProfileName(CPROFILE_WTBLUEPROJECTILE);
+                ProjectileSphere->SetCollisionObjectType(CCHANNEL_WTBLUEPROJECTILECHANNEL);
+                ProjectileSphere->SetCollisionObjectType(ECC_GameTraceChannel8);
                 UE_LOG(LogTemp, Log, TEXT("BlueProjectile"));
+                UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *ProjectileSphere->GetCollisionProfileName().ToString());
+                UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)ProjectileSphere->GetCollisionObjectType());
             }
         }
     }
+    ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectile::OnHit);
 
     InitialLocation = GetActorLocation();
 
@@ -126,6 +134,8 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
             *NormalImpulse.ToString(),
             *Hit.Location.ToString());
 
+        UE_LOG(LogTemp, Warning, TEXT("Channel: %d"), ProjectileSphere->GetCollisionObjectType());
+
         AActor* MyOwner = GetOwner();
         // MyOwner가 null인 경우에도 안전하게 처리
         if (!OtherActor || OtherActor == this || (MyOwner && OtherActor == MyOwner))
@@ -133,6 +143,15 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
             UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit ignored due to invalid OtherActor"));
             return;
         }
+
+        UE_LOG(LogTemp, Warning, TEXT("Projectile Hit Something: %s, Channel: %d"),
+            *OtherActor->GetName(),
+            (int32)OtherComp->GetCollisionObjectType());
+
+        UE_LOG(LogTemp, Warning, TEXT("OtherComp's Response to RedProjectile: %d"),
+            (int32)OtherComp->GetCollisionResponseToChannel(ECC_GameTraceChannel7));
+        //ECC_GameTraceChannel5
+
 
         // 포탈에 충돌한 경우
         if (AWTForcePortal* Portal = Cast<AWTForcePortal>(OtherActor))
