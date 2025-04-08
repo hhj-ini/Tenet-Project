@@ -1282,7 +1282,7 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 {
 	// Animation Setting
 	float AttackDelay = CharacterToPlay->Stat->GetTotalStat().AttackDelay;
-	float MontageLength = AttackMontage->GetPlayLength();
+	float MontageLength = CharacterToPlay->AttackMontage->GetPlayLength();
 
 	// 동적으로 AttackDelayFrameOffset을 계산
 	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
@@ -1291,10 +1291,10 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	float AttackEndTime = MontageLength / AttackSpeedRate;
 
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && AttackMontage)
+	if (AnimInstance && CharacterToPlay->AttackMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
+		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
 	}
 
 	if (CharacterToPlay->Stat->GetTotalStat().AttackTypeFlag < 0.5)
