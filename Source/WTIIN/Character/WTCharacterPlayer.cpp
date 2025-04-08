@@ -107,16 +107,16 @@ void AWTCharacterPlayer::Tick(float DeltaTime)
 		// 플레이어의 현재 위치를 가져옴
 		FVector PlayerPos = GetActorLocation();
 
-		const float HeightOffset = 1200.f;
+		const float CameraXOffest = 0.f;
+		const float CameraZOffset = 1200.f;
 		FVector NewCamPos;
-		NewCamPos.X = PlayerPos.X;
+		NewCamPos.X = PlayerPos.X + CameraXOffest;
 		NewCamPos.Y = FixedHorizontalCoordinate;
-		NewCamPos.Z = PlayerPos.Z + HeightOffset;
+		NewCamPos.Z = PlayerPos.Z + CameraZOffset;
 
 		FollowCamera->SetWorldLocation(NewCamPos);
 	}
 }
-
 
 void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent)
 {
