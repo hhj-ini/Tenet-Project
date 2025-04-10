@@ -18,6 +18,8 @@ class WTIIN_API AWTPlayerState : public APlayerState, public IWTPlayerStateInter
 public:
 	AWTPlayerState();
 
+	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
+
 	virtual uint8 GetTeam() const override{ return Team; }
 	virtual uint8 SetTeam(uint8 NewTeam)
 	{ 
@@ -27,5 +29,6 @@ public:
 
 	
 private:
+	UPROPERTY(Replicated)
 	uint8 Team : 1;
 };

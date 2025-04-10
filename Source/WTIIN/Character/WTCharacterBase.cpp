@@ -46,6 +46,7 @@
 #include "Interface/WTPlayerStateInterface.h"
 
 #include "Game/WTGameMode.h"
+#include "GameFramework/PlayerState.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -56,8 +57,7 @@ AWTCharacterBase::AWTCharacterBase()
 	bUseControllerRotationRoll = false;
 
 	// Capsule
-	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
-	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTCAPSULE);
+	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);	
 
 	// Movement
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -219,12 +219,69 @@ void AWTCharacterBase::PostInitializeComponents()
 		Stat->SetCharacter(SelectedCharacter);
 	}
 
+
 #if WITH_EDITOR
 	if (InvincibilitySphere)
 	{
 		InvincibilitySphere->SetIsTemporarilyHiddenInEditor(true);
 	}
 #endif
+}
+
+
+void AWTCharacterBase::OnRep_PlayerState()
+{
+	Super::OnRep_PlayerState();
+	UE_LOG(LogTemp, Log, TEXT("OnRep_PlayerState"));
+	if (GetPlayerState())
+	{
+		UE_LOG(LogTemp, Log, TEXT("GetPS"));
+	}
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
+	if (WTPlayerState)
+	{
+		UCapsuleComponent* Capsule = GetCapsuleComponent();
+		if (WTPlayerState->GetTeam() == 0)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
+			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
+
+		}
+		else if (WTPlayerState->GetTeam() == 1)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
+			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
+		}
+	}
+}
+
+void AWTCharacterBase::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
+	if (WTPlayerState)
+	{
+		UCapsuleComponent* Capsule = GetCapsuleComponent();
+		if (WTPlayerState->GetTeam() == 0)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
+			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
+
+		}
+		else if (WTPlayerState->GetTeam() == 1)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
+			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
+		}
+	}
 }
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
@@ -1225,7 +1282,7 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 {
 	// Animation Setting
 	float AttackDelay = CharacterToPlay->Stat->GetTotalStat().AttackDelay;
-	float MontageLength = AttackMontage->GetPlayLength();
+	float MontageLength = CharacterToPlay->AttackMontage->GetPlayLength();
 
 	// 동적으로 AttackDelayFrameOffset을 계산
 	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
@@ -1234,10 +1291,10 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	float AttackEndTime = MontageLength / AttackSpeedRate;
 
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && AttackMontage)
+	if (AnimInstance && CharacterToPlay->AttackMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
+		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
 	}
 
 	if (CharacterToPlay->Stat->GetTotalStat().AttackTypeFlag < 0.5)

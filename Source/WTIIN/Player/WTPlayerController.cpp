@@ -217,7 +217,7 @@ void AWTPlayerController::OnToggleTeam()
 }
 
 void AWTPlayerController::ServerChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
-{
+{// RPC
 	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
 
 	// 업데이트된 값 저장 (검증 가능)

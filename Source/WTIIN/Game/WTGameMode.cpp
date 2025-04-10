@@ -182,6 +182,8 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 				if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->PlayerState))
 				{
 					WTPS->SetTeam(PC->DesiredTeam);
+					UE_LOG(LogTemp, Log, TEXT("Team: %d"), PC->DesiredTeam);
+					
 				}
 			}
 		}
