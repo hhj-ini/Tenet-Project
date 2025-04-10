@@ -23,4 +23,5 @@ class WTIIN_API IWTPlayerControllerInterface
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	virtual void SetAttackWidgetInput(bool NewState) = 0;
+	virtual void SetSkillWidgetInput(bool NewState) = 0;
 };

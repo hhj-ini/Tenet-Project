@@ -1397,7 +1397,8 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 			this->DisableInput(PC);
 			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
 			{
-				//WTPC->SetAttackWidgetInput(false);
+				WTPC->SetAttackWidgetInput(false);
+				WTPC->SetSkillWidgetInput(false);
 			}
 		}
 	}
@@ -1435,7 +1436,8 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 			this->EnableInput(PC);
 			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
 			{
-				//WTPC->SetAttackWidgetInput(true);
+				WTPC->SetAttackWidgetInput(true);
+				WTPC->SetSkillWidgetInput(true);
 			}
 		}
 	}

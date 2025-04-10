@@ -233,6 +233,11 @@ void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 	AttackButtonWidget->SetIsEnabled(NewState);
 }
 
+void AWTPlayerController::SetSkillWidgetInput(bool NewState)
+{
+	SkillButtonWidget->SetIsEnabled(NewState);
+}
+
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
 {// RPC
 	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);

@@ -155,4 +155,5 @@ private:
 // Set Input Enable
 public:
 	virtual void SetAttackWidgetInput(bool NewState);
+	virtual void SetSkillWidgetInput(bool NewState);
 };
