@@ -5,13 +5,14 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "ActorIndicator/WTTargetIndicator.h"
+#include "Interface/WTPlayerControllerInterface.h"
 #include "WTPlayerController.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API AWTPlayerController : public APlayerController
+class WTIIN_API AWTPlayerController : public APlayerController, public IWTPlayerControllerInterface
 {
 	GENERATED_BODY()
 
@@ -151,4 +152,7 @@ private:
 	FVector FinalAttackIndicatorLocation;
 
 
+// Set Input Enable
+public:
+	virtual void SetAttackWidgetInput(bool NewState);
 };

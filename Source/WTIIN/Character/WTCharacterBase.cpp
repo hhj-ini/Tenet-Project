@@ -47,6 +47,7 @@
 
 #include "Game/WTGameMode.h"
 #include "GameFramework/PlayerState.h"
+#include "Interface/WTPlayerControllerInterface.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -1394,6 +1395,10 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 		{
 			UE_LOG(LogTemp, Log, TEXT("GetController"));
 			this->DisableInput(PC);
+			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+			{
+				//WTPC->SetAttackWidgetInput(false);
+			}
 		}
 	}
 }
@@ -1428,6 +1433,10 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		{
 			this->EnableInput(PC);
+			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+			{
+				//WTPC->SetAttackWidgetInput(true);
+			}
 		}
 	}
 

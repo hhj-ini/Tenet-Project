@@ -69,7 +69,7 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTTopBarWidget->AddToViewport();
 		}
-
+		
 
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
 		if (AttackButtonWidget)
@@ -226,6 +226,11 @@ void AWTPlayerController::OnToggleTeam()
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 	uint8 NewTeam = (WTPlayerState->GetTeam() == 0) ? 1 : 0;
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
+}
+
+void AWTPlayerController::SetAttackWidgetInput(bool NewState)
+{
+	AttackButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
