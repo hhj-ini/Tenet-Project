@@ -971,7 +971,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 				if (!bInstantResurrected)
 				{
 					this->SetActorHiddenInGame(true);
-					//this->SetActorEnableCollision(false);
+					GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 				}
 			}), DeadTime, false);
 	}
@@ -1367,10 +1367,14 @@ void AWTCharacterBase::ServerRPCSkill_Implementation(float SkillClientTime)
 void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
 {
 	// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
-	//DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// 죽음 애니메이션 재생
 	DeadCharacter->PlayDeadAnimation();
+
+	// 충돌
+	DeadCharacter->SetActorEnableCollision(false);
+	GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
 	
 	// UI 숨김
 	if (DeadCharacter->HpBar)
@@ -1385,7 +1389,6 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
 	if (DeadCharacter->IsLocallyControlled())
 	{
-		
 		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		{
