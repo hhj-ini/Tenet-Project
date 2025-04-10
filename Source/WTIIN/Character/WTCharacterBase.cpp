@@ -1304,7 +1304,6 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	}
 	else
 	{	
-
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
 	}
 }
@@ -1485,11 +1484,13 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 
 	CharacterToPlay->EnableInvincibility();
 	CharacterToPlay->DisableController();
-	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);	
+	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
 
 	FTimerHandle CollisionHandle;
 	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
-		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
+		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
 		UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 		if (AnimInstance)
 		{
