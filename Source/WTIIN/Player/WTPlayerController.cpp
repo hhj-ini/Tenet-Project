@@ -200,35 +200,35 @@ void AWTPlayerController::OnPossess(APawn* aPawn)
 
 void AWTPlayerController::OnSelectCharacter1() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerChangeSelection(1, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(1, WTPlayerState->GetTeam()); }
 void AWTPlayerController::OnSelectCharacter2() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerChangeSelection(2, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(2, WTPlayerState->GetTeam()); }
 void AWTPlayerController::OnSelectCharacter3() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerChangeSelection(3, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(3, WTPlayerState->GetTeam()); }
 void AWTPlayerController::OnSelectCharacter4() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerChangeSelection(4, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(4, WTPlayerState->GetTeam()); }
 void AWTPlayerController::OnSelectCharacter5() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerChangeSelection(5, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(5, WTPlayerState->GetTeam()); }
 void AWTPlayerController::OnSelectCharacter6() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerChangeSelection(6, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(6, WTPlayerState->GetTeam()); }
 void AWTPlayerController::OnSelectCharacter7() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerChangeSelection(7, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(7, WTPlayerState->GetTeam()); }
 
 void AWTPlayerController::OnToggleTeam()
 {
 	// 토글 방식
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 	uint8 NewTeam = (WTPlayerState->GetTeam() == 0) ? 1 : 0;
-	ServerChangeSelection(DesiredCharacterIndex, NewTeam);
+	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
-void AWTPlayerController::ServerChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
+void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
 {// RPC
 	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
 
@@ -248,11 +248,6 @@ void AWTPlayerController::ServerChangeSelection_Implementation(int32 NewCharacte
 			PlayedCharacter->SetDead();
 		}
 	}
-}
-
-bool AWTPlayerController::ServerChangeSelection_Validate(int32 NewCharacterIndex, uint8 NewTeam)
-{
-	return true;  // 필요 시 추가 검증 가능
 }
 
 void AWTPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
