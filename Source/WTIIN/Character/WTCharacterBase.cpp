@@ -230,7 +230,7 @@ void AWTCharacterBase::PostInitializeComponents()
 
 
 void AWTCharacterBase::OnRep_PlayerState()
-{
+{	// 서버에서 플레이어 스테이트가 바뀌면 충돌 채널 재설정.
 	Super::OnRep_PlayerState();
 	UE_LOG(LogTemp, Log, TEXT("OnRep_PlayerState"));
 	if (GetPlayerState())
@@ -241,7 +241,7 @@ void AWTCharacterBase::OnRep_PlayerState()
 	if (WTPlayerState)
 	{
 		UCapsuleComponent* Capsule = GetCapsuleComponent();
-		if (WTPlayerState->GetTeam() == 0)
+		if (WTPlayerState->GetTeam() == 0)	// Red Team 
 		{
 			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
 			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
@@ -249,7 +249,7 @@ void AWTCharacterBase::OnRep_PlayerState()
 			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
 
 		}
-		else if (WTPlayerState->GetTeam() == 1)
+		else if (WTPlayerState->GetTeam() == 1)		// Blue Team
 		{
 			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
 			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
@@ -971,6 +971,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 				if (!bInstantResurrected)
 				{
 					this->SetActorHiddenInGame(true);
+					this->SetActorEnableCollision(false);
 				}
 			}), DeadTime, false);
 	}
@@ -1370,10 +1371,7 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// 죽음 애니메이션 재생
-	DeadCharacter->PlayDeadAnimation();
-
-	// 충돌 비활성화
-	DeadCharacter->SetActorEnableCollision(false);
+	DeadCharacter->PlayDeadAnimation();	
 
 	// UI 숨김
 	if (DeadCharacter->HpBar)
