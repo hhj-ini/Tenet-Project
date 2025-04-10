@@ -116,8 +116,21 @@ void AWTCharacterPlayer::Tick(float DeltaTime)
 			CameraXOffest = -CameraXOffest;
 		}
 
+		float RawCameraX = PlayerPos.X + CameraXOffest;
+
+		// bInvertInput에 따라 다른 경계값을 사용할 수 있도록 보정
+		float EffectiveMapMinX = -1500.0f;
+		float EffectiveMapMaxX = 1000.0f;
+		if (bInvertInput)
+		{
+			EffectiveMapMinX = -1000.0f;
+			EffectiveMapMaxX = 1500.0f;
+		}
+
+		float ClampedCameraX = FMath::Clamp(RawCameraX, EffectiveMapMinX, EffectiveMapMaxX);
+
 		FVector NewCamPos;
-		NewCamPos.X = PlayerPos.X + CameraXOffest;
+		NewCamPos.X = ClampedCameraX;
 		NewCamPos.Y = FixedHorizontalCoordinate;
 		NewCamPos.Z = PlayerPos.Z + CurrentControlData->TopCameraZOffset;
 
