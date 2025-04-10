@@ -107,8 +107,8 @@ void AWTCharacterPlayer::Tick(float DeltaTime)
 		// 플레이어의 현재 위치를 가져옴
 		FVector PlayerPos = GetActorLocation();
 
-		const float CameraXOffest = 0.f;
-		const float CameraZOffset = 1200.f;
+		const float CameraXOffest = 10.f;
+		const float CameraZOffset = 1000.f;
 		FVector NewCamPos;
 		NewCamPos.X = PlayerPos.X + CameraXOffest;
 		NewCamPos.Y = FixedHorizontalCoordinate;
