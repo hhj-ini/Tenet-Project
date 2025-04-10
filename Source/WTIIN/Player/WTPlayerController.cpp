@@ -15,9 +15,10 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
-#include "Game/WTPlayerState.h"
+#include "Interface/WTPlayerStateInterface.h"
 #include "WTIIN.h"
 #include "Net/UnrealNetwork.h"
+#include "GameFramework/PlayerState.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -162,9 +163,6 @@ void AWTPlayerController::BeginPlay()
 
 	DesiredCharacterIndex = 1;  // 기본값
 
-	// 기본 팀은 PlayerState에 이미 설정되어 있겠지만, 초기값 설정 (예: 0)
-	DesiredTeam = 0;
-
 	// 입력 바인딩 추가 (키보드 입력은 InputComponent를 통해)
 	if (InputComponent)
 	{
@@ -200,18 +198,33 @@ void AWTPlayerController::OnPossess(APawn* aPawn)
 // Character & Team Selection Logic
 //========================================================================================================================
 
-void AWTPlayerController::OnSelectCharacter1() { ServerChangeSelection(1, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter2() { ServerChangeSelection(2, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter3() { ServerChangeSelection(3, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter4() { ServerChangeSelection(4, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter5() { ServerChangeSelection(5, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter6() { ServerChangeSelection(6, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter7() { ServerChangeSelection(7, DesiredTeam); }
+void AWTPlayerController::OnSelectCharacter1() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerChangeSelection(1, WTPlayerState->GetTeam()); }
+void AWTPlayerController::OnSelectCharacter2() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerChangeSelection(2, WTPlayerState->GetTeam()); }
+void AWTPlayerController::OnSelectCharacter3() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerChangeSelection(3, WTPlayerState->GetTeam()); }
+void AWTPlayerController::OnSelectCharacter4() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerChangeSelection(4, WTPlayerState->GetTeam()); }
+void AWTPlayerController::OnSelectCharacter5() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerChangeSelection(5, WTPlayerState->GetTeam()); }
+void AWTPlayerController::OnSelectCharacter6() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerChangeSelection(6, WTPlayerState->GetTeam()); }
+void AWTPlayerController::OnSelectCharacter7() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerChangeSelection(7, WTPlayerState->GetTeam()); }
 
 void AWTPlayerController::OnToggleTeam()
 {
 	// 토글 방식
-	uint8 NewTeam = (DesiredTeam == 0) ? 1 : 0;
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	uint8 NewTeam = (WTPlayerState->GetTeam() == 0) ? 1 : 0;
 	ServerChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
@@ -221,7 +234,9 @@ void AWTPlayerController::ServerChangeSelection_Implementation(int32 NewCharacte
 
 	// 업데이트된 값 저장 (검증 가능)
 	DesiredCharacterIndex = FMath::Clamp(NewCharacterIndex, 1, 7);
-	DesiredTeam = NewTeam;
+	
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	WTPlayerState->SetTeam(NewTeam);
 
 	// 업데이트가 완료되면, 현재 컨트롤 중인 Pawn(캐릭터)을 강제로 죽여 부활시키도록 요청합니다.
 	APawn* CurrentPawn = GetPawn();
@@ -245,7 +260,6 @@ void AWTPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTPlayerController, DesiredCharacterIndex);
-	DOREPLIFETIME(AWTPlayerController, DesiredTeam);
 }
 
 //========================================================================================================================

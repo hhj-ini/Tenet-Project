@@ -21,10 +21,9 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
 
 	virtual uint8 GetTeam() const override{ return Team; }
-	virtual uint8 SetTeam(uint8 NewTeam)
+	virtual void SetTeam(uint8 NewTeam) override
 	{ 
 		Team = NewTeam;
-		return Team;
 	}
 
 	

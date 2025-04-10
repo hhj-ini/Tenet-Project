@@ -124,7 +124,7 @@ void AWTGameMode::StartPlay()
 }
 
 FTransform AWTGameMode::GetPlayerStartTransform(APlayerState* InPlayerState) const
-{
+{	// 맵에 배치된 PlayerStart 의 Transform 을 팀별, 랜덤으로 반환하는 함수
 	IWTPlayerStateInterface* WTGameState = Cast<IWTPlayerStateInterface>(InPlayerState);
 	
 	if (WTGameState->GetTeam() == 0)	// Red Team
@@ -163,29 +163,11 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 
 		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
 
-		// 적절한 PlayerStart을 선택
-		AActor* StartSpot = ChoosePlayerStart(NewPlayer);
-		if (!StartSpot)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("RestartPlayer: No PlayerStart found"));
-			return;
-		}
-		FTransform SpawnTransform = StartSpot->GetActorTransform();
+		FTransform SpawnTransform = GetPlayerStartTransform(PC->GetPlayerState<APlayerState>());
 		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
 		if (NewPawn)
 		{
 			NewPlayer->Possess(NewPawn);
-
-			// 새 Pawn의 PlayerState에 DesiredTeam 값을 적용
-			if (PC && PC->PlayerState)
-			{
-				if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->PlayerState))
-				{
-					WTPS->SetTeam(PC->DesiredTeam);
-					UE_LOG(LogTemp, Log, TEXT("Team: %d"), PC->DesiredTeam);
-					
-				}
-			}
 		}
 	}
 }

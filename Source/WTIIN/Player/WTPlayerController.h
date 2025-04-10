@@ -117,9 +117,6 @@ public:
 	UPROPERTY(Replicated)
 	int32 DesiredCharacterIndex;  // 1 ~ 7
 
-	UPROPERTY(Replicated)
-	uint8 DesiredTeam;            // 예: 0 (Red), 1 (Blue)
-
 protected:
 	// 입력 처리 함수 (1~7번 키, 팀 전환 키)
 	UFUNCTION()

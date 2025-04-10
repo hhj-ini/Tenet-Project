@@ -971,7 +971,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 				if (!bInstantResurrected)
 				{
 					this->SetActorHiddenInGame(true);
-					this->SetActorEnableCollision(false);
+					//this->SetActorEnableCollision(false);
 				}
 			}), DeadTime, false);
 	}
@@ -1223,7 +1223,7 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 }
 
 void AWTCharacterBase::DisableController()
-{
+{	// Rewind 스킬 전용
 	if (IsLocallyControlled())
 	{
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
@@ -1367,11 +1367,11 @@ void AWTCharacterBase::ServerRPCSkill_Implementation(float SkillClientTime)
 void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharacter)
 {
 	// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
-	DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+	//DeadCharacter->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	// 죽음 애니메이션 재생
-	DeadCharacter->PlayDeadAnimation();	
-
+	DeadCharacter->PlayDeadAnimation();
+	
 	// UI 숨김
 	if (DeadCharacter->HpBar)
 	{
@@ -1385,6 +1385,7 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
 	if (DeadCharacter->IsLocallyControlled())
 	{
+		
 		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		{
