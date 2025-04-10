@@ -32,6 +32,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input)
 	TObjectPtr<class UInputMappingContext> InputMappingContext;
 
+	// SpringArm Data
 	UPROPERTY(EditAnywhere, Category = SpringArm)
 	float TargetArmLength;
 
@@ -53,9 +54,19 @@ public:
 	UPROPERTY(EditAnywhere, Category = SpringArm)
 	uint32 bDoCollisionTest : 1;
 
+	// CameraCustomization for Top Mode
 	UPROPERTY(EditAnywhere, Category = CameraCustomization)
 	bool bVerticalFollowOnly; 
 
 	UPROPERTY(EditAnywhere, Category = CameraCustomization, meta = (EditCondition = bVerticalFollowOnly))
 	float FixedHorizontalCoordinate; 
+
+	UPROPERTY(EditAnywhere, Category = CameraCustomization, meta = (DisplayName = "Top Mode View Rotation"))
+	FRotator TopViewRotation;
+
+	UPROPERTY(EditAnywhere, Category = CameraCustomization, meta = (DisplayName = "Top Mode Camera X Offset"))
+	float TopCameraXOffset;
+
+	UPROPERTY(EditAnywhere, Category = CameraCustomization, meta = (DisplayName = "Top Mode Camera Z Offset"))
+	float TopCameraZOffset;
 };

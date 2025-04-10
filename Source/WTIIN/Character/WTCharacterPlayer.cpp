@@ -39,7 +39,7 @@ AWTCharacterPlayer::AWTCharacterPlayer()
 	if (nullptr != InputActionJumpRef.Object)
 	{
 		JumpAction = InputActionJumpRef.Object;
-	}
+	} 
 
 	static ConstructorHelpers::FObjectFinder<UInputAction> InputChangeActionControlRef(TEXT("/Script/EnhancedInput.InputAction'/Game/WTIIN/Input/Actions/IA_ChangeControl.IA_ChangeControl'"));
 	if (nullptr != InputChangeActionControlRef.Object)
@@ -107,12 +107,19 @@ void AWTCharacterPlayer::Tick(float DeltaTime)
 		// 플레이어의 현재 위치를 가져옴
 		FVector PlayerPos = GetActorLocation();
 
-		const float CameraXOffest = 10.f;
-		const float CameraZOffset = 1000.f;
+		// 현재 데이터 에셋에서 Top 모드 카메라 X/Z 오프셋 값을 참조하여 사용
+		// 주의: CharacterControlData는 모드 전환 시 설정된 최신 데이터 에셋
+		UWTCharacterControlData* CurrentControlData = CharacterControlManager[CurrentCharacterControlType];
+		float CameraXOffest = CurrentControlData->TopCameraXOffset;
+		if (bInvertInput)
+		{
+			CameraXOffest = -CameraXOffest;
+		}
+
 		FVector NewCamPos;
 		NewCamPos.X = PlayerPos.X + CameraXOffest;
 		NewCamPos.Y = FixedHorizontalCoordinate;
-		NewCamPos.Z = PlayerPos.Z + CameraZOffset;
+		NewCamPos.Z = PlayerPos.Z + CurrentControlData->TopCameraZOffset;
 
 		FollowCamera->SetWorldLocation(NewCamPos);
 	}
@@ -168,20 +175,29 @@ void AWTCharacterPlayer::SetCharacterControl(ECharacterControlType NewCharacterC
 		{
 			Subsystem->AddMappingContext(NewMappingContext, 0);
 		}
-	}
+	}  
 
-	// 컨트롤 타입에 따라 카메라 Attach / Detach 처리
+	// 컨트롤 타입에 따라 SpringArm의 Attach / Detach 처리
 	if (NewCharacterControlType == ECharacterControlType::Top)
 	{
 		// Top 모드일 경우, SpringArm의 자동 업데이트 영향 없이 직접 위치 제어를 위해 Detach
 		FollowCamera->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+
+		// bInvertInput이 true라면, 추가적으로 180도 회전을 적용할 수도 있습니다.
+		FRotator TopViewRotation = NewCharacterControl->TopViewRotation;
+		if (bInvertInput)
+		{
+			TopViewRotation.Yaw += 180.f;
+		}
+
+		// 데이터 에셋에 등록된 Top 모드 뷰 회전 값 사용
+		FollowCamera->SetWorldRotation(TopViewRotation);
 	}
 	else if (NewCharacterControlType == ECharacterControlType::Shoulder)
 	{
 		// Shoulder 모드일 경우, SpringArm의 자동 기능을 이용하기 위해 재부착
 		FollowCamera->AttachToComponent(CameraBoom, FAttachmentTransformRules::SnapToTargetNotIncludingScale, USpringArmComponent::SocketName);
 	}
-
 
 	CurrentCharacterControlType = NewCharacterControlType;
 }
@@ -200,13 +216,24 @@ void AWTCharacterPlayer::SetCharacterControlData(const UWTCharacterControlData* 
 
 	if (CharacterControlData->bVerticalFollowOnly)
 	{
-		// 예를 들어, 다음 Tick()에서 사용할 고정 수평 값 저장 (클래스 변수에 보관)
+		// TopMode일 때, FixedHorizontalCoordinate을 내부 변수에 저장
 		FixedHorizontalCoordinate = CharacterControlData->FixedHorizontalCoordinate;
 		bVerticalFollowOnly = true;
 	}
 	else
 	{
-		bVerticalFollowOnly = false;
+		// Top 모드인데 bVerticalFollowOnly가 false인 경우 명시적으로 설정
+		if (CurrentCharacterControlType == ECharacterControlType::Top)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("In Top mode, bVerticalFollowOnly must always be true."));
+			FixedHorizontalCoordinate = CharacterControlData->FixedHorizontalCoordinate;
+			bVerticalFollowOnly = true;
+		}
+		else
+		{
+			// Shoulder Mode
+			bVerticalFollowOnly = false;
+		}
 	}
 }
 
@@ -327,7 +354,7 @@ void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 		   
 		Stat->OnStatChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateStat);
 		Stat->OnHpChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateHpBar);
-		Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);
+			Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);
 
 	}
 }
