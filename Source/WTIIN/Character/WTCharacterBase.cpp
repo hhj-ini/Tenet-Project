@@ -261,7 +261,7 @@ void AWTCharacterBase::OnRep_PlayerState()
 }
 
 void AWTCharacterBase::PossessedBy(AController* NewController)
-{
+{	// 클라이언트에서의 콜리전 프리셋 세팅
 	Super::PossessedBy(NewController);
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
 	if (WTPlayerState)

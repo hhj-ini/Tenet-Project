@@ -23,12 +23,6 @@ AWTProjectileSig::AWTProjectileSig()
 
 	bSpawnArea = false;
 
-	if (ProjectileSphere) 
-	{
-		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
-		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHitSig);
-	}	
-
 	if (HasAuthority()) 
 	{
 		UE_LOG(LogTemp, Log, TEXT("AWTProjectileSig End"));
@@ -61,6 +55,12 @@ void AWTProjectileSig::BeginPlay()
 
 	// AccumulatedDistance로 이동 누적 처리
 	AccumulatedDistance = 0.f;
+
+	if (ProjectileSphere)
+	{
+		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
+		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHitSig);
+	}
 
 	if (HasAuthority())
 	{
@@ -127,7 +127,7 @@ void AWTProjectileSig::SpawnDamageArea()
 	if (DamageArea)
 	{
 		// 영역 초기화: 반지름 300, 지속시간 1초, 효과 타입 "DoT"
-		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial,150.f, 1.f, FName("DoT"));
+		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial, 150.f, 1.f, FName("DoT"));
 	}
 }
 

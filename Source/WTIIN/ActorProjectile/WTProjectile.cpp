@@ -148,11 +148,6 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
             *OtherActor->GetName(),
             (int32)OtherComp->GetCollisionObjectType());
 
-        UE_LOG(LogTemp, Warning, TEXT("OtherComp's Response to RedProjectile: %d"),
-            (int32)OtherComp->GetCollisionResponseToChannel(ECC_GameTraceChannel7));
-        //ECC_GameTraceChannel5
-
-
         // 포탈에 충돌한 경우
         if (AWTForcePortal* Portal = Cast<AWTForcePortal>(OtherActor))
         {

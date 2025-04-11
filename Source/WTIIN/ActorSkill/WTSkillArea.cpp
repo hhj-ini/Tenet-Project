@@ -21,14 +21,13 @@
 AWTSkillArea::AWTSkillArea()
 {
 	PrimaryActorTick.bCanEverTick = true;
-
+	RootComponent = CollisionComponent;
+	CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
+	CollisionComponent->InitSphereRadius(300.f);
+	CollisionComponent->SetCollisionProfileName(CPROFILE_WTSKILLAREA);
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		// Collision Component
-		CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
-		RootComponent = CollisionComponent;
-		CollisionComponent->InitSphereRadius(300.f);
-		CollisionComponent->SetCollisionProfileName(CPROFILE_WTSKILLAREA);
 		CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
 		CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
 	}
