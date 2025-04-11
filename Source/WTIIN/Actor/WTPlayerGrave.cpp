@@ -31,7 +31,7 @@ AWTPlayerGrave::AWTPlayerGrave()
     }
 
     UMaterialInterface* MaterialInstance = LoadObject<UMaterialInstance>(
-        nullptr, TEXT("/Game/WTIIN/Model/Player/MI_Grave.MI_Grave'")
+        nullptr, TEXT("/Game/WTIIN/Model/Player/MI_Grave.MI_Grave")
     );
 
     if (MaterialInstance)
