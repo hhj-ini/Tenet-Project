@@ -69,20 +69,12 @@ void AWTProjectile::BeginPlay()
             if (OwnerWTPlayerState->GetTeam() == 0)
             {
                 ProjectileSphere->SetCollisionProfileName(CPROFILE_WTREDPROJECTILE);
-                ProjectileSphere->SetCollisionObjectType(CCHANNEL_WTREDPROJECTILECHANNEL);
-                ProjectileSphere->SetCollisionObjectType(ECC_GameTraceChannel7);
                 UE_LOG(LogTemp, Log, TEXT("RedProjectile"));
-                UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *ProjectileSphere->GetCollisionProfileName().ToString());
-                UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)ProjectileSphere->GetCollisionObjectType());
             }
             else if (OwnerWTPlayerState->GetTeam() == 1)
             {
                 ProjectileSphere->SetCollisionProfileName(CPROFILE_WTBLUEPROJECTILE);
-                ProjectileSphere->SetCollisionObjectType(CCHANNEL_WTBLUEPROJECTILECHANNEL);
-                ProjectileSphere->SetCollisionObjectType(ECC_GameTraceChannel8);
                 UE_LOG(LogTemp, Log, TEXT("BlueProjectile"));
-                UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *ProjectileSphere->GetCollisionProfileName().ToString());
-                UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)ProjectileSphere->GetCollisionObjectType());
             }
         }
     }

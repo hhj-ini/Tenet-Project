@@ -21,10 +21,12 @@
 AWTSkillArea::AWTSkillArea()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	RootComponent = CollisionComponent;
+	
 	CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
 	CollisionComponent->InitSphereRadius(300.f);
 	CollisionComponent->SetCollisionProfileName(CPROFILE_WTSKILLAREA);
+
+	RootComponent = CollisionComponent;
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		// Collision Component
