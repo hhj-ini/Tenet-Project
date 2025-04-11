@@ -248,18 +248,10 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 	WTPlayerState->SetTeam(NewTeam);
 
-	// 업데이트가 완료되면, 현재 컨트롤 중인 Pawn(캐릭터)을 강제로 죽여 부활시키도록 요청합니다.
-	APawn* CurrentPawn = GetPawn();
-	if (CurrentPawn)
+	// 디버깅용이기 때문에 단순화함.
+	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
 	{
-		if (AWTCharacterBase* PlayedCharacter = Cast<AWTCharacterBase>(CurrentPawn))
-		{
-			// 디버깅용이기 때문에 단순화함.
-			if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
-			{
-				GM->RestartPlayer(this);
-			}
-		}
+		GM->RestartPlayer(this);
 	}
 }
 
