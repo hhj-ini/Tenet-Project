@@ -110,7 +110,7 @@ void AWTGameMode::StartPlay()
 
 	for (AWTPlayerStart* PlayerStart : TActorRange<AWTPlayerStart>(GetWorld()))
 	{
-		if (PlayerStart->Team == 0)
+		if (PlayerStart->Team == false)
 		{
 			RedTeamStartArray.Add(PlayerStart);
 		} 
@@ -143,12 +143,9 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 {
 	if (NewPlayer)
 	{
-		// 기존 Pawn이 있다면 제거합니다. 
-		if (APawn* OldPawn = NewPlayer->GetPawn()) 
-		{ 
-			OldPawn->Destroy(); 
-		}
-
+		// 기존 Pawn. 
+		APawn* OldPawn = NewPlayer->GetPawn();
+		
 		// 플레이어 컨트롤러에서 선택된 캐릭터 인덱스와 팀 정보를 읽어옴
 		AWTPlayerController* PC = Cast<AWTPlayerController>(NewPlayer);
 		int32 DesiredIndex = 1;
@@ -168,6 +165,12 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 		if (NewPawn)
 		{
 			NewPlayer->Possess(NewPawn);
+		}
+
+		// 새로운 Pawn을 상속받은 이후에 기존 Pawn 제거.
+		if (OldPawn)
+		{
+			OldPawn->Destroy();
 		}
 	}
 }

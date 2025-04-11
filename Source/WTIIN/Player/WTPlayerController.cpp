@@ -254,8 +254,11 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 	{
 		if (AWTCharacterBase* PlayedCharacter = Cast<AWTCharacterBase>(CurrentPawn))
 		{
-			// 캐릭터의 SetDead()를 호출하여 부활 로직(플레이어그레이브 생성 등)이 진행되게 함.
-			PlayedCharacter->SetDead();
+			// 디버깅용이기 때문에 단순화함.
+			if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
+			{
+				GM->RestartPlayer(this);
+			}
 		}
 	}
 }
