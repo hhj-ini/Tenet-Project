@@ -21,8 +21,6 @@ AWTProjectileSig::AWTProjectileSig()
 	// 중력 값 (Unreal 단위: cm/s²)
 	Gravity = FVector(0.f, 0.f, -980.f);
 
-	bSpawnArea = false;
-
 	if (HasAuthority()) 
 	{
 		UE_LOG(LogTemp, Log, TEXT("AWTProjectileSig End"));
@@ -92,8 +90,6 @@ void AWTProjectileSig::Tick(float DeltaTime)
 
 void AWTProjectileSig::SpawnDamageArea()
 {
-	bSpawnArea = false;
-
 	if (!StaticCachedBaseMaterial)
 	{
 		UE_LOG(LogTemp, Error, TEXT("StaticCachedBaseMaterial is null!"));
@@ -157,7 +153,7 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 			UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
 
 			SpawnDamageArea();
-			bSpawnArea = true;
+			MulticastRPCSpawnArea();
 			
 			FTimerHandle DestroyTimerHandle;
 			GetWorldTimerManager().SetTimer(DestroyTimerHandle, FTimerDelegate::CreateLambda([&] {
@@ -179,17 +175,14 @@ void AWTProjectileSig::SetTargetLocation(FVector InVector)
 }
 
 // Server Logic
-
-void AWTProjectileSig::OnRep_SpawnArea()
-{
-	UE_LOG(LogTemp, Log, TEXT("OnRep_SpawnArea"));
-	SpawnDamageArea();
-}
-
 void AWTProjectileSig::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME_CONDITION(AWTProjectileSig, TargetLocation, COND_InitialOnly);
-	DOREPLIFETIME(AWTProjectileSig, bSpawnArea);
+}
+
+void AWTProjectileSig::MulticastRPCSpawnArea_Implementation()
+{
+	SpawnDamageArea();
 }
