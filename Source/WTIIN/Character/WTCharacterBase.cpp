@@ -990,43 +990,24 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	UE_LOG(LogTemp, Log, TEXT("OnRespawnTimeExpired() called on server."));
 
-	//// 캐스팅 성공 여부로 Player와 NonPlayer 구분
-	//AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
-	//if (PlayableCharacter)	
-	//{
-	//	UE_LOG(LogTemp, Log, TEXT("Casting success"));
-
-	//	// 플레이어 부활 위치를 지정하는 로직
-	//	IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-	//	const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
-
-	//	APawn* Pawn = this;
-	//	if (Pawn)
-	//	{
-	//		Pawn->SetActorTransform(NewLocation);
-	//	}
-	//}
-	//else
-	//{
-	//	// 넌플레이어: 죽은 자리(SavedDeadLocation)에서 부활
-	//	SetActorLocation(SavedDeadLocation);
-	//}
-
-	// 플레이어 캐릭터인 경우, 기존 Pawn의 위치를 단순히 변경하지 않고 새 Pawn을 스폰하도록 RestartPlayer 호출
-	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	// 캐스팅 성공 여부로 Player와 NonPlayer 구분
+	AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
+	if (PlayableCharacter)	
 	{
-		// RestartPlayer를 호출하면 GameMode의 RestartPlayer 함수가 실행되어
-		// DesiredCharacterIndex에 따라 올바른 캐릭터 클래스로 새 Pawn이 스폰됩니다.
-		if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
+		UE_LOG(LogTemp, Log, TEXT("Casting success"));
+
+		// 플레이어 부활 위치를 지정하는 로직
+		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
+
+		APawn* Pawn = this;
+		if (Pawn)
 		{
-			GM->RestartPlayer(PC);
+			Pawn->SetActorTransform(NewLocation);
 		}
-		return; // 기존 Pawn은 더 이상 사용하지 않음
 	}
-
-	// 플레이어 캐릭터가 아닌 경우(예: AI 등)는 기존 로직대로 부활 처리
 	else
-	{
+	{	// 플레이어 캐릭터가 아닌 경우(예: AI 등)는 기존 로직대로 부활 처리
 		// 넌플레이어: 죽은 자리(SavedDeadLocation)에서 부활
 		SetActorLocation(SavedDeadLocation);
 	}
