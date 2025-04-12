@@ -230,60 +230,6 @@ void AWTCharacterBase::PostInitializeComponents()
 }
 
 
-void AWTCharacterBase::OnRep_PlayerState()
-{	// 서버에서 플레이어 스테이트가 바뀌면 충돌 채널 재설정.
-	Super::OnRep_PlayerState();
-	UE_LOG(LogTemp, Log, TEXT("OnRep_PlayerState"));
-	if (GetPlayerState())
-	{
-		UE_LOG(LogTemp, Log, TEXT("GetPS"));
-	}
-	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
-	if (WTPlayerState)
-	{
-		UCapsuleComponent* Capsule = GetCapsuleComponent();
-		if (WTPlayerState->GetTeam() == 0)	// Red Team 
-		{
-			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
-			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
-			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
-
-		}
-		else if (WTPlayerState->GetTeam() == 1)		// Blue Team
-		{
-			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
-			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
-			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
-		}
-	}
-}
-
-void AWTCharacterBase::PossessedBy(AController* NewController)
-{	// 클라이언트에서의 콜리전 프리셋 세팅
-	Super::PossessedBy(NewController);
-	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
-	if (WTPlayerState)
-	{
-		UCapsuleComponent* Capsule = GetCapsuleComponent();
-		if (WTPlayerState->GetTeam() == 0)
-		{
-			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
-			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
-			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
-
-		}
-		else if (WTPlayerState->GetTeam() == 1)
-		{
-			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
-			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
-			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
-		}
-	}
-}
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
 {
@@ -301,6 +247,26 @@ void AWTCharacterBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTCharacterBase, bCanSkill);
+}
+
+void AWTCharacterBase::SetTeamCollisionPreset()
+{
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
+	if (WTPlayerState)
+	{
+		UCapsuleComponent* Capsule = GetCapsuleComponent();
+		if (WTPlayerState->GetTeam() == false)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("RedCapsule - SetTeamCollisionPreset"));
+
+		}
+		else if (WTPlayerState->GetTeam() == true)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("BlueCapsule - SetTeamCollisionPreset"));
+		}
+	}
 }
 
 void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)

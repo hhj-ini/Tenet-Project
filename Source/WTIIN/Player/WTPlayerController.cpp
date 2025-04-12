@@ -19,6 +19,7 @@
 #include "WTIIN.h"
 #include "Net/UnrealNetwork.h"
 #include "GameFramework/PlayerState.h"
+#include "Game/WTGameMode.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -224,7 +225,7 @@ void AWTPlayerController::OnToggleTeam()
 {
 	// 토글 방식
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	uint8 NewTeam = (WTPlayerState->GetTeam() == 0) ? 1 : 0;
+	bool NewTeam = !(WTPlayerState->GetTeam());
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
@@ -238,20 +239,31 @@ void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 	SkillButtonWidget->SetIsEnabled(NewState);
 }
 
-void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
+void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, bool NewTeam)
 {// RPC
 	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
 
 	// 업데이트된 값 저장 (검증 가능)
 	DesiredCharacterIndex = FMath::Clamp(NewCharacterIndex, 1, 7);
-	
-	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	WTPlayerState->SetTeam(NewTeam);
 
 	// 디버깅용이기 때문에 단순화함.
 	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
 	{
 		GM->RestartPlayer(this);
+		APlayerState* NewState = GetPawn()->GetPlayerState<APlayerState>();
+		if (IWTGameInterface* WTGM = Cast<IWTGameInterface>(GM))
+		{
+			FTransform NewTransform = WTGM->GetPlayerStartTransform(NewState);
+			GetPawn()->SetActorTransform(NewTransform);
+		}
+
+		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
+		WTPlayerState->SetTeam(NewTeam);
+		AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
+		if (WTCharacter)
+		{
+			WTCharacter->SetTeamCollisionPreset();
+		}
 	}
 }
 

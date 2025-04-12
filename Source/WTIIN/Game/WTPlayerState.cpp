@@ -3,10 +3,11 @@
 
 #include "Game/WTPlayerState.h"
 #include "Net/UnrealNetwork.h"
+#include "Character/WTCharacterBase.h"
 
 AWTPlayerState::AWTPlayerState()
 {
-	Team = 0;	// 일단 red 팀으로 지정
+	Team = false;	// 일단 red 팀으로 지정
 }
 
 void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -14,4 +15,13 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTPlayerState, Team);
+}
+
+void AWTPlayerState::OnRep_Team()
+{
+	AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPlayerController()->GetPawn());
+	if (WTCharacter)
+	{
+		WTCharacter->SetTeamCollisionPreset();
+	}
 }
