@@ -382,7 +382,6 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 
 void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonReleased"));
 	if (!bIsSkillButtonPressed) return;
 
 	APawn* ControlledPawn = GetPawn();
@@ -434,8 +433,6 @@ void AWTPlayerController::SetupInputComponent()
 
 void AWTPlayerController::OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location)
 {
-	UE_LOG(LogTemp, Warning, TEXT("OnGlobalTouchReleased"));
-
 	if (SkillButtonWidget)
 	{
 		FPointerEvent PointerEvent;

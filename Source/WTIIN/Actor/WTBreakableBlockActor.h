@@ -47,6 +47,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<class AChaosCacheManager> CacheManager;
 
+	UPROPERTY()
+	TObjectPtr<class UChaosCacheCollection> CacheCollection;
+
 	float BeginTime;
 	float MaxCacheTime;
 

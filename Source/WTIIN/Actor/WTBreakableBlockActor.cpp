@@ -1,6 +1,3 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "Actor/WTBreakableBlockActor.h"
 #include "Physics/WTCollision.h"
 
@@ -12,6 +9,10 @@
 #include "Chaos/CacheManagerActor.h"
 #include "Chaos/CacheCollection.h"
 #include "Chaos/ChaosCache.h"
+
+//#include "GeometryCacheComponent.h"
+//#include "GeometryCache.h"
+
 
 AWTBreakableBlockActor::AWTBreakableBlockActor()
 {
@@ -29,10 +30,25 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 	}
 
 	// Geometry Collection load
-	static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Blueprint/GC_BreakableBlock.GC_BreakableBlock"));
-	if (GCAsset.Succeeded() && GCComponent)
+	static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Chaos/GC_BreakableBlock.GC_BreakableBlock"));
+	if (GCAsset.Succeeded())
 	{
 		GeometryAsset = GCAsset.Object;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("GCAsset not found"));
+	}
+
+	// Cache Collection 설정
+	static ConstructorHelpers::FObjectFinder<UChaosCacheCollection> FoundCacheCollection(TEXT("/Game/WTIIN/Chaos/CC_BreakableBlock.CC_BreakableBlock"));
+	if (FoundCacheCollection.Succeeded())
+	{
+		CacheCollection = FoundCacheCollection.Object;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CC not found"));
 	}
 }
 
@@ -47,12 +63,12 @@ void AWTBreakableBlockActor::DestroyActor()
 	GCComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	// Cache 재생
-	if (CacheManager)
+	if (CacheManager && CacheManager->CacheCollection)
 	{
-		CacheManager->SetStartTime(0.f);
 		CacheManager->CacheMode = ECacheMode::Play;
+		CacheManager->SetStartTime(0.f);
 
-		CacheManager->TickActor(0.f, LEVELTICK_All, CacheManager->PrimaryActorTick);
+		// CacheManager->TickActor(0.f, LEVELTICK_All, CacheManager->PrimaryActorTick);
 	}
 }
 
@@ -73,25 +89,22 @@ void AWTBreakableBlockActor::BeginPlay()
 	// 물리 시뮬레이션 활성화
 	GCComponent->SetSimulatePhysics(true);
 
-	// Cache Manager load
-	TArray<AActor*> FoundActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AChaosCacheManager::StaticClass(), FoundActors);
+	// Cache Manager Spawn
+	CacheManager = GetWorld()->SpawnActor<AChaosCacheManager>();
 
-	if (FoundActors.Num() > 0)
+	if (CacheManager && GCComponent)
 	{
-		AChaosCacheManager* FoundCacheManager = Cast<AChaosCacheManager>(FoundActors[0]);
-		if (FoundCacheManager)
-		{
-			CacheManager = FoundCacheManager;
+		// 대상 컴포넌트 등록
+		CacheManager->FindOrAddObservedComponent(GCComponent);
+		CacheManager->CacheMode = ECacheMode::None;
 
-			// 대상 컴포넌트 등록
-			CacheManager->FindOrAddObservedComponent(GCComponent);
-			
-			CacheManager->CacheMode = ECacheMode::None;
+		// UE_LOG(LogTemp, Warning, TEXT("Geometry Collection Component is registered"));
+	}
 
-			// Cache 재생 시간 얻기
-			MaxCacheTime = CacheManager->CacheCollection->GetMaxDuration();
-		}
+	CacheManager->CacheCollection = CacheCollection;
+	if (!CacheManager)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CacheManager not initialized"));
 	}
 
 	BeginTime = GetWorld()->GetTimeSeconds();
@@ -131,7 +144,7 @@ void AWTBreakableBlockActor::Tick(float DeltaTime)
 		float RewindSpeed = 1.f;
 		CurrentRestoringTime -= DeltaTime * RewindSpeed;
 		CurrentRestoringTime = FMath::Clamp(CurrentRestoringTime, 0.f, MaxCacheTime);
-		CacheManager->SetCurrentTime(CurrentRestoringTime);
+		CacheManager->SetStartTime(CurrentRestoringTime);
 
 		if (CurrentRestoringTime <= 0.0f)
 		{
