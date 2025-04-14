@@ -48,6 +48,7 @@
 #include "Game/WTGameMode.h"
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerControllerInterface.h"
+#include "Kismet/GameplayStatics.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -59,6 +60,8 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// Capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);	
+	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);			// 임시로 Red팀 캡슐 콜리전으로 지정.
+		
 
 	// Movement
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -220,7 +223,7 @@ void AWTCharacterBase::PostInitializeComponents()
 		Stat->SetCharacter(SelectedCharacter);
 	}
 
-
+	
 #if WITH_EDITOR
 	if (InvincibilitySphere)
 	{
@@ -339,8 +342,8 @@ void AWTCharacterBase::Attack()
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
 {
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-	FDamageEvent DamageEvent;
-	HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
+	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
 }
 
 void AWTCharacterBase::AttackHitCheck()
@@ -374,12 +377,13 @@ void AWTCharacterBase::AttackHitCheck()
 				FCollisionShape::MakeBox(BoxHalfExtent),
 				Params
 			);
-
+			
 			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 
 			if (HitDetected)
 			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
 				ServerRPCAttackHit(OutHitResult, HitCheckTime);
+				UE_LOG(LogTemp, Log, TEXT("hit"));
 			}
 
 #if ENABLE_DRAW_DEBUG
@@ -404,7 +408,6 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 		return 0.0f;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("TakeDamage"));
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	Stat->ApplyDamage(DamageAmount);
@@ -1273,17 +1276,19 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 }
 
 void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
-{
+{	// 서버에서 검증하기 때문에 validate 함수 생략하였음.
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-	float AcceptCheckDistance = Cast<AWTCharacterBase>(HitResult.GetComponent()->GetOwner())->Stat->GetTotalStat().AttackRange * 100;	// 캐릭터 사이 허용 거리. 
-
+	float AcceptCheckDistance = this->Stat->GetTotalStat().AttackRange * 100;
+	UE_LOG(LogTemp, Log, TEXT("Accept Distance : %f"), AcceptCheckDistance);
+	
 	AActor* HitActor = HitResult.GetActor();
 	if (::IsValid(HitActor))
 	{
 		const FVector HitLocation = HitResult.Location;
 		const FBox HitBox = HitActor->GetComponentsBoundingBox();
 		const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
-		if (FVector::DistSquared(HitLocation, ActorBoxCenter) <= AcceptCheckDistance * AcceptCheckDistance)
+		UE_LOG(LogTemp, Log, TEXT("Dist : %f"), FVector::Dist(HitLocation, ActorBoxCenter));
+		if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance * AcceptCheckDistance))
 		{
 			// 최종 확인 후 데미지를 전달하는 함수
 			AttackHitConfirm(HitActor);

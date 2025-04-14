@@ -29,6 +29,8 @@ void AWTCharacterNonPlayer::PostInitializeComponents()
 		Stat->OnHpZero.AddUObject(this, &AWTCharacterNonPlayer::SetDead);
 	}
 
+	SetTeamCollisionPreset();
+
 #if WITH_EDITOR
 	if (InvincibilitySphere)
 	{
