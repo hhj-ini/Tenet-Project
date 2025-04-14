@@ -12,7 +12,7 @@
 #include "UI/WTSkillCooldownWidget.h"
 #include "UI/WTTopBar.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/CanvasPanelSlot.h"
+#include "Components/CanvasPanelSlot.h" 
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
 #include "Interface/WTPlayerStateInterface.h"
@@ -23,6 +23,7 @@
 
 AWTPlayerController::AWTPlayerController()
 {
+
 	static ConstructorHelpers::FClassFinder<UWTHUDWidget> WTHUDWidgetRef(TEXT("/Game/WTIIN/UI/WBP_WTHUD.WBP_WTHUD_C"));
 	if (WTHUDWidgetRef.Class)
 	{
@@ -353,6 +354,13 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
 	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
 
+	// 입력이 반전된 플레이어 처리
+	AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+	if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
+	{
+		DragDelta *= -1.0f;
+	}
+
 	// UI상의 최대 드래그 거리를 결정합니다.
 	float MaxScreenRadius = 0.0f;
 	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
@@ -449,6 +457,14 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 			// 인디케이터 기능이 없으면 기존 공격 처리
 			FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
 			FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
+
+			// 현재 컨트롤되는 캐릭터가 bInvertInput 상태이면 Delta 반전
+			AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+			if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
+			{
+				Delta *= -1.0f;
+			}
+
 			if (Delta.SizeSquared() > 5.f) // 임계값 조정
 			{
 				float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);

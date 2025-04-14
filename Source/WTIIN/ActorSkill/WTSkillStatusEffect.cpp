@@ -9,7 +9,6 @@ void UWTSkillStatusEffect::ApplyEffect_Implementation(AActor* Target)
 	// 처음 효과가 적용될 때 추가 처리(필요하면)를 구현
 }
 
-
 void UWTSkillStatusEffect::TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOnwer)
 {
 	// 매 프레임 효과를 업데이트
