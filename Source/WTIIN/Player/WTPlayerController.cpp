@@ -193,6 +193,8 @@ void AWTPlayerController::OnPossess(APawn* aPawn)
 			CharacterHUD->SetupHUDWidget(HUDWidget);
 		}
 	}
+
+	GetPawn()->EnableInput(this);
 }
 
 //========================================================================================================================
@@ -201,25 +203,39 @@ void AWTPlayerController::OnPossess(APawn* aPawn)
 
 void AWTPlayerController::OnSelectCharacter1() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerRPCChangeSelection(1, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(1, WTPlayerState->GetTeam());
+	GetPawn()->DisableInput(this);
+}
 void AWTPlayerController::OnSelectCharacter2() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerRPCChangeSelection(2, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(2, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
 void AWTPlayerController::OnSelectCharacter3() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerRPCChangeSelection(3, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(3, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
 void AWTPlayerController::OnSelectCharacter4() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerRPCChangeSelection(4, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(4, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
 void AWTPlayerController::OnSelectCharacter5() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerRPCChangeSelection(5, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(5, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
 void AWTPlayerController::OnSelectCharacter6() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerRPCChangeSelection(6, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(6, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
 void AWTPlayerController::OnSelectCharacter7() { 
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	ServerRPCChangeSelection(7, WTPlayerState->GetTeam()); }
+	ServerRPCChangeSelection(7, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
 
 void AWTPlayerController::OnToggleTeam()
 {
@@ -250,6 +266,7 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
 	{
 		GM->RestartPlayer(this);
+
 		APlayerState* NewState = GetPawn()->GetPlayerState<APlayerState>();
 		if (IWTGameInterface* WTGM = Cast<IWTGameInterface>(GM))
 		{
