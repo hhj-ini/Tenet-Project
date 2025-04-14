@@ -51,6 +51,8 @@ public:
 	float GetSkillRadius() { return SkillRangeRadius; }
 	float GetSkillRange() { return SkillRange; }
 
+	bool GetTeam();
+
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 

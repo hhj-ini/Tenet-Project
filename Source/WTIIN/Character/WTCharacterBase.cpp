@@ -49,6 +49,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerControllerInterface.h"
 #include "Kismet/GameplayStatics.h"
+#include "Game/WTPlayerState.h"	
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -339,11 +340,25 @@ void AWTCharacterBase::Attack()
 
 }
 
-void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+bool AWTCharacterBase::GetTeam()
 {
+	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+	if (WTPS)
+	{
+		UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
+		return WTPS->GetTeam();
+	}
+	UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
+	return false;	// 디버깅 용으로 일단 false 를 return 하도록 함.
+	// NonPlayer 는 PlayerState 존재하지 않음.
+}
+
+void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+{	
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
 	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
+	
 }
 
 void AWTCharacterBase::AttackHitCheck()
@@ -379,11 +394,27 @@ void AWTCharacterBase::AttackHitCheck()
 			);
 			
 			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
-
+			// Action channel은 팀별로 나누지 않기 때문에 맞은 대상의 팀을 검사해서 반영.
 			if (HitDetected)
 			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
-				ServerRPCAttackHit(OutHitResult, HitCheckTime);
-				UE_LOG(LogTemp, Log, TEXT("hit"));
+				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(OutHitResult.GetActor());
+				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(OutHitResult.GetActor()->GetOwner());
+				if (WTHitActor)
+				{
+					if (WTHitActor->GetTeam() != this->GetTeam())
+					{
+						ServerRPCAttackHit(OutHitResult, HitCheckTime);
+						UE_LOG(LogTemp, Log, TEXT("hit"));
+					}
+				}
+				else if (OwnerActor)
+				{
+					if (OwnerActor->GetTeam() != this->GetTeam())
+					{
+						ServerRPCAttackHit(OutHitResult, HitCheckTime);
+						UE_LOG(LogTemp, Log, TEXT("hit"));
+					}
+				}
 			}
 
 #if ENABLE_DRAW_DEBUG
