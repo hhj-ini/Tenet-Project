@@ -79,3 +79,6 @@ enc_temp_folder/
 # Network Insight Editor
 NetworkInsightsEditor.bat
 
+
+#Unreal Packed
+Packed/
