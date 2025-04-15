@@ -129,11 +129,17 @@ FTransform AWTGameMode::GetPlayerStartTransform(APlayerState* InPlayerState) con
 	
 	if (WTPS->GetTeam() == false)	// Red Team
 	{
+		if (RedTeamStartArray.Num() == 0) {
+			return FTransform();
+		}
 		int32 RandIndex = FMath::RandRange(0, RedTeamStartArray.Num() - 1);
 		return RedTeamStartArray[RandIndex]->GetActorTransform();
 	}
 	else 
 	{
+		if (BlueTeamStartArray.Num() == 0) {
+			return FTransform();
+		}
 		int32 RandIndex = FMath::RandRange(0, BlueTeamStartArray.Num() - 1);
 		return BlueTeamStartArray[RandIndex]->GetActorTransform();
 	}
@@ -161,6 +167,7 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
 
 		FTransform SpawnTransform = GetPlayerStartTransform(PC->GetPlayerState<APlayerState>());	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
+		//FTransform SpawnTransform = FTransform();
 		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
 		if (NewPawn)
 		{
