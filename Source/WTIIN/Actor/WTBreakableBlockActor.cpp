@@ -9,10 +9,12 @@
 #include "Chaos/CacheManagerActor.h"
 #include "Chaos/CacheCollection.h"
 #include "Chaos/ChaosCache.h"
+#include "Actor/WTRecordActor.h"
 
 //#include "GeometryCacheComponent.h"
 //#include "GeometryCache.h"
 
+UGeometryCollectionComponent* AWTBreakableBlockActor::TemplateGCComponent = nullptr;
 
 AWTBreakableBlockActor::AWTBreakableBlockActor()
 {
@@ -50,6 +52,8 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("CC not found"));
 	}
+
+	
 }
 
 void AWTBreakableBlockActor::DestroyActor()
@@ -63,7 +67,7 @@ void AWTBreakableBlockActor::DestroyActor()
 	GCComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	// Cache 재생
-	if (CacheManager && CacheManager->CacheCollection)
+	if (CacheManager && CacheManager->CacheCollection && GCComponent)
 	{
 		CacheManager->CacheMode = ECacheMode::Play;
 		CacheManager->SetStartTime(0.f);
@@ -81,33 +85,92 @@ void AWTBreakableBlockActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	GetGeometryCollectionComponent()->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnHit);
+	//// ARecordActor의 GCComponent 가져오기
+	//AWTRecordActor* DefaultRecord = Cast<AWTRecordActor>(AWTRecordActor::StaticClass()->GetDefaultObject());
+	//if (!DefaultRecord || !DefaultRecord->GetGeometryCollectionComponent())
+	//{
+	//	UE_LOG(LogTemp, Error, TEXT("Failed to find ARecordActor or its GCComponent"));
+	//	return;
+	//}
 
-	// Geometry Collection 적용
-	GetGeometryCollectionComponent()->SetRestCollection(GeometryAsset);
+	//// GCComponent 복제본 생성
+	//UGeometryCollectionComponent* SourceGC = DefaultRecord->GetGeometryCollectionComponent();
+	//GCComponent = NewObject<UGeometryCollectionComponent>(this);
+	//// GCComponent = DuplicateObject<UGeometryCollectionComponent>(SourceGC, this);
+	//if (!GCComponent)
+	//{
+	//	UE_LOG(LogTemp, Error, TEXT("Failed to duplicate GCComponent"));
+	//	return;
+	//}
+	//if (!TemplateGCComponent)
 
-	// 물리 시뮬레이션 활성화
+	if (!TemplateGCComponent)
+	{
+		AWTRecordActor* RecordCDO = Cast<AWTRecordActor>(AWTRecordActor::StaticClass()->GetDefaultObject());
+		UGeometryCollectionComponent* RecordGC = RecordCDO->GetGeometryCollectionComponent();
+
+		if (RecordGC)
+		{
+			// 캐시와 연결된 GCComponent를 복제
+			TemplateGCComponent = DuplicateObject<UGeometryCollectionComponent>(RecordGC, GetTransientPackage());
+		}
+	}
+
+	if (TemplateGCComponent)
+	{
+		GCComponent = DuplicateObject<UGeometryCollectionComponent>(TemplateGCComponent, this);
+		GCComponent->RegisterComponent();
+		GCComponent->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepRelativeTransform);
+		GCComponent->SetRelativeTransform(FTransform::Identity);
+	}
+
+	// 충돌 및 물리 설정
+	GCComponent->SetNotifyRigidBodyCollision(true);
+	GCComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
 	GCComponent->SetSimulatePhysics(true);
 
-	// Cache Manager Spawn
+	// 4. CacheManager 생성 및 연결
 	CacheManager = GetWorld()->SpawnActor<AChaosCacheManager>();
-
-	if (CacheManager && GCComponent)
+	if (CacheManager && CacheCollection && GCComponent)
 	{
-		// 대상 컴포넌트 등록
+		CacheManager->CacheCollection = CacheCollection;
 		CacheManager->FindOrAddObservedComponent(GCComponent);
 		CacheManager->CacheMode = ECacheMode::None;
 
-		// UE_LOG(LogTemp, Warning, TEXT("Geometry Collection Component is registered"));
-	}
-
-	CacheManager->CacheCollection = CacheCollection;
-	if (!CacheManager)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("CacheManager not initialized"));
+		MaxCacheTime = CacheCollection->GetMaxDuration();
 	}
 
 	BeginTime = GetWorld()->GetTimeSeconds();
+
+	//
+
+	//GetGeometryCollectionComponent()->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnHit);
+
+	//// Geometry Collection 적용
+	//GetGeometryCollectionComponent()->SetRestCollection(GeometryAsset);
+
+	//// 물리 시뮬레이션 활성화
+	//GCComponent->SetSimulatePhysics(true);
+
+	//// Cache Manager Spawn
+	//CacheManager = GetWorld()->SpawnActor<AChaosCacheManager>();
+
+	//if (CacheManager && GCComponent)
+	//{
+	//	// 대상 컴포넌트 등록
+	//	CacheManager->FindOrAddObservedComponent(GCComponent);
+	//	CacheManager->CacheMode = ECacheMode::None;
+
+	//	// UE_LOG(LogTemp, Warning, TEXT("Geometry Collection Component is registered"));
+	//}
+
+	//CacheManager->CacheCollection = CacheCollection;
+	//if (!CacheManager)
+	//{
+	//	UE_LOG(LogTemp, Warning, TEXT("CacheManager not initialized"));
+	//}
+
+	//BeginTime = GetWorld()->GetTimeSeconds();
 }
 
 void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)

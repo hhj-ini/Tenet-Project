@@ -50,6 +50,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UChaosCacheCollection> CacheCollection;
 
+	static UGeometryCollectionComponent* TemplateGCComponent;
+
 	float BeginTime;
 	float MaxCacheTime;
 
