@@ -56,6 +56,9 @@ AWTSkillArea::AWTSkillArea()
 		SkillEffectClasses.Add(UWTSigAttackEffect::StaticClass());
 	}
 
+	static ConstructorHelpers::FObjectFinder<UMaterialInstance> SkillAreaMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea"));
+	// 패키징 시 머터리얼 인스턴스 누락되지 않기위함.
+
 	// Default Settings
 	SkillRadius = 300.f;
 	LifeTime = 5.f;

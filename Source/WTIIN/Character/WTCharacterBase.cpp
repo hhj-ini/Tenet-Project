@@ -185,6 +185,9 @@ AWTCharacterBase::AWTCharacterBase()
 	InvincibilitySphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	InvincibilitySphere->SetHiddenInGame(true);
 
+	static ConstructorHelpers::FObjectFinder<UMaterialInstance> InvincibleMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_Invincible"));
+	// 패키징 시 머터리얼 인스턴스 누락되지 않기위함.
+
 	// Projectile Component
 	ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
 
@@ -223,7 +226,6 @@ void AWTCharacterBase::PostInitializeComponents()
 	{
 		Stat->SetCharacter(SelectedCharacter);
 	}
-
 	
 #if WITH_EDITOR
 	if (InvincibilitySphere)
