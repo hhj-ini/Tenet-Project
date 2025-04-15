@@ -1444,10 +1444,10 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AW
 {
 
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
+	if (AnimInstance && CharacterToPlay->SkillActionMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
+		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
 	}
 
 	//CharacterToPlay->ExecuteSkill();
@@ -1455,7 +1455,7 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AW
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill(CastLocation);
-		}), SkillAnimNotifyTime, false);
+		}), CharacterToPlay->SkillAnimNotifyTime, false);
 }
 
 bool AWTCharacterBase::VerifySkill(float SkillClientTime)
