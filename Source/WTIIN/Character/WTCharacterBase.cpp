@@ -1249,10 +1249,10 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
+	if (AnimInstance && CharacterToPlay->SkillActionMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
+		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
 	}
 
 	//CharacterToPlay->ExecuteSkill();
@@ -1260,7 +1260,7 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
-		}), SkillAnimNotifyTime, false);
+		}), CharacterToPlay->SkillAnimNotifyTime, false);
 }
 
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
