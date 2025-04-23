@@ -1386,7 +1386,7 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 
 	// 충돌
 	DeadCharacter->SetActorEnableCollision(false);
-	GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
+	DeadCharacter->GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
 	
 	// UI 숨김
 	if (DeadCharacter->HpBar)
