@@ -21,14 +21,6 @@ void AWTCharacterNonPlayer::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 
-	// 기본 클래스에서 이미 바인딩된 OnHpZero를 제거하고,
-	// 파생 클래스의 SetDead()로 다시 바인딩합니다.
-	if (Stat)
-	{
-		Stat->OnHpZero.RemoveAll(this);
-		Stat->OnHpZero.AddUObject(this, &AWTCharacterNonPlayer::SetDead);
-	}
-
 	SetTeamCollisionPreset();
 
 #if WITH_EDITOR
