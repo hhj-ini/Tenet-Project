@@ -24,6 +24,12 @@
 #include "CharacterPlayable/WTCharacterMad.h"
 #include "Player/WTPlayerController.h"
 
+// BP_GameInstance 연동
+#include "Game/WTGameInstance.h"
+#include "Blueprint/UserWidget.h"
+#include "Kismet/GameplayStatics.h"
+#include "UObject/SoftObjectPtr.h"
+
 TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
 	AWTCharacterSig::StaticClass(),   // 1번
 	AWTCharacterSley::StaticClass(),   // 2번
@@ -89,6 +95,23 @@ void AWTGameMode::GameTimerUpdate()
 	}
 }
 
+UClass* AWTGameMode::GetDefaultPawnClassForController(AController* Controller)
+{
+	// 1) 기본 동작
+	UClass* Chosen = Super::GetDefaultPawnClassForController(Controller);
+
+	// 2) GameInstance에서 SelectedCharacter 읽기
+	if (UWTGameInstance* GI = Cast<UWTGameInstance>(GetGameInstance()))
+	{
+		if (GI->SelectedCharacter)  // 블루프린트에서 설정된 클래스가 있다면
+		{
+			Chosen = GI->SelectedCharacter;
+		}
+	}
+
+	return Chosen;
+}
+
 void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter)
 {
 	UE_LOG(LogTemp, Log, TEXT("OnPlayerKilled"));
@@ -149,17 +172,47 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 			OldPawn->Destroy(); 
 		}
 
-		// 플레이어 컨트롤러에서 선택된 캐릭터 인덱스와 팀 정보를 읽어옴
-		AWTPlayerController* PC = Cast<AWTPlayerController>(NewPlayer);
-		int32 DesiredIndex = 1;
-		if (PC)
+		// 1) 우선 GameInstance에 저장된 SelectedCharacter 확인
+		TSubclassOf<APawn> PawnClassToSpawn = nullptr;
+		if (UWTGameInstance* GI = Cast<UWTGameInstance>(GetGameInstance()))
 		{
-			DesiredIndex = PC->DesiredCharacterIndex;
+			if (GI->SelectedCharacter)
+			{
+				PawnClassToSpawn = GI->SelectedCharacter;
+			}
+			else 
+			{
+				UE_LOG(LogTemp, Warning, TEXT("SelectedCharacter is nullptr"));
+			}
 		}
 
-		// 선택된 캐릭터 인덱스에 해당하는 Pawn 클래스를 선택
-		TSubclassOf<APawn> PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(DesiredIndex - 1) ?
-			AvailableCharacterClasses[DesiredIndex - 1] : DefaultPawnClass;
+		// 플레이어 컨트롤러에서 선택된 캐릭터 인덱스와 팀 정보를 읽어옴
+		AWTPlayerController* PC = Cast<AWTPlayerController>(NewPlayer);
+		//int32 DesiredIndex = 1;
+		//if (PC)
+		//{
+		//	DesiredIndex = PC->DesiredCharacterIndex;
+		//}
+
+		//// 선택된 캐릭터 인덱스에 해당하는 Pawn 클래스를 선택
+		//TSubclassOf<APawn> PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(DesiredIndex - 1) ?
+		//	AvailableCharacterClasses[DesiredIndex - 1] : DefaultPawnClass;
+
+		// 2) SelectedCharacter가 없으면, 기존 DesiredCharacterIndex 기반 분기
+		if (!PawnClassToSpawn)
+		{
+			// 플레이어 컨트롤러에서 인덱스 읽기
+			int32 DesiredIndex = 1;
+			if (PC)
+			{
+				DesiredIndex = PC->DesiredCharacterIndex;
+			}
+
+			PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(DesiredIndex - 1)
+				? AvailableCharacterClasses[DesiredIndex - 1]
+				: DefaultPawnClass;
+		}
+
 
 		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
 

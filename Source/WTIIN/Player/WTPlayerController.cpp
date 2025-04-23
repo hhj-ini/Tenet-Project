@@ -18,6 +18,7 @@
 #include "Game/WTPlayerState.h"
 #include "WTIIN.h"
 #include "Net/UnrealNetwork.h"
+#include "Game/WTGameInstance.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -194,6 +195,15 @@ void AWTPlayerController::OnPossess(APawn* aPawn)
 		{
 			CharacterHUD->SetupHUDWidget(HUDWidget);
 		}
+	}
+}
+
+void AWTPlayerController::ServerSetSelectedCharacter_Implementation(TSubclassOf<AActor> NewCharacterClass)
+{
+	if (UWTGameInstance* GI = Cast<UWTGameInstance>(GetGameInstance()))
+	{
+		GI->SelectedCharacter = NewCharacterClass;
+		UE_LOG(LogTemp, Log, TEXT("Server: SelectedCharacter set to %s"), *GetNameSafe(NewCharacterClass));
 	}
 }
 

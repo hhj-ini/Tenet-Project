@@ -28,6 +28,8 @@ protected:
 	void BeginPlay();
 	virtual void GameTimerUpdate() override;
 
+	UClass* GetDefaultPawnClassForController(AController* Controller);
+
 	FTimerHandle InGameTimerHandle;
 
 private:
