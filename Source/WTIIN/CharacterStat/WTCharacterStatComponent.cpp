@@ -147,6 +147,10 @@ void UWTCharacterStatComponent::OnRep_CurrentHp()
 {
 	//UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 	OnHpChanged.Broadcast(CurrentHp);	
+	if (CurrentHp <= KINDA_SMALL_NUMBER)
+	{	
+		OnHpZero.Broadcast();
+	}
 }
 
 void UWTCharacterStatComponent::OnRep_CurrentEnergy()

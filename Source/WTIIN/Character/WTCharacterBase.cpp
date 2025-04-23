@@ -957,6 +957,33 @@ void AWTCharacterBase::SetDead()
 			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
 		}
 	}
+	else
+	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
+
+		APlayerController* PC = Cast<APlayerController>(GetController());
+		this->DisableInput(PC);
+		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+		{
+			WTPC->SetAttackWidgetInput(false);
+			WTPC->SetSkillWidgetInput(false);
+		}
+
+		FTimerHandle ControllerHandle;
+		GetWorldTimerManager().SetTimer(ControllerHandle, FTimerDelegate::CreateLambda([this]
+			{
+				APlayerController* PC = Cast<APlayerController>(GetController());
+				this->EnableInput(PC);
+				if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+				{
+					WTPC->SetAttackWidgetInput(true);
+					WTPC->SetSkillWidgetInput(true);
+				}
+				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
+			}), 10.0f, false);
+
+	}
+
+
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -969,7 +996,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 		float DeadTime = DeadMontage->GetPlayLength();
 
 		// 타이머 콜백: 부활 플래그가 false일 때만 캐릭터를 숨깁니다.
-		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]()
+		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]
 			{
 				if (!bInstantResurrected)
 				{
@@ -994,7 +1021,7 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	// 캐스팅 성공 여부로 Player와 NonPlayer 구분
 	AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
-	if (PlayableCharacter)	
+	if (PlayableCharacter)
 	{
 		UE_LOG(LogTemp, Log, TEXT("Casting success"));
 
@@ -1025,7 +1052,7 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	// 스테이터스 복원
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);
-	
+
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
 	this->SetActorHiddenInGame(false);
@@ -1042,7 +1069,6 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	// 부활 후 무적 상태 활성화
 	EnableInvincibility();
-
 	UE_LOG(LogTemp, Log, TEXT("Character respawned at playerstart."));
 }
 
@@ -1371,22 +1397,6 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	{
 		DeadCharacter->EnergyBar->SetHiddenInGame(true);
 	}
-
-	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
-	if (DeadCharacter->IsLocallyControlled())
-	{
-		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			UE_LOG(LogTemp, Log, TEXT("GetController"));
-			this->DisableInput(PC);
-			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
-			{
-				WTPC->SetAttackWidgetInput(false);
-				WTPC->SetSkillWidgetInput(false);
-			}
-		}
-	}
 }
 
 void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* RespawnCharacter)
@@ -1411,20 +1421,6 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	if (RespawnCharacter->EnergyBar)
 	{
 		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
-	}
-
-	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 재활성화
-	if (RespawnCharacter->IsLocallyControlled())
-	{
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			this->EnableInput(PC);
-			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
-			{
-				WTPC->SetAttackWidgetInput(true);
-				WTPC->SetSkillWidgetInput(true);
-			}
-		}
 	}
 
 	RespawnCharacter->EnableInvincibility();

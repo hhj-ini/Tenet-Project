@@ -243,6 +243,8 @@ void AWTPlayerController::OnToggleTeam()
 	// 토글 방식
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 	bool NewTeam = !(WTPlayerState->GetTeam());
+//	GetPawn()->DisableInput(this);
+	UE_LOG(LogTemp, Log, TEXT("DesiredCharacterIndex = %d"), DesiredCharacterIndex);
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
