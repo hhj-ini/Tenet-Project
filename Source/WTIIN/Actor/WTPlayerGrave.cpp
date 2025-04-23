@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Character/WTCharacterNonPlayer.h"
 #include "Components/WidgetComponent.h"
+#include "Physics/WTCollision.h"
 
 AWTPlayerGrave::AWTPlayerGrave()
 {
@@ -16,6 +17,8 @@ AWTPlayerGrave::AWTPlayerGrave()
     BoxComponent->SetBoxExtent(FVector(20.f, 20.f, 20.f)); // 필요에 따라 크기를 조정하세요.
     BoxComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     BoxComponent->SetHiddenInGame(false); // 디버그용으로 보이게 하려면 false로 설정
+    BoxComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+    BoxComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
 
     // Mesh 컴포넌트 생성 및 BoxComponent에 부착
     MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
