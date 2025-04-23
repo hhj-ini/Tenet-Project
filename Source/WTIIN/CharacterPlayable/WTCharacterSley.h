@@ -56,4 +56,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dash")
 	float KnockbackScale;
 
+private:
+	UFUNCTION(Server, Reliable)
+	void ServerRPCSleyAttackHit(const FHitResult& HitResult, float HitCheckTime);
 };

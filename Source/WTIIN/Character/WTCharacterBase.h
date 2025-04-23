@@ -334,6 +334,10 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRewind(AWTCharacterBase* CharacterToPlay);
 
+public:
+	UFUNCTION(Client, Reliable)
+	void ClientRPCSleyAttackEffect();
+
 // Skill Replecation Section
 protected:
 	UPROPERTY(Replicated)

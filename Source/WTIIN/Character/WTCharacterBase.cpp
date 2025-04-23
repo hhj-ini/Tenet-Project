@@ -1494,3 +1494,25 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 		}
 		}), 3.0f, false);
 }
+
+void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
+{
+	if (UCharacterMovementComponent* MoveComp = this->GetCharacterMovement())
+	{
+		UE_LOG(LogTemp, Log, TEXT("ClientRPCSleyAttackEffect"));
+		// 현재 이동 속도를 저장
+		float OriginalSpeed = MoveComp->MaxWalkSpeed;
+		// 슬로우 비율만큼 감소시킨 속도로 설정 (예: 10% 감소면 0.9배)
+		float NewSpeed = OriginalSpeed * (1.0f - 0.5f);  // 디버깅 위해서 임의로 수치 설정. 추후 수정 필요.
+		MoveComp->MaxWalkSpeed = NewSpeed;
+
+		// Duration 후에 원래 속도로 복구하는 타이머 설정
+		FTimerHandle TimerHandle;
+		GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([MoveComp, OriginalSpeed]()
+			{
+				MoveComp->MaxWalkSpeed = OriginalSpeed;
+				UE_LOG(LogTemp, Log, TEXT("Back"));
+				
+			}), 10.0f, false);
+	}
+}

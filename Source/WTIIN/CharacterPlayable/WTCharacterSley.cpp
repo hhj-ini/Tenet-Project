@@ -11,6 +11,7 @@
 #include "TimerManager.h"
 #include "GameFramework/Character.h" // ACharacter 사용을 위해
 #include "GameFramework/GameStateBase.h"    // AGameStateBase 사용 위해
+#include "Character/WTCharacterBase.h"
 
 AWTCharacterSley::AWTCharacterSley()
 {
@@ -169,7 +170,7 @@ void AWTCharacterSley::AttackHitCheck()
                 {   // 피격당한 액터가 캐릭터일 때
                     if (WTHitActor->GetTeam() != this->GetTeam())
                     {
-                        ServerRPCAttackHit(Hit, HitCheckTime);
+                        ServerRPCSleyAttackHit(Hit, HitCheckTime);
                     }
                 }
                 else if (OwnerActor)
@@ -179,14 +180,6 @@ void AWTCharacterSley::AttackHitCheck()
                         ServerRPCAttackHit(Hit, HitCheckTime);
                     }
                 }
-                
-                //ServerRPCAttackHit(Hit, HitCheckTime);
-
-                //if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(OtherActor))
-                //{
-                //    bAttackHitPawn = true;
-                //    ApplySlowDebuffToTarget(HitCharacter, 0.1f, 1.0f);
-                //}
             }
         }
     }
@@ -282,6 +275,7 @@ void AWTCharacterSley::StopDashing()
     bIsDashing = false;
 }
 
+
 // 돌진 중 충돌 시 호출되는 함수: 다른 플레이어 캐릭터(APawn)와 충돌하면 knockback 효과 적용
 void AWTCharacterSley::NotifyHit(
     UPrimitiveComponent* MyComp, AActor* Other,
@@ -303,6 +297,36 @@ void AWTCharacterSley::NotifyHit(
 
             UE_LOG(LogTemp, Log, TEXT("Knockback applied to %s with velocity %s"),
                 *OtherCharacter->GetName(), *KnockbackVelocity.ToString());
+        }
+    }
+}
+
+void AWTCharacterSley::ServerRPCSleyAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
+{
+    float AcceptCheckDistance = this->Stat->GetTotalStat().AttackRange * 100;
+    UE_LOG(LogTemp, Log, TEXT("Accept Distance : %f"), AcceptCheckDistance);
+
+    AActor* HitActor = HitResult.GetActor();
+    if (::IsValid(HitActor))
+    {
+        const FVector HitLocation = HitResult.Location;
+        const FBox HitBox = HitActor->GetComponentsBoundingBox();
+        const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
+        UE_LOG(LogTemp, Log, TEXT("Dist : %f"), FVector::Dist(HitLocation, ActorBoxCenter));
+        if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance * AcceptCheckDistance))
+        {
+            // 최종 확인 후 데미지를 전달하는 함수
+            AttackHitConfirm(HitActor);
+
+            if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(HitActor))
+            {
+                HitCharacter->ClientRPCSleyAttackEffect();
+                ApplySlowDebuffToTarget(HitCharacter, 0.5f, 10.0f); // 디버깅 위해서 임의로 수치 설정. 추후 수정 필요.
+            }
+        }
+        else
+        {   // 치팅 가능성 존재
+            UE_LOG(LogTemp, Warning, TEXT("%s"), TEXT("HitTest Rejected!"));
         }
     }
 }
