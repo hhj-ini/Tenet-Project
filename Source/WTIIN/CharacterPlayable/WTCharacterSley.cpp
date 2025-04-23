@@ -302,7 +302,7 @@ void AWTCharacterSley::NotifyHit(
 }
 
 void AWTCharacterSley::ServerRPCSleyAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
-{
+{   // 이동속도 감소 디버프 부여 위해 슬리 전용 RPC 생성. 맞은 액터가 캐릭터일 경우 호출됨.
     float AcceptCheckDistance = this->Stat->GetTotalStat().AttackRange * 100;
     UE_LOG(LogTemp, Log, TEXT("Accept Distance : %f"), AcceptCheckDistance);
 
@@ -313,7 +313,7 @@ void AWTCharacterSley::ServerRPCSleyAttackHit_Implementation(const FHitResult& H
         const FBox HitBox = HitActor->GetComponentsBoundingBox();
         const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
         UE_LOG(LogTemp, Log, TEXT("Dist : %f"), FVector::Dist(HitLocation, ActorBoxCenter));
-        if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance * AcceptCheckDistance))
+        if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance + 10.0f))
         {
             // 최종 확인 후 데미지를 전달하는 함수
             AttackHitConfirm(HitActor);

@@ -1347,7 +1347,7 @@ void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitRe
 		const FBox HitBox = HitActor->GetComponentsBoundingBox();
 		const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
 		UE_LOG(LogTemp, Log, TEXT("Dist : %f"), FVector::Dist(HitLocation, ActorBoxCenter));
-		if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance * AcceptCheckDistance))
+		if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance + 10.0f))	// 허용 범위에서 10cm 추가. 
 		{
 			// 최종 확인 후 데미지를 전달하는 함수
 			AttackHitConfirm(HitActor);
