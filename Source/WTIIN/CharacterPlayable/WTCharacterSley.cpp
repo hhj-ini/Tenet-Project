@@ -128,13 +128,13 @@ void AWTCharacterSley::AttackHitCheck()
         QueryParams
     );
 
-    const float AttackDamage = Stat->GetTotalStat().AttackDamage;
     bool bAttackHitPawn = false; // 이번 공격에서 Pawn에 데미지를 적용했는지 여부
 
     // 각 Hit 결과에 대해 부채꼴 영역(수평: InnerRadius ~ AttackRadius, 지정 각도 내, 수직: ±HalfHeight)에 있으면 데미지 및 슬로우 효과 적용
     for (auto& Hit : HitResults)
     {
         AActor* OtherActor = Hit.GetActor();
+
         if (OtherActor)
         {
             FVector OtherLocation = OtherActor->GetActorLocation();
@@ -158,18 +158,35 @@ void AWTCharacterSley::AttackHitCheck()
             FVector ToOtherXYNormalized = ToOtherXY.GetSafeNormal();
             float Dot = FVector::DotProduct(ForwardXY, ToOtherXYNormalized);
             if (Dot >= CosThreshold)
-            {
-                FDamageEvent DamageEvent;
-                OtherActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+            {   // 최종 검사 통과. 충돌되었음.
 
+                AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(Hit.GetActor());
+                AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(Hit.GetActor()->GetOwner());
+                
                 float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
-                ServerRPCAttackHit(Hit, HitCheckTime);
-
-                if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(OtherActor))
-                {
-                    bAttackHitPawn = true;
-                    ApplySlowDebuffToTarget(HitCharacter, 0.1f, 1.0f);
+                bAttackHitPawn = true;
+                if (WTHitActor)
+                {   // 피격당한 액터가 캐릭터일 때
+                    if (WTHitActor->GetTeam() != this->GetTeam())
+                    {
+                        ServerRPCAttackHit(Hit, HitCheckTime);
+                    }
                 }
+                else if (OwnerActor)
+                {   // 피격당한 액터가 캐릭터가 아닐 때, 액터의 오너의 팀정보 검사.
+                    if (OwnerActor->GetTeam() != this->GetTeam())
+                    {
+                        ServerRPCAttackHit(Hit, HitCheckTime);
+                    }
+                }
+                
+                //ServerRPCAttackHit(Hit, HitCheckTime);
+
+                //if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(OtherActor))
+                //{
+                //    bAttackHitPawn = true;
+                //    ApplySlowDebuffToTarget(HitCharacter, 0.1f, 1.0f);
+                //}
             }
         }
     }
