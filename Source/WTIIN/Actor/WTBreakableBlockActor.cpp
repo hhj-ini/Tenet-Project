@@ -50,7 +50,7 @@ void AWTBreakableBlockActor::DestroyActor()
 
 	if (!GCComponent || bIsDestroyed) return;
 
-	// 1. Field 생성
+	// Field 생성 (Block 깨짐)
 	URadialFalloff* RadialFalloff = NewObject<URadialFalloff>();
 	RadialFalloff->Magnitude = 500000.0f; // 강도 조정
 	RadialFalloff->MinRange = 0.0f;
@@ -59,7 +59,7 @@ void AWTBreakableBlockActor::DestroyActor()
 	RadialFalloff->Radius = 500.f;
 	RadialFalloff->Position = GetActorLocation(); // 파괴 중심
 
-	// 2. Field 적용
+	// 적용
 	GCComponent->ApplyPhysicsField(
 		true, // Enabled
 		EGeometryCollectionPhysicsTypeEnum::Chaos_ExternalClusterStrain, // 정확한 Target
@@ -67,10 +67,12 @@ void AWTBreakableBlockActor::DestroyActor()
 		RadialFalloff // FieldNode
 	);
 
+	// Field 생성 (Block 날림)
 	URadialVector* ExplosionField = NewObject<URadialVector>();
 	ExplosionField->Magnitude = 300.0f;               // 초기 속도 세기
 	ExplosionField->Position = GetActorLocation();   // 폭발 중심
 
+	// 적용
 	GCComponent->ApplyPhysicsField(
 		true,
 		EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity,
@@ -78,12 +80,35 @@ void AWTBreakableBlockActor::DestroyActor()
 		ExplosionField
 	);
 
+	CaptureInitialFragmentStates();
 	bIsDestroyed = true;
+
 	// GCComponent->MarkRenderStateDirty();
 }
 
 void AWTBreakableBlockActor::RestoreActor()
 {
+	if (!GCComponent || !bIsDestroyed || InitialStates.Num() == 0) return;
+
+	if (FGeometryCollectionPhysicsProxy* Proxy = GCComponent->GetPhysicsProxy())
+	{
+		TArray<Chaos::FPBDRigidClusteredParticleHandle*> Handles = Proxy->GetParticles();
+
+		for (int32 i = 0; i < Handles.Num(); ++i)
+		{
+			if (!Handles[i] || !InitialStates.IsValidIndex(i)) continue;
+
+			if (Handles[i]->ObjectState() == Chaos::EObjectStateType::Dynamic)
+			{
+				Handles[i]->SetObjectStateLowLevel(Chaos::EObjectStateType::Kinematic);
+				Handles[i]->V() = FVector::ZeroVector;
+				Handles[i]->W() = FVector::ZeroVector;
+			}
+		}
+	}
+	
+	bIsRestoring = true;
+	RestoreElapsedTime = 0.f;
 }
 
 void AWTBreakableBlockActor::BeginPlay()
@@ -114,10 +139,68 @@ void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
 
 	UE_LOG(LogTemp, Warning, TEXT("AWTBreakableBlockActor::OnHit Called with %s"), *OtherActor->GetName());
 
+	// 0.05초 딜레이 후에 파괴 적용
 	FTimerHandle TimerHandle;
 	GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
 }
 
 void AWTBreakableBlockActor::Tick(float DeltaTime)
 {
+	Super::Tick(DeltaTime);
+
+	if (bIsRestoring)
+	{
+		UpdateRestore(DeltaTime);
+	}
+}
+
+void AWTBreakableBlockActor::CaptureInitialFragmentStates()
+{
+	InitialStates.Empty();
+
+	if (FGeometryCollectionPhysicsProxy* Proxy = GCComponent->GetPhysicsProxy())
+	{
+		const TArray<Chaos::FPBDRigidClusteredParticleHandle*> Handles = Proxy->GetParticles();
+
+		for (int32 i = 0; i < Handles.Num(); ++i)
+		{
+			if (!Handles[i]) continue;
+
+			FFragmentInitialState State;
+			State.Position = Handles[i]->X();
+			State.Rotation = Handles[i]->R();
+			State.LinearVelocity = Handles[i]->V();
+			State.AngularVelocity = Handles[i]->W();
+			InitialStates.Add(State);
+		}
+	}
+}
+
+void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
+{
+	if (FGeometryCollectionPhysicsProxy* Proxy = GCComponent->GetPhysicsProxy())
+	{
+		TArray<Chaos::FPBDRigidClusteredParticleHandle*> Handles = Proxy->GetParticles();
+
+		RestoreElapsedTime += DeltaTime;
+		float Alpha = FMath::Clamp(RestoreElapsedTime / RestoreDuration, 0.f, 1.f);
+
+		for (int32 i = 0; i < Handles.Num(); ++i)
+		{
+			if (!Handles[i] || !InitialStates.IsValidIndex(i)) continue;
+
+			const FFragmentInitialState& Init = InitialStates[i];
+			FVector NewPosition = FMath::Lerp(Handles[i]->X(), Init.Position, Alpha);
+			FQuat NewRotation = FQuat::Slerp(Handles[i]->R(), Init.Rotation, Alpha);
+
+			Handles[i]->X() = NewPosition;
+			Handles[i]->R() = NewRotation;
+		}
+	}
+
+	if (RestoreElapsedTime >= 2.f)
+	{
+		bIsRestoring = false;
+		bIsDestroyed = false;
+	}
 }
