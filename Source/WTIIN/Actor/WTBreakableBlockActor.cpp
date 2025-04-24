@@ -2,19 +2,20 @@
 #include "Physics/WTCollision.h"
 
 #include "Kismet/GameplayStatics.h"
+
 #include "GeometryCollection/GeometryCollectionComponent.h"
 #include "GeometryCollection/GeometryCollectionObject.h"
+
+#include "Chaos/ChaosSolver.h"
+#include "Chaos/ChaosSolverActor.h"
+
+#include "Field/FieldSystem.h"
+#include "Field/FieldSystemObjects.h"
+#include "Field/FieldSystemComponent.h"
+
 #include "PhysicsProxy/GeometryCollectionPhysicsProxy.h"
+#include "PhysicsProxy/FieldSystemProxyHelper.h"
 
-#include "Chaos/CacheManagerActor.h"
-#include "Chaos/CacheCollection.h"
-#include "Chaos/ChaosCache.h"
-#include "Actor/WTRecordActor.h"
-
-//#include "GeometryCacheComponent.h"
-//#include "GeometryCache.h"
-
-UGeometryCollectionComponent* AWTBreakableBlockActor::TemplateGCComponent = nullptr;
 
 AWTBreakableBlockActor::AWTBreakableBlockActor()
 {
@@ -41,180 +42,82 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("GCAsset not found"));
 	}
-
-	// Cache Collection 설정
-	static ConstructorHelpers::FObjectFinder<UChaosCacheCollection> FoundCacheCollection(TEXT("/Game/WTIIN/Chaos/CC_BreakableBlock.CC_BreakableBlock"));
-	if (FoundCacheCollection.Succeeded())
-	{
-		CacheCollection = FoundCacheCollection.Object;
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("CC not found"));
-	}
-
-	
 }
 
 void AWTBreakableBlockActor::DestroyActor()
 {
 	UE_LOG(LogTemp, Warning, TEXT("Called AWTBreakableBlockActor::DestroyActor()"));
 
+	if (!GCComponent || bIsDestroyed) return;
+
+	// 1. Field 생성
+	URadialFalloff* RadialFalloff = NewObject<URadialFalloff>();
+	RadialFalloff->Magnitude = 500000.0f; // 강도 조정
+	RadialFalloff->MinRange = 0.0f;
+	RadialFalloff->MaxRange = 500.0f;
+	RadialFalloff->Default = 0.0f;
+	RadialFalloff->Radius = 500.f;
+	RadialFalloff->Position = GetActorLocation(); // 파괴 중심
+
+	// 2. Field 적용
+	GCComponent->ApplyPhysicsField(
+		true, // Enabled
+		EGeometryCollectionPhysicsTypeEnum::Chaos_ExternalClusterStrain, // 정확한 Target
+		nullptr, // MetaData
+		RadialFalloff // FieldNode
+	);
+
+	URadialVector* ExplosionField = NewObject<URadialVector>();
+	ExplosionField->Magnitude = 300.0f;               // 초기 속도 세기
+	ExplosionField->Position = GetActorLocation();   // 폭발 중심
+
+	GCComponent->ApplyPhysicsField(
+		true,
+		EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity,
+		nullptr,
+		ExplosionField
+	);
+
 	bIsDestroyed = true;
-
-	// 물리 시뮬레이션 비활성화
-	GCComponent->SetSimulatePhysics(false);
-	GCComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-	// Cache 재생
-	if (CacheManager && CacheManager->CacheCollection && GCComponent)
-	{
-		CacheManager->CacheMode = ECacheMode::Play;
-		CacheManager->SetStartTime(0.f);
-
-		// CacheManager->TickActor(0.f, LEVELTICK_All, CacheManager->PrimaryActorTick);
-	}
+	// GCComponent->MarkRenderStateDirty();
 }
 
 void AWTBreakableBlockActor::RestoreActor()
 {
-	bIsRestoring = true;
 }
 
 void AWTBreakableBlockActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	//// ARecordActor의 GCComponent 가져오기
-	//AWTRecordActor* DefaultRecord = Cast<AWTRecordActor>(AWTRecordActor::StaticClass()->GetDefaultObject());
-	//if (!DefaultRecord || !DefaultRecord->GetGeometryCollectionComponent())
-	//{
-	//	UE_LOG(LogTemp, Error, TEXT("Failed to find ARecordActor or its GCComponent"));
-	//	return;
-	//}
-
-	//// GCComponent 복제본 생성
-	//UGeometryCollectionComponent* SourceGC = DefaultRecord->GetGeometryCollectionComponent();
-	//GCComponent = NewObject<UGeometryCollectionComponent>(this);
-	//// GCComponent = DuplicateObject<UGeometryCollectionComponent>(SourceGC, this);
-	//if (!GCComponent)
-	//{
-	//	UE_LOG(LogTemp, Error, TEXT("Failed to duplicate GCComponent"));
-	//	return;
-	//}
-	//if (!TemplateGCComponent)
-
-	if (!TemplateGCComponent)
-	{
-		AWTRecordActor* RecordCDO = Cast<AWTRecordActor>(AWTRecordActor::StaticClass()->GetDefaultObject());
-		UGeometryCollectionComponent* RecordGC = RecordCDO->GetGeometryCollectionComponent();
-
-		if (RecordGC)
-		{
-			// 캐시와 연결된 GCComponent를 복제
-			TemplateGCComponent = DuplicateObject<UGeometryCollectionComponent>(RecordGC, GetTransientPackage());
-		}
-	}
-
-	if (TemplateGCComponent)
-	{
-		GCComponent = DuplicateObject<UGeometryCollectionComponent>(TemplateGCComponent, this);
-		GCComponent->RegisterComponent();
-		GCComponent->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepRelativeTransform);
-		GCComponent->SetRelativeTransform(FTransform::Identity);
-	}
-
 	// 충돌 및 물리 설정
-	GCComponent->SetNotifyRigidBodyCollision(true);
-	GCComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
-	GCComponent->SetSimulatePhysics(true);
-
-	// 4. CacheManager 생성 및 연결
-	CacheManager = GetWorld()->SpawnActor<AChaosCacheManager>();
-	if (CacheManager && CacheCollection && GCComponent)
+	if (GCComponent)
 	{
-		CacheManager->CacheCollection = CacheCollection;
-		CacheManager->FindOrAddObservedComponent(GCComponent);
-		CacheManager->CacheMode = ECacheMode::None;
-
-		MaxCacheTime = CacheCollection->GetMaxDuration();
+		GCComponent->SetNotifyRigidBodyCollision(true);
+		GCComponent->SetSimulatePhysics(true);
+		GCComponent->EnableClustering = true;
+		GCComponent->SetRestCollection(GeometryAsset);
+		GCComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
+		GCComponent->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnHit);
 	}
 
 	BeginTime = GetWorld()->GetTimeSeconds();
-
-	//
-
-	//GetGeometryCollectionComponent()->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnHit);
-
-	//// Geometry Collection 적용
-	//GetGeometryCollectionComponent()->SetRestCollection(GeometryAsset);
-
-	//// 물리 시뮬레이션 활성화
-	//GCComponent->SetSimulatePhysics(true);
-
-	//// Cache Manager Spawn
-	//CacheManager = GetWorld()->SpawnActor<AChaosCacheManager>();
-
-	//if (CacheManager && GCComponent)
-	//{
-	//	// 대상 컴포넌트 등록
-	//	CacheManager->FindOrAddObservedComponent(GCComponent);
-	//	CacheManager->CacheMode = ECacheMode::None;
-
-	//	// UE_LOG(LogTemp, Warning, TEXT("Geometry Collection Component is registered"));
-	//}
-
-	//CacheManager->CacheCollection = CacheCollection;
-	//if (!CacheManager)
-	//{
-	//	UE_LOG(LogTemp, Warning, TEXT("CacheManager not initialized"));
-	//}
-
-	//BeginTime = GetWorld()->GetTimeSeconds();
 }
 
 void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
 	float CurrentTime = GetWorld()->GetTimeSeconds();
 	// 자신이나 바닥과의 충돌 무시, 플레이 시작 이후 0.5초간 무시, 파괴된 상태라면 무시
-	if (OtherActor == this || 
-		OtherComp->ComponentHasTag("Floor") || 
-		OtherActor->ActorHasTag("Floor") ||
-		CurrentTime - BeginTime < 0.5f || 
-		bIsDestroyed) return;
-
-	//if (!IsValid(OtherActor))
-	//{
-	//	UE_LOG(LogTemp, Warning, TEXT("AWTBreakableBlockActor::OnHit - Other Actor is invalid!"));
-	//	return;
-	//}
+	if (OtherActor == this ||
+		OtherComp->ComponentHasTag("Floor") || OtherActor->ActorHasTag("Floor") ||
+		CurrentTime - BeginTime < 0.5f || bIsDestroyed) return;
 
 	UE_LOG(LogTemp, Warning, TEXT("AWTBreakableBlockActor::OnHit Called with %s"), *OtherActor->GetName());
 
-	HitNumber++;
-	if (HitNumber == 2)
-	{
-		HitNumber = 0;
-		DestroyActor();
-	}
+	FTimerHandle TimerHandle;
+	GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
 }
 
 void AWTBreakableBlockActor::Tick(float DeltaTime)
 {
-	// 되감기 캐시 재생중일 때
-	if (bIsRestoring && CacheManager)
-	{
-		float RewindSpeed = 1.f;
-		CurrentRestoringTime -= DeltaTime * RewindSpeed;
-		CurrentRestoringTime = FMath::Clamp(CurrentRestoringTime, 0.f, MaxCacheTime);
-		CacheManager->SetStartTime(CurrentRestoringTime);
-
-		if (CurrentRestoringTime <= 0.0f)
-		{
-			bIsRestoring = false;
-			bIsDestroyed = false;
-
-			GCComponent->SetSimulatePhysics(true);
-		}
-	}
 }

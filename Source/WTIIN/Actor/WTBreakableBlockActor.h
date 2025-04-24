@@ -32,29 +32,13 @@ protected:
 	virtual void Tick(float DeltaTime) override;
 
 private:
-	UPROPERTY()
-	class UGeometryCollection* OriginalGC;
-
-	int32 HitNumber = 0;
-	bool bIsDestroyed = false;
-
 	UPROPERTY(EditAnywhere, Category = "Geometry Collection")
-	TObjectPtr<UGeometryCollection> GeometryAsset;
+	TObjectPtr<class UGeometryCollection> GeometryAsset;
 
 	UPROPERTY()
 	TObjectPtr<UGeometryCollectionComponent> GCComponent;
 
-	UPROPERTY()
-	TObjectPtr<class AChaosCacheManager> CacheManager;
+	bool bIsDestroyed = false;
 
-	UPROPERTY()
-	TObjectPtr<class UChaosCacheCollection> CacheCollection;
-
-	static UGeometryCollectionComponent* TemplateGCComponent;
-
-	float BeginTime;
-	float MaxCacheTime;
-
-	bool bIsRestoring = false;
-	float CurrentRestoringTime;
+	float BeginTime = 0.f;
 };
