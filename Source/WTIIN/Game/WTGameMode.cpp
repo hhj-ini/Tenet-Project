@@ -172,8 +172,9 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 {
 	if (NewPlayer)
 	{
+		APawn* OldPawn = NewPlayer->GetPawn();
 		// 기존 Pawn이 있다면 제거합니다. 
-		if (APawn* OldPawn = NewPlayer->GetPawn()) 
+		if (OldPawn)
 		{ 
 			OldPawn->Destroy(); 
 		}
