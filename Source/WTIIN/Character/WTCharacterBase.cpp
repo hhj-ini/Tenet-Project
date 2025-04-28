@@ -36,7 +36,9 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerStateInterface.h"
+#include "Interface/WTPlayerControllerInterface.h"
 #include "Game/WTGameMode.h"
+#include "Character/WTCharacterPlayer.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "Game/WTPlayerState.h"	
