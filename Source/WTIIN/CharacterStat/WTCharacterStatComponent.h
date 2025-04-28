@@ -43,7 +43,7 @@ public:
 	// 스텟 설정 및 접근 함수
 	FORCEINLINE void SetBaseStat(const FWTCharacterBaseStat& InBaseStat) { BaseStat = InBaseStat; OnStatChanged.Broadcast(GetBaseStat(), GetModifierStat()); }
 	FORCEINLINE void SetModifierStat(const FWTCharacterBaseStat& InModifierStat) { ModifierStat = InModifierStat; OnStatChanged.Broadcast(GetBaseStat(), GetModifierStat()); }
-	FORCEINLINE void SetCharacter(FName CharName);
+	void SetCharacter(FName CharName);
 
 	FORCEINLINE const FWTCharacterBaseStat& GetBaseStat() const { return BaseStat; }
 	FORCEINLINE const FWTCharacterBaseStat& GetModifierStat() const { return ModifierStat; }

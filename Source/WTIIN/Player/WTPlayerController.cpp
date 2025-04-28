@@ -15,10 +15,12 @@
 #include "Components/CanvasPanelSlot.h" 
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
-#include "Game/WTPlayerState.h"
+#include "Interface/WTPlayerStateInterface.h"
 #include "WTIIN.h"
 #include "Net/UnrealNetwork.h"
 #include "Game/WTGameInstance.h"
+#include "GameFramework/PlayerState.h"
+#include "Game/WTGameMode.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -70,7 +72,7 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTTopBarWidget->AddToViewport();
 		}
-
+		
 
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
 		if (AttackButtonWidget)
@@ -164,9 +166,6 @@ void AWTPlayerController::BeginPlay()
 
 	DesiredCharacterIndex = 1;  // 기본값
 
-	// 기본 팀은 PlayerState에 이미 설정되어 있겠지만, 초기값 설정 (예: 0)
-	DesiredTeam = 0;
-
 	// 입력 바인딩 추가 (키보드 입력은 InputComponent를 통해)
 	if (InputComponent)
 	{
@@ -196,6 +195,8 @@ void AWTPlayerController::OnPossess(APawn* aPawn)
 			CharacterHUD->SetupHUDWidget(HUDWidget);
 		}
 	}
+
+	GetPawn()->EnableInput(this);
 }
 
 void AWTPlayerController::ServerSetSelectedCharacter_Implementation(TSubclassOf<AActor> NewCharacterClass)
@@ -211,44 +212,89 @@ void AWTPlayerController::ServerSetSelectedCharacter_Implementation(TSubclassOf<
 // Character & Team Selection Logic
 //========================================================================================================================
 
-void AWTPlayerController::OnSelectCharacter1() { ServerChangeSelection(1, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter2() { ServerChangeSelection(2, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter3() { ServerChangeSelection(3, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter4() { ServerChangeSelection(4, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter5() { ServerChangeSelection(5, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter6() { ServerChangeSelection(6, DesiredTeam); }
-void AWTPlayerController::OnSelectCharacter7() { ServerChangeSelection(7, DesiredTeam); }
+void AWTPlayerController::OnSelectCharacter1() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(1, WTPlayerState->GetTeam());
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter2() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(2, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter3() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(3, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter4() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(4, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter5() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(5, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter6() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(6, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter7() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(7, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
 
 void AWTPlayerController::OnToggleTeam()
 {
 	// 토글 방식
-	uint8 NewTeam = (DesiredTeam == 0) ? 1 : 0;
-	ServerChangeSelection(DesiredCharacterIndex, NewTeam);
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	bool NewTeam = !(WTPlayerState->GetTeam());
+//	GetPawn()->DisableInput(this);
+	UE_LOG(LogTemp, Log, TEXT("DesiredCharacterIndex = %d"), DesiredCharacterIndex);
+	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
-void AWTPlayerController::ServerChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
+void AWTPlayerController::SetAttackWidgetInput(bool NewState)
+{
+	AttackButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerController::SetSkillWidgetInput(bool NewState)
+{
+	SkillButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, bool NewTeam)
 {// RPC
 	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
 
 	// 업데이트된 값 저장 (검증 가능)
 	DesiredCharacterIndex = FMath::Clamp(NewCharacterIndex, 1, 7);
-	DesiredTeam = NewTeam;
 
-	// 업데이트가 완료되면, 현재 컨트롤 중인 Pawn(캐릭터)을 강제로 죽여 부활시키도록 요청합니다.
-	APawn* CurrentPawn = GetPawn();
-	if (CurrentPawn)
+	// 디버깅용이기 때문에 단순화함.
+	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
 	{
-		if (AWTCharacterBase* PlayedCharacter = Cast<AWTCharacterBase>(CurrentPawn))
+		GM->RestartPlayer(this);
+
+		APlayerState* NewState = GetPawn()->GetPlayerState<APlayerState>();
+		if (IWTGameInterface* WTGM = Cast<IWTGameInterface>(GM))
 		{
-			// 캐릭터의 SetDead()를 호출하여 부활 로직(플레이어그레이브 생성 등)이 진행되게 함.
-			PlayedCharacter->SetDead();
+			FTransform NewTransform = WTGM->GetPlayerStartTransform(NewState);
+			GetPawn()->SetActorTransform(NewTransform);
+		}
+
+		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
+		WTPlayerState->SetTeam(NewTeam);
+		AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
+		if (WTCharacter)
+		{
+			WTCharacter->SetTeamCollisionPreset();
 		}
 	}
-}
-
-bool AWTPlayerController::ServerChangeSelection_Validate(int32 NewCharacterIndex, uint8 NewTeam)
-{
-	return true;  // 필요 시 추가 검증 가능
 }
 
 void AWTPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -256,7 +302,6 @@ void AWTPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTPlayerController, DesiredCharacterIndex);
-	DOREPLIFETIME(AWTPlayerController, DesiredTeam);
 }
 
 //========================================================================================================================

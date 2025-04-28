@@ -37,8 +37,8 @@ public:
 	AWTCharacterBase();
 
 	virtual void PostInitializeComponents() override;
-	virtual void OnRep_PlayerState() override;
-	virtual void PossessedBy(AController* NewController) override;
+	// 콜리전 프리셋 팀별 등록 함수
+	void SetTeamCollisionPreset();
 
 	FOnSkillCooldownStartedDelegate OnSkillCooldownStarted;
 	FOnSkillCooldownUpdatedDelegate  OnSkillCooldownUpdated;
@@ -50,6 +50,8 @@ public:
 	bool UseSkillIndicator() { return bUseSkillIndicator; }
 	float GetSkillRadius() { return SkillRangeRadius; }
 	float GetSkillRange() { return SkillRange; }
+
+	bool GetTeam();
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
@@ -331,6 +333,10 @@ protected:
 
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRewind(AWTCharacterBase* CharacterToPlay);
+
+public:
+	UFUNCTION(Client, Reliable)
+	void ClientRPCSleyAttackEffect();
 
 // Skill Replecation Section
 protected:

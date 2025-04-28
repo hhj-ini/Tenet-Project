@@ -38,6 +38,10 @@
 #include "Interface/WTPlayerStateInterface.h"
 #include "Game/WTGameMode.h"
 
+#include "Kismet/GameplayStatics.h"
+#include "Game/WTPlayerState.h"	
+
+
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
 {
@@ -48,6 +52,8 @@ AWTCharacterBase::AWTCharacterBase()
 
 	// Capsule
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);	
+	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);			// 임시로 Red팀 캡슐 콜리전으로 지정.
+		
 
 	// Movement
 	GetCharacterMovement()->bOrientRotationToMovement = true;
@@ -170,6 +176,9 @@ AWTCharacterBase::AWTCharacterBase()
 	InvincibilitySphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	InvincibilitySphere->SetHiddenInGame(true);
 
+	static ConstructorHelpers::FObjectFinder<UMaterialInstance> InvincibleMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_Invincible"));
+	// 패키징 시 머터리얼 인스턴스 누락되지 않기위함.
+
 	// Projectile Component
 	ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
 
@@ -208,8 +217,7 @@ void AWTCharacterBase::PostInitializeComponents()
 	{
 		Stat->SetCharacter(SelectedCharacter);
 	}
-
-
+	
 #if WITH_EDITOR
 	if (InvincibilitySphere)
 	{
@@ -219,60 +227,6 @@ void AWTCharacterBase::PostInitializeComponents()
 }
 
 
-void AWTCharacterBase::OnRep_PlayerState()
-{
-	Super::OnRep_PlayerState();
-	UE_LOG(LogTemp, Log, TEXT("OnRep_PlayerState"));
-	if (GetPlayerState())
-	{
-		UE_LOG(LogTemp, Log, TEXT("GetPS"));
-	}
-	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
-	if (WTPlayerState)
-	{
-		UCapsuleComponent* Capsule = GetCapsuleComponent();
-		if (WTPlayerState->GetTeam() == 0)
-		{
-			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
-			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
-			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
-
-		}
-		else if (WTPlayerState->GetTeam() == 1)
-		{
-			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
-			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
-			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
-		}
-	}
-}
-
-void AWTCharacterBase::PossessedBy(AController* NewController)
-{
-	Super::PossessedBy(NewController);
-	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
-	if (WTPlayerState)
-	{
-		UCapsuleComponent* Capsule = GetCapsuleComponent();
-		if (WTPlayerState->GetTeam() == 0)
-		{
-			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("RedCapsule"));
-			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
-			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
-
-		}
-		else if (WTPlayerState->GetTeam() == 1)
-		{
-			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("BlueCapsule"));
-			UE_LOG(LogTemp, Warning, TEXT("Collision Preset: %s"), *Capsule->GetCollisionProfileName().ToString());
-			UE_LOG(LogTemp, Warning, TEXT("Projectile Object Type: %d"), (int32)GetCapsuleComponent()->GetCollisionObjectType());
-		}
-	}
-}
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
 {
@@ -290,6 +244,26 @@ void AWTCharacterBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTCharacterBase, bCanSkill);
+}
+
+void AWTCharacterBase::SetTeamCollisionPreset()
+{
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
+	if (WTPlayerState)
+	{
+		UCapsuleComponent* Capsule = GetCapsuleComponent();
+		if (WTPlayerState->GetTeam() == false)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("RedCapsule - SetTeamCollisionPreset"));
+
+		}
+		else if (WTPlayerState->GetTeam() == true)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("BlueCapsule - SetTeamCollisionPreset"));
+		}
+	}
 }
 
 void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)
@@ -359,11 +333,25 @@ void AWTCharacterBase::Attack()
 
 }
 
-void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+bool AWTCharacterBase::GetTeam()
 {
+	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+	if (WTPS)
+	{
+		UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
+		return WTPS->GetTeam();
+	}
+	UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
+	return false;	// 디버깅 용으로 일단 false 를 return 하도록 함.
+	// NonPlayer 는 PlayerState 존재하지 않음.
+}
+
+void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+{	
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-	FDamageEvent DamageEvent;
-	HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
+	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
+	
 }
 
 void AWTCharacterBase::AttackHitCheck()
@@ -397,12 +385,29 @@ void AWTCharacterBase::AttackHitCheck()
 				FCollisionShape::MakeBox(BoxHalfExtent),
 				Params
 			);
-
+			
 			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
-
+			// Action channel은 팀별로 나누지 않기 때문에 맞은 대상의 팀을 검사해서 반영.
 			if (HitDetected)
 			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
-				ServerRPCAttackHit(OutHitResult, HitCheckTime);
+				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(OutHitResult.GetActor());
+				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(OutHitResult.GetActor()->GetOwner());
+				if (WTHitActor)
+				{
+					if (WTHitActor->GetTeam() != this->GetTeam())
+					{
+						ServerRPCAttackHit(OutHitResult, HitCheckTime);
+						UE_LOG(LogTemp, Log, TEXT("hit"));
+					}
+				}
+				else if (OwnerActor)
+				{
+					if (OwnerActor->GetTeam() != this->GetTeam())
+					{
+						ServerRPCAttackHit(OutHitResult, HitCheckTime);
+						UE_LOG(LogTemp, Log, TEXT("hit"));
+					}
+				}
 			}
 
 #if ENABLE_DRAW_DEBUG
@@ -427,7 +432,6 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 		return 0.0f;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("TakeDamage"));
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	Stat->ApplyDamage(DamageAmount);
@@ -944,6 +948,33 @@ void AWTCharacterBase::SetDead()
 			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
 		}
 	}
+	else
+	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
+
+		APlayerController* PC = Cast<APlayerController>(GetController());
+		this->DisableInput(PC);
+		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+		{
+			WTPC->SetAttackWidgetInput(false);
+			WTPC->SetSkillWidgetInput(false);
+		}
+
+		FTimerHandle ControllerHandle;
+		GetWorldTimerManager().SetTimer(ControllerHandle, FTimerDelegate::CreateLambda([this]
+			{
+				APlayerController* PC = Cast<APlayerController>(GetController());
+				this->EnableInput(PC);
+				if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+				{
+					WTPC->SetAttackWidgetInput(true);
+					WTPC->SetSkillWidgetInput(true);
+				}
+				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
+			}), 10.0f, false);
+
+	}
+
+
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -956,11 +987,12 @@ void AWTCharacterBase::PlayDeadAnimation()
 		float DeadTime = DeadMontage->GetPlayLength();
 
 		// 타이머 콜백: 부활 플래그가 false일 때만 캐릭터를 숨깁니다.
-		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]()
+		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]
 			{
 				if (!bInstantResurrected)
 				{
 					this->SetActorHiddenInGame(true);
+					GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 				}
 			}), DeadTime, false);
 	}
@@ -978,43 +1010,24 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	UE_LOG(LogTemp, Log, TEXT("OnRespawnTimeExpired() called on server."));
 
-	//// 캐스팅 성공 여부로 Player와 NonPlayer 구분
-	//AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
-	//if (PlayableCharacter)	
-	//{
-	//	UE_LOG(LogTemp, Log, TEXT("Casting success"));
-
-	//	// 플레이어 부활 위치를 지정하는 로직
-	//	IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-	//	const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
-
-	//	APawn* Pawn = this;
-	//	if (Pawn)
-	//	{
-	//		Pawn->SetActorTransform(NewLocation);
-	//	}
-	//}
-	//else
-	//{
-	//	// 넌플레이어: 죽은 자리(SavedDeadLocation)에서 부활
-	//	SetActorLocation(SavedDeadLocation);
-	//}
-
-	// 플레이어 캐릭터인 경우, 기존 Pawn의 위치를 단순히 변경하지 않고 새 Pawn을 스폰하도록 RestartPlayer 호출
-	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	// 캐스팅 성공 여부로 Player와 NonPlayer 구분
+	AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
+	if (PlayableCharacter)
 	{
-		// RestartPlayer를 호출하면 GameMode의 RestartPlayer 함수가 실행되어
-		// DesiredCharacterIndex에 따라 올바른 캐릭터 클래스로 새 Pawn이 스폰됩니다.
-		if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
+		UE_LOG(LogTemp, Log, TEXT("Casting success"));
+
+		// 플레이어 부활 위치를 지정하는 로직
+		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
+
+		APawn* Pawn = this;
+		if (Pawn)
 		{
-			GM->RestartPlayer(PC);
+			Pawn->SetActorTransform(NewLocation);
 		}
-		return; // 기존 Pawn은 더 이상 사용하지 않음
 	}
-
-	// 플레이어 캐릭터가 아닌 경우(예: AI 등)는 기존 로직대로 부활 처리
 	else
-	{
+	{	// 플레이어 캐릭터가 아닌 경우(예: AI 등)는 기존 로직대로 부활 처리
 		// 넌플레이어: 죽은 자리(SavedDeadLocation)에서 부활
 		SetActorLocation(SavedDeadLocation);
 	}
@@ -1030,7 +1043,7 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	// 스테이터스 복원
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);
-	
+
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
 	this->SetActorHiddenInGame(false);
@@ -1047,7 +1060,6 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	// 부활 후 무적 상태 활성화
 	EnableInvincibility();
-
 	UE_LOG(LogTemp, Log, TEXT("Character respawned at playerstart."));
 }
 
@@ -1212,7 +1224,7 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 }
 
 void AWTCharacterBase::DisableController()
-{
+{	// Rewind 스킬 전용
 	if (IsLocallyControlled())
 	{
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
@@ -1254,10 +1266,10 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
+	if (AnimInstance && CharacterToPlay->SkillActionMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
+		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
 	}
 
 	//CharacterToPlay->ExecuteSkill();
@@ -1265,7 +1277,7 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBa
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
-		}), SkillAnimNotifyTime, false);
+		}), CharacterToPlay->SkillAnimNotifyTime, false);
 }
 
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
@@ -1293,7 +1305,6 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	}
 	else
 	{	
-
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
 	}
 }
@@ -1315,17 +1326,19 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 }
 
 void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
-{
+{	// 서버에서 검증하기 때문에 validate 함수 생략하였음.
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-	float AcceptCheckDistance = Cast<AWTCharacterBase>(HitResult.GetComponent()->GetOwner())->Stat->GetTotalStat().AttackRange * 100;	// 캐릭터 사이 허용 거리. 
-
+	float AcceptCheckDistance = this->Stat->GetTotalStat().AttackRange * 100;
+	UE_LOG(LogTemp, Log, TEXT("Accept Distance : %f"), AcceptCheckDistance);
+	
 	AActor* HitActor = HitResult.GetActor();
 	if (::IsValid(HitActor))
 	{
 		const FVector HitLocation = HitResult.Location;
 		const FBox HitBox = HitActor->GetComponentsBoundingBox();
 		const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
-		if (FVector::DistSquared(HitLocation, ActorBoxCenter) <= AcceptCheckDistance * AcceptCheckDistance)
+		UE_LOG(LogTemp, Log, TEXT("Dist : %f"), FVector::Dist(HitLocation, ActorBoxCenter));
+		if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance + 10.0f))	// 허용 범위에서 10cm 추가. 
 		{
 			// 최종 확인 후 데미지를 전달하는 함수
 			AttackHitConfirm(HitActor);
@@ -1362,9 +1375,10 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	// 죽음 애니메이션 재생
 	DeadCharacter->PlayDeadAnimation();
 
-	// 충돌 비활성화
+	// 충돌
 	DeadCharacter->SetActorEnableCollision(false);
-
+	DeadCharacter->GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
+	
 	// UI 숨김
 	if (DeadCharacter->HpBar)
 	{
@@ -1373,17 +1387,6 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	if (DeadCharacter->EnergyBar)
 	{
 		DeadCharacter->EnergyBar->SetHiddenInGame(true);
-	}
-
-	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
-	if (DeadCharacter->IsLocallyControlled())
-	{
-		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			UE_LOG(LogTemp, Log, TEXT("GetController"));
-			this->DisableInput(PC);
-		}
 	}
 }
 
@@ -1411,15 +1414,6 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
 	}
 
-	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 재활성화
-	if (RespawnCharacter->IsLocallyControlled())
-	{
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			this->EnableInput(PC);
-		}
-	}
-
 	RespawnCharacter->EnableInvincibility();
 }
 
@@ -1437,10 +1431,10 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AW
 {
 
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
+	if (AnimInstance && CharacterToPlay->SkillActionMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
+		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
 	}
 
 	//CharacterToPlay->ExecuteSkill();
@@ -1448,7 +1442,7 @@ void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AW
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill(CastLocation);
-		}), SkillAnimNotifyTime, false);
+		}), CharacterToPlay->SkillAnimNotifyTime, false);
 }
 
 bool AWTCharacterBase::VerifySkill(float SkillClientTime)
@@ -1477,15 +1471,39 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 
 	CharacterToPlay->EnableInvincibility();
 	CharacterToPlay->DisableController();
-	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);	
+	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
 
 	FTimerHandle CollisionHandle;
 	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
-		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
+		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
 		UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 		if (AnimInstance)
 		{
 			AnimInstance->StopAllMontages(0.0f);
 		}
 		}), 3.0f, false);
+}
+
+void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
+{
+	if (UCharacterMovementComponent* MoveComp = this->GetCharacterMovement())
+	{
+		UE_LOG(LogTemp, Log, TEXT("ClientRPCSleyAttackEffect"));
+		// 현재 이동 속도를 저장
+		float OriginalSpeed = MoveComp->MaxWalkSpeed;
+		// 슬로우 비율만큼 감소시킨 속도로 설정 (예: 10% 감소면 0.9배)
+		float NewSpeed = OriginalSpeed * (1.0f - 0.5f);  // 디버깅 위해서 임의로 수치 설정. 추후 수정 필요.
+		MoveComp->MaxWalkSpeed = NewSpeed;
+
+		// Duration 후에 원래 속도로 복구하는 타이머 설정
+		FTimerHandle TimerHandle;
+		GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([MoveComp, OriginalSpeed]()
+			{
+				MoveComp->MaxWalkSpeed = OriginalSpeed;
+				UE_LOG(LogTemp, Log, TEXT("Back"));
+				
+			}), 10.0f, false);
+	}
 }

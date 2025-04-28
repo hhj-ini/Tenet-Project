@@ -21,14 +21,6 @@ AWTProjectileSig::AWTProjectileSig()
 	// 중력 값 (Unreal 단위: cm/s²)
 	Gravity = FVector(0.f, 0.f, -980.f);
 
-	bSpawnArea = false;
-
-	if (ProjectileSphere) 
-	{
-		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
-		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHitSig);
-	}	
-
 	if (HasAuthority()) 
 	{
 		UE_LOG(LogTemp, Log, TEXT("AWTProjectileSig End"));
@@ -62,6 +54,12 @@ void AWTProjectileSig::BeginPlay()
 	// AccumulatedDistance로 이동 누적 처리
 	AccumulatedDistance = 0.f;
 
+	if (ProjectileSphere)
+	{
+		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
+		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHitSig);
+	}
+
 	if (HasAuthority())
 	{
 		UE_LOG(LogTemp, Log, TEXT("BeginPlay End"));
@@ -92,8 +90,6 @@ void AWTProjectileSig::Tick(float DeltaTime)
 
 void AWTProjectileSig::SpawnDamageArea()
 {
-	bSpawnArea = false;
-
 	if (!StaticCachedBaseMaterial)
 	{
 		UE_LOG(LogTemp, Error, TEXT("StaticCachedBaseMaterial is null!"));
@@ -116,7 +112,6 @@ void AWTProjectileSig::SpawnDamageArea()
 	bool bHitGround = GetWorld()->LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams);
 
 	FVector SpawnLocation = bHitGround ? GroundHit.Location : CurrentLocation; // 바닥 위치가 있으면 그 위치, 없으면 현재 위치
-
 	// 영역 스폰 파라미터 설정
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = GetOwner();
@@ -127,7 +122,7 @@ void AWTProjectileSig::SpawnDamageArea()
 	if (DamageArea)
 	{
 		// 영역 초기화: 반지름 300, 지속시간 1초, 효과 타입 "DoT"
-		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial,150.f, 1.f, FName("DoT"));
+		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial, 150.f, 1.f, FName("DoT"));
 	}
 }
 
@@ -158,7 +153,7 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 			UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
 
 			SpawnDamageArea();
-			bSpawnArea = true;
+			MulticastRPCSpawnArea();
 			
 			FTimerHandle DestroyTimerHandle;
 			GetWorldTimerManager().SetTimer(DestroyTimerHandle, FTimerDelegate::CreateLambda([&] {
@@ -180,17 +175,14 @@ void AWTProjectileSig::SetTargetLocation(FVector InVector)
 }
 
 // Server Logic
-
-void AWTProjectileSig::OnRep_SpawnArea()
-{
-	UE_LOG(LogTemp, Log, TEXT("OnRep_SpawnArea"));
-	SpawnDamageArea();
-}
-
 void AWTProjectileSig::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME_CONDITION(AWTProjectileSig, TargetLocation, COND_InitialOnly);
-	DOREPLIFETIME(AWTProjectileSig, bSpawnArea);
+}
+
+void AWTProjectileSig::MulticastRPCSpawnArea_Implementation()
+{
+	SpawnDamageArea();
 }

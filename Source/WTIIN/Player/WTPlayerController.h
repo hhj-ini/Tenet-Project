@@ -5,13 +5,14 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "ActorIndicator/WTTargetIndicator.h"
+#include "Interface/WTPlayerControllerInterface.h"
 #include "WTPlayerController.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API AWTPlayerController : public APlayerController
+class WTIIN_API AWTPlayerController : public APlayerController, public IWTPlayerControllerInterface
 {
 	GENERATED_BODY()
 
@@ -150,9 +151,7 @@ protected:
 
 	// 서버 RPC로 변경 요청 전달하는 함수
 	UFUNCTION(Server, Reliable)
-	void ServerChangeSelection(int32 NewCharacterIndex, uint8 NewTeam);
-	void ServerChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam);
-	bool ServerChangeSelection_Validate(int32 NewCharacterIndex, uint8 NewTeam);
+	void ServerRPCChangeSelection(int32 NewCharacterIndex, bool NewTeam);
 
 // Replication Section
 	UFUNCTION(Server, Reliable)
@@ -164,4 +163,8 @@ private:
 	FVector FinalAttackIndicatorLocation;
 
 
+// Set Input Enable
+public:
+	virtual void SetAttackWidgetInput(bool NewState);
+	virtual void SetSkillWidgetInput(bool NewState);
 };

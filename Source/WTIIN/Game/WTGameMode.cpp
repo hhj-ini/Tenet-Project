@@ -133,7 +133,7 @@ void AWTGameMode::StartPlay()
 
 	for (AWTPlayerStart* PlayerStart : TActorRange<AWTPlayerStart>(GetWorld()))
 	{
-		if (PlayerStart->Team == 0)
+		if (PlayerStart->Team == false)
 		{
 			RedTeamStartArray.Add(PlayerStart);
 		} 
@@ -147,16 +147,22 @@ void AWTGameMode::StartPlay()
 }
 
 FTransform AWTGameMode::GetPlayerStartTransform(APlayerState* InPlayerState) const
-{
-	IWTPlayerStateInterface* WTGameState = Cast<IWTPlayerStateInterface>(InPlayerState);
+{	// 맵에 배치된 PlayerStart 의 Transform 을 팀별, 랜덤으로 반환하는 함수
+	IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(InPlayerState);
 	
-	if (WTGameState->GetTeam() == 0)	// Red Team
+	if (WTPS->GetTeam() == false)	// Red Team
 	{
+		if (RedTeamStartArray.Num() == 0) {
+			return FTransform();
+		}
 		int32 RandIndex = FMath::RandRange(0, RedTeamStartArray.Num() - 1);
 		return RedTeamStartArray[RandIndex]->GetActorTransform();
 	}
-	else
+	else 
 	{
+		if (BlueTeamStartArray.Num() == 0) {
+			return FTransform();
+		}
 		int32 RandIndex = FMath::RandRange(0, BlueTeamStartArray.Num() - 1);
 		return BlueTeamStartArray[RandIndex]->GetActorTransform();
 	}
@@ -213,32 +219,20 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 				: DefaultPawnClass;
 		}
 
-
 		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
 
-		// 적절한 PlayerStart을 선택
-		AActor* StartSpot = ChoosePlayerStart(NewPlayer);
-		if (!StartSpot)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("RestartPlayer: No PlayerStart found"));
-			return;
-		}
-		FTransform SpawnTransform = StartSpot->GetActorTransform();
+		FTransform SpawnTransform = GetPlayerStartTransform(PC->GetPlayerState<APlayerState>());	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
+		//FTransform SpawnTransform = FTransform();
 		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
 		if (NewPawn)
 		{
 			NewPlayer->Possess(NewPawn);
+		}
 
-			// 새 Pawn의 PlayerState에 DesiredTeam 값을 적용
-			if (PC && PC->PlayerState)
-			{
-				if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->PlayerState))
-				{
-					WTPS->SetTeam(PC->DesiredTeam);
-					UE_LOG(LogTemp, Log, TEXT("Team: %d"), PC->DesiredTeam);
-					
-				}
-			}
+		// 새로운 Pawn을 상속받은 이후에 기존 Pawn 제거.
+		if (OldPawn)
+		{
+			OldPawn->Destroy();
 		}
 	}
 }
