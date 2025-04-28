@@ -2,26 +2,61 @@
 
 
 #include "ActorSkill/WTProjectileSpeedSkillEffect.h"
+#include "ActorSkill/WTSkillArea.h"
+#include "Interface/WTPlayerStateInterface.h"
 #include "ActorProjectile/WTProjectile.h"
+#include "GameFramework/PlayerState.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
 
 void UWTProjectileSpeedSkillEffect::ApplyEffect_Implementation(AActor* Target)
 {
-	if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
-	{
-		// 효과가 처음 적용될 때 원래 ProjectileSpeed를 저장
-		if (!OriginalProjectileSpeedMap.Contains(Target))
-		{
-			OriginalProjectileSpeedMap.Add(Target, Projectile->ProjectileSpeed);
-		}
-		// 원래 속도의 30%로 변경
-		Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 0.3f;
+    if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
+    {
+        // 최초 적용 시 원래 속도를 Map에 저장
+        if (!OriginalProjectileSpeedMap.Contains(Target))
+        {
+            OriginalProjectileSpeedMap.Add(Target, Projectile->ProjectileSpeed);
+        }
 
-		UE_LOG(LogTemp, Warning, TEXT("ApplyEffect called: Original Speed = %f, New Speed = %f"),
-			OriginalProjectileSpeedMap.Contains(Target) ? OriginalProjectileSpeedMap[Target] : Projectile->ProjectileSpeed,
-			Projectile->ProjectileSpeed);
-	}
+        // 스킬 오너(시전자) 찾기
+        AWTSkillArea* SkillArea = Cast<AWTSkillArea>(GetOuter());
+        AActor* SkillOwner = SkillArea ? SkillArea->GetOwner() : nullptr;
+
+        // 같은 팀이면 1.3배, 아니면 0.7배
+        if (SkillOwner)
+        {
+            APawn* OwnerPawn = Cast<APawn>(SkillOwner);
+            APawn* ProjectilePawn = Cast<APawn>(Projectile->GetOwner());
+            if (OwnerPawn && ProjectilePawn)
+            {
+                if (IWTPlayerStateInterface* OwnerPS = Cast<IWTPlayerStateInterface>(OwnerPawn->GetPlayerState()))
+                    if (IWTPlayerStateInterface* ProjPS = Cast<IWTPlayerStateInterface>(ProjectilePawn->GetPlayerState()))
+                    {
+                        if (OwnerPS->GetTeam() == ProjPS->GetTeam())
+                        {
+                            // 같은 팀: 30% 가속
+                            Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 1.3f;
+                        }
+                        else
+                        {
+                            // 다른 팀: 30% 감속
+                            Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 0.7f;
+                        }
+
+                        UE_LOG(LogTemp, Warning,
+                            TEXT("ProjectileSpeedSkillEffect: Orig=%f, New=%f"),
+                            OriginalProjectileSpeedMap[Target],
+                            Projectile->ProjectileSpeed
+                        );
+                        return;
+                    }
+            }
+        }
+
+        // 혹시 Owner 정보가 없거나 캐스팅에 실패하면, 기본 감속 처리
+        Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 0.7f;
+    }
 }
 
 void UWTProjectileSpeedSkillEffect::RemoveEffect_Implementation(AActor* Target)

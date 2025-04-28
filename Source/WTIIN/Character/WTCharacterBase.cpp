@@ -6,7 +6,6 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "WTCharacterControlData.h"
 #include "ActorProjectile/WTProjectileLinear.h"
-#include "ActorProjectile/WTProjectileDescent.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "Animation/AnimMontage.h"
 #include "WTComboActionData.h"
@@ -18,14 +17,11 @@
 #include "UI/WTHpBarWidget.h"
 #include "UI/WTEnergyBarWidget.h"
 #include "Interface/WTProjectileInterface.h"
-#include "EnhancedInputComponent.h"
 #include "Actor/WTForcePortal.h"
 #include "Actor/WTPlayerGrave.h"
-#include "Game/WTPlayerStart.h"
 #include "Components/StaticMeshComponent.h"
-#include "Components/SphereComponent.h"
+#include "GameFramework/GameStateBase.h"
 
-#include "Engine/Engine.h"
 #include "EngineUtils.h"	// Ranged - for 사용
 #include "WTIIN.h"			// 로그
 
@@ -35,18 +31,12 @@
 // 쿨타임위젯
 #include "UI/WTSkillCooldownWidget.h"
 
-//
-#include "GameFramework/GameStateBase.h"
-#include "Character/WTCharacterPlayer.h"
-
 // PlayerState 위치 지정위함
 #include "Interface/WTGameInterface.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerStateInterface.h"
-
 #include "Game/WTGameMode.h"
-#include "GameFramework/PlayerState.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -69,7 +59,7 @@ AWTCharacterBase::AWTCharacterBase()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 
 	// Mesh
-	GetMesh()->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, -100.0f), FRotator(0.0f, -90.0f, 0.0f));
+ 	GetMesh()->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, -100.0f), FRotator(0.0f, -90.0f, 0.0f));
 	GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	GetMesh()->SetCollisionProfileName(TEXT("NoCollision"));
 
