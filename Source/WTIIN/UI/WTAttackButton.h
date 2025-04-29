@@ -27,7 +27,7 @@ public:
 	UImage* DraggingAttackButtonImage;
 
 	UPROPERTY(meta = (BindWidget))
-	UImage* CircleGuideImage;
+	UImage* AttackGuideImage;
 
 public:
 	// 터치 이벤트 델리게이트

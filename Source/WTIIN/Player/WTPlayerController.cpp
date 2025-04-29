@@ -375,9 +375,9 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 
 	// UI상의 최대 드래그 거리를 결정합니다.
 	float MaxScreenRadius = 0.0f;
-	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
+	if (AttackButtonWidget && AttackButtonWidget->AttackGuideImage)
 	{
-		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
+		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->AttackGuideImage->Slot))
 		{
 			FVector2D CircleSize = CanvasSlotCircle->GetSize();
 			MaxScreenRadius = CircleSize.X * 0.25; // 왜 0.25??
