@@ -639,6 +639,16 @@ void AWTCharacterBase::SkillHitCheck()
 	}
 }
 
+void AWTCharacterBase::PlaySkillAnimationPlay(AWTCharacterBase* CharacterToPlay)
+{
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && CharacterToPlay->SkillActionMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
+	}
+}
+
 void AWTCharacterBase::ExecuteSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, *GetName());
@@ -1154,14 +1164,7 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
-	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && CharacterToPlay->SkillActionMontage)
-	{
-		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
-	}
-
-	//CharacterToPlay->ExecuteSkill();
+	PlaySkillAnimationPlay(CharacterToPlay);
 
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {

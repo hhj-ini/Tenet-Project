@@ -120,6 +120,9 @@ protected:
 	// 애님 노티파이 함수
 	virtual void SkillHitCheck() override;
 
+	// 스킬 애니메이션 재생 함수
+	void PlaySkillAnimationPlay(AWTCharacterBase* CharacterToPlay);
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
 
