@@ -139,9 +139,6 @@ protected:
 	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-	// 컨트롤러에서 설정해 주는 스킬 시전 위치
-	//FVector PendingSkillLocation; - 수정
-
 	// Skill Cooldown 관련 멤버 및 함수
 public:
 	// 추가: HUD의 Cooldown 위젯 인스턴스를 저장할 포인터 및 설정 함수
@@ -329,18 +326,8 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRespawn(AWTCharacterBase* RespawnCharacter);
 
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSkillUseIndicator(FVector_NetQuantize CastLocation, float ClientSkillTime);
-
-	UFUNCTION(Client, Reliable)
-	void ClientRPCPlaySkillAnimationUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation);
-
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRewind(AWTCharacterBase* CharacterToPlay);
-
-public:
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSetPendingSkillLocation(FVector_NetQuantize Location);
 
 public:
 	UFUNCTION(Client, Reliable)

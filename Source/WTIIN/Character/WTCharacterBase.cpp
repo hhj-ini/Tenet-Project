@@ -1306,33 +1306,6 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	RespawnCharacter->EnableInvincibility();
 }
 
-void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation, float ClientSkillTime)
-{
-	//Skill(CastLocation);
-}
-
-bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation, float ClientSkillTime)
-{
-	return VerifySkill(ClientSkillTime);
-}
-
-void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation)
-{
-	//UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	//if (AnimInstance && CharacterToPlay->SkillActionMontage)
-	//{
-	//	AnimInstance->StopAllMontages(0.0f);
-	//	AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
-	//}
-
-	////CharacterToPlay->ExecuteSkill();
-
-	//FTimerHandle AnimNotifyHandle;
-	//GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
-	//	CharacterToPlay->ExecuteSkill(CastLocation);
-	//	}), CharacterToPlay->SkillAnimNotifyTime, false);
-}
-
 bool AWTCharacterBase::VerifySkill(float SkillClientTime)
 {
 	if (LastSkillTime <= 0.0f)
@@ -1394,15 +1367,4 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 				
 			}), 10.0f, false);
 	}
-}
-
-bool AWTCharacterBase::ServerRPCSetPendingSkillLocation_Validate(FVector_NetQuantize Location)
-{
-	return true;
-}
-
-void AWTCharacterBase::ServerRPCSetPendingSkillLocation_Implementation(FVector_NetQuantize Location)
-{
-	// 서버에서도 동일한 위치를 사용하도록 동기화
-	//PendingSkillLocation = Location;
 }
