@@ -43,8 +43,6 @@
 #include "Kismet/GameplayStatics.h"
 #include "Game/WTPlayerState.h"	
 
-// 로직 가능한가 확인용으로. 가능한거 확인했으면 인터페이스화 시킬것
-#include "Player/WTPlayerController.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -667,9 +665,9 @@ void AWTCharacterBase::ExecuteSkill()
 
 		if (UseSkillIndicator())
 		{	// 스킬 인디케이터를 사용하는 캐릭터는 로컬 컨트롤러에서 동기화를 거친 위치 사용
-			if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(GetController()))
+			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController())) 
 			{
-				SpawnLocation = MyPC->CachedSkillRemote;
+				SpawnLocation = WTPC->GetCachedSkillRemote();
 			}
 		}
 		else
