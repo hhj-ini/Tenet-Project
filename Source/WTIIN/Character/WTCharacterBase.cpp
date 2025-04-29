@@ -710,11 +710,6 @@ void AWTCharacterBase::ExecuteSkill()
 	}
 }
 
-void AWTCharacterBase::SetPendingSkillLocation(const FVector& Location)
-{
-	//PendingSkillLocation = Location;
-}
-
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	// 스킬 애니메이션이 끝났으면

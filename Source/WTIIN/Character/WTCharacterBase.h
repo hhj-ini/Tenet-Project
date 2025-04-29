@@ -46,10 +46,6 @@ public:
 
 	virtual void Skill();
 
-	// 컨트롤러에서 드래그한 위치를 전달
-	UFUNCTION(BlueprintCallable, Category = "Skill")
-	void SetPendingSkillLocation(const FVector& Location);
-
 	bool IsUsingSkillIndicator() { return bUseSkillIndicator; }
 	float GetSkillRadius() { return SkillRangeRadius; }
 	float GetSkillRange() { return SkillRange; }
