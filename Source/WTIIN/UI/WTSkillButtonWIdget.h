@@ -10,10 +10,10 @@
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnSkillTouchStartedDelegate, const FGeometry&, const FPointerEvent&);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnSkillTouchMovedDelegate, const FGeometry&, const FPointerEvent&);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnSkillTouchEndedDelegate, const FGeometry&, const FPointerEvent&);
+
 /**
  *
  */
-
 UCLASS()
 class WTIIN_API UWTSkillButtonWidget : public UUserWidget
 {
