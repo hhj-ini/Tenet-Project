@@ -278,14 +278,7 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 	// 디버깅용이기 때문에 단순화함.
 	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
 	{
-		GM->RestartPlayer(this);
-
 		APlayerState* NewState = GetPawn()->GetPlayerState<APlayerState>();
-		if (IWTGameInterface* WTGM = Cast<IWTGameInterface>(GM))
-		{
-			FTransform NewTransform = WTGM->GetPlayerStartTransform(NewState);
-			GetPawn()->SetActorTransform(NewTransform);
-		}
 
 		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
 		WTPlayerState->SetTeam(NewTeam);
@@ -294,6 +287,8 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 		{
 			WTCharacter->SetTeamCollisionPreset();
 		}
+
+		GM->RestartPlayer(this);
 	}
 }
 

@@ -906,14 +906,14 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 		UE_LOG(LogTemp, Log, TEXT("Casting success"));
 
 		// 플레이어 부활 위치를 지정하는 로직
-		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
+		//IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		//const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
 
-		APawn* Pawn = this;
-		if (Pawn)
-		{
-			Pawn->SetActorTransform(NewLocation);
-		}
+		//APawn* Pawn = this;
+		//if (Pawn)
+		//{
+		//	Pawn->SetActorTransform(NewLocation);
+		//}
 	}
 	else
 	{	// 플레이어 캐릭터가 아닌 경우(예: AI 등)는 기존 로직대로 부활 처리

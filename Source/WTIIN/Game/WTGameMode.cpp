@@ -146,11 +146,9 @@ void AWTGameMode::StartPlay()
 	UE_LOG(LogTemp, Log, TEXT("RedTeamStart : %d / BlueTeamStart : %d"), RedTeamStartArray.Num(), BlueTeamStartArray.Num());
 }
 
-FTransform AWTGameMode::GetPlayerStartTransform(APlayerState* InPlayerState) const
-{	// 맵에 배치된 PlayerStart 의 Transform 을 팀별, 랜덤으로 반환하는 함수
-	IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(InPlayerState);
-	
-	if (WTPS->GetTeam() == false)	// Red Team
+FTransform AWTGameMode::GetPlayerStartTransform(bool Team) const
+{	// 맵에 배치된 PlayerStart 의 Transform 을 팀별, 랜덤으로 반환하는 함수	
+	if (Team == false)	// Red Team
 	{
 		if (RedTeamStartArray.Num() == 0) {
 			return FTransform();
@@ -180,36 +178,36 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 		}
 
 		// 1) 우선 GameInstance에 저장된 SelectedCharacter 확인
-		TSubclassOf<APawn> PawnClassToSpawn = nullptr;
-		if (UWTGameInstance* GI = Cast<UWTGameInstance>(GetGameInstance()))
-		{
-			if (GI->SelectedCharacter)
-			{
-				PawnClassToSpawn = GI->SelectedCharacter;
-			}
-			else 
-			{
-				UE_LOG(LogTemp, Warning, TEXT("SelectedCharacter is nullptr"));
-			}
-		}
+		//TSubclassOf<APawn> PawnClassToSpawn = nullptr;
+		//if (UWTGameInstance* GI = Cast<UWTGameInstance>(GetGameInstance()))
+		//{
+		//	if (GI->SelectedCharacter)
+		//	{
+		//		PawnClassToSpawn = GI->SelectedCharacter;
+		//	}
+		//	else 
+		//	{
+		//		UE_LOG(LogTemp, Warning, TEXT("SelectedCharacter is nullptr"));
+		//	}
+		//}
 
 		// 플레이어 컨트롤러에서 선택된 캐릭터 인덱스와 팀 정보를 읽어옴
 		AWTPlayerController* PC = Cast<AWTPlayerController>(NewPlayer);
-		//int32 DesiredIndex = 1;
-		//if (PC)
-		//{
-		//	DesiredIndex = PC->DesiredCharacterIndex;
-		//}
+		int32 DesiredIndex = 1;
+		if (PC)
+		{
+			DesiredIndex = PC->DesiredCharacterIndex;
+		}
 
-		//// 선택된 캐릭터 인덱스에 해당하는 Pawn 클래스를 선택
-		//TSubclassOf<APawn> PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(DesiredIndex - 1) ?
-		//	AvailableCharacterClasses[DesiredIndex - 1] : DefaultPawnClass;
+		// 선택된 캐릭터 인덱스에 해당하는 Pawn 클래스를 선택
+		TSubclassOf<APawn> PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(DesiredIndex - 1) ?
+			AvailableCharacterClasses[DesiredIndex - 1] : DefaultPawnClass;
 
 		// 2) SelectedCharacter가 없으면, 기존 DesiredCharacterIndex 기반 분기
 		if (!PawnClassToSpawn)
 		{
 			// 플레이어 컨트롤러에서 인덱스 읽기
-			int32 DesiredIndex = 1;
+			//int32 DesiredIndex = 1;
 			if (PC)
 			{
 				DesiredIndex = PC->DesiredCharacterIndex;
@@ -222,8 +220,9 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 
 		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
 
-		FTransform SpawnTransform = GetPlayerStartTransform(PC->GetPlayerState<APlayerState>());	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
-		//FTransform SpawnTransform = FTransform();
+		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<APlayerState>());
+		bool NewTeam = WTPlayerState->GetTeam();
+		FTransform SpawnTransform = GetPlayerStartTransform(NewTeam);	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
 		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
 		if (NewPawn)
 		{
