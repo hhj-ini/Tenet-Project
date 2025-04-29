@@ -567,6 +567,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (WTCharacter)
 		{
+			// 스킬 위치 동기화에 사용할 벡터
 			// Skill Indicator 사용하는 경우
 			if (WTCharacter->UseSkillIndicator())
 			{
@@ -574,8 +575,15 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 				if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
 				{
 					FVector TargetLoc = ShowSkillRangeActor->GetMouseLocation();
-					WTCharacter->SetPendingSkillLocation(TargetLoc);
-					WTCharacter->ServerSetPendingSkillLocation(TargetLoc);
+					// SkillRotation 변수 이름 변경 필요.
+					CachedSkillRotation.Pitch = TargetLoc.X;
+					CachedSkillRotation.Roll = TargetLoc.Y;
+					CachedSkillRotation.Yaw = TargetLoc.Z;
+
+					ServerRPCSetCachedSkillRotation(TargetLoc);
+
+					//WTCharacter->SetPendingSkillLocation(TargetLoc);
+					//WTCharacter->ServerRPCSetPendingSkillLocation(TargetLoc);
 					ShowSkillRangeActor->Destroy();
 
 					UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
@@ -583,10 +591,14 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			}
 			else
 			{
-				FVector SelfLoc = WTCharacter->GetActorLocation();
+				/*FVector SelfLoc = WTCharacter->GetActorLocation();
 				WTCharacter->SetPendingSkillLocation(SelfLoc);
-				WTCharacter->ServerSetPendingSkillLocation(SelfLoc);
-
+				WTCharacter->ServerRPCSetPendingSkillLocation(SelfLoc);*/
+				FVector NewRotation;	// 리코 스킬에서 사용하기 위해서 방향값 전달.
+				NewRotation.X = CachedSkillRotation.Pitch;
+				NewRotation.Y = CachedSkillRotation.Yaw;
+				NewRotation.Z = CachedSkillRotation.Roll;
+				ServerRPCSetCachedSkillRotation(NewRotation);
 				UE_LOG(LogTemp, Warning, TEXT("Default Skill Logic"));
 			
 			}
@@ -598,11 +610,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 				ShowSkillRangeActor->HideSkillRange();
 			}
 		}
-		FVector NewRotation;
-		NewRotation.X = CachedSkillRotation.Pitch;
-		NewRotation.Y = CachedSkillRotation.Yaw;
-		NewRotation.Z = CachedSkillRotation.Roll;
-		ServerRPCSetCachedSkillRotation(NewRotation);
+
 	}
 	bIsSkillButtonPressed = false;
 }

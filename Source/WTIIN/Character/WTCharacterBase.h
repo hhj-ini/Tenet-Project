@@ -140,7 +140,7 @@ protected:
 	FTimerHandle SkillDestroyTimerHandle;
 
 	// 컨트롤러에서 설정해 주는 스킬 시전 위치
-	FVector PendingSkillLocation;
+	//FVector PendingSkillLocation; - 수정
 
 	// Skill Cooldown 관련 멤버 및 함수
 public:
@@ -340,7 +340,7 @@ protected:
 
 public:
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerSetPendingSkillLocation(FVector_NetQuantize Location);
+	void ServerRPCSetPendingSkillLocation(FVector_NetQuantize Location);
 
 public:
 	UFUNCTION(Client, Reliable)

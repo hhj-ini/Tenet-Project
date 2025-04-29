@@ -43,6 +43,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Game/WTPlayerState.h"	
 
+// 로직 가능한가 확인용으로. 가능한거 확인했으면 인터페이스화 시킬것
+#include "Player/WTPlayerController.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -661,9 +663,25 @@ void AWTCharacterBase::ExecuteSkill()
 		FName DesiredEffect = GetSkillAreaEffectType();  
 
 		// PendingSkillLocation 혹은 기본 위치 사용
-		FVector SpawnLocation = PendingSkillLocation.IsZero()
+		FVector SpawnLocation = GetActorLocation();
+			/*PendingSkillLocation.IsZero()
 			? GetActorLocation()
-			: PendingSkillLocation;
+			: PendingSkillLocation;*/
+
+		if (UseSkillIndicator())
+		{
+			if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(GetController()))
+			{
+				SpawnLocation.X = MyPC->CachedSkillRotation.Pitch;
+				SpawnLocation.Y = MyPC->CachedSkillRotation.Roll;
+				SpawnLocation.Z = MyPC->CachedSkillRotation.Yaw;
+				//UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill (Server)- Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
+			}
+		}
+		else
+		{
+			// 여기다가 
+		}
 
 		FRotator SpawnRotation = GetActorRotation();
 		FActorSpawnParameters SpawnParams;
@@ -682,7 +700,7 @@ void AWTCharacterBase::ExecuteSkill()
 
 void AWTCharacterBase::SetPendingSkillLocation(const FVector& Location)
 {
-	PendingSkillLocation = Location;
+	//PendingSkillLocation = Location;
 }
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
@@ -1386,13 +1404,13 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 	}
 }
 
-bool AWTCharacterBase::ServerSetPendingSkillLocation_Validate(FVector_NetQuantize Location)
+bool AWTCharacterBase::ServerRPCSetPendingSkillLocation_Validate(FVector_NetQuantize Location)
 {
 	return true;
 }
 
-void AWTCharacterBase::ServerSetPendingSkillLocation_Implementation(FVector_NetQuantize Location)
+void AWTCharacterBase::ServerRPCSetPendingSkillLocation_Implementation(FVector_NetQuantize Location)
 {
 	// 서버에서도 동일한 위치를 사용하도록 동기화
-	PendingSkillLocation = Location;
+	//PendingSkillLocation = Location;
 }
