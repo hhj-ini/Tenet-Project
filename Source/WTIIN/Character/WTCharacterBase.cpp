@@ -581,7 +581,11 @@ void AWTCharacterBase::Skill()
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-		// 애니메이션 동기화
+		// 애니메이션 및 스킬영역 생성 동기화
+		IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController());
+		FVector SpawnLocation = WTPC->GetCachedSkillRemote();
+		UE_LOG(LogTemp, Warning, TEXT("ServerSkill- Controller CachedSkillRemote set to: %s"), *SpawnLocation.ToString());
+		
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
@@ -589,7 +593,14 @@ void AWTCharacterBase::Skill()
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlaySkillAnimation(this);
+					if (UseSkillIndicator())
+					{
+						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, SpawnLocation);
+					}
+					else
+					{
+						OtherPlayer->ClientRPCPlaySkillAnimation(this);
+					}
 				}
 			}
 		}
@@ -639,7 +650,7 @@ void AWTCharacterBase::SkillHitCheck()
 	}
 }
 
-void AWTCharacterBase::PlaySkillAnimationPlay(AWTCharacterBase* CharacterToPlay)
+void AWTCharacterBase::PlaySkillAnimation(AWTCharacterBase* CharacterToPlay)
 {
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
 	if (AnimInstance && CharacterToPlay->SkillActionMontage)
@@ -669,7 +680,6 @@ void AWTCharacterBase::ExecuteSkill()
 		float DesiredRadius = GetSkillAreaRadius();
 		float DesiredLifeTime = GetSkillAreaLifeTime();
 		FName DesiredEffect = GetSkillAreaEffectType();  
-
 		
 		FVector SpawnLocation;
 
@@ -1145,6 +1155,7 @@ void AWTCharacterBase::DisableController()
 	}
 }
 
+
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -1164,12 +1175,55 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
-	PlaySkillAnimationPlay(CharacterToPlay);
+	PlaySkillAnimation(CharacterToPlay);
 
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
 		}), CharacterToPlay->SkillAnimNotifyTime, false);
+}
+
+void AWTCharacterBase::ClientRPCPlaySkillUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize SkillSpawnLocation)
+{
+	PlaySkillAnimation(CharacterToPlay);
+
+	FTimerHandle AnimNotifyHandle;
+	// ================================================
+	// 아래 구문 함수화 할지 말지 상의 필요
+	// 함수 오버로딩 vs 새로운 함수..
+	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
+		if (CharacterToPlay->GetWorld())
+		{
+			UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
+				nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
+			);
+
+			if (!BaseMaterial)
+			{
+				UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
+				return;
+			}
+
+			float DesiredRadius = CharacterToPlay->GetSkillAreaRadius();
+			float DesiredLifeTime = CharacterToPlay->GetSkillAreaLifeTime();
+			FName DesiredEffect = CharacterToPlay->GetSkillAreaEffectType();
+
+			FVector SpawnLocation = SkillSpawnLocation;
+			FRotator SpawnRotation = CharacterToPlay->GetActorRotation();
+			FActorSpawnParameters SpawnParams;
+			SpawnParams.Owner = CharacterToPlay;
+
+			AWTSkillArea* SkillAreaActor = CharacterToPlay->GetWorld()->SpawnActor<AWTSkillArea>(
+				AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
+			);
+
+			if (SkillAreaActor)
+			{
+				SkillAreaActor->InitializeSkillArea(CharacterToPlay, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
+			}
+		}
+		}), CharacterToPlay->SkillAnimNotifyTime, false);
+	// ================================================
 }
 
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)

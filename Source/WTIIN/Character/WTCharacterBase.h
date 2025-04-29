@@ -121,7 +121,7 @@ protected:
 	virtual void SkillHitCheck() override;
 
 	// 스킬 애니메이션 재생 함수
-	void PlaySkillAnimationPlay(AWTCharacterBase* CharacterToPlay);
+	void PlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
@@ -306,6 +306,9 @@ private:
 protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
+
+	UFUNCTION(Client, Reliable)
+	void ClientRPCPlaySkillUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize SkillSpawnLocation);
 
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlayAttackAnimation(AWTCharacterBase* CharacterToPlay);

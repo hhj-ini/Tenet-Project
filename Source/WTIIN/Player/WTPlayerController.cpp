@@ -560,7 +560,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		CachedSkillRemote.Y = ControlledPawn->GetActorRotation().Roll;
 		CachedSkillRemote.Z = ControlledPawn->GetActorRotation().Yaw;
 
-		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRemote.ToString());
+		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRemote.ToString());
 
 		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (WTCharacter)
@@ -644,6 +644,7 @@ FVector AWTPlayerController::GetMouseLocation()
 void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector_NetQuantize NewRotation)
 {
 	CachedSkillRemote = NewRotation;
+	UE_LOG(LogTemp, Warning, TEXT("ServerRPCSetCachedSkillRotation_Implementation (Server)- Controller CachedSkillRemote set to: %s"), *CachedSkillRemote.ToString());
 }
 
 //========================================================================================================================
