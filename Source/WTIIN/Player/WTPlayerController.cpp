@@ -525,7 +525,7 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	{
 
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (PlayerCharacter && PlayerCharacter->UseSkillIndicator())
+		if (PlayerCharacter && PlayerCharacter->IsUsingSkillIndicator())
 		{
 			FActorSpawnParameters SpawnParams;
 			ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(),
@@ -567,7 +567,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		{
 			// 스킬 위치 동기화에 사용할 벡터
 			// Skill Indicator 사용하는 경우
-			if (WTCharacter->UseSkillIndicator())
+			if (WTCharacter->IsUsingSkillIndicator())
 			{
 				FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
 				if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))

@@ -50,7 +50,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Skill")
 	void SetPendingSkillLocation(const FVector& Location);
 
-	bool UseSkillIndicator() { return bUseSkillIndicator; }
+	bool IsUsingSkillIndicator() { return bUseSkillIndicator; }
 	float GetSkillRadius() { return SkillRangeRadius; }
 	float GetSkillRange() { return SkillRange; }
 

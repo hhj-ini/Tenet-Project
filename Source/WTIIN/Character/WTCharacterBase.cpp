@@ -593,7 +593,7 @@ void AWTCharacterBase::Skill()
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					if (UseSkillIndicator())
+					if (IsUsingSkillIndicator())
 					{
 						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, SpawnLocation);
 					}
@@ -683,7 +683,7 @@ void AWTCharacterBase::ExecuteSkill()
 		
 		FVector SpawnLocation;
 
-		if (UseSkillIndicator())
+		if (IsUsingSkillIndicator())
 		{	// 스킬 인디케이터를 사용하는 캐릭터는 로컬 컨트롤러에서 동기화를 거친 위치 사용
 			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController())) 
 			{
