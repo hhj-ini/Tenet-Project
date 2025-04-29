@@ -73,7 +73,9 @@ void AWTCharacterRico::ExecuteSkill()
         // 컨트롤러의 CachedSkillRotation을 사용
         if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(GetController()))
         {
-            SpawnRotation = MyPC->CachedSkillRotation;
+            SpawnRotation.Pitch = MyPC->CachedSkillRemote.X;
+            SpawnRotation.Roll = MyPC->CachedSkillRemote.Y;
+            SpawnRotation.Yaw = MyPC->CachedSkillRemote.Z;
             UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill (Server)- Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
         }
 

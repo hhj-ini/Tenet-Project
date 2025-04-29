@@ -93,7 +93,7 @@ public:
 	void OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Skill")
-	FRotator CachedSkillRotation;
+	FVector CachedSkillRemote;	// 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용
 
 protected:
 	// Skill Widget 터치 종료 감지

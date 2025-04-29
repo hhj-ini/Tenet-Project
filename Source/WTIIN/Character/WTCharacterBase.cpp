@@ -662,25 +662,19 @@ void AWTCharacterBase::ExecuteSkill()
 		float DesiredLifeTime = GetSkillAreaLifeTime();
 		FName DesiredEffect = GetSkillAreaEffectType();  
 
-		// PendingSkillLocation 혹은 기본 위치 사용
-		FVector SpawnLocation = GetActorLocation();
-			/*PendingSkillLocation.IsZero()
-			? GetActorLocation()
-			: PendingSkillLocation;*/
+		
+		FVector SpawnLocation;
 
 		if (UseSkillIndicator())
-		{
+		{	// 스킬 인디케이터를 사용하는 캐릭터는 로컬 컨트롤러에서 동기화를 거친 위치 사용
 			if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(GetController()))
 			{
-				SpawnLocation.X = MyPC->CachedSkillRotation.Pitch;
-				SpawnLocation.Y = MyPC->CachedSkillRotation.Roll;
-				SpawnLocation.Z = MyPC->CachedSkillRotation.Yaw;
-				//UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill (Server)- Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
+				SpawnLocation = MyPC->CachedSkillRemote;
 			}
 		}
 		else
-		{
-			// 여기다가 
+		{	// 스킬 인디케이터 사용하지 않는 캐릭터는 본인의 위치에서 소환.
+			SpawnLocation = GetActorLocation();
 		}
 
 		FRotator SpawnRotation = GetActorRotation();

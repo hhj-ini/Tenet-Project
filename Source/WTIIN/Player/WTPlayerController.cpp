@@ -561,8 +561,11 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	APawn* ControlledPawn = GetPawn();
 	if (ControlledPawn)
 	{
-		CachedSkillRotation = ControlledPawn->GetActorRotation();
-		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
+		CachedSkillRemote.X = ControlledPawn->GetActorRotation().Pitch;
+		CachedSkillRemote.Y = ControlledPawn->GetActorRotation().Roll;
+		CachedSkillRemote.Z = ControlledPawn->GetActorRotation().Yaw;
+
+		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRemote.ToString());
 
 		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 		if (WTCharacter)
@@ -575,15 +578,10 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 				if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
 				{
 					FVector TargetLoc = ShowSkillRangeActor->GetMouseLocation();
-					// SkillRotation 변수 이름 변경 필요.
-					CachedSkillRotation.Pitch = TargetLoc.X;
-					CachedSkillRotation.Roll = TargetLoc.Y;
-					CachedSkillRotation.Yaw = TargetLoc.Z;
-
+					
+					CachedSkillRemote = TargetLoc;	
 					ServerRPCSetCachedSkillRotation(TargetLoc);
 
-					//WTCharacter->SetPendingSkillLocation(TargetLoc);
-					//WTCharacter->ServerRPCSetPendingSkillLocation(TargetLoc);
 					ShowSkillRangeActor->Destroy();
 
 					UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
@@ -591,16 +589,9 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			}
 			else
 			{
-				/*FVector SelfLoc = WTCharacter->GetActorLocation();
-				WTCharacter->SetPendingSkillLocation(SelfLoc);
-				WTCharacter->ServerRPCSetPendingSkillLocation(SelfLoc);*/
-				FVector NewRotation;	// 리코 스킬에서 사용하기 위해서 방향값 전달.
-				NewRotation.X = CachedSkillRotation.Pitch;
-				NewRotation.Y = CachedSkillRotation.Yaw;
-				NewRotation.Z = CachedSkillRotation.Roll;
+				FVector NewRotation = CachedSkillRemote;	// 리코 스킬에서 사용하기 위해서 방향값 전달.
 				ServerRPCSetCachedSkillRotation(NewRotation);
 				UE_LOG(LogTemp, Warning, TEXT("Default Skill Logic"));
-			
 			}
 
 			WTCharacter->Skill();
@@ -657,9 +648,7 @@ FVector AWTPlayerController::GetMouseLocation()
 
 void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector_NetQuantize NewRotation)
 {
-	CachedSkillRotation.Pitch = NewRotation.X;
-	CachedSkillRotation.Yaw = NewRotation.Y;
-	CachedSkillRotation.Roll = NewRotation.Z;
+	CachedSkillRemote = NewRotation;
 }
 
 //========================================================================================================================
