@@ -45,7 +45,10 @@ public:
 	FOnSkillCooldownFinishedDelegate OnSkillCooldownFinished;
 
 	virtual void Skill();
-	virtual void Skill(FVector CastLocation);
+
+	// 컨트롤러에서 드래그한 위치를 전달
+	UFUNCTION(BlueprintCallable, Category = "Skill")
+	void SetPendingSkillLocation(const FVector& Location);
 
 	bool UseSkillIndicator() { return bUseSkillIndicator; }
 	float GetSkillRadius() { return SkillRangeRadius; }
@@ -113,11 +116,9 @@ protected:
 
 	// 스킬 효과 실행: 영역 액터를 생성하여 해당 영역에 효과를 부여합니다.
 	virtual void ExecuteSkill();
-	virtual void ExecuteSkill(FVector CastLocation);
 
 	// 애님 노티파이 함수
 	virtual void SkillHitCheck() override;
-	virtual void SkillHitCheck(FVector CastLocation);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
@@ -138,7 +139,10 @@ protected:
 	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-	// Skill Cooldown 관련 멤버 및 함
+	// 컨트롤러에서 설정해 주는 스킬 시전 위치
+	FVector PendingSkillLocation;
+
+	// Skill Cooldown 관련 멤버 및 함수
 public:
 	// 추가: HUD의 Cooldown 위젯 인스턴스를 저장할 포인터 및 설정 함수
 	UPROPERTY(BlueprintReadOnly, Category = "Skill")
@@ -333,6 +337,10 @@ protected:
 
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRewind(AWTCharacterBase* CharacterToPlay);
+
+public:
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerSetPendingSkillLocation(FVector_NetQuantize Location);
 
 public:
 	UFUNCTION(Client, Reliable)

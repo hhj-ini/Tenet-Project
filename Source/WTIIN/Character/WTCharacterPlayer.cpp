@@ -354,12 +354,6 @@ void AWTCharacterPlayer::Skill()
 	//ServerRPCSkill();
 }
 
-void AWTCharacterPlayer::Skill(FVector CastLocation)
-{
-	AWTCharacterBase::Skill(CastLocation);
-	//ServerRPCSkill();
-}
-
 void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
 {
 	if (InHUDWidget)

@@ -573,16 +573,25 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 				FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
 				if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
 				{
-					UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
-					WTCharacter->Skill(ShowSkillRangeActor->GetMouseLocation());
+					FVector TargetLoc = ShowSkillRangeActor->GetMouseLocation();
+					WTCharacter->SetPendingSkillLocation(TargetLoc);
+					WTCharacter->ServerSetPendingSkillLocation(TargetLoc);
 					ShowSkillRangeActor->Destroy();
+
+					UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
 				}
 			}
 			else
 			{
+				FVector SelfLoc = WTCharacter->GetActorLocation();
+				WTCharacter->SetPendingSkillLocation(SelfLoc);
+				WTCharacter->ServerSetPendingSkillLocation(SelfLoc);
+
 				UE_LOG(LogTemp, Warning, TEXT("Default Skill Logic"));
-				WTCharacter->Skill();
+			
 			}
+
+			WTCharacter->Skill();
 
 			if (ShowSkillRangeActor)
 			{

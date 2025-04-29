@@ -82,7 +82,6 @@ protected:
 // Player Skill & Attack Section
 public:
 	virtual void Skill() override;
-	virtual void Skill(FVector CastLocation) override;
 
 	virtual void Attack();
 

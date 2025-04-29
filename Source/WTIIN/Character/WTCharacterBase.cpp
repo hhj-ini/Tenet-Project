@@ -628,96 +628,6 @@ void AWTCharacterBase::Skill()
 	}
 }
 
-void AWTCharacterBase::Skill(FVector CastLocation)
-{
-	if (!bCanSkill)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("bCanSkill is false"));
-		return;
-	}
-
-	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
-	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("Low Energy"));
-		return;
-	}
-
-	bCanSkill = false;
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-
-	if (HasAuthority())
-	{
-		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
-		if (bIsSkillCasting || bIsSkillOnCooldown)
-		{
-			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillCooldown"));
-			return;
-		}
-
-		// 에너지 소모
-		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
-
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - complete Consume Energy"), Log_GetFuncName);
-
-		// 스킬 캐스팅 상태로 전환 및 이동 정지
-		bIsSkillCasting = true;
-
-		FTimerHandle SkillAnimTimerHandle;
-		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-
-			// SkillActionEnd 함수의 내용. 서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
-			bIsSkillCasting = false;
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-
-			StartSkillCooldown();
-			}), SkillTime, false);
-
-		// 애니메이션 동기화
-		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
-		{
-			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
-			{
-				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-				if (OtherPlayer)
-				{
-					OtherPlayer->ClientRPCPlaySkillAnimationUseIndicator(this, CastLocation);
-				}
-			}
-		}
-
-		// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
-		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
-			SkillHitCheck(CastLocation);
-			}), SkillAnimNotifyTime, false);
-
-	}
-	else
-	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
-		float CurrentTime = GetWorld()->GetTimeSeconds();
-		ServerRPCSkillUseIndicator(CastLocation, CurrentTime);
-		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-		if (AnimInstance && SkillActionMontage)
-		{
-			AnimInstance->StopAllMontages(0.0f);
-			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
-		}
-
-		// 서버 네트워크 대역폭 최적화로 인해 실행한 클라에서는 직접 타이머로 호출.
-		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
-			ExecuteSkill(CastLocation);
-			}), SkillAnimNotifyTime, false);
-
-		FTimerHandle SkillAnimTimerHandle;
-		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), SkillTime, false);
-		// Movement mode 되돌리는 타이머
-	}
-}
-
 void AWTCharacterBase::SkillHitCheck()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
@@ -726,17 +636,6 @@ void AWTCharacterBase::SkillHitCheck()
 	{
 		// 스킬 효과를 실행
 		ExecuteSkill();
-	}
-}
-
-void AWTCharacterBase::SkillHitCheck(FVector CastLocation)
-{
-	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
-	// 스킬 캐스팅 중일 때(= 적절히 스킬이 수행되었을 때)
-	if (bIsSkillCasting)
-	{
-		// 스킬 효과를 실행
-		ExecuteSkill(CastLocation);
 	}
 }
 
@@ -761,7 +660,11 @@ void AWTCharacterBase::ExecuteSkill()
 		float DesiredLifeTime = GetSkillAreaLifeTime();
 		FName DesiredEffect = GetSkillAreaEffectType();  
 
-		FVector SpawnLocation = GetActorLocation();
+		// PendingSkillLocation 혹은 기본 위치 사용
+		FVector SpawnLocation = PendingSkillLocation.IsZero()
+			? GetActorLocation()
+			: PendingSkillLocation;
+
 		FRotator SpawnRotation = GetActorRotation();
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
@@ -777,35 +680,9 @@ void AWTCharacterBase::ExecuteSkill()
 	}
 }
 
-void AWTCharacterBase::ExecuteSkill(FVector CastLocation)
+void AWTCharacterBase::SetPendingSkillLocation(const FVector& Location)
 {
-	UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
-		nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
-	);
-
-	if (!BaseMaterial)
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
-		return;
-	}
-
-	float DesiredRadius = GetSkillAreaRadius();
-	float DesiredLifeTime = GetSkillAreaLifeTime();
-	FName DesiredEffect = GetSkillAreaEffectType();
-
-	FVector SpawnLocation = CastLocation;
-	FRotator SpawnRotation = GetActorRotation();
-	FActorSpawnParameters SpawnParams;
-	SpawnParams.Owner = this;
-
-	AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(
-		AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
-	);
-
-	if (SkillAreaActor)
-	{
-		SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
-	}
+	PendingSkillLocation = Location;
 }
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
@@ -1421,7 +1298,7 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 
 void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation, float ClientSkillTime)
 {
-	Skill(CastLocation);
+	//Skill(CastLocation);
 }
 
 bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation, float ClientSkillTime)
@@ -1431,20 +1308,19 @@ bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize C
 
 void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation)
 {
+	//UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	//if (AnimInstance && CharacterToPlay->SkillActionMontage)
+	//{
+	//	AnimInstance->StopAllMontages(0.0f);
+	//	AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
+	//}
 
-	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && CharacterToPlay->SkillActionMontage)
-	{
-		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
-	}
+	////CharacterToPlay->ExecuteSkill();
 
-	//CharacterToPlay->ExecuteSkill();
-
-	FTimerHandle AnimNotifyHandle;
-	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
-		CharacterToPlay->ExecuteSkill(CastLocation);
-		}), CharacterToPlay->SkillAnimNotifyTime, false);
+	//FTimerHandle AnimNotifyHandle;
+	//GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
+	//	CharacterToPlay->ExecuteSkill(CastLocation);
+	//	}), CharacterToPlay->SkillAnimNotifyTime, false);
 }
 
 bool AWTCharacterBase::VerifySkill(float SkillClientTime)
@@ -1508,4 +1384,15 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 				
 			}), 10.0f, false);
 	}
+}
+
+bool AWTCharacterBase::ServerSetPendingSkillLocation_Validate(FVector_NetQuantize Location)
+{
+	return true;
+}
+
+void AWTCharacterBase::ServerSetPendingSkillLocation_Implementation(FVector_NetQuantize Location)
+{
+	// 서버에서도 동일한 위치를 사용하도록 동기화
+	PendingSkillLocation = Location;
 }
