@@ -9,7 +9,6 @@
 #include "EnhancedInputSubsystems.h"
 #include "WTCharacterControlData.h"
 #include "WTIIN.h"
-#include "UI/WTHUDWidget.h"
 #include "Player/WTPlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Game/WTPlayerState.h"
@@ -352,21 +351,6 @@ void AWTCharacterPlayer::Skill()
 {
 	AWTCharacterBase::Skill();
 	//ServerRPCSkill();
-}
-
-void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
-{
-	if (InHUDWidget)
-	{
-		InHUDWidget->UpdateStat(Stat->GetBaseStat(), Stat->GetModifierStat());
-		InHUDWidget->UpdateHpBar(Stat->GetCurrentHp());
-		InHUDWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
-		   
-		Stat->OnStatChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateStat);
-		Stat->OnHpChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateHpBar);
-			Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);
-
-	}
 }
 
 //========================================================================================================================

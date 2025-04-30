@@ -4,7 +4,6 @@
 #include "Player/WTPlayerController.h"
 #include "Character/WTCharacterPlayer.h"
 #include "Character/WTCharacterPlayerRanged.h"
-#include "UI/WTHUDWidget.h"
 #include "ActorIndicator/WTShowSkillRangeActor.h"
 #include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
@@ -24,12 +23,6 @@
 
 AWTPlayerController::AWTPlayerController()
 {
-
-	static ConstructorHelpers::FClassFinder<UWTHUDWidget> WTHUDWidgetRef(TEXT("/Game/WTIIN/UI/WBP_WTHUD.WBP_WTHUD_C"));
-	if (WTHUDWidgetRef.Class)
-	{
-		WTHUDWidgetClass = WTHUDWidgetRef.Class;
-	}
 
 	// Timer section
 	static ConstructorHelpers::FClassFinder<UWTTopBar> TopBarWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_TopBar.WBP_TopBar_C"));
@@ -61,11 +54,6 @@ void AWTPlayerController::BeginPlay()
 		SetInputMode(GameOnlyInputMode);
 
 		// Widget Binding
-		WTHUDWidget = CreateWidget<UWTHUDWidget>(this, WTHUDWidgetClass);
-		if (WTHUDWidget)
-		{
-			WTHUDWidget->AddToViewport();
-		}
 
 		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
 		if (WTTopBarWidget)
@@ -184,17 +172,6 @@ void AWTPlayerController::BeginPlay()
 void AWTPlayerController::OnPossess(APawn* aPawn) 
 {
 	Super::OnPossess(aPawn);
-
-	// 기존 HUD 위젯이 존재하는 경우
-	if (UWTHUDWidget* HUDWidget = Cast<UWTHUDWidget>(WTHUDWidget))
-	{
-		// 새 Pawn이 IWTCharacterHUDInterface를 구현하고 있다면, HUD 위젯의 재설정을 요청합니다.
-		IWTCharacterHUDInterface* CharacterHUD = Cast<IWTCharacterHUDInterface>(aPawn);
-		if (CharacterHUD)
-		{
-			CharacterHUD->SetupHUDWidget(HUDWidget);
-		}
-	}
 
 	GetPawn()->EnableInput(this);
 }
