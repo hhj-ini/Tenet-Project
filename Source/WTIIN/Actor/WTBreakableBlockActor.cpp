@@ -1,5 +1,3 @@
-// WtBreakableBlockActor.cpp
-
 #include "Actor/WtBreakableBlockActor.h"
 #include "Kismet/GameplayStatics.h"
 #include "GeometryCollection/GeometryCollectionComponent.h"
@@ -18,7 +16,7 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
         GeometryCollectionComponent->SetNotifyRigidBodyCollision(true);
     }
 
-    static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Chaos/GC_BreakableBlock.GC_BreakableBlock"));
+    static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Chaos/GC_Block.GC_Block"));
     if (GCAsset.Succeeded())
     {
         GeometryAsset = GCAsset.Object;
@@ -52,7 +50,7 @@ void AWTBreakableBlockActor::Tick(float DeltaTime)
 
 void AWTBreakableBlockActor::CapturePreBreakStates()
 {
-    RestoreStateMap.Empty();
+    InitialStates.Empty();
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
@@ -62,11 +60,9 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
             if (!Handle) continue;
 
             FFragmentRestoreData State;
-            State.ParticleUniqueIdx = Handle->UniqueIdx().Idx; // 고유 ID
             State.TargetPosition = Handle->X();
             State.TargetRotation = Handle->R();
-
-            RestoreStateMap.Add(State.ParticleUniqueIdx, State);
+            InitialStates.Add(State);
         }
     }
 }
@@ -76,17 +72,13 @@ void AWTBreakableBlockActor::CapturePostBreakStates()
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
         const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
-        for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
+        for (int32 i = 0; i < Handles.Num(); ++i)
         {
-            if (!Handle) continue;
+            if (!Handles.IsValidIndex(i) || !InitialStates.IsValidIndex(i)) continue;
+            if (!Handles[i]) continue;
 
-            int32 UniqueId = Handle->UniqueIdx().Idx;
-
-            if (FFragmentRestoreData* State = RestoreStateMap.Find(UniqueId))
-            {
-                State->StartPosition = Handle->X();
-                State->StartRotation = Handle->R();
-            }
+            InitialStates[i].StartPosition = Handles[i]->X();
+            InitialStates[i].StartRotation = Handles[i]->R();
         }
     }
 }
@@ -118,11 +110,8 @@ void AWTBreakableBlockActor::StartRestore()
 {
     CapturePostBreakStates();
 
-    if (GeometryCollectionComponent)
-    {
-        GeometryCollectionComponent->SetCollisionProfileName(TEXT("OverlapAll"));
-        GeometryCollectionComponent->SetSimulatePhysics(false);
-    }
+    GeometryCollectionComponent->SetCollisionProfileName(TEXT("OverlapAll"));
+    GeometryCollectionComponent->SetSimulatePhysics(false);
 
     RestoreElapsedTime = 0.f;
     bIsRestoring = true;
@@ -137,23 +126,21 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
         RestoreElapsedTime += DeltaTime;
         float Alpha = FMath::Clamp(RestoreElapsedTime / RestoreDuration, 0.f, 1.f);
 
-        for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
+        for (int32 i = 0; i < Handles.Num(); ++i)
         {
-            if (!Handle) continue;
+            if (!Handles.IsValidIndex(i) || !InitialStates.IsValidIndex(i)) continue;
+            if (!Handles[i]) continue;
 
-            int32 UniqueId = Handle->UniqueIdx().Idx;
+            const FFragmentRestoreData& State = InitialStates[i];
 
-            if (const FFragmentRestoreData* State = RestoreStateMap.Find(UniqueId))
-            {
-                FVector NewPosition = FMath::Lerp(State->StartPosition, State->TargetPosition, Alpha);
-                FQuat NewRotation = FQuat::Slerp(State->StartRotation, State->TargetRotation, Alpha);
+            FVector NewPosition = FMath::Lerp(State.StartPosition, State.TargetPosition, Alpha);
+            FQuat NewRotation = FQuat::Slerp(State.StartRotation, State.TargetRotation, Alpha);
 
-                Handle->X() = NewPosition;
-                Handle->R() = NewRotation;
+            Handles[i]->X() = NewPosition;
+            Handles[i]->R() = NewRotation;
 
-                Chaos::TRigidTransform<Chaos::FReal, 3> NewTransform(NewPosition, NewRotation);
-                Handle->UpdateWorldSpaceState(NewTransform, Chaos::FVec3(0.f));
-            }
+            Chaos::TRigidTransform<Chaos::FReal, 3> NewTransform(NewPosition, NewRotation);
+            Handles[i]->UpdateWorldSpaceState(NewTransform, Chaos::FVec3(0.f));
         }
     }
 
@@ -162,11 +149,8 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
         bIsRestoring = false;
         bIsDestroyed = false;
 
-        if (GeometryCollectionComponent)
-        {
-            GeometryCollectionComponent->SetCollisionProfileName(TEXT("BlockAll"));
-            GeometryCollectionComponent->SetSimulatePhysics(true);
-        }
+        GeometryCollectionComponent->SetCollisionProfileName(TEXT("BlockAll"));
+        GeometryCollectionComponent->SetSimulatePhysics(true);
     }
 }
 
