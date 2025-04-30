@@ -47,8 +47,8 @@ public:
 	FVector2D GetCurrentKnobOffset() const { return CurrentKnobOffset; }
 
 private:
-	bool bIsButtonPressed = false;
 	// 터치 중 눌림 상태
+	bool bIsButtonPressed = false;
 
 	// 터치 종료 후 중앙 복귀 애니메이션 플래그
 	bool bAnimatingReturn = false;

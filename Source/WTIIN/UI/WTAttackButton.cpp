@@ -13,7 +13,6 @@ void UWTAttackButton::NativeConstruct()
 
     if (DraggingAttackButtonImage)
     {
-
         DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Hidden);
         // 초기 노브 위치를 0으로 설정
         DraggingAttackButtonImage->SetRenderTranslation(FVector2D::ZeroVector);

@@ -52,6 +52,8 @@ AWTCharacterRico::AWTCharacterRico()
 
     // 투사체 설정
     ProjectileClass = AWTProjectileRico::StaticClass(); // 발사 방식을 직접 선택하도록 
+
+    bUseSkillJoystick = true;
 }
 
 void AWTCharacterRico::ExecuteSkill()

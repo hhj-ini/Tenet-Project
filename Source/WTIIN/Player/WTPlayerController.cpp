@@ -526,27 +526,34 @@ void AWTPlayerController::Skill()
 void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	APawn* ControlledPawn = GetPawn();
-	if (ControlledPawn)
-	{
+	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+	if (!PlayerCharacter) return;
 
-		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (PlayerCharacter && PlayerCharacter->UseSkillIndicator())
+	// 1. 드래그 방식이 아닐 때: 즉시 스킬 실행
+	if (!PlayerCharacter->UseSkillJoystick())
+	{
+		PlayerCharacter->Skill();
+		return;
+	}
+
+	// 2. 인디케이터 사용하면서 드래그 방식을 사용할 때
+	if (PlayerCharacter && PlayerCharacter->UseSkillIndicator())
+	{
+		FActorSpawnParameters SpawnParams;
+		ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(),
+			FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+
+		if (ShowSkillRangeActor)
 		{
-			FActorSpawnParameters SpawnParams;
-			ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(),
-				FVector::ZeroVector,
-				FRotator::ZeroRotator,
-				SpawnParams);
-			
-			if (ShowSkillRangeActor)
-			{
-				ShowSkillRangeActor->InitSkillRange(PlayerCharacter->GetSkillRange(), PlayerCharacter->GetSkillRadius());
-				ShowSkillRangeActor->SetOwner(this);
-				ShowSkillRangeActor->ShowSkillRange();
-			}
+			ShowSkillRangeActor->InitSkillRange(PlayerCharacter->GetSkillRange(), PlayerCharacter->GetSkillRadius());
+			ShowSkillRangeActor->SetOwner(this);
+			ShowSkillRangeActor->ShowSkillRange();
 		}
 	}
 	bIsSkillButtonPressed = true;
+	
+	// 3. 드래그 방식만 사용
+
 }
 
 void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
@@ -556,55 +563,59 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonReleased"));
+
 	if (!bIsSkillButtonPressed) return;
+	bIsSkillButtonPressed = false;
 
 	APawn* ControlledPawn = GetPawn();
-	if (ControlledPawn)
+	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+	if (!PlayerCharacter) return;
+
+	// 1. 드래그 방식이 아닐 때(UseSkillJoystick==false)는 이미 리턴됐으므로 여기선 무조건 드래그 방식
+
+	// 2. 스킬 인디케이터 + 드래그 방식 처리
+	CachedSkillRotation = ControlledPawn->GetActorRotation();
+	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
+
+	// Skill Indicator 사용하는 경우
+	if (PlayerCharacter->UseSkillIndicator())
 	{
-		CachedSkillRotation = ControlledPawn->GetActorRotation();
-		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
-
-		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (WTCharacter)
+		FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
+		if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
 		{
-			// Skill Indicator 사용하는 경우
-			if (WTCharacter->UseSkillIndicator())
-			{
-				FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
-				if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
-				{
-					FVector TargetLoc = ShowSkillRangeActor->GetMouseLocation();
-					WTCharacter->SetPendingSkillLocation(TargetLoc);
-					WTCharacter->ServerSetPendingSkillLocation(TargetLoc);
-					ShowSkillRangeActor->Destroy();
+			FVector TargetLoc = ShowSkillRangeActor->GetMouseLocation();
+			PlayerCharacter->SetPendingSkillLocation(TargetLoc);
+			PlayerCharacter->ServerSetPendingSkillLocation(TargetLoc);
+			ShowSkillRangeActor->Destroy();
 
-					UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
-				}
-			}
-			else
-			{
-				FVector SelfLoc = WTCharacter->GetActorLocation();
-				WTCharacter->SetPendingSkillLocation(SelfLoc);
-				WTCharacter->ServerSetPendingSkillLocation(SelfLoc);
-
-				UE_LOG(LogTemp, Warning, TEXT("Default Skill Logic"));
-			
-			}
-
-			WTCharacter->Skill();
-
-			if (ShowSkillRangeActor)
-			{
-				ShowSkillRangeActor->HideSkillRange();
-			}
+			UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
 		}
-		FVector NewRotation;
-		NewRotation.X = CachedSkillRotation.Pitch;
-		NewRotation.Y = CachedSkillRotation.Yaw;
-		NewRotation.Z = CachedSkillRotation.Roll;
-		ServerRPCSetCachedSkillRotation(NewRotation);
 	}
-	bIsSkillButtonPressed = false;
+	else
+	{
+		// 사용하지 않는 경우
+		FVector SelfLoc = PlayerCharacter->GetActorLocation();
+		PlayerCharacter->SetPendingSkillLocation(SelfLoc);
+		PlayerCharacter->ServerSetPendingSkillLocation(SelfLoc);
+
+		UE_LOG(LogTemp, Warning, TEXT("Default Skill Logic"));
+			
+	}
+
+	// 공통 로직
+	PlayerCharacter->Skill();
+
+	if (ShowSkillRangeActor)
+	{
+		ShowSkillRangeActor->HideSkillRange();
+	}
+		
+	FVector NewRotation;
+	NewRotation.X = CachedSkillRotation.Pitch;
+	NewRotation.Y = CachedSkillRotation.Yaw;
+	NewRotation.Z = CachedSkillRotation.Roll;
+	ServerRPCSetCachedSkillRotation(NewRotation);
+	
 }
 
 void AWTPlayerController::SetupInputComponent()
