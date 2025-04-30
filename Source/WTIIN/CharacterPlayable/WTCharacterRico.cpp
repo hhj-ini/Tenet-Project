@@ -73,9 +73,11 @@ void AWTCharacterRico::ExecuteSkill()
         FVector SpawnLocation = GetProjectileSpawnLocation();
         FRotator SpawnRotation = GetActorRotation();
         // 컨트롤러의 CachedSkillRotation을 사용
-        if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(GetController()))
+        if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
         {
-            SpawnRotation = MyPC->CachedSkillRotation;
+            SpawnRotation.Pitch = WTPC->GetCachedSkillRemote().X;
+            SpawnRotation.Roll = WTPC->GetCachedSkillRemote().Y;
+            SpawnRotation.Yaw = WTPC->GetCachedSkillRemote().Z;
             UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill (Server)- Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
         }
 

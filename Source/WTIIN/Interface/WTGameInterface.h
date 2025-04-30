@@ -23,7 +23,7 @@ class WTIIN_API IWTGameInterface
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	virtual void OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter) = 0;
-	virtual FTransform GetPlayerStartTransform(APlayerState* InPlayerState) const = 0;
+	virtual FTransform GetPlayerStartTransform(bool Team) const = 0;
 
 protected:
 	virtual void GameTimerUpdate() = 0;

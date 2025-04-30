@@ -581,7 +581,11 @@ void AWTCharacterBase::Skill()
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-		// 애니메이션 동기화
+		// 애니메이션 및 스킬영역 생성 동기화
+		IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController());
+		FVector SpawnLocation = WTPC->GetCachedSkillRemote();
+		UE_LOG(LogTemp, Warning, TEXT("ServerSkill- Controller CachedSkillRemote set to: %s"), *SpawnLocation.ToString());
+		
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
 			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
@@ -589,7 +593,14 @@ void AWTCharacterBase::Skill()
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlaySkillAnimation(this);
+					if (IsUsingSkillIndicator())
+					{
+						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, SpawnLocation);
+					}
+					else
+					{
+						OtherPlayer->ClientRPCPlaySkillAnimation(this);
+					}
 				}
 			}
 		}
@@ -639,6 +650,16 @@ void AWTCharacterBase::SkillHitCheck()
 	}
 }
 
+void AWTCharacterBase::PlaySkillAnimation(AWTCharacterBase* CharacterToPlay)
+{
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && CharacterToPlay->SkillActionMontage)
+	{
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
+	}
+}
+
 void AWTCharacterBase::ExecuteSkill()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, *GetName());
@@ -659,11 +680,20 @@ void AWTCharacterBase::ExecuteSkill()
 		float DesiredRadius = GetSkillAreaRadius();
 		float DesiredLifeTime = GetSkillAreaLifeTime();
 		FName DesiredEffect = GetSkillAreaEffectType();  
+		
+		FVector SpawnLocation;
 
-		// PendingSkillLocation 혹은 기본 위치 사용
-		FVector SpawnLocation = PendingSkillLocation.IsZero()
-			? GetActorLocation()
-			: PendingSkillLocation;
+		if (IsUsingSkillIndicator())
+		{	// 스킬 인디케이터를 사용하는 캐릭터는 로컬 컨트롤러에서 동기화를 거친 위치 사용
+			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController())) 
+			{
+				SpawnLocation = WTPC->GetCachedSkillRemote();
+			}
+		}
+		else
+		{	// 스킬 인디케이터 사용하지 않는 캐릭터는 본인의 위치에서 소환.
+			SpawnLocation = GetActorLocation();
+		}
 
 		FRotator SpawnRotation = GetActorRotation();
 		FActorSpawnParameters SpawnParams;
@@ -678,11 +708,6 @@ void AWTCharacterBase::ExecuteSkill()
 			SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
 		}
 	}
-}
-
-void AWTCharacterBase::SetPendingSkillLocation(const FVector& Location)
-{
-	PendingSkillLocation = Location;
 }
 
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
@@ -896,14 +921,14 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 		UE_LOG(LogTemp, Log, TEXT("Casting success"));
 
 		// 플레이어 부활 위치를 지정하는 로직
-		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
+		//IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		//const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
 
-		APawn* Pawn = this;
-		if (Pawn)
-		{
-			Pawn->SetActorTransform(NewLocation);
-		}
+		//APawn* Pawn = this;
+		//if (Pawn)
+		//{
+		//	Pawn->SetActorTransform(NewLocation);
+		//}
 	}
 	else
 	{	// 플레이어 캐릭터가 아닌 경우(예: AI 등)는 기존 로직대로 부활 처리
@@ -1125,6 +1150,7 @@ void AWTCharacterBase::DisableController()
 	}
 }
 
+
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -1144,19 +1170,55 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
-	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && CharacterToPlay->SkillActionMontage)
-	{
-		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
-	}
-
-	//CharacterToPlay->ExecuteSkill();
+	PlaySkillAnimation(CharacterToPlay);
 
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
 		}), CharacterToPlay->SkillAnimNotifyTime, false);
+}
+
+void AWTCharacterBase::ClientRPCPlaySkillUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize SkillSpawnLocation)
+{
+	PlaySkillAnimation(CharacterToPlay);
+
+	FTimerHandle AnimNotifyHandle;
+	// ================================================
+	// 아래 구문 함수화 할지 말지 상의 필요
+	// 함수 오버로딩 vs 새로운 함수..
+	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
+		if (CharacterToPlay->GetWorld())
+		{
+			UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
+				nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
+			);
+
+			if (!BaseMaterial)
+			{
+				UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
+				return;
+			}
+
+			float DesiredRadius = CharacterToPlay->GetSkillAreaRadius();
+			float DesiredLifeTime = CharacterToPlay->GetSkillAreaLifeTime();
+			FName DesiredEffect = CharacterToPlay->GetSkillAreaEffectType();
+
+			FVector SpawnLocation = SkillSpawnLocation;
+			FRotator SpawnRotation = CharacterToPlay->GetActorRotation();
+			FActorSpawnParameters SpawnParams;
+			SpawnParams.Owner = CharacterToPlay;
+
+			AWTSkillArea* SkillAreaActor = CharacterToPlay->GetWorld()->SpawnActor<AWTSkillArea>(
+				AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
+			);
+
+			if (SkillAreaActor)
+			{
+				SkillAreaActor->InitializeSkillArea(CharacterToPlay, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
+			}
+		}
+		}), CharacterToPlay->SkillAnimNotifyTime, false);
+	// ================================================
 }
 
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
@@ -1296,33 +1358,6 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	RespawnCharacter->EnableInvincibility();
 }
 
-void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation, float ClientSkillTime)
-{
-	//Skill(CastLocation);
-}
-
-bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation, float ClientSkillTime)
-{
-	return VerifySkill(ClientSkillTime);
-}
-
-void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation)
-{
-	//UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	//if (AnimInstance && CharacterToPlay->SkillActionMontage)
-	//{
-	//	AnimInstance->StopAllMontages(0.0f);
-	//	AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
-	//}
-
-	////CharacterToPlay->ExecuteSkill();
-
-	//FTimerHandle AnimNotifyHandle;
-	//GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
-	//	CharacterToPlay->ExecuteSkill(CastLocation);
-	//	}), CharacterToPlay->SkillAnimNotifyTime, false);
-}
-
 bool AWTCharacterBase::VerifySkill(float SkillClientTime)
 {
 	if (LastSkillTime <= 0.0f)
@@ -1384,15 +1419,4 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 				
 			}), 10.0f, false);
 	}
-}
-
-bool AWTCharacterBase::ServerSetPendingSkillLocation_Validate(FVector_NetQuantize Location)
-{
-	return true;
-}
-
-void AWTCharacterBase::ServerSetPendingSkillLocation_Implementation(FVector_NetQuantize Location)
-{
-	// 서버에서도 동일한 위치를 사용하도록 동기화
-	PendingSkillLocation = Location;
 }

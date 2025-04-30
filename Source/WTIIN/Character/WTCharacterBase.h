@@ -50,9 +50,8 @@ public:
 	// 컨트롤러에서 드래그한 위치를 전달
 	UFUNCTION(BlueprintCallable, Category = "Skill")
 	void SetPendingSkillLocation(const FVector& Location);
-	
-	// 스킬 인디케이터 사용
-	bool UseSkillIndicator() { return bUseSkillIndicator; }
+	bool IsUsingSkillIndicator() { return bUseSkillIndicator; }
+
 	float GetSkillRadius() { return SkillRangeRadius; }
 	float GetSkillRange() { return SkillRange; }
 
@@ -124,6 +123,9 @@ protected:
 
 	// 애님 노티파이 함수
 	virtual void SkillHitCheck() override;
+
+	// 스킬 애니메이션 재생 함수
+	void PlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
@@ -313,6 +315,9 @@ protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
 
+	UFUNCTION(Client, Reliable)
+	void ClientRPCPlaySkillUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize SkillSpawnLocation);
+
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlayAttackAnimation(AWTCharacterBase* CharacterToPlay);
 
@@ -335,18 +340,8 @@ protected:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRespawn(AWTCharacterBase* RespawnCharacter);
 
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSkillUseIndicator(FVector_NetQuantize CastLocation, float ClientSkillTime);
-
-	UFUNCTION(Client, Reliable)
-	void ClientRPCPlaySkillAnimationUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation);
-
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRewind(AWTCharacterBase* CharacterToPlay);
-
-public:
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerSetPendingSkillLocation(FVector_NetQuantize Location);
 
 public:
 	UFUNCTION(Client, Reliable)

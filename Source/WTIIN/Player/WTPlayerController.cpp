@@ -278,14 +278,7 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 	// 디버깅용이기 때문에 단순화함.
 	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
 	{
-		GM->RestartPlayer(this);
-
 		APlayerState* NewState = GetPawn()->GetPlayerState<APlayerState>();
-		if (IWTGameInterface* WTGM = Cast<IWTGameInterface>(GM))
-		{
-			FTransform NewTransform = WTGM->GetPlayerStartTransform(NewState);
-			GetPawn()->SetActorTransform(NewTransform);
-		}
 
 		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
 		WTPlayerState->SetTeam(NewTeam);
@@ -294,6 +287,8 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 		{
 			WTCharacter->SetTeamCollisionPreset();
 		}
+
+		GM->RestartPlayer(this);
 	}
 }
 
@@ -574,21 +569,48 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	// 1. 드래그 방식이 아닐 때(UseSkillJoystick==false)는 이미 리턴됐으므로 여기선 무조건 드래그 방식
 
 	// 2. 스킬 인디케이터 + 드래그 방식 처리
-	CachedSkillRotation = ControlledPawn->GetActorRotation();
-	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
-
 	// Skill Indicator 사용하는 경우
 	if (PlayerCharacter->UseSkillIndicator())
 	{
-		FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
-		if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
-		{
-			FVector TargetLoc = ShowSkillRangeActor->GetMouseLocation();
-			PlayerCharacter->SetPendingSkillLocation(TargetLoc);
-			PlayerCharacter->ServerSetPendingSkillLocation(TargetLoc);
-			ShowSkillRangeActor->Destroy();
+		CachedSkillRemote.X = ControlledPawn->GetActorRotation().Pitch;
+		CachedSkillRemote.Y = ControlledPawn->GetActorRotation().Roll;
+		CachedSkillRemote.Z = ControlledPawn->GetActorRotation().Yaw;
 
-			UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
+		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRemote.ToString());
+
+		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		if (WTCharacter)
+		{
+			// 스킬 위치 동기화에 사용할 벡터
+			// Skill Indicator 사용하는 경우
+			if (WTCharacter->IsUsingSkillIndicator())
+			{
+				FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
+				if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
+				{
+					FVector TargetLoc = ShowSkillRangeActor->GetMouseLocation();
+					
+					CachedSkillRemote = TargetLoc;	
+					ServerRPCSetCachedSkillRotation(TargetLoc);
+
+					ShowSkillRangeActor->Destroy();
+
+					UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
+				}
+			}
+			else
+			{
+				FVector NewRotation = CachedSkillRemote;	// 리코 스킬에서 사용하기 위해서 방향값 전달.
+				ServerRPCSetCachedSkillRotation(NewRotation);
+				UE_LOG(LogTemp, Warning, TEXT("Default Skill Logic"));
+			}
+
+			WTCharacter->Skill();
+
+			if (ShowSkillRangeActor)
+			{
+				ShowSkillRangeActor->HideSkillRange();
+			}
 		}
 	}
 	else
@@ -660,9 +682,8 @@ FVector AWTPlayerController::GetMouseLocation()
 
 void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector_NetQuantize NewRotation)
 {
-	CachedSkillRotation.Pitch = NewRotation.X;
-	CachedSkillRotation.Yaw = NewRotation.Y;
-	CachedSkillRotation.Roll = NewRotation.Z;
+	CachedSkillRemote = NewRotation;
+	UE_LOG(LogTemp, Warning, TEXT("ServerRPCSetCachedSkillRotation_Implementation (Server)- Controller CachedSkillRemote set to: %s"), *CachedSkillRemote.ToString());
 }
 
 //========================================================================================================================

@@ -24,4 +24,5 @@ class WTIIN_API IWTPlayerControllerInterface
 public:
 	virtual void SetAttackWidgetInput(bool NewState) = 0;
 	virtual void SetSkillWidgetInput(bool NewState) = 0;
+	virtual FVector GetCachedSkillRemote() = 0;
 };
