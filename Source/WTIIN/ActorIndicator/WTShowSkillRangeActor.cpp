@@ -54,7 +54,13 @@ void AWTShowSkillRangeActor::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 	if (bIsActivated)
 	{
-		UpdateLocation();
+		if (APlayerController* PC = Cast<APlayerController>(GetOwner()))
+			if (APawn* Pawn = PC->GetPawn())
+			{
+				FVector Loc = Pawn->GetActorLocation();
+				Loc.Z = 0.f;
+				RangeDecalComponent->SetWorldLocation(Loc);
+			}
 	}
 }
 
@@ -85,42 +91,46 @@ void AWTShowSkillRangeActor::HideSkillRange()
 
 void AWTShowSkillRangeActor::UpdateLocation()
 {
-	// 스킬 범위 위치 업데이트
-	FVector CharacterLocation;
+	//// 스킬 범위 위치 업데이트
+	//FVector CharacterLocation;
 
-	APlayerController* PC = Cast<APlayerController>(GetOwner());
-	if (PC)
-	{
-		FHitResult HitResult;
-		if (PC->GetHitResultUnderCursor(ECC_Visibility, false, HitResult))
-		{
-			MouseLocation = HitResult.ImpactPoint;
-		}
+	//APlayerController* PC = Cast<APlayerController>(GetOwner());
+	//if (PC)
+	//{
+	//	APawn* ControlledPawn = PC->GetPawn();
+	//	if (ControlledPawn)
+	//	{
+	//		CharacterLocation = ControlledPawn->GetActorLocation();
+	//	}
+	//}
 
-		APawn* ControlledPawn = PC->GetPawn();
-		if (ControlledPawn)
-		{
-			CharacterLocation = ControlledPawn->GetActorLocation();
-		}
-	}
+	//// 사거리 위치 업데이트
+	//CharacterLocation.Z = 0.f;
+	//RangeDecalComponent->SetWorldLocation(CharacterLocation);
 
-	FVector Direction = MouseLocation - CharacterLocation;
+	//// 디버그 구체로 디칼의 위치와 크기 확인
+	//// DrawDebugSphere(GetWorld(), MouseLocation, SkillSize, 12, FColor::Green, false, -1.0f);
+	//// UE_LOG(LogTemp, Warning, TEXT("New Location: %s"), *MouseLocation.ToString());
+}
 
-	if (Direction.Size() > SkillRange)
-	{
-		MouseLocation = CharacterLocation + Direction.GetSafeNormal() * SkillRange;
-	}
-	MouseLocation.Z = 0.f;
-
-	CircleDecalComponent->SetWorldLocation(MouseLocation);
-
-	// 사거리 위치 업데이트
-	CharacterLocation.Z = 0.f;
-	RangeDecalComponent->SetWorldLocation(CharacterLocation);
-
-	// 디버그 구체로 디칼의 위치와 크기 확인
-	// DrawDebugSphere(GetWorld(), MouseLocation, SkillSize, 12, FColor::Green, false, -1.0f);
-	// UE_LOG(LogTemp, Warning, TEXT("New Location: %s"), *MouseLocation.ToString());
+void AWTShowSkillRangeActor::SetIndicatorLocation(const FVector& NewLocation)
+{
+	// ② 캐릭터 위치 가져오기
+	APawn * Pawn = Cast<APlayerController>(GetOwner())->GetPawn();
+	if (!Pawn) return;
+	
+	FVector PawnLoc = Pawn->GetActorLocation();
+	PawnLoc.Z = 0.f;
+	
+	// ③ 캐릭터 중심 기준 offset 계산 & SkillRange 클램프
+	FVector Dir = NewLocation - PawnLoc;
+	Dir.Z = 0.f;
+	if (Dir.Size() > SkillRange)
+		 Dir = Dir.GetSafeNormal() * SkillRange;
+	
+	// ④ 월드 위치로 decal 이동
+	FVector CircleLoc = PawnLoc + Dir;
+	SetActorLocation(CircleLoc);
 }
 
 float AWTShowSkillRangeActor::GetSkillRange()

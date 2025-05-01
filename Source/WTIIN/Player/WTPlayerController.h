@@ -105,12 +105,16 @@ protected:
 	virtual void SetupInputComponent() override;
 	void OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location);
 
+	FVector2D SkillButtonCenterScreen;
+
+	FVector FinalSkillIndicatorLocation;
+
 public:
 	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }
 
 // Show Skill Range Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
-	TObjectPtr<class AWTShowSkillRangeActor> ShowSkillRangeActor;
+	TObjectPtr<class AWTShowSkillRangeActor> CurrentSkillIndicator;
 
 	FVector GetMouseLocation();
 
