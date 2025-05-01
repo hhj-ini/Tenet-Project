@@ -38,7 +38,7 @@ void UWTSkillButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 	// 드래그 이미지와, 가이드 이미지를 숨기는 분기
 	if (auto* PlayerController = GetWTPlayerController())
 	{
-		if (!PlayerController->GetPawn<AWTCharacterPlayer>()->UseSkillJoystick())
+		if (!PlayerController->GetPawn<AWTCharacterPlayer>()->IsUsingSkillJoystick())
 		{
 			DraggingSkillButton->SetVisibility(ESlateVisibility::Collapsed);
 			SkillGuideImage->SetVisibility(ESlateVisibility::Collapsed);

@@ -328,7 +328,6 @@ void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 
 	// (옵션) 몽타주 노티파이나 타이머를 통해 몽타주가 끝난 후,
 	// 다시 이동 입력에 따른 회전 모드로 전환하도록 처리할 수 있습니다.
-
 }
 
 float AWTCharacterPlayer::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)

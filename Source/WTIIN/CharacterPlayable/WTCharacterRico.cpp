@@ -54,6 +54,7 @@ AWTCharacterRico::AWTCharacterRico()
     ProjectileClass = AWTProjectileRico::StaticClass(); // 발사 방식을 직접 선택하도록 
 
     bUseSkillJoystick = true;
+    bUseSkillIndicator = false;
 }
 
 void AWTCharacterRico::ExecuteSkill()
@@ -72,6 +73,7 @@ void AWTCharacterRico::ExecuteSkill()
 
         FVector SpawnLocation = GetProjectileSpawnLocation();
         FRotator SpawnRotation = GetActorRotation();
+
         // 컨트롤러의 CachedSkillRotation을 사용
         if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
         {

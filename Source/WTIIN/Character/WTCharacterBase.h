@@ -54,7 +54,7 @@ public:
 	float GetSkillRange() { return SkillRange; }
 
 	// 스킬 버튼 드래그 방식 사용
-	bool UseSkillJoystick() { return bUseSkillJoystick; }
+	bool IsUsingSkillJoystick() { return bUseSkillJoystick; }
 
 	bool GetTeam();
 
@@ -144,8 +144,12 @@ protected:
 	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-	// 컨트롤러에서 설정해 주는 스킬 시전 위치
-	FVector PendingSkillLocation;
+	// 스킬 호출 직전 저장한 원래 회전값
+	FRotator CachedOriginalRotation;
+
+	// 스킬 버튼 드래그로부터 설정된 목표 위치
+	UPROPERTY(Replicated)
+	FVector SkillTargetLocation;
 
 	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
@@ -344,6 +348,9 @@ protected:
 public:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCSleyAttackEffect();
+
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSetSkillTargetLocation(const FVector_NetQuantize& InLocation);
 
 // Skill Replecation Section
 protected:
