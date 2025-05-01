@@ -20,6 +20,7 @@
 #include "Actor/WTForcePortal.h"
 #include "Actor/WTPlayerGrave.h"
 #include "Components/StaticMeshComponent.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/GameStateBase.h"
 
 #include "EngineUtils.h"	// Ranged - for 사용
@@ -246,6 +247,7 @@ void AWTCharacterBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTCharacterBase, bCanSkill);
+	DOREPLIFETIME(AWTCharacterBase, SkillTargetLocation);
 }
 
 void AWTCharacterBase::SetTeamCollisionPreset()
@@ -554,6 +556,9 @@ void AWTCharacterBase::Skill()
 	bCanSkill = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
+	// 1) 기존 회전 저장
+	CachedOriginalRotation = GetActorRotation();
+
 	if (HasAuthority())
 	{
 		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
@@ -570,25 +575,36 @@ void AWTCharacterBase::Skill()
 
 		// 스킬 캐스팅 상태로 전환 및 이동 정지
 		bIsSkillCasting = true;
-		
+
+		// 2) 목표 방향 계산
+		FRotator TargetRotation = CachedOriginalRotation;
+		if (!SkillTargetLocation.IsNearlyZero())
+		{
+			TargetRotation = UKismetMathLibrary::FindLookAtRotation(
+				GetActorLocation(), SkillTargetLocation
+			);
+		}
+
+		// 3) 회전 적용
+		SetActorRotation(TargetRotation);
+
+		// SkillActionEnd 함수의 내용.서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-
-			// SkillActionEnd 함수의 내용. 서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
 			bIsSkillCasting = false;
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-
 			StartSkillCooldown();
 			}), SkillTime, false);
 
 		// 애니메이션 및 스킬영역 생성 동기화
 		IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController());
-		FVector SpawnLocation = WTPC->GetCachedSkillRemote();
+		FVector SpawnLocation = SkillTargetLocation;
 		UE_LOG(LogTemp, Warning, TEXT("ServerSkill- Controller CachedSkillRemote set to: %s"), *SpawnLocation.ToString());
 		
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			// 스킬 시전한 플레이어 제외. HasAuthority 분기로 처리
+			if (PlayerController && GetController() != PlayerController)
 			{
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
@@ -596,16 +612,18 @@ void AWTCharacterBase::Skill()
 					if (IsUsingSkillIndicator())
 					{
 						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, SpawnLocation);
+						// 인디케이터를 사용한 영역 자체를 이 함수에서 생성.
 					}
 					else
 					{
 						OtherPlayer->ClientRPCPlaySkillAnimation(this);
+						// 인디케이터 사용하지 않으면 애니메이션만 재생.
 					}
 				}
 			}
 		}
 
-		// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
+		// 애님 노티파이가 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			SkillHitCheck();
@@ -616,8 +634,21 @@ void AWTCharacterBase::Skill()
 	{	
 		// 클라이언트에서 스킬 시전한 플레이어는, 로컬에서 바로 재생.
 		float CurrentClientTime = GetWorld()->GetTimeSeconds();
+
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+		// 목표 방향 계산 & 즉시 회전
+		if (!SkillTargetLocation.IsNearlyZero())
+		{
+			FRotator TargetRot = UKismetMathLibrary::FindLookAtRotation(
+				GetActorLocation(), SkillTargetLocation);
+			SetActorRotation(TargetRot);
+		}
+
+		// 스킬 수행
 		ServerRPCSkill(CurrentClientTime);
 
+		// 몽타주 재생
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -625,17 +656,17 @@ void AWTCharacterBase::Skill()
 			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 		}
 
-		// 서버 네트워크 대역폭 최적화로 인해 실행한 클라에서는 직접 타이머로 호출.
+		// 최적화를 위해 로컬에서는 직접 타이머로 호출.
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			ExecuteSkill();
 			}), SkillAnimNotifyTime, false);
 
+		// Movement Mode 복원 타이머 호출.
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), SkillTime, false);	
-		// Movement mode 되돌리는 타이머
+			}), SkillTime, false);
 	}
 }
 
@@ -687,7 +718,8 @@ void AWTCharacterBase::ExecuteSkill()
 		{	// 스킬 인디케이터를 사용하는 캐릭터는 로컬 컨트롤러에서 동기화를 거친 위치 사용
 			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController())) 
 			{
-				SpawnLocation = WTPC->GetCachedSkillRemote();
+				//SpawnLocation = WTPC->GetCachedSkillRemote();
+				SpawnLocation = SkillTargetLocation;
 			}
 		}
 		else
@@ -875,10 +907,7 @@ void AWTCharacterBase::SetDead()
 				}
 				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
 			}), 10.0f, false);
-
 	}
-
-
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -1419,4 +1448,14 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 				
 			}), 10.0f, false);
 	}
+}
+
+bool AWTCharacterBase::ServerRPCSetSkillTargetLocation_Validate(const FVector_NetQuantize& InLocation)
+{
+	return true; // 필요하다면 범위 체크 등 추가
+}
+
+void AWTCharacterBase::ServerRPCSetSkillTargetLocation_Implementation(const FVector_NetQuantize& InLocation)
+{
+	SkillTargetLocation = InLocation;
 }

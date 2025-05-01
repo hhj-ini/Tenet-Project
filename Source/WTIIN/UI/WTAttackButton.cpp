@@ -5,8 +5,8 @@
 void UWTAttackButton::NativeConstruct()
 {
     Super::NativeConstruct();
-    SetIsFocusable(false);
 
+    SetIsFocusable(false);
     bIsButtonPressed = false;
     bAnimatingReturn = false;
     CurrentKnobOffset = FVector2D::ZeroVector;
@@ -17,9 +17,9 @@ void UWTAttackButton::NativeConstruct()
         // 초기 노브 위치를 0으로 설정
         DraggingAttackButtonImage->SetRenderTranslation(FVector2D::ZeroVector);
     }
-    if (CircleGuideImage)
+    if (AttackGuideImage)
     {
-        CircleGuideImage->SetVisibility(ESlateVisibility::Hidden);
+        AttackGuideImage->SetVisibility(ESlateVisibility::Hidden);
     }
 }
 
@@ -45,10 +45,10 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
             CurrentKnobOffset = FVector2D::ZeroVector;
             UpdateKnobPosition(CurrentKnobOffset);
         }
-        if (CircleGuideImage)
+        if (AttackGuideImage)
         {
-            CircleGuideImage->SetVisibility(ESlateVisibility::Visible);
-            CircleGuideImage->SetRenderOpacity(0.5f);
+            AttackGuideImage->SetVisibility(ESlateVisibility::Visible);
+            AttackGuideImage->SetRenderOpacity(0.5f);
         }
 
         OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
@@ -64,13 +64,13 @@ FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FP
         // 터치 위치를 UWTAttackButton 위젯의 로컬 좌표로 변환
         FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
         // 로컬 좌표 기준으로 터치 위치와 조이스틱 중심 사이의 Delta 계산
-        FVector2D Delta = LocalTouchPos - JoystickCenter;
+        FVector2D Delta = LocalTouchPos - JoystickCenter + 100; // 100은 Dragging 이미지의 절반
 
         // 최대 이동 반지름 계산 (CircleGuideImage의 반지름 사용, 기본값 200)
         float MaxRadius = 200.0f;
-        if (CircleGuideImage)
+        if (AttackGuideImage)
         {
-            if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(CircleGuideImage->Slot))
+            if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackGuideImage->Slot))
             {
                 FVector2D CircleSize = CanvasSlotCircle->GetSize();
                 MaxRadius = CircleSize.X * 0.5f;
@@ -122,9 +122,9 @@ void UWTAttackButton::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
             {
                 DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Hidden);
             }
-            if (CircleGuideImage)
+            if (AttackGuideImage)
             {
-                CircleGuideImage->SetVisibility(ESlateVisibility::Hidden);
+                AttackGuideImage->SetVisibility(ESlateVisibility::Hidden);
             }
         }
     }
@@ -135,6 +135,7 @@ void UWTAttackButton::UpdateKnobPosition(const FVector2D& Delta)
 {
     if (DraggingAttackButtonImage)
     {
+
         DraggingAttackButtonImage->SetRenderTranslation(Delta);
     }
 }

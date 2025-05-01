@@ -9,6 +9,9 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FOnAttackTouchStartedDelegate, const FGeome
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnAttackTouchMovedDelegate, const FGeometry&, const FPointerEvent&);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnAttackTouchEndedDelegate, const FGeometry&, const FPointerEvent&);
 
+/**
+ *
+ */
 UCLASS()
 class WTIIN_API UWTAttackButton : public UUserWidget
 {
@@ -27,7 +30,7 @@ public:
 	UImage* DraggingAttackButtonImage;
 
 	UPROPERTY(meta = (BindWidget))
-	UImage* CircleGuideImage;
+	UImage* AttackGuideImage;
 
 public:
 	// 터치 이벤트 델리게이트

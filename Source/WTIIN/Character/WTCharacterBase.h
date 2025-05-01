@@ -37,18 +37,24 @@ public:
 	AWTCharacterBase();
 
 	virtual void PostInitializeComponents() override;
+
 	// 콜리전 프리셋 팀별 등록 함수
 	void SetTeamCollisionPreset();
 
 	FOnSkillCooldownStartedDelegate OnSkillCooldownStarted;
-	FOnSkillCooldownUpdatedDelegate  OnSkillCooldownUpdated;
+	FOnSkillCooldownUpdatedDelegate OnSkillCooldownUpdated;
 	FOnSkillCooldownFinishedDelegate OnSkillCooldownFinished;
 
 	virtual void Skill();
 
+	// 컨트롤러에서 드래그한 위치를 전달
 	bool IsUsingSkillIndicator() { return bUseSkillIndicator; }
+
 	float GetSkillRadius() { return SkillRangeRadius; }
 	float GetSkillRange() { return SkillRange; }
+
+	// 스킬 버튼 드래그 방식 사용
+	bool IsUsingSkillJoystick() { return bUseSkillJoystick; }
 
 	bool GetTeam();
 
@@ -138,7 +144,23 @@ protected:
 	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-	// Skill Cooldown 관련 멤버 및 함수
+	// 스킬 호출 직전 저장한 원래 회전값
+	FRotator CachedOriginalRotation;
+
+	// 스킬 버튼 드래그로부터 설정된 목표 위치
+	UPROPERTY(Replicated)
+	FVector SkillTargetLocation;
+
+	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
+	float SkillAnimNotifyTime;
+
+	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
+
+	bool bUseSkillIndicator = false; // 스킬 인디케이터 사용여부
+	bool bUseSkillJoystick = false; // 스킬 드래그 방식 사용여부
+
+// Skill Cooldown 관련 멤버 및 함수
 public:
 	// 추가: HUD의 Cooldown 위젯 인스턴스를 저장할 포인터 및 설정 함수
 	UPROPERTY(BlueprintReadOnly, Category = "Skill")
@@ -164,14 +186,6 @@ protected:
 	virtual void Attack();
 
 	void AttackHitConfirm(AActor* HitActor);
-
-	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
-	float SkillAnimNotifyTime;
-
-	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
-
-	bool bUseSkillIndicator = false;
  
 // Attack Button Indicator Section
 public:
@@ -334,6 +348,9 @@ protected:
 public:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCSleyAttackEffect();
+
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSetSkillTargetLocation(const FVector_NetQuantize& InLocation);
 
 // Skill Replecation Section
 protected:

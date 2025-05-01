@@ -28,6 +28,10 @@ public:
 	void HideSkillRange();
 	void UpdateLocation();
 
+	/** 드래그된 World 위치를 받아서 CircleDecalComponent를 이동시킵니다. */
+	UFUNCTION()
+	void SetIndicatorLocation(const FVector& NewLocation);
+
 	float GetSkillRange();
 	FVector GetMouseLocation();
 

@@ -61,6 +61,8 @@ AWTCharacterMad::AWTCharacterMad()
     bUseSkillIndicator = true;
     SkillRangeRadius = 250.f;
     SkillRange = 500.f;
+
+    bUseSkillJoystick = true;
 }
 
 void AWTCharacterMad::AttackHitCheck()

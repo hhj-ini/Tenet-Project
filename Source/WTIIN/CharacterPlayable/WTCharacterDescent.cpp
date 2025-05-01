@@ -63,5 +63,7 @@ AWTCharacterDescent::AWTCharacterDescent()
     SkillRangeRadius = 350.f;
     SkillRange = 500.f;
 
+    bUseSkillJoystick = true;
+
 }
 

@@ -94,10 +94,10 @@ public:
 
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Skill")
-	FVector CachedSkillRemote;	// 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용
+	FVector CachedSkillRotation;	// 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용
 public:
 	UFUNCTION()
-	FORCEINLINE FVector GetCachedSkillRemote() override { return CachedSkillRemote; } 
+	FORCEINLINE FVector GetCachedSkillRemote() override { return CachedSkillRotation; } 
 	// 의존성 줄이기 위해서 인터페이스에 vector 값 얻을 수 있는 함수 상속받음.
 
 protected:
@@ -105,12 +105,16 @@ protected:
 	virtual void SetupInputComponent() override;
 	void OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location);
 
+	FVector2D SkillButtonInitialPosition;
+
+	FVector FinalSkillIndicatorLocation;
+
 public:
 	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }
 
 // Show Skill Range Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
-	TObjectPtr<class AWTShowSkillRangeActor> ShowSkillRangeActor;
+	TObjectPtr<class AWTShowSkillRangeActor> CurrentSkillIndicator;
 
 	FVector GetMouseLocation();
 
