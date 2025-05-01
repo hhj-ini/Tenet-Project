@@ -11,6 +11,8 @@ struct FFragmentRestoreData
 {
 	GENERATED_BODY()
 
+	int32 Index;
+
 	FVector StartPosition;
 	FQuat StartRotation;
 
@@ -46,6 +48,9 @@ private:
 	void DestroyActor();
 	void StartRestore();
 	void UpdateRestore(float DeltaTime);
+
+	FVector HitLocation;
+	FVector HitNormal;
 
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
