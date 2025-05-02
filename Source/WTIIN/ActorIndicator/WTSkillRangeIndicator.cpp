@@ -1,12 +1,12 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "ActorIndicator/WTShowSkillRangeActor.h"
+#include "ActorIndicator/WTSkillRangeIndicator.h"
 #include "Components/DecalComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 // Sets default values
-AWTShowSkillRangeActor::AWTShowSkillRangeActor()
+AWTSkillRangeIndicator::AWTSkillRangeIndicator()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
@@ -42,14 +42,14 @@ AWTShowSkillRangeActor::AWTShowSkillRangeActor()
 }
 
 // Called when the game starts or when spawned
-void AWTShowSkillRangeActor::BeginPlay()
+void AWTSkillRangeIndicator::BeginPlay()
 {
 	Super::BeginPlay();
 	
 }
 
 // Called every frame
-void AWTShowSkillRangeActor::Tick(float DeltaTime)
+void AWTSkillRangeIndicator::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	if (bIsActivated)
@@ -64,7 +64,7 @@ void AWTShowSkillRangeActor::Tick(float DeltaTime)
 	}
 }
 
-void AWTShowSkillRangeActor::InitSkillRange(float Range, float Radius)
+void AWTSkillRangeIndicator::InitSkillRange(float Range, float Radius)
 {
 	SkillRange = Range;
 	SkillSize = Radius;
@@ -75,21 +75,21 @@ void AWTShowSkillRangeActor::InitSkillRange(float Range, float Radius)
 	UE_LOG(LogTemp, Warning, TEXT("DecalSize: %f"), CircleDecalComponent->DecalSize.Y);
 }
 
-void AWTShowSkillRangeActor::ShowSkillRange()
+void AWTSkillRangeIndicator::ShowSkillRange()
 {
 	bIsActivated = true;
 	CircleDecalComponent->SetVisibility(true);
 	RangeDecalComponent->SetVisibility(true);
 }
 
-void AWTShowSkillRangeActor::HideSkillRange()
+void AWTSkillRangeIndicator::HideSkillRange()
 {
 	bIsActivated = false;
 	CircleDecalComponent->SetVisibility(false);
 	RangeDecalComponent->SetVisibility(false);
 }
 
-void AWTShowSkillRangeActor::UpdateLocation()
+void AWTSkillRangeIndicator::UpdateLocation()
 {
 	//// 스킬 범위 위치 업데이트
 	//FVector CharacterLocation;
@@ -113,32 +113,32 @@ void AWTShowSkillRangeActor::UpdateLocation()
 	//// UE_LOG(LogTemp, Warning, TEXT("New Location: %s"), *MouseLocation.ToString());
 }
 
-void AWTShowSkillRangeActor::SetIndicatorLocation(const FVector& NewLocation)
+void AWTSkillRangeIndicator::SetIndicatorLocation(const FVector& NewLocation)
 {
-	// ② 캐릭터 위치 가져오기
+	// 캐릭터 위치 가져오기
 	APawn * Pawn = Cast<APlayerController>(GetOwner())->GetPawn();
 	if (!Pawn) return;
 	
 	FVector PawnLoc = Pawn->GetActorLocation();
 	PawnLoc.Z = 0.f;
 	
-	// ③ 캐릭터 중심 기준 offset 계산 & SkillRange 클램프
+	// 캐릭터 중심 기준 offset 계산 & SkillRange 클램프
 	FVector Dir = NewLocation - PawnLoc;
 	Dir.Z = 0.f;
 	if (Dir.Size() > SkillRange)
 		 Dir = Dir.GetSafeNormal() * SkillRange;
 	
-	// ④ 월드 위치로 decal 이동
+	// 월드 위치로 decal 이동
 	FVector CircleLoc = PawnLoc + Dir;
 	SetActorLocation(CircleLoc);
 }
 
-float AWTShowSkillRangeActor::GetSkillRange()
+float AWTSkillRangeIndicator::GetSkillRange()
 {
 	return SkillRange;
 }
 
-FVector AWTShowSkillRangeActor::GetMouseLocation()
+FVector AWTSkillRangeIndicator::GetMouseLocation()
 {
 	return MouseLocation;
 }

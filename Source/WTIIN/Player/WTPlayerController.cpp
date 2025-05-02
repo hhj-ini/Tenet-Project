@@ -5,7 +5,7 @@
 #include "Character/WTCharacterPlayer.h"
 #include "Character/WTCharacterPlayerRanged.h"
 #include "UI/WTHUDWidget.h"
-#include "ActorIndicator/WTShowSkillRangeActor.h"
+#include "ActorIndicator/WTSkillRangeIndicator.h"
 #include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
@@ -541,8 +541,8 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	{
 		FActorSpawnParameters SpawnParams;
 		FVector SpawnLoc = PlayerCharacter->GetActorLocation();
-		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(
-			AWTShowSkillRangeActor::StaticClass(),
+		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTSkillRangeIndicator>(
+			AWTSkillRangeIndicator::StaticClass(),
 			SpawnLoc, FRotator::ZeroRotator, SpawnParams);
 
 		if (CurrentSkillIndicator)

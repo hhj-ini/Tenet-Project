@@ -77,9 +77,9 @@ void AWTCharacterRico::ExecuteSkill()
         // 컨트롤러의 CachedSkillRotation을 사용
         if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
         {
-            SpawnRotation.Pitch = WTPC->GetCachedSkillRemote().X;
-            SpawnRotation.Roll = WTPC->GetCachedSkillRemote().Y;
-            SpawnRotation.Yaw = WTPC->GetCachedSkillRemote().Z;
+            SpawnRotation.Pitch = WTPC->GetCachedSkillRotation().X;
+            SpawnRotation.Roll = WTPC->GetCachedSkillRotation().Y;
+            SpawnRotation.Yaw = WTPC->GetCachedSkillRotation().Z;
             UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill (Server)- Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
         }
 
