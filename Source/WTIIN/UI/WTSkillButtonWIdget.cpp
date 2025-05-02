@@ -156,7 +156,7 @@ FReply UWTSkillButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, con
 		bAnimatingReturn = true;
 
 		OnSkillTouchEnded.Broadcast(InGeometry, InGestureEvent);
-		return FReply::Handled().ReleaseMouseCapture();;
+		return FReply::Handled().ReleaseMouseCapture();
 	}
 	return FReply::Unhandled();
 }

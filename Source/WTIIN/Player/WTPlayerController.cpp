@@ -527,6 +527,8 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 	if (!PlayerCharacter) return;
 
+	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRotation.ToString());
+
 	// 1. 드래그 방식이 아닐 때: 즉시 스킬 실행
 	if (!PlayerCharacter->IsUsingSkillJoystick())
 	{
@@ -538,8 +540,10 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	if (PlayerCharacter->IsUsingSkillJoystick() && PlayerCharacter->IsUsingSkillIndicator())
 	{
 		FActorSpawnParameters SpawnParams;
-		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(),
-			FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+		FVector SpawnLoc = PlayerCharacter->GetActorLocation();
+		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(
+			AWTShowSkillRangeActor::StaticClass(),
+			SpawnLoc, FRotator::ZeroRotator, SpawnParams);
 
 		if (CurrentSkillIndicator)
 		{
@@ -548,6 +552,13 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 			CurrentSkillIndicator->ShowSkillRange();
 		}
 	}
+
+	// 3. 드래그 방식만 사용할 때
+	if (PlayerCharacter->IsUsingSkillJoystick() && !PlayerCharacter->IsUsingSkillIndicator())
+	{
+		// 처리 안함
+	}
+	
 	bIsSkillButtonPressed = true;
 }
 
@@ -631,12 +642,6 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 	if (!PlayerCharacter) return;
 
-	// 놓은 시점 캐릭터의 회전 저장
-	CachedSkillRotation.X = ControlledPawn->GetActorRotation().Pitch;
-	CachedSkillRotation.Y = ControlledPawn->GetActorRotation().Roll;
-	CachedSkillRotation .Z = ControlledPawn->GetActorRotation().Yaw;
-	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRotation.ToString());
-
 	// 2. 스킬 인디케이터 + 드래그 방식 처리
 	if (PlayerCharacter->IsUsingSkillIndicator())
 	{
@@ -647,8 +652,11 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		PlayerCharacter->ServerRPCSetSkillTargetLocation(FinalSkillIndicatorLocation);
 
 		// 강제로 회전 (클라에서 회전이 동작하지 않아서 일단 추가)
-		FRotator R = UKismetMathLibrary::FindLookAtRotation(
-			PlayerCharacter->GetActorLocation(), FinalSkillIndicatorLocation);
+		FVector StartLoc = PlayerCharacter->GetActorLocation();
+		FVector TargetLoc = FinalSkillIndicatorLocation;
+		TargetLoc.Z = StartLoc.Z;
+
+		FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
 		PlayerCharacter->SetActorRotation(R);
 
 		ServerRPCSetCachedSkillRotation(CachedSkillRotation);
@@ -675,6 +683,12 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			// 로컬 회전 & 서버 동기화
 			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));
 			ServerRPCSetCachedSkillRotation(FVector(0, 0, Deg));
+		}
+		else
+		{
+			// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
+			FRotator Cur = PlayerCharacter->GetActorRotation();
+			ServerRPCSetCachedSkillRotation(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
 		}
 	}
 		// 공통 로직

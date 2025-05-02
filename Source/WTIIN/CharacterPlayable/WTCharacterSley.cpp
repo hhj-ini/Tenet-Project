@@ -64,6 +64,9 @@ AWTCharacterSley::AWTCharacterSley()
     SkillAnimNotifyTime = 0.465f;
 
     bIsDashing = false;
+
+    bUseSkillJoystick = true;
+    bUseSkillIndicator = false;
 }
 
 void AWTCharacterSley::BeginPlay()
