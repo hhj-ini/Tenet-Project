@@ -101,12 +101,7 @@ public:
 	// 의존성 줄이기 위해서 인터페이스에 vector 값 얻을 수 있는 함수 상속받음.
 
 protected:
-	// Skill Widget 터치 종료 감지
-	virtual void SetupInputComponent() override;
-	void OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location);
-
 	FVector2D SkillButtonInitialPosition;
-
 	FVector FinalSkillIndicatorLocation;
 
 public:
@@ -115,8 +110,6 @@ public:
 // Show Skill Range Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
 	TObjectPtr<class AWTShowSkillRangeActor> CurrentSkillIndicator;
-
-	FVector GetMouseLocation();
 
 // Attack Indicator Sectoin
 public:
@@ -165,10 +158,10 @@ protected:
 // Replication Section
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSetCachedSkillRotation(FVector_NetQuantize NewRotation);
+
 private:
 	UPROPERTY()
 	AWTTargetIndicator* CurrentAttackIndicator;
-
 	FVector FinalAttackIndicatorLocation;
 
 

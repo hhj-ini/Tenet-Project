@@ -396,6 +396,13 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	float DragDistance = DragDelta.Size();
 	float Ratio = (DragDistance >= MaxScreenRadius) ? 1.0f : (DragDistance / MaxScreenRadius);
 
+	// UI 드래그 방향을 월드 방향으로 변환
+	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
+	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
+	if (!WorldDragDir.IsNearlyZero())
+	{
+		WorldDragDir.Normalize();
+	}
 
 	// 플레이어의 기준 위치 (예: 액터의 중심)
 	APawn* ControlledPawn = GetPawn();
@@ -407,14 +414,6 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		return;
 
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
-
-	// UI 드래그 방향을 월드 방향으로 변환
-	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
-	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
-	if (!WorldDragDir.IsNearlyZero())
-	{
-		WorldDragDir.Normalize();
-	}
 
 	// AttackRange 보다 살짝 작은 값 적용 (예: 95%)
 	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
@@ -522,6 +521,7 @@ void AWTPlayerController::Skill()
 void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	SkillButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
+	bIsSkillButtonPressed = true;
 
 	APawn* ControlledPawn = GetPawn();
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
@@ -573,7 +573,7 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 			SkillButtonWidget->SkillGuideImage->Slot))
 		{
 			FVector2D Size = CanvasSlot->GetSize();
-			MaxScreenRadius = Size.X * 0.5f;
+			MaxScreenRadius = Size.X * 0.25f;
 		}
 	}
 
@@ -605,7 +605,8 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 	{
 		// 7) 스킬 사거리 만큼 스케일
 		float SkillRange = CurrentSkillIndicator->GetSkillRange();
-		FVector WorldOffset = WorldDir * (Ratio * SkillRange);
+		float AdjustSkillRangeOffset = SkillRange * 0.95f;
+		FVector WorldOffset = WorldDir * (Ratio * AdjustSkillRangeOffset);
 
 		// 8) 캐릭터 중심 기준 위치 결정
 		FVector PawnLoc = GetPawn()->GetActorLocation();
@@ -630,7 +631,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 	if (!PlayerCharacter) return;
 
-
+	// 놓은 시점 캐릭터의 회전 저장
 	CachedSkillRotation.X = ControlledPawn->GetActorRotation().Pitch;
 	CachedSkillRotation.Y = ControlledPawn->GetActorRotation().Roll;
 	CachedSkillRotation .Z = ControlledPawn->GetActorRotation().Yaw;
@@ -678,24 +679,6 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	}
 		// 공통 로직
 		PlayerCharacter->Skill();
-}
-
-void AWTPlayerController::SetupInputComponent()
-{
-	Super::SetupInputComponent();
-
-	InputComponent->BindTouch(IE_Released, this, &AWTPlayerController::OnGlobalTouchReleased);
-}
-
-void AWTPlayerController::OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location)
-{
-	UE_LOG(LogTemp, Warning, TEXT("OnGlobalTouchReleased"));
-
-	if (SkillButtonWidget)
-	{
-		FPointerEvent PointerEvent;
-		SkillButtonWidget->NativeOnTouchEnded(FGeometry(), PointerEvent);
-	}
 }
 
 void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector_NetQuantize NewRotation)

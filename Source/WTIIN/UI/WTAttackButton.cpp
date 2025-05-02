@@ -52,7 +52,7 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
         }
 
         OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
-        return FReply::Handled();
+        return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
     }
     return FReply::Unhandled();
 }
@@ -99,7 +99,7 @@ FReply UWTAttackButton::NativeOnTouchEnded(const FGeometry& InGeometry, const FP
         bAnimatingReturn = true;
 
         OnAttackTouchEnded.Broadcast(InGeometry, InGestureEvent);
-        return FReply::Handled();
+        return FReply::Handled().ReleaseMouseCapture();
     }
     return FReply::Unhandled();
 }
@@ -135,7 +135,6 @@ void UWTAttackButton::UpdateKnobPosition(const FVector2D& Delta)
 {
     if (DraggingAttackButtonImage)
     {
-
         DraggingAttackButtonImage->SetRenderTranslation(Delta);
     }
 }

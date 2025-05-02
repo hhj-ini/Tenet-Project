@@ -25,7 +25,7 @@ void UWTSkillButtonWidget::NativeConstruct()
 		// 초기 노브 위치를 0으로 설정
 		DraggingSkillButton->SetRenderTranslation(FVector2D::ZeroVector);
 	}
-	if (DraggingSkillButton)
+	if (SkillGuideImage)
 	{
 		SkillGuideImage->SetVisibility(ESlateVisibility::Hidden);
 	}
@@ -55,7 +55,7 @@ void UWTSkillButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 		{
 			CurrentKnobOffset = FVector2D::ZeroVector;
 			bAnimatingReturn = false;
-			if (DraggingSkillButton)
+			if (DraggingSkillButton) 
 			{
 				DraggingSkillButton->SetVisibility(ESlateVisibility::Hidden);
 			}
@@ -83,14 +83,14 @@ AWTPlayerController* UWTSkillButtonWidget::GetWTPlayerController()
 
 FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	// AttackButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
+	// SkillButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
 	FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
-	FVector2D AttackButtonLocalPosition = SkillButtonImage->GetCachedGeometry().GetAbsolutePosition() +
+	FVector2D SkillButtonLocalPosition = SkillButtonImage->GetCachedGeometry().GetAbsolutePosition() +
 		(SkillButtonImage->GetCachedGeometry().GetLocalSize() * 0.5f);
-	// AttackButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
-	JoystickCenter = InGeometry.AbsoluteToLocal(AttackButtonLocalPosition);
+	// SkillButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
+	JoystickCenter = InGeometry.AbsoluteToLocal(SkillButtonLocalPosition);
 
-	// 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 AttackButtonImage의 영역을 체크)
+	// 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 SkillButtonImage의 영역을 체크)
 	if (SkillButtonImage->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
 	{
 		bIsButtonPressed = true;
@@ -110,9 +110,9 @@ FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, c
 		}
 
 		OnSkillTouchStarted.Broadcast(InGeometry, InGestureEvent);
-		return FReply::Handled();
+		return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
 	}
-	return FReply::Unhandled();
+	return FReply::Unhandled();;
 }
 
 FReply UWTSkillButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
@@ -156,7 +156,7 @@ FReply UWTSkillButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, con
 		bAnimatingReturn = true;
 
 		OnSkillTouchEnded.Broadcast(InGeometry, InGestureEvent);
-		return FReply::Handled();
+		return FReply::Handled().ReleaseMouseCapture();;
 	}
 	return FReply::Unhandled();
 }
