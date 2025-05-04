@@ -90,8 +90,6 @@ void AWTCharacterPlayer::BeginPlay()
 
 	SetCharacterControl(CurrentCharacterControlType);
 
-	SetTeamCollisionPreset();
-
 	// Top 모드일 경우 카메라 Detach (회전 보정은 여기서는 따로 하지 않음)
 	if (CurrentCharacterControlType == ECharacterControlType::Top)
 	{

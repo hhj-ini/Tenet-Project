@@ -175,6 +175,7 @@ void AWTPlayerController::OnPossess(APawn* aPawn)
 	Super::OnPossess(aPawn);
 
 	GetPawn()->EnableInput(this);
+
 }
 
 void AWTPlayerController::ServerSetSelectedCharacter_Implementation(TSubclassOf<AActor> NewCharacterClass)

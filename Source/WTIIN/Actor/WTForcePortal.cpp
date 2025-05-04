@@ -100,14 +100,13 @@ void AWTForcePortal::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor*
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 	bool bFromSweep, const FHitResult& SweepResult)
 {
-
 	if (OtherActor && OtherActor != this)
 	{
 		AWTCharacterBase* TeleportCharacter = Cast<AWTCharacterBase>(OtherActor);
 		if (TeleportCharacter)
 		{
 			// 텔레포트 함수 호출 (각 캐릭터 클래스에서 구현 혹은 오버라이드)
-			UE_LOG(LogTemp, Log, TEXT("OnOverlapBegin: Overlap detected with actor: %s"), *OtherActor->GetName());
+			UE_LOG(LogTemp, Log, TEXT("OnOverlapBegin: Overlap detected with actor: %s / Net Mode : %d"), *OtherActor->GetName(), GetNetMode());
 			TeleportCharacter->TeleportThroughPortal(this);
 		}
 	}

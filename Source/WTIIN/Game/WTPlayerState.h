@@ -24,6 +24,8 @@ public:
 	virtual void SetTeam(bool NewTeam) override
 	{ 
 		Team = NewTeam;
+
+		OnRep_Team();
 	}
 
 	
