@@ -43,15 +43,29 @@ AWTBush::AWTBush()
     }
 }
 
-void AWTBush::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+void AWTBush::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
 {
-    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-    // 캐싱 배열(필요한 경우)
-    // 서버 전용 캐시라, 클라이언트로 복제 불필요
-    //DOREPLIFETIME(AWTBush, OverlappingCharacters);
-    //DOREPLIFETIME(AWTBush, ProcessedCharacters);
+    // 1) 즉시 리빌: 부쉬 반투명, 공격자 숨김 해제
+    MulticastRPCSetBushOpacity(0.3f);
+    MulticastRPCHideCharacter(Attacker, /*bHide=*/ false);
+
+    // 2) 기존 타이머 초기화 (리빌 타이머가 여러 번 겹쳐도 마지막만 유지)
+    GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
+
+    // 3) 일정 시간 후 원상복귀
+    FTimerHandle Handle;
+    GetWorld()->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda([this, Attacker]()
+        {
+            // 부쉬 불투명 복원, 공격자 다시 숨김
+            MulticastRPCSetBushOpacity(1.0f); // 1초로 설정
+            MulticastRPCHideCharacter(Attacker, /*bHide=*/ true);
+        }), Duration, false);
 }
 
+bool AWTBush::IsCharacterOverlapping(const AWTCharacterBase* Char) const
+{
+    return OverlapVolume->IsOverlappingActor(Char);   
+}
 
 void AWTBush::BeginPlay()
 {
@@ -142,7 +156,7 @@ void AWTBush::OnOverlapEnd(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
 {
     if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(OtherActor))
     {
-        // 1) 이 캐릭터가 “내 팀” 인지 확인
+        // 1) 이 캐릭터가 "내 팀" 인지 확인
         bool bCharTeam = false;
         bool bLocalTeam = false;
         if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
@@ -287,4 +301,10 @@ void AWTBush::MulticastRPCHideCharacter_Implementation(AWTCharacterBase* Char, b
         Char->SetActorHiddenInGame(bHide);
     else
         Char->SetActorHiddenInGame(false);  // 같은 팀은 항상 보이도록
+}
+
+void AWTBush::MulticastRPCSetBushOpacity_Implementation(float NewOpacity)
+{
+    if (DynamicMat)
+        DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
 }

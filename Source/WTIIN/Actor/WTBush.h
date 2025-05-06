@@ -20,8 +20,12 @@ public:
 	AWTBush();
 	virtual void Tick(float DeltaTime) override;
 
-    // Overlap 캐시와 RPC를 위해 복제
-    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    // 공격시 드러내게 할 트리거 함수(지속시간 초 단위)
+    void RevealForAttack(class AWTCharacterBase* Attacker, float Duration);
+
+    // 해당 캐릭터가 이 부쉬의 OverlapVolume과 오버랩 중인지 반환  
+    bool IsCharacterOverlapping(const AWTCharacterBase* Char) const;
+
 protected:
 	virtual void BeginPlay() override;
 	
@@ -70,8 +74,13 @@ protected:
     void ClientRPCSetBushOpacity(float NewOpacity);
     void ClientRPCSetBushOpacity_Implementation(float NewOpacity);
 
-    // 상대팀 캐릭터 숨김/보이기 (모든 클라이언트에 전파)
+    // 상대팀 캐릭터 숨김/보이기용 Multicast RPC
     UFUNCTION(NetMulticast, Reliable)
     void MulticastRPCHideCharacter(AWTCharacterBase* Char, bool bHide);
     void MulticastRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide);
+
+    // 부쉬 메시 투명도 전파용 Multicast RPC
+    UFUNCTION(NetMulticast, Reliable)
+    void MulticastRPCSetBushOpacity(float NewOpacity);
+    void MulticastRPCSetBushOpacity_Implementation(float NewOpacity);
 };
