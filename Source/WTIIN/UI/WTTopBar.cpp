@@ -72,7 +72,7 @@ void UWTTopBar::SetCharacterImage()
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ACharacter::StaticClass(), CharacterArr);
 
 	TArray<uint8> CharacterInfoArr;	// 최상위 비트 : 팀정보 저장. 나머지 비트 : 캐릭터 정보 저장
-
+	UE_LOG(LogTemp, Log, TEXT("CharacterArr Num: %d"), CharacterArr.Num());
 	for (AActor* Character : CharacterArr)
 	{
 		for (int i = 0; i < CharacterClasses.Num(); ++i)
@@ -100,6 +100,10 @@ void UWTTopBar::SetCharacterImage()
 		}
 	}
 	
+	if (CharacterInfoArr.Num() == 0)
+	{
+		return;
+	}
 	CharacterInfoArr.Sort();	// 모든 캐릭터의 정보를 정렬하면 최상위 비트가 0인 red가 낮은 index 를 갖게됨. 
 
 	TArray<FString> CharTexArr = {
@@ -116,11 +120,15 @@ void UWTTopBar::SetCharacterImage()
 
 	for (auto i = 0; i < RedTeamGridPanel->GetChildrenCount(); ++i)
 	{
+		if (CharacterInfoArr.Num() <= i)
+		{
+			break;
+		}
 		UWidget* Child = RedTeamGridPanel->GetChildAt(i);
-		uint8 index = CharacterInfoArr[i] & 0b0000'0000;	// 팀정보를 제외.
+		uint8 index = CharacterInfoArr[i] & 0b0111'1111;	// 팀정보를 제외. 나머지 비트는 1과 and 연산으로 정보 유지하도록 함
 		if (UImage* Image = Cast<UImage>(Child))
 		{
-			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[index - 1]);
+			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[index]);
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
@@ -130,15 +138,21 @@ void UWTTopBar::SetCharacterImage()
 
 	for (auto i = 0; i < BlueTeamGridPanel->GetChildrenCount(); ++i)
 	{
+		if (CharacterInfoArr.Num() <= i+3)
+		{
+			break;
+		}
 		UWidget* Child = BlueTeamGridPanel->GetChildAt(i + 3);
-		uint8 index = CharacterInfoArr[i + 3] & 0b0000'0000;	// 팀정보를 제외.
+		uint8 index = CharacterInfoArr[i + 3] & 0b0111'1111;	// 팀정보를 제외. 나머지 비트는 1과 and 연산으로 정보 유지하도록 함
 		if (UImage* Image = Cast<UImage>(Child))
 		{
-			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[index - 1]);
+			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[index]);
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
 			Image->SetBrush(NewBrush);
 		}
 	}
+
+	UE_LOG(LogTemp, Log, TEXT("SetCharacterImage()"));
 }

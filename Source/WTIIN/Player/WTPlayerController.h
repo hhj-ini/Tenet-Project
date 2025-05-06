@@ -41,9 +41,11 @@ protected:
 public:
 	void ChangeTimerText(float RemainingTime);
 
-// Team Score Section
+// TopBar Update Section
 public:
 	void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore);
+
+	void SetTopBarImage();
 
 // Player Input Button Section
 public:
