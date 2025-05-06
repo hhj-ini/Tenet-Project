@@ -22,7 +22,6 @@ void AWTCharacterNonPlayer::PostInitializeComponents()
 	Super::PostInitializeComponents();
 
 	SetTeamCollisionPreset();
-
 #if WITH_EDITOR
 	if (InvincibilitySphere)
 	{

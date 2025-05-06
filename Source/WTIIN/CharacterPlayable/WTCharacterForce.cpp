@@ -154,6 +154,6 @@ void AWTCharacterForce::ExecuteSkill()
     if (HasAuthority())
     {
         FVector SpawnLocation = GetActorLocation() + (GetActorForwardVector() * 100.0f); // 캐릭터가 바라보는 방향 1m 앞에 액터 설치
-        DeployPortal(SpawnLocation);
+        DeployPortal(SpawnLocation);    // 서버에서만 해당 액터 생성 후, bReplicates 옵션 true 로 설정됨. 
     }
 }

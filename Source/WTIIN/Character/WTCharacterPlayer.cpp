@@ -9,7 +9,6 @@
 #include "EnhancedInputSubsystems.h"
 #include "WTCharacterControlData.h"
 #include "WTIIN.h"
-#include "UI/WTHUDWidget.h"
 #include "Player/WTPlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Game/WTPlayerState.h"
@@ -90,8 +89,6 @@ void AWTCharacterPlayer::BeginPlay()
 	bInvertInput = (FMath::Abs(FMath::FindDeltaAngleDegrees(CurrentYaw, 0.0f)) > 90.0f);
 
 	SetCharacterControl(CurrentCharacterControlType);
-
-	SetTeamCollisionPreset();
 
 	// Top 모드일 경우 카메라 Detach (회전 보정은 여기서는 따로 하지 않음)
 	if (CurrentCharacterControlType == ECharacterControlType::Top)
@@ -351,21 +348,6 @@ void AWTCharacterPlayer::Skill()
 {
 	AWTCharacterBase::Skill();
 	//ServerRPCSkill();
-}
-
-void AWTCharacterPlayer::SetupHUDWidget(UWTHUDWidget* InHUDWidget)
-{
-	if (InHUDWidget)
-	{
-		InHUDWidget->UpdateStat(Stat->GetBaseStat(), Stat->GetModifierStat());
-		InHUDWidget->UpdateHpBar(Stat->GetCurrentHp());
-		InHUDWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
-		   
-		Stat->OnStatChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateStat);
-		Stat->OnHpChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateHpBar);
-			Stat->OnEnergyChanged.AddUObject(InHUDWidget, &UWTHUDWidget::UpdateEnergyBar);
-
-	}
 }
 
 //========================================================================================================================

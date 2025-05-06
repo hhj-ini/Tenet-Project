@@ -37,6 +37,8 @@ public:
 	AWTCharacterBase();
 
 	virtual void PostInitializeComponents() override;
+	virtual void PossessedBy(AController* NewController) override;
+	virtual void OnRep_PlayerState() override;
 
 	// 콜리전 프리셋 팀별 등록 함수
 	void SetTeamCollisionPreset();

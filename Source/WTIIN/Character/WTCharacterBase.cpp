@@ -229,6 +229,20 @@ void AWTCharacterBase::PostInitializeComponents()
 #endif
 }
 
+void AWTCharacterBase::PossessedBy(AController* NewController)
+{	// 서버에서만 호출. 콜리전 프리셋 설정하기 위함
+	Super::PossessedBy(NewController);
+	IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(NewController);
+	if (WTPC)
+	{
+		SetTeamCollisionPreset();	
+	}
+}
+
+void AWTCharacterBase::OnRep_PlayerState()
+{	// 클라이언트에서만 호출. 콜리전 프리셋 설정하기 위함. 
+	SetTeamCollisionPreset();
+}
 
 
 void AWTCharacterBase::SetCharacterControlData(const UWTCharacterControlData* CharacterControlData)
@@ -252,6 +266,7 @@ void AWTCharacterBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 
 void AWTCharacterBase::SetTeamCollisionPreset()
 {
+	UE_LOG(LogTemp, Log, TEXT("SetTeamCollisionPreset"));
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
 	if (WTPlayerState)
 	{
@@ -259,13 +274,12 @@ void AWTCharacterBase::SetTeamCollisionPreset()
 		if (WTPlayerState->GetTeam() == false)
 		{
 			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("RedCapsule - SetTeamCollisionPreset"));
-
+			UE_LOG(LogTemp, Log, TEXT("RedCapsule - SetTeamCollisionPreset / NetMode : %d"), GetNetMode());
 		}
 		else if (WTPlayerState->GetTeam() == true)
 		{
 			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
-			UE_LOG(LogTemp, Log, TEXT("BlueCapsule - SetTeamCollisionPreset"));
+			UE_LOG(LogTemp, Log, TEXT("BlueCapsule - SetTeamCollisionPreset / NetRole : %d"), GetNetMode());
 		}
 	}
 }

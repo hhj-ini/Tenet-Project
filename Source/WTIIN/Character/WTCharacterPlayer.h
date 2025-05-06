@@ -12,7 +12,7 @@
  * 
  */
 UCLASS()
-class WTIIN_API AWTCharacterPlayer : public AWTCharacterBase, public IWTCharacterHUDInterface
+class WTIIN_API AWTCharacterPlayer : public AWTCharacterBase
 {
 	GENERATED_BODY()
 	
@@ -94,7 +94,6 @@ protected:
 
 // UI Section
 protected:
-	virtual void SetupHUDWidget(class UWTHUDWidget* InHUDWidget) override;
 
 // Attack Replecation Section / 
 protected:
