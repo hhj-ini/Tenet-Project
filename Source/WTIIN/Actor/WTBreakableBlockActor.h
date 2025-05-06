@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GeometryCollection/GeometryCollectionActor.h"
-#include "WtBreakableBlockActor.generated.h"
+#include "WTBreakableBlockActor.generated.h"
 
 class UGeometryCollection;
 
@@ -11,7 +11,7 @@ struct FFragmentRestoreData
 {
 	GENERATED_BODY()
 
-	int32 Index;
+	int32 TransformIndex;
 
 	FVector StartPosition;
 	FQuat StartRotation;
@@ -49,9 +49,8 @@ private:
 	void StartRestore();
 	void UpdateRestore(float DeltaTime);
 
-	FVector HitLocation;
-	FVector HitNormal;
-
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+
+	FVector HitLocation;
 };
