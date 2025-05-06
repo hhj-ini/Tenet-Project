@@ -83,4 +83,8 @@ protected:
     UFUNCTION(NetMulticast, Reliable)
     void MulticastRPCSetBushOpacity(float NewOpacity);
     void MulticastRPCSetBushOpacity_Implementation(float NewOpacity);
+
+    // bHide 대신 Attacker 파라미터를 받아, 공격자와 내 팀이 다를 때만 투명도를 변경
+    UFUNCTION(NetMulticast, Reliable)
+    void MulticastRPCRevealBush(AWTCharacterBase* Attacker, float NewOpacity);
 };

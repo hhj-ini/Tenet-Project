@@ -46,7 +46,7 @@ AWTBush::AWTBush()
 void AWTBush::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
 {
     // 1) 즉시 리빌: 부쉬 반투명, 공격자 숨김 해제
-    MulticastRPCSetBushOpacity(0.3f);
+    MulticastRPCRevealBush(Attacker, 0.3f);
     MulticastRPCHideCharacter(Attacker, /*bHide=*/ false);
 
     // 2) 기존 타이머 초기화 (리빌 타이머가 여러 번 겹쳐도 마지막만 유지)
@@ -57,7 +57,7 @@ void AWTBush::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
     GetWorld()->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda([this, Attacker]()
         {
             // 부쉬 불투명 복원, 공격자 다시 숨김
-            MulticastRPCSetBushOpacity(1.0f); // 1초로 설정
+            MulticastRPCRevealBush(Attacker, 1.0f);
             MulticastRPCHideCharacter(Attacker, /*bHide=*/ true);
         }), Duration, false);
 }
@@ -307,4 +307,25 @@ void AWTBush::MulticastRPCSetBushOpacity_Implementation(float NewOpacity)
 {
     if (DynamicMat)
         DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
+}
+
+void AWTBush::MulticastRPCRevealBush_Implementation(AWTCharacterBase* Attacker, float NewOpacity)
+{
+    // 1) 공격자 팀
+    bool bAttackerTeam = false;
+    if (auto* PSI = Cast<IWTPlayerStateInterface>(Attacker->GetPlayerState()))
+        bAttackerTeam = PSI->GetTeam();
+
+    // 2) 이 클라이언트를 보는 플레이어 팀
+    bool bViewerTeam = false;
+    if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+        if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+            bViewerTeam = VPSI->GetTeam();
+
+    // 3) 팀이 다를 때만 투명도 적용
+    if (bAttackerTeam != bViewerTeam)
+    {
+        if (DynamicMat)
+            DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
+    }
 }
