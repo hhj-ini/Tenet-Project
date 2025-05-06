@@ -17,7 +17,7 @@
 #include "CharacterPlayable/WTCharacterForce.h"
 #include "CharacterPlayable/WTCharacterMad.h"
 
-TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
+TArray<TSubclassOf<AWTCharacterBase>> CharacterClasses = {
 	AWTCharacterSig::StaticClass(),   // 1번
 	AWTCharacterSley::StaticClass(),   // 2번
 	AWTCharacterTabi::StaticClass(),   // 3번
@@ -75,9 +75,9 @@ void UWTTopBar::SetCharacterImage()
 
 	for (AActor* Character : CharacterArr)
 	{
-		for (int i = 0; i < AvailableCharacterClasses.Num(); ++i)
+		for (int i = 0; i < CharacterClasses.Num(); ++i)
 		{
-			if (Character->IsA(AvailableCharacterClasses[i]))	// 캐릭터가 해당 클래스라면 if 문 통과
+			if (Character->IsA(CharacterClasses[i]))	// 캐릭터가 해당 클래스라면 if 문 통과
 			{
 				AWTCharacterBase* WTChar = Cast<AWTCharacterBase>(Character);
 				IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(WTChar->GetPlayerState());
@@ -100,7 +100,7 @@ void UWTTopBar::SetCharacterImage()
 		}
 	}
 	
-	CharacterInfoArr.Sort();
+	CharacterInfoArr.Sort();	// 모든 캐릭터의 정보를 정렬하면 최상위 비트가 0인 red가 낮은 index 를 갖게됨. 
 
 	TArray<FString> CharTexArr = {
 		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Sig1.Sig1'"),
@@ -113,4 +113,32 @@ void UWTTopBar::SetCharacterImage()
 	};
 
 	// 팀별 이미지 ui 에 각 캐릭터 매칭 필요.
+
+	for (auto i = 0; i < RedTeamGridPanel->GetChildrenCount(); ++i)
+	{
+		UWidget* Child = RedTeamGridPanel->GetChildAt(i);
+		uint8 index = CharacterInfoArr[i] & 0b0000'0000;	// 팀정보를 제외.
+		if (UImage* Image = Cast<UImage>(Child))
+		{
+			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[index - 1]);
+
+			FSlateBrush NewBrush;
+			NewBrush.SetResourceObject(NewTexture);
+			Image->SetBrush(NewBrush);
+		}
+	}
+
+	for (auto i = 0; i < BlueTeamGridPanel->GetChildrenCount(); ++i)
+	{
+		UWidget* Child = BlueTeamGridPanel->GetChildAt(i + 3);
+		uint8 index = CharacterInfoArr[i + 3] & 0b0000'0000;	// 팀정보를 제외.
+		if (UImage* Image = Cast<UImage>(Child))
+		{
+			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[index - 1]);
+
+			FSlateBrush NewBrush;
+			NewBrush.SetResourceObject(NewTexture);
+			Image->SetBrush(NewBrush);
+		}
+	}
 }
