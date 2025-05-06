@@ -18,9 +18,10 @@ class WTIIN_API AWTBush : public AActor
 	
 public:	
 	AWTBush();
-
 	virtual void Tick(float DeltaTime) override;
 
+    // Overlap 캐시와 RPC를 위해 복제
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 protected:
 	virtual void BeginPlay() override;
 	
@@ -28,13 +29,13 @@ protected:
     UPROPERTY(VisibleAnywhere, Category = "Bush")
     UStaticMeshComponent* BushMesh;
 
-    // 통과 가능한 오버랩 볼륨
-    UPROPERTY(VisibleAnywhere, Category = "Bush")
-    UBoxComponent* OverlapVolume;
-
     // 다이나믹 머티리얼 인스턴스
     UPROPERTY()
     UMaterialInstanceDynamic* DynamicMat;
+
+    // 오버랩 볼륨
+    UPROPERTY(VisibleAnywhere, Category = "Bush")
+    UBoxComponent* OverlapVolume;
 
     // 현재 Overlap 중인 캐릭터 저장
     UPROPERTY()
@@ -58,9 +59,19 @@ private:
     // 캡슐이 박스에 완전히 들어왔는지 검사
     bool IsCapsuleFullyInside(class AWTCharacterBase* Char) const;
 
-    // "들어왔을 때" 적용
+    // 입장/퇴장 시 실행
     void ApplyEnter(AWTCharacterBase* Char);
-
-    // "나갔을 때" 복원
     void ApplyExit(AWTCharacterBase* Char);
+
+// RPCs
+protected:
+    // 로컬 클라이언트에서만 부쉬 투명도 변경
+    UFUNCTION(Client, Reliable)
+    void ClientRPCSetBushOpacity(float NewOpacity);
+    void ClientRPCSetBushOpacity_Implementation(float NewOpacity);
+
+    // 상대팀 캐릭터 숨김/보이기 (모두에게 전파)
+    UFUNCTION(NetMulticast, Reliable)
+    void ServerRPCHideCharacter(AWTCharacterBase* Char, bool bHide);
+    void ServerRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide);
 };
