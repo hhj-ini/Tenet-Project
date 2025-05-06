@@ -27,14 +27,6 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
-// HUD Section
-//protected:
-//	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
-//	TSubclassOf<class UWTHUDWidget> WTHUDWidgetClass; 
-//
-//	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
-//	TObjectPtr<class UWTHUDWidget> WTHUDWidget; 
-
 // Timer section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
