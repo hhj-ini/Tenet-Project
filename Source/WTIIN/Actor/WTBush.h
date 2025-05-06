@@ -70,8 +70,8 @@ protected:
     void ClientRPCSetBushOpacity(float NewOpacity);
     void ClientRPCSetBushOpacity_Implementation(float NewOpacity);
 
-    // 상대팀 캐릭터 숨김/보이기 (모두에게 전파)
+    // 상대팀 캐릭터 숨김/보이기 (모든 클라이언트에 전파)
     UFUNCTION(NetMulticast, Reliable)
-    void ServerRPCHideCharacter(AWTCharacterBase* Char, bool bHide);
-    void ServerRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide);
+    void MulticastRPCHideCharacter(AWTCharacterBase* Char, bool bHide);
+    void MulticastRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide);
 };

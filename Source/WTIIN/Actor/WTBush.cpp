@@ -9,6 +9,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 #include "Interface/WTPlayerStateInterface.h"
+#include "Engine/OverlapResult.h"
 #include "Game/WTPlayerState.h"
 #include "Character/WTCharacterBase.h"
 
@@ -16,6 +17,9 @@
 AWTBush::AWTBush()
 {
 	PrimaryActorTick.bCanEverTick = true;
+    bReplicates = true;   // 복제 허용
+    bNetUseOwnerRelevancy = false;  // 소유자 기반 relevancy 사용 안 함
+    bAlwaysRelevant = true;   // 언제나 클라이언트에 전파
 
     // 1) 시각용 메쉬
     BushMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BushMesh"));
@@ -43,8 +47,9 @@ void AWTBush::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     // 캐싱 배열(필요한 경우)
-    DOREPLIFETIME(AWTBush, OverlappingCharacters);
-    DOREPLIFETIME(AWTBush, ProcessedCharacters);
+    // 서버 전용 캐시라, 클라이언트로 복제 불필요
+    //DOREPLIFETIME(AWTBush, OverlappingCharacters);
+    //DOREPLIFETIME(AWTBush, ProcessedCharacters);
 }
 
 
@@ -68,34 +73,27 @@ void AWTBush::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    // 서버 권한 여부와 상관없이 모든 OverlappingCharacters 검사
+    // 서버가 아닐 땐 아예 돌아가지 않게
+    if (!HasAuthority())
+        return;
+
+    // OverlappingCharacters는 "서버의" 캐시만 보고,
+    // Multicast_HideCharacter 를 호출
     for (int32 i = OverlappingCharacters.Num() - 1; i >= 0; --i)
     {
         AWTCharacterBase* Char = OverlappingCharacters[i].Get();
         if (!Char) { OverlappingCharacters.RemoveAt(i); continue; }
 
-        // 팀 정보 가져오기
-        bool bCharTeam = false;
-        if (auto* PSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
-            bCharTeam = PSI->GetTeam();
-
-        // 이 로컬 플레이어(뷰어)의 팀
-        bool bLocalTeam = false;
-        if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
-            if (auto* ViewerPS = Cast<IWTPlayerStateInterface>(PC->PlayerState))
-                bLocalTeam = ViewerPS->GetTeam();
-
         bool bInside = IsCapsuleFullyInside(Char);
         bool bProcessed = ProcessedCharacters.Contains(Char);
-        bool bFriendly = (bCharTeam == bLocalTeam);
 
-        if (bFriendly)
+        // '적' 팀인 경우에만 완전 겹침 검사
+        bool bCharTeam = Cast<IWTPlayerStateInterface>(Char->GetPlayerState())->GetTeam();
+        bool bViewerTeam = false; // 서버 입장에선 무시.
+        bool bFriendly = false; // 서버는 팀 구분 불필요.
+
+        if (!bFriendly)
         {
-            // 우리팀: OverlapBegin 에서 이미 처리되므로 Tick 에서는 무시
-        }
-        else
-        {
-            // 상대팀: "완전 겹침" 시에만 한 번만 Enter/Exit
             if (bInside && !bProcessed)
             {
                 ApplyEnter(Char);
@@ -114,17 +112,27 @@ void AWTBush::OnOverlapBegin(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
     UPrimitiveComponent* /*OtherComp*/, int32 /*Index*/,
     bool /*bSweep*/, const FHitResult& /*Hit*/)
 {
-    if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(OtherActor))
+    if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
-        // 서버는 캐시만
-        if (HasAuthority()) 
-        {
-            OverlappingCharacters.AddUnique(Char);
-        }
-        // 로컬 클라이언트에서는 즉시 반투명
-        if (Char->IsLocallyControlled())
+        // 1) 이 캐릭터가 “내 팀” 인지 확인
+        bool bCharTeam = false;
+        bool bLocalTeam = false;
+        if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
+            bCharTeam = CSI->GetTeam();
+        if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+            if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+                bLocalTeam = VPSI->GetTeam();
+
+        // 2) 우리팀(==) 이면 즉시 부쉬 반투명
+        if (bCharTeam == bLocalTeam)
         {
             ClientRPCSetBushOpacity(0.3f);
+        }
+
+        // 3) 서버라면 Overlap 캐시 추가
+        if (HasAuthority())
+        {
+            OverlappingCharacters.AddUnique(Char);
         }
     }
 }
@@ -134,46 +142,112 @@ void AWTBush::OnOverlapEnd(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
 {
     if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(OtherActor))
     {
-        // 상대팀 처리용 캐시에서 빠져 있었으면 복원
-        if (ProcessedCharacters.Remove(Char) > 0)
-        {
-            ApplyExit(Char);
-        }
-        
-        // ★ 로컬 플레이어는 항상 복원 ★
-        if (Char->IsLocallyControlled())
+        // 1) 이 캐릭터가 “내 팀” 인지 확인
+        bool bCharTeam = false;
+        bool bLocalTeam = false;
+        if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
+            bCharTeam = CSI->GetTeam();
+        if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+            if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+                bLocalTeam = VPSI->GetTeam();
+
+        // 2) 우리팀(==) 이면 즉시 부쉬 원상복귀
+        if (bCharTeam == bLocalTeam)
         {
             ClientRPCSetBushOpacity(1.0f);
+        }
+
+        // 3) 서버라면 캐시/Processed 처리
+        if (HasAuthority())
+        {
+            OverlappingCharacters.Remove(Char);
+            if (ProcessedCharacters.Remove(Char) > 0) 
+            {
+                ApplyExit(Char);
+            }
         }
     }
 }
 
 bool AWTBush::IsCapsuleFullyInside(AWTCharacterBase* Char) const
 {
+     // 1) 캡슐 컴포넌트 가져오기
     UCapsuleComponent* Cap = Char->FindComponentByClass<UCapsuleComponent>();
     if (!Cap) return false;
-    const FTransform BoxTF = OverlapVolume->GetComponentTransform();
-    const FVector    LocalPos = BoxTF.InverseTransformPosition(Cap->GetComponentLocation());
-    const FVector    Extents = OverlapVolume->GetScaledBoxExtent();
-    const float      R = Cap->GetScaledCapsuleRadius();
-    const float      H = Cap->GetScaledCapsuleHalfHeight();
 
-    return  FMath::Abs(LocalPos.X) + R <= Extents.X
-        && FMath::Abs(LocalPos.Y) + R <= Extents.Y
-        && FMath::Abs(LocalPos.Z) + H <= Extents.Z;
+    // 2) 월드에서 Char의 캡슐과 겹치는 Bush들의 OverlapVolume을 찾기
+    TArray<FOverlapResult> Overlaps;
+    FCollisionQueryParams QP(TEXT("BushCluster"), false, Char);
+    GetWorld()->OverlapMultiByObjectType(
+        Overlaps,
+        Cap->GetComponentLocation(),
+        FQuat::Identity,
+        FCollisionObjectQueryParams(ECC_WorldDynamic),
+        FCollisionShape::MakeCapsule(Cap->GetScaledCapsuleRadius(), Cap->GetScaledCapsuleHalfHeight()),
+        QP
+    );
+
+    // 3) Bush 오브젝트들만 골라서 그 Volume 모음
+    TArray<UBoxComponent*> Boxes;
+    for (auto& R : Overlaps)
+    {
+        if (auto* Box = Cast<UBoxComponent>(R.Component.Get()))
+            if (Box->GetOwner()->IsA<AWTBush>())
+                Boxes.Add(Box);
+    }
+    if (Boxes.Num() == 0) return false;
+
+    // 4) 모든 Box의 AABB(2D) 합집합 구하기
+    float MinX = FLT_MAX, MinY = FLT_MAX;
+    float MaxX = -FLT_MAX, MaxY = -FLT_MAX;
+    for (auto* Box : Boxes)
+    {
+        FTransform T = Box->GetComponentTransform();
+        FVector C    = T.GetLocation();
+        FVector E    = Box->GetScaledBoxExtent();
+        MinX = FMath::Min(MinX, C.X - E.X);
+        MinY = FMath::Min(MinY, C.Y - E.Y);
+        MaxX = FMath::Max(MaxX, C.X + E.X);
+        MaxY = FMath::Max(MaxY, C.Y + E.Y);
+    }
+
+    // 5) 보정값(Margin) 적용 : 부쉬 틈새 보정
+    constexpr float Margin = 5.0f;
+    MinX -= Margin;
+    MinY -= Margin;
+    MaxX += Margin;
+    MaxY += Margin;
+
+    // 6) 캡슐 중심과 반지름으로 완전 포함 검사
+    const FVector Center = Cap->GetComponentLocation();
+    const float   R = Cap->GetScaledCapsuleRadius();
+    bool bInX = (Center.X - R) >= MinX && (Center.X + R) <= MaxX;
+    bool bInY = (Center.Y - R) >= MinY && (Center.Y + R) <= MaxY;
+
+    // 디버그 로그
+    UE_LOG(LogTemp, Log,
+        TEXT("ClusterCheck(%s): Min=(%.1f,%.1f) Max=(%.1f,%.1f), Center=(%.1f,%.1f), R=%.1f -> X[%s] Y[%s]"),
+        *Char->GetName(),
+        MinX, MinY, MaxX, MaxY,
+        Center.X, Center.Y, R,
+        bInX?TEXT("OK"):TEXT("NO"), bInY?TEXT("OK"):TEXT("NO")
+    );
+
+    bool bResult = (bInX && bInY);
+    UE_LOG(LogTemp, Log, TEXT("  => Cluster check result = %s"), bResult ? TEXT("TRUE") : TEXT("FALSE"));
+    return bResult;
 }
 
 void AWTBush::ApplyEnter(AWTCharacterBase* Char)
 {
-    // 우리팀(클라이언트 자신) 투명도
+    // 우리팀 투명도 처리(클라이언트용)
     if (Char->IsLocallyControlled())
     {
         ClientRPCSetBushOpacity(0.3f);
     }
     else
     {
-        // 상대팀은 숨김
-        ServerRPCHideCharacter(Char, true);
+        MulticastRPCHideCharacter(Char, true);
     }
 }
 
@@ -185,7 +259,7 @@ void AWTBush::ApplyExit(AWTCharacterBase* Char)
     }
     else
     {
-        ServerRPCHideCharacter(Char, false);
+        MulticastRPCHideCharacter(Char, false);
     }
 }
 
@@ -197,7 +271,7 @@ void AWTBush::ClientRPCSetBushOpacity_Implementation(float NewOpacity)
     }
 }
 
-void AWTBush::ServerRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide)
+void AWTBush::MulticastRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide)
 {
     // 각 클라이언트에서: 자신의 팀과 Char 팀이 다를 때만 숨김
     bool bCharTeam = false;
