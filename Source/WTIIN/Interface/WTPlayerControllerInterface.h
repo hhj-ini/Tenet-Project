@@ -26,4 +26,7 @@ public:
 	virtual void SetSkillWidgetInput(bool NewState) = 0;
 	virtual FVector GetCachedSkillRotation() = 0;
 	virtual void SetTopBarImage() = 0;
+
+	virtual void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore) = 0;
+	virtual FVector GetFinalAttackIndicatorLocation() const = 0;
 };
