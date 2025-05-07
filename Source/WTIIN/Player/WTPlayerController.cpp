@@ -4,7 +4,7 @@
 #include "Player/WTPlayerController.h"
 #include "Character/WTCharacterPlayer.h"
 #include "Character/WTCharacterPlayerRanged.h"
-#include "ActorIndicator/WTShowSkillRangeActor.h"
+#include "ActorIndicator/WTSkillRangeIndicator.h"
 #include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
@@ -373,6 +373,13 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	float DragDistance = DragDelta.Size();
 	float Ratio = (DragDistance >= MaxScreenRadius) ? 1.0f : (DragDistance / MaxScreenRadius);
 
+	// UI 드래그 방향을 월드 방향으로 변환
+	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
+	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
+	if (!WorldDragDir.IsNearlyZero())
+	{
+		WorldDragDir.Normalize();
+	}
 
 	// 플레이어의 기준 위치 (예: 액터의 중심)
 	APawn* ControlledPawn = GetPawn();
@@ -384,14 +391,6 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		return;
 
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
-
-	// UI 드래그 방향을 월드 방향으로 변환
-	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
-	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
-	if (!WorldDragDir.IsNearlyZero())
-	{
-		WorldDragDir.Normalize();
-	}
 
 	// AttackRange 보다 살짝 작은 값 적용 (예: 95%)
 	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
@@ -499,10 +498,13 @@ void AWTPlayerController::Skill()
 void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	SkillButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
+	bIsSkillButtonPressed = true;
 
 	APawn* ControlledPawn = GetPawn();
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 	if (!PlayerCharacter) return;
+
+	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRotation.ToString());
 
 	// 1. 드래그 방식이 아닐 때: 즉시 스킬 실행
 	if (!PlayerCharacter->IsUsingSkillJoystick())
@@ -515,8 +517,10 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	if (PlayerCharacter->IsUsingSkillJoystick() && PlayerCharacter->IsUsingSkillIndicator())
 	{
 		FActorSpawnParameters SpawnParams;
-		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(),
-			FVector::ZeroVector, FRotator::ZeroRotator, SpawnParams);
+		FVector SpawnLoc = PlayerCharacter->GetActorLocation();
+		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTSkillRangeIndicator>(
+			AWTSkillRangeIndicator::StaticClass(),
+			SpawnLoc, FRotator::ZeroRotator, SpawnParams);
 
 		if (CurrentSkillIndicator)
 		{
@@ -525,6 +529,13 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 			CurrentSkillIndicator->ShowSkillRange();
 		}
 	}
+
+	// 3. 드래그 방식만 사용할 때
+	if (PlayerCharacter->IsUsingSkillJoystick() && !PlayerCharacter->IsUsingSkillIndicator())
+	{
+		// 처리 안함
+	}
+	
 	bIsSkillButtonPressed = true;
 }
 
@@ -550,7 +561,7 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 			SkillButtonWidget->SkillGuideImage->Slot))
 		{
 			FVector2D Size = CanvasSlot->GetSize();
-			MaxScreenRadius = Size.X * 0.5f;
+			MaxScreenRadius = Size.X * 0.25f;
 		}
 	}
 
@@ -582,7 +593,8 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 	{
 		// 7) 스킬 사거리 만큼 스케일
 		float SkillRange = CurrentSkillIndicator->GetSkillRange();
-		FVector WorldOffset = WorldDir * (Ratio * SkillRange);
+		float AdjustSkillRangeOffset = SkillRange * 0.95f;
+		FVector WorldOffset = WorldDir * (Ratio * AdjustSkillRangeOffset);
 
 		// 8) 캐릭터 중심 기준 위치 결정
 		FVector PawnLoc = GetPawn()->GetActorLocation();
@@ -607,12 +619,6 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 	if (!PlayerCharacter) return;
 
-
-	CachedSkillRotation.X = ControlledPawn->GetActorRotation().Pitch;
-	CachedSkillRotation.Y = ControlledPawn->GetActorRotation().Roll;
-	CachedSkillRotation .Z = ControlledPawn->GetActorRotation().Yaw;
-	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRotation.ToString());
-
 	// 2. 스킬 인디케이터 + 드래그 방식 처리
 	if (PlayerCharacter->IsUsingSkillIndicator())
 	{
@@ -623,8 +629,11 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		PlayerCharacter->ServerRPCSetSkillTargetLocation(FinalSkillIndicatorLocation);
 
 		// 강제로 회전 (클라에서 회전이 동작하지 않아서 일단 추가)
-		FRotator R = UKismetMathLibrary::FindLookAtRotation(
-			PlayerCharacter->GetActorLocation(), FinalSkillIndicatorLocation);
+		FVector StartLoc = PlayerCharacter->GetActorLocation();
+		FVector TargetLoc = FinalSkillIndicatorLocation;
+		TargetLoc.Z = StartLoc.Z;
+
+		FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
 		PlayerCharacter->SetActorRotation(R);
 
 		ServerRPCSetCachedSkillRotation(CachedSkillRotation);
@@ -652,27 +661,15 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));
 			ServerRPCSetCachedSkillRotation(FVector(0, 0, Deg));
 		}
+		else
+		{
+			// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
+			FRotator Cur = PlayerCharacter->GetActorRotation();
+			ServerRPCSetCachedSkillRotation(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
+		}
 	}
 		// 공통 로직
 		PlayerCharacter->Skill();
-}
-
-void AWTPlayerController::SetupInputComponent()
-{
-	Super::SetupInputComponent();
-
-	InputComponent->BindTouch(IE_Released, this, &AWTPlayerController::OnGlobalTouchReleased);
-}
-
-void AWTPlayerController::OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location)
-{
-	UE_LOG(LogTemp, Warning, TEXT("OnGlobalTouchReleased"));
-
-	if (SkillButtonWidget)
-	{
-		FPointerEvent PointerEvent;
-		SkillButtonWidget->NativeOnTouchEnded(FGeometry(), PointerEvent);
-	}
 }
 
 void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector_NetQuantize NewRotation)

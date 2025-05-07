@@ -4,16 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "WTShowSkillRangeActor.generated.h"
+#include "WTSkillRangeIndicator.generated.h"
 
 UCLASS()
-class WTIIN_API AWTShowSkillRangeActor : public AActor
+class WTIIN_API AWTSkillRangeIndicator : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	// Sets default values for this actor's properties
-	AWTShowSkillRangeActor();
+	AWTSkillRangeIndicator();
 
 protected:
 	// Called when the game starts or when spawned

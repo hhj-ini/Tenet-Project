@@ -11,11 +11,11 @@ void UWTAttackButton::NativeConstruct()
     bAnimatingReturn = false;
     CurrentKnobOffset = FVector2D::ZeroVector;
 
-    if (DraggingAttackButtonImage)
+    if (DraggingAttackButton)
     {
-        DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Hidden);
+        DraggingAttackButton->SetVisibility(ESlateVisibility::Hidden);
         // 초기 노브 위치를 0으로 설정
-        DraggingAttackButtonImage->SetRenderTranslation(FVector2D::ZeroVector);
+        DraggingAttackButton->SetRenderTranslation(FVector2D::ZeroVector);
     }
     if (AttackGuideImage)
     {
@@ -38,10 +38,10 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
         bIsButtonPressed = true;
         bAnimatingReturn = false;
 
-        if (DraggingAttackButtonImage)
+        if (DraggingAttackButton)
         {
-            DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Visible);
-            DraggingAttackButtonImage->SetRenderOpacity(0.5f);
+            DraggingAttackButton->SetVisibility(ESlateVisibility::Visible);
+            DraggingAttackButton->SetRenderOpacity(0.5f);
             CurrentKnobOffset = FVector2D::ZeroVector;
             UpdateKnobPosition(CurrentKnobOffset);
         }
@@ -52,7 +52,7 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
         }
 
         OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
-        return FReply::Handled();
+        return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
     }
     return FReply::Unhandled();
 }
@@ -99,7 +99,7 @@ FReply UWTAttackButton::NativeOnTouchEnded(const FGeometry& InGeometry, const FP
         bAnimatingReturn = true;
 
         OnAttackTouchEnded.Broadcast(InGeometry, InGestureEvent);
-        return FReply::Handled();
+        return FReply::Handled().ReleaseMouseCapture();
     }
     return FReply::Unhandled();
 }
@@ -118,9 +118,9 @@ void UWTAttackButton::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
         {
             CurrentKnobOffset = FVector2D::ZeroVector;
             bAnimatingReturn = false;
-            if (DraggingAttackButtonImage)
+            if (DraggingAttackButton)
             {
-                DraggingAttackButtonImage->SetVisibility(ESlateVisibility::Hidden);
+                DraggingAttackButton->SetVisibility(ESlateVisibility::Hidden);
             }
             if (AttackGuideImage)
             {
@@ -133,9 +133,8 @@ void UWTAttackButton::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 // RenderTranslation을 이용해 DraggingAttackButtonImage의 위치 업데이트
 void UWTAttackButton::UpdateKnobPosition(const FVector2D& Delta)
 {
-    if (DraggingAttackButtonImage)
+    if (DraggingAttackButton)
     {
-
-        DraggingAttackButtonImage->SetRenderTranslation(Delta);
+        DraggingAttackButton->SetRenderTranslation(Delta);
     }
 }

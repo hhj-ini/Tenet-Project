@@ -22,6 +22,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/GameStateBase.h"
+#include "Actor/WTBush.h"
 
 #include "EngineUtils.h"	// Ranged - for 사용
 #include "WTIIN.h"			// 로그
@@ -342,6 +343,20 @@ void AWTCharacterBase::Attack()
 	
 	if (HasAuthority())
 	{
+		// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
+		TArray<AActor*> BushActors;
+		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
+		for (AActor* Actor : BushActors)
+		{
+			if (AWTBush* Bush = Cast<AWTBush>(Actor))
+			{
+				if (Bush->IsCharacterOverlapping(this))
+				{
+					Bush->RevealForAttack(this, /*Duration=*/1.0f);
+				}
+			}
+		}
+
 		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{

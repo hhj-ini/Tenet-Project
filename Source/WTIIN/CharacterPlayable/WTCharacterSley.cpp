@@ -12,6 +12,7 @@
 #include "GameFramework/Character.h" // ACharacter 사용을 위해
 #include "GameFramework/GameStateBase.h"    // AGameStateBase 사용 위해
 #include "Character/WTCharacterBase.h"
+#include "Interface/WTPlayerControllerInterface.h"
 
 AWTCharacterSley::AWTCharacterSley()
 {
@@ -64,6 +65,9 @@ AWTCharacterSley::AWTCharacterSley()
     SkillAnimNotifyTime = 0.465f;
 
     bIsDashing = false;
+
+    bUseSkillJoystick = true;
+    bUseSkillIndicator = false;
 }
 
 void AWTCharacterSley::BeginPlay()
@@ -253,6 +257,25 @@ void AWTCharacterSley::ExecuteSkill()
     GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
     // 현재 진행 방향을 기준으로 돌진
     FVector DashDirection = GetActorForwardVector();
+
+    // 컨트롤러에 동기화된 회전값 사용하기
+    if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
+    {
+        // X=Pitch, Y=Roll, Z=Yaw 순서로 저장된 원격 회전값을 FRotator로 변환
+        FVector Cached = WTPC->GetCachedSkillRotation();
+        FRotator SkillRot(Cached.X, Cached.Z, Cached.Y);
+
+        // 액터 회전에도 반영 (필요시)
+        SetActorRotation(SkillRot);
+
+        // 돌진 방향은 이 회전의 Forward 벡터로
+        DashDirection = SkillRot.Vector();
+
+        UE_LOG(LogTemp, Warning,
+            TEXT("Sley ExecuteSkill - Using CachedSkillRotation from controller: %s"),
+            *SkillRot.ToString());
+    }
+
     // 필요한 속도 = 거리 / 지속시간
     float DashSpeed = DashDistance / DashDuration;
 
@@ -263,7 +286,8 @@ void AWTCharacterSley::ExecuteSkill()
     FTimerHandle StopDashHandle;
     GetWorldTimerManager().SetTimer(StopDashHandle, this, &AWTCharacterSley::StopDashing, DashDuration, false);
 
-    UE_LOG(LogTemp, Log, TEXT("Sley executed dash: Distance=%f, Duration=%f, Speed=%f"), DashDistance, DashDuration, DashSpeed);
+    UE_LOG(LogTemp, Log, TEXT("Sley executed dash: Distance=%f, Duration=%f, Speed=%f"), 
+        DashDistance, DashDuration, DashSpeed);
 }
 
 void AWTCharacterSley::StopDashing()

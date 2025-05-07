@@ -27,7 +27,7 @@ public:
 	UImage* AttackButtonImage;
 
 	UPROPERTY(meta = (BindWidget))
-	UImage* DraggingAttackButtonImage;
+	UImage* DraggingAttackButton;
 
 	UPROPERTY(meta = (BindWidget))
 	UImage* AttackGuideImage;

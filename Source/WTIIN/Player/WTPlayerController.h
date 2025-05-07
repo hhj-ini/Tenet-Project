@@ -66,7 +66,7 @@ private:
 	bool bIsSkillButtonPressed = false;
 	FVector2D AttackButtonInitialPosition;
 
-	// 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
+// 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
 public:
 	UFUNCTION()
 	void OnAttackButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
@@ -89,28 +89,22 @@ public:
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Skill")
 	FVector CachedSkillRotation;	// 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용
+
 public:
 	UFUNCTION()
-	FORCEINLINE FVector GetCachedSkillRemote() override { return CachedSkillRotation; } 
+	FORCEINLINE FVector GetCachedSkillRotation() override { return CachedSkillRotation; } 
 	// 의존성 줄이기 위해서 인터페이스에 vector 값 얻을 수 있는 함수 상속받음.
 
 protected:
-	// Skill Widget 터치 종료 감지
-	virtual void SetupInputComponent() override;
-	void OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location);
-
 	FVector2D SkillButtonInitialPosition;
-
 	FVector FinalSkillIndicatorLocation;
 
 public:
 	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }
 
-// Show Skill Range Section
+// Skill Range Indicator Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
-	TObjectPtr<class AWTShowSkillRangeActor> CurrentSkillIndicator;
-
-	FVector GetMouseLocation();
+	TObjectPtr<class AWTSkillRangeIndicator> CurrentSkillIndicator;
 
 // Attack Indicator Sectoin
 public:
@@ -159,12 +153,11 @@ protected:
 // Replication Section
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSetCachedSkillRotation(FVector_NetQuantize NewRotation);
+
 private:
 	UPROPERTY()
 	AWTTargetIndicator* CurrentAttackIndicator;
-
 	FVector FinalAttackIndicatorLocation;
-
 
 // Set Input Enable
 public:
