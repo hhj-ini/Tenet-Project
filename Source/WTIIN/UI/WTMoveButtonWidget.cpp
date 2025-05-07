@@ -2,7 +2,142 @@
 
 
 #include "UI/WTMoveButtonWidget.h"
+#include "Blueprint/WidgetLayoutLibrary.h"
+#include "Components/CanvasPanelSlot.h"
 
+void UWTMoveButtonWidget::NativeConstruct()
+{
+    Super::NativeConstruct();
 
+    SetIsFocusable(false);
+    bIsButtonPressed = false;
+    bAnimatingReturn = false;
+    CurrentKnobOffset = FVector2D::ZeroVector;
 
+    if (DraggingMoveButton)
+    {
+        DraggingMoveButton->SetVisibility(ESlateVisibility::Hidden);
+        // 초기 노브 위치를 0으로 설정
+        DraggingMoveButton->SetRenderTranslation(FVector2D::ZeroVector);
+    }
+    if (MoveGuideImage)
+    {
+        MoveGuideImage->SetVisibility(ESlateVisibility::Hidden);
+    }
+}
 
+void UWTMoveButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+    Super::NativeTick(MyGeometry, InDeltaTime);
+
+    if (bAnimatingReturn)
+    {
+        // 부드럽게 중앙으로 복귀 (보간)
+        CurrentKnobOffset = FMath::Vector2DInterpTo(CurrentKnobOffset, FVector2D::ZeroVector, InDeltaTime, ReturnSpeed);
+        UpdateKnobPosition(CurrentKnobOffset);
+
+        if (CurrentKnobOffset.Size() < 1.0f)
+        {
+            CurrentKnobOffset = FVector2D::ZeroVector;
+            bAnimatingReturn = false;
+            if (DraggingMoveButton)
+            {
+                DraggingMoveButton->SetVisibility(ESlateVisibility::Hidden);
+            }
+            if (MoveGuideImage)
+            {
+                MoveGuideImage->SetVisibility(ESlateVisibility::Hidden);
+            }
+        }
+    }
+}
+
+FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+    // MoveButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
+    FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+    FVector2D MovekButtonLocalPosition = MoveButtonImage->GetCachedGeometry().GetAbsolutePosition() +
+        (MoveButtonImage->GetCachedGeometry().GetLocalSize() * 0.5f);
+    // MoveButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
+    JoystickCenter = InGeometry.AbsoluteToLocal(MovekButtonLocalPosition);
+
+    // 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 MoveButtonImage의 영역을 체크)
+    if (MoveButtonImage->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+    {
+        bIsButtonPressed = true;
+        bAnimatingReturn = false;
+
+        if (DraggingMoveButton)
+        {
+            DraggingMoveButton->SetVisibility(ESlateVisibility::Visible);
+            DraggingMoveButton->SetRenderOpacity(0.5f);
+            CurrentKnobOffset = FVector2D::ZeroVector;
+            UpdateKnobPosition(CurrentKnobOffset);
+        }
+        if (MoveGuideImage)
+        {
+            MoveGuideImage->SetVisibility(ESlateVisibility::Visible);
+            MoveGuideImage->SetRenderOpacity(0.5f);
+        }
+
+        OnMoveTouchStarted.Broadcast(InGeometry, InGestureEvent);
+        return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
+    }
+    return FReply::Unhandled();
+}
+
+FReply UWTMoveButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+    if (bIsButtonPressed)
+    {
+        // 터치 위치를 UWTMoveButton 위젯의 로컬 좌표로 변환
+        FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+        // 로컬 좌표 기준으로 터치 위치와 조이스틱 중심 사이의 Delta 계산
+        FVector2D Delta = LocalTouchPos - JoystickCenter + 100; // 100은 Dragging 이미지의 절반
+
+        // 최대 이동 반지름 계산 (CircleGuideImage의 반지름 사용, 기본값 200)
+        float MaxRadius = 200.0f;
+        if (MoveGuideImage)
+        {
+            if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(MoveGuideImage->Slot))
+            {
+                FVector2D CircleSize = CanvasSlotCircle->GetSize();
+                MaxRadius = CircleSize.X * 0.5f;
+            }
+        }
+
+        if (Delta.Size() > MaxRadius)
+        {
+            Delta = Delta.GetSafeNormal() * MaxRadius;
+        }
+
+        CurrentKnobOffset = Delta;
+        UpdateKnobPosition(CurrentKnobOffset);
+
+        OnMoveTouchMoved.Broadcast(InGeometry, InGestureEvent);
+        return FReply::Handled();
+    }
+    return FReply::Unhandled();
+}
+
+FReply UWTMoveButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+    if (bIsButtonPressed)
+    {
+        bIsButtonPressed = false;
+        // 터치 종료 시 중앙으로 복귀 애니메이션 시작
+        bAnimatingReturn = true;
+
+        OnMoveTouchEnded.Broadcast(InGeometry, InGestureEvent);
+        return FReply::Handled().ReleaseMouseCapture();
+    }
+    return FReply::Unhandled();
+}
+
+void UWTMoveButtonWidget::UpdateKnobPosition(const FVector2D& Delta)
+{
+    if (DraggingMoveButton)
+    {
+        DraggingMoveButton->SetRenderTranslation(Delta);
+    }
+}

@@ -61,9 +61,16 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTSkillButtonWidget> SkillButtonWidget;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTMoveButtonWidget> MoveButtonClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTMoveButtonWidget> MoveButtonWidget;
+
 private:
 	bool bIsAttackButtonPressed = false;
 	bool bIsSkillButtonPressed = false;
+	bool bIsMoveButtonPressed = false;
 	FVector2D AttackButtonInitialPosition;
 
 // 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
@@ -86,9 +93,18 @@ public:
 	UFUNCTION()
 	void OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
 
+	UFUNCTION()
+	void OnMoveButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnMoveButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
+	UFUNCTION()
+	void OnMoveButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent);
+
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Skill")
-	FVector CachedSkillRotation;	// 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용
+	FVector CachedSkillRotation; // 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용
 
 public:
 	UFUNCTION()

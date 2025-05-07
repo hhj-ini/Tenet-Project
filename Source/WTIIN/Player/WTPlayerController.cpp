@@ -9,6 +9,7 @@
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
 #include "UI/WTSkillCooldownWidget.h"
+#include "UI/WTMoveButtonWidget.h"
 #include "UI/WTTopBar.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/CanvasPanelSlot.h" 
@@ -41,6 +42,12 @@ AWTPlayerController::AWTPlayerController()
 	{
 		SkillButtonClass = SkillButtonWidgetRef.Class;
 	}
+
+	static ConstructorHelpers::FClassFinder<UWTMoveButtonWidget> MoveButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_MoveButton.WBP_MoveButton_C"));
+	if (MoveButtonWidgetRef.Class)
+	{
+		MoveButtonClass = MoveButtonWidgetRef.Class;
+	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -53,14 +60,12 @@ void AWTPlayerController::BeginPlay()
 		SetInputMode(GameOnlyInputMode);
 
 		// Widget Binding
-
 		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
 		if (WTTopBarWidget)
 		{
 			WTTopBarWidget->AddToViewport();
 		}
 		
-
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
 		if (AttackButtonWidget)
 		{
@@ -85,7 +90,13 @@ void AWTPlayerController::BeginPlay()
 			}
 		}
 
-		// 터치 시작 이벤트 바인딩
+		MoveButtonWidget = CreateWidget<UWTMoveButtonWidget>(this, MoveButtonClass);
+		if (MoveButtonWidget)
+		{
+			MoveButtonWidget->AddToViewport();
+		}
+
+		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -94,7 +105,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// 터치 이동 이벤트 바인딩
+
 		AttackButtonWidget->OnAttackTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -103,7 +114,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// 터치 종료 이벤트 바인딩
+
 		AttackButtonWidget->OnAttackTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -136,6 +147,31 @@ void AWTPlayerController::BeginPlay()
 					WeakThis->OnSkillButtonReleased(InGeometry, InGestureEvent);
 				}
 			});
+
+		// 움직임 버튼 바인딩
+		MoveButtonWidget->OnMoveTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonPressed(InGeometry, InGestureEvent);
+				}
+			});
+
+		MoveButtonWidget->OnMoveTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonDragged(InGeometry, InGestureEvent);
+				}
+			});
+
+		MoveButtonWidget->OnMoveTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonReleased(InGeometry, InGestureEvent);
+				}
+			});
 	}
 
 	FTimerHandle TimerHandle;
@@ -150,8 +186,7 @@ void AWTPlayerController::BeginPlay()
 	bEnableMouseOverEvents = true;
 
 	//======== 캐릭터 & 팀 선택 =========//
-
-	DesiredCharacterIndex = 1;  // 기본값
+	DesiredCharacterIndex = 1;
 
 	// 입력 바인딩 추가 (키보드 입력은 InputComponent를 통해)
 	if (InputComponent)
@@ -229,7 +264,7 @@ void AWTPlayerController::OnToggleTeam()
 	// 토글 방식
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 	bool NewTeam = !(WTPlayerState->GetTeam());
-//	GetPawn()->DisableInput(this);
+	//GetPawn()->DisableInput(this);
 	UE_LOG(LogTemp, Log, TEXT("DesiredCharacterIndex = %d"), DesiredCharacterIndex);
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
@@ -245,7 +280,8 @@ void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, bool NewTeam)
-{// RPC
+{
+	// RPC
 	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
 
 	// 업데이트된 값 저장 (검증 가능)
@@ -674,6 +710,22 @@ void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector
 {
 	CachedSkillRotation = NewRotation;
 	UE_LOG(LogTemp, Warning, TEXT("ServerRPCSetCachedSkillRotation_Implementation (Server)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
+}
+
+//========================================================================================================================
+// Move Button Logic
+//========================================================================================================================
+
+void AWTPlayerController::OnMoveButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+}
+
+void AWTPlayerController::OnMoveButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+}
+
+void AWTPlayerController::OnMoveButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
 }
 
 //========================================================================================================================
