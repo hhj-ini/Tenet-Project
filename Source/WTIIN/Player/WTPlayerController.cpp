@@ -24,8 +24,6 @@
 
 AWTPlayerController::AWTPlayerController()
 {
-
-	// Timer section
 	static ConstructorHelpers::FClassFinder<UWTTopBar> TopBarWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_TopBar.WBP_TopBar_C"));
 	if (TopBarWidgetClassRef.Class)
 	{
