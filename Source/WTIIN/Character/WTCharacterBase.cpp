@@ -45,6 +45,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Game/WTPlayerState.h"	
 
+// 임시
+#include "Player/WTPlayerController.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -243,6 +245,18 @@ void AWTCharacterBase::PossessedBy(AController* NewController)
 void AWTCharacterBase::OnRep_PlayerState()
 {	// 클라이언트에서만 호출. 콜리전 프리셋 설정하기 위함. 
 	SetTeamCollisionPreset();
+
+	// TopBar 이미지 설정하기 위함.
+	if (IsLocallyControlled())
+	{
+		AWTPlayerController* WTController = Cast<AWTPlayerController>(GetController());
+		if (WTController && WTController->IsLocalController())
+		{
+			UE_LOG(LogTemp, Log, TEXT("LocallControlled()"));
+			WTController->SetTopBarImage();
+		}
+
+	}
 }
 
 

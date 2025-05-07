@@ -5,7 +5,8 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/TextBlock.h"
-
+#include "Components/Image.h"
+#include "Components/UniformGridPanel.h"
 #include "WTTopBar.generated.h"
 
 /**
@@ -32,6 +33,32 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* BlueTeamScore;
 
+// Red team player image 
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* RedPlayer1;
+	UPROPERTY(meta = (BindWidget))
+	UImage* RedPlayer2;
+	UPROPERTY(meta = (BindWidget))
+	UImage* RedPlayer3;
+
+	UPROPERTY(meta = (BindWidget))
+	UUniformGridPanel* RedTeamGridPanel;
+
+// Blue team player image 
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* BluePlayer1;
+	UPROPERTY(meta = (BindWidget))
+	UImage* BluePlayer2;
+	UPROPERTY(meta = (BindWidget))
+	UImage* BluePlayer3;
+
+	UPROPERTY(meta = (BindWidget))
+	UUniformGridPanel* BlueTeamGridPanel;
+
 public:
 	void SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum);
+
+	void SetCharacterImage();
 };

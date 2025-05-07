@@ -725,3 +725,12 @@ void AWTPlayerController::UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScor
 	}
 }
 
+void AWTPlayerController::SetTopBarImage()
+{
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->SetCharacterImage();
+		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
+	}
+}
+
