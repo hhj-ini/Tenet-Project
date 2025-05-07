@@ -177,15 +177,6 @@ void AWTPlayerController::OnPossess(APawn* aPawn)
 	GetPawn()->EnableInput(this);
 }
 
-void AWTPlayerController::ServerSetSelectedCharacter_Implementation(TSubclassOf<AActor> NewCharacterClass)
-{
-	if (UWTGameInstance* GI = Cast<UWTGameInstance>(GetGameInstance()))
-	{
-		GI->SelectedCharacter = NewCharacterClass;
-		UE_LOG(LogTemp, Log, TEXT("Server: SelectedCharacter set to %s"), *GetNameSafe(NewCharacterClass));
-	}
-}
-
 //========================================================================================================================
 // Character & Team Selection Logic
 //========================================================================================================================
