@@ -71,8 +71,10 @@ void UWTTopBar::SetCharacterImage()
 	TArray<AActor*> CharacterArr;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ACharacter::StaticClass(), CharacterArr);
 
-	TArray<uint8> CharacterInfoArr;	// 최상위 비트 : 팀정보 저장. 나머지 비트 : 캐릭터 정보 저장
-	UE_LOG(LogTemp, Log, TEXT("CharacterArr Num: %d"), CharacterArr.Num());
+	TArray<uint8> RedCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
+	TArray<uint8> BlueCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
+
+	//UE_LOG(LogTemp, Log, TEXT("CharacterArr Num: %d"), CharacterArr.Num());
 	for (AActor* Character : CharacterArr)
 	{
 		for (int i = 0; i < CharacterClasses.Num(); ++i)
@@ -83,28 +85,19 @@ void UWTTopBar::SetCharacterImage()
 				IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(WTChar->GetPlayerState());
 				if (WTPS)
 				{
-					uint8 NewInfo = 0b0000'0000;
 					if (WTPS->GetTeam() == false)	// red team
 					{
-						NewInfo = NewInfo | 0b1000'0000;
+						RedCharacterInfoArr.Push(i);
 					}
 					else
 					{
-						NewInfo = NewInfo | 0b0000'0000;
+						BlueCharacterInfoArr.Push(i);
 					}
-					NewInfo += i;
-					CharacterInfoArr.Push(NewInfo);
-					break;
 				}
+				break;
 			}
 		}
 	}
-	
-	if (CharacterInfoArr.Num() == 0)
-	{
-		return;
-	}
-	CharacterInfoArr.Sort();	// 모든 캐릭터의 정보를 정렬하면 최상위 비트가 0인 red가 낮은 index 를 갖게됨. 
 
 	TArray<FString> CharTexArr = {
 		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Sig1.Sig1'"),
@@ -116,19 +109,14 @@ void UWTTopBar::SetCharacterImage()
 		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Mad1.Mad1'")
 	};
 
-	// 팀별 이미지 ui 에 각 캐릭터 매칭 필요.
 
-	for (auto i = 0; i < RedTeamGridPanel->GetChildrenCount(); ++i)
+	for (auto i = 0; i < RedCharacterInfoArr.Num(); ++i)
 	{
-		if (CharacterInfoArr.Num() <= i)
-		{
-			break;
-		}
-		UWidget* Child = RedTeamGridPanel->GetChildAt(i);
-		uint8 index = CharacterInfoArr[i] & 0b0111'1111;	// 팀정보를 제외. 나머지 비트는 1과 and 연산으로 정보 유지하도록 함
+		UWidget* Child = RedTeamGridPanel->GetChildAt(i);	
+		uint8 Index = RedCharacterInfoArr[i];
 		if (UImage* Image = Cast<UImage>(Child))
 		{
-			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[index]);
+			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[Index]);
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
@@ -136,17 +124,13 @@ void UWTTopBar::SetCharacterImage()
 		}
 	}
 
-	for (auto i = 0; i < BlueTeamGridPanel->GetChildrenCount(); ++i)
+	for (auto i = 0; i < BlueCharacterInfoArr.Num(); ++i)
 	{
-		if (CharacterInfoArr.Num() <= i+3)
-		{
-			break;
-		}
-		UWidget* Child = BlueTeamGridPanel->GetChildAt(i + 3);
-		uint8 index = CharacterInfoArr[i + 3] & 0b0111'1111;	// 팀정보를 제외. 나머지 비트는 1과 and 연산으로 정보 유지하도록 함
+		UWidget* Child = BlueTeamGridPanel->GetChildAt(i);
+		uint8 Index = BlueCharacterInfoArr[i];	
 		if (UImage* Image = Cast<UImage>(Child))
 		{
-			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[index]);
+			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[Index]);
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
