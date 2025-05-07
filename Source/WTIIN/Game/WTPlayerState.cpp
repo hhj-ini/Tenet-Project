@@ -19,12 +19,9 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 
 void AWTPlayerState::OnRep_Team()
 {
-	if (AController* PC = GetPlayerController())
+	AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
+	if (WTCharacter)
 	{
-		AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(PC->GetPawn());
-		if (WTCharacter)
-		{
-			WTCharacter->SetTeamCollisionPreset();
-		}
-	}	
+		WTCharacter->SetTeamCollisionPreset();
+	}
 }

@@ -254,7 +254,6 @@ void AWTCharacterBase::OnRep_PlayerState()
 			UE_LOG(LogTemp, Log, TEXT("LocallControlled()"));
 			WTController->SetTopBarImage();
 		}
-
 	}
 }
 

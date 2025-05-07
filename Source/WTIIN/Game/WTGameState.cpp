@@ -33,7 +33,6 @@ float AWTGameState::GetRemainingTime() const
 	return RemainingTime;
 }
 
-
 void AWTGameState::OnRep_TeamScore()
 {
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))

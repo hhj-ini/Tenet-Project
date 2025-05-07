@@ -123,7 +123,7 @@ void UWTTopBar::SetCharacterImage()
 			Image->SetBrush(NewBrush);
 		}
 	}
-
+	UE_LOG(LogTemp, Log, TEXT("Red Player Num : %d"), RedCharacterInfoArr.Num());
 	for (auto i = 0; i < BlueCharacterInfoArr.Num(); ++i)
 	{
 		UWidget* Child = BlueTeamGridPanel->GetChildAt(i);
@@ -137,6 +137,6 @@ void UWTTopBar::SetCharacterImage()
 			Image->SetBrush(NewBrush);
 		}
 	}
-
-	UE_LOG(LogTemp, Log, TEXT("SetCharacterImage()"));
+	UE_LOG(LogTemp, Log, TEXT("Blue Player Num : %d"), BlueCharacterInfoArr.Num());
+	
 }
