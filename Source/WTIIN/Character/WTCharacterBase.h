@@ -74,9 +74,6 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> AttackMontage;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Attack, Meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<class UWTComboActionData> ComboActionData;
-
 // Attack Hit Section
 protected:
 	virtual float GetMeleeAttackExtraForwardOffset() const { return 50.f; }
@@ -257,7 +254,6 @@ protected:
 
 // Stat Section
 protected:
-
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Character")
 	FName SelectedCharacter;
 
@@ -284,7 +280,6 @@ protected:
 
 // UI Widget Section
 protected:
-
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI") 
 	USceneComponent* WidgetContainer;
 

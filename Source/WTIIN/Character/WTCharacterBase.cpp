@@ -102,12 +102,6 @@ AWTCharacterBase::AWTCharacterBase()
 		CharacterControlManager.Add(ECharacterControlType::Top, TopDataRef.Object);
 	}
 
-	static ConstructorHelpers::FObjectFinder<UWTComboActionData> ComboActionDataRef(TEXT("/Script/WTIIN.WTComboActionData'/Game/WTIIN/CharacterAction/ABA_ComboAttack.ABA_ComboAttack'"));
-	if (ComboActionDataRef.Object)
-	{
-		ComboActionData = ComboActionDataRef.Object;
-	}
-
 	// 애님 몽타주
 	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiAttack.AM_TabiAttack'"));
 	if (AttackMontageRef.Object)
