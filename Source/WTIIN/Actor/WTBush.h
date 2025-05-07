@@ -76,25 +76,4 @@ private:
     void RevealBush(AWTCharacterBase* Attacker, float NewOpacity);
     // 상대팀 캐릭터 숨김/보이기용
     void HideCharacter(AWTCharacterBase* Char, bool bHide);
-
-// RPCs
-protected:
-    // 로컬 클라이언트에서만 부쉬 투명도 변경
-    UFUNCTION(Client, Reliable)
-    void ClientRPCSetBushOpacity(float NewOpacity);
-    void ClientRPCSetBushOpacity_Implementation(float NewOpacity);
-
-    // 상대팀 캐릭터 숨김/보이기용 Multicast RPC
-    UFUNCTION(NetMulticast, Reliable)
-    void MulticastRPCHideCharacter(AWTCharacterBase* Char, bool bHide);
-    void MulticastRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide);
-
-    // 부쉬 메시 투명도 전파용 Multicast RPC
-    UFUNCTION(NetMulticast, Reliable)
-    void MulticastRPCSetBushOpacity(float NewOpacity);
-    void MulticastRPCSetBushOpacity_Implementation(float NewOpacity);
-
-    // bHide 대신 Attacker 파라미터를 받아, 공격자와 내 팀이 다를 때만 투명도를 변경
-    UFUNCTION(NetMulticast, Reliable)
-    void MulticastRPCRevealBush(AWTCharacterBase* Attacker, float NewOpacity);
 };

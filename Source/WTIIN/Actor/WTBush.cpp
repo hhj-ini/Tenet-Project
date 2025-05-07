@@ -50,8 +50,6 @@ void AWTBush::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
     // 1) 즉시 리빌: 부쉬 반투명, 공격자 숨김 해제
     RevealBush(Attacker, 0.3f);
     HideCharacter(Attacker, /*bHide=*/ false);
-    //MulticastRPCRevealBush(Attacker, 0.3f);
-    //MulticastRPCHideCharacter(Attacker, /*bHide=*/ false);
 
     // 2) 기존 타이머 초기화 (리빌 타이머가 여러 번 겹쳐도 마지막만 유지)
     GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
@@ -63,8 +61,6 @@ void AWTBush::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
             // 부쉬 불투명 복원, 공격자 다시 숨김
             RevealBush(Attacker, 1.0f);
             HideCharacter(Attacker, /*bHide=*/ true);
-            //MulticastRPCRevealBush(Attacker, 1.0f);
-            //MulticastRPCHideCharacter(Attacker, /*bHide=*/ true);
         }), Duration, false);
 }
 
@@ -152,10 +148,10 @@ void AWTBush::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    //if (GetNetMode() == ENetMode::NM_DedicatedServer)
-    //{   // 서버에서는 실행하지 않도록 함. 
-    //    return;
-    //}
+    if (GetNetMode() == ENetMode::NM_DedicatedServer)
+    {   // 서버에서는 실행하지 않도록 함. 
+        return;
+    }
     
     for (int32 i = OverlappingCharacters.Num() - 1; i >= 0; --i)
     {
@@ -214,7 +210,7 @@ void AWTBush::OnOverlapBegin(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
             SetBushOpacity(0.3f);
         }
 
-        // 3) 서버라면 Overlap 캐시 추가
+        // 3) 클라라면 Overlap 캐시 추가
         if (!HasAuthority())
         {
             OverlappingCharacters.AddUnique(Char);
@@ -248,7 +244,7 @@ void AWTBush::OnOverlapEnd(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
             SetBushOpacity(1.0f);
         }
 
-        // 3) 서버라면 캐시/Processed 처리
+        // 3) 클라라면 캐시/Processed 처리
         if (!HasAuthority())
         {
             OverlappingCharacters.Remove(Char);
@@ -348,7 +344,6 @@ void AWTBush::ApplyEnter(AWTCharacterBase* Char)
     if (Char->IsLocallyControlled())
     {
         SetBushOpacity(0.3f);
-        //ClientRPCSetBushOpacity(0.3f);
     }
     else
     {
@@ -362,84 +357,10 @@ void AWTBush::ApplyExit(AWTCharacterBase* Char)
     if (Char->IsLocallyControlled())
     {
         SetBushOpacity(1.0f);
-        //ClientRPCSetBushOpacity(1.0f);
     }
     else
     {
         UE_LOG(LogTemp, Log, TEXT("NotLocalControl"));
         HideCharacter(Char, false);
-    }
-}
-
-void AWTBush::ClientRPCSetBushOpacity_Implementation(float NewOpacity)
-{// 부시 투명도 설정.
-    if (DynamicMat)
-    {
-        DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
-    }
-}
-
-void AWTBush::MulticastRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide)
-{
-    // 각 클라이언트에서: 자신의 팀과 Char 팀이 다를 때만 숨김
-    bool bCharTeam = false;
-    if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
-    {
-        bCharTeam = CSI->GetTeam();
-    }
-
-    bool bViewerTeam = false;
-    if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
-    {
-        if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
-        {
-            bViewerTeam = VPSI->GetTeam();
-        }
-    }
-
-    if (bCharTeam != bViewerTeam)
-    {
-        Char->SetActorHiddenInGame(bHide);
-    }
-    else
-    { 
-        Char->SetActorHiddenInGame(false);  // 같은 팀은 항상 보이도록
-    }
-}
-
-void AWTBush::MulticastRPCSetBushOpacity_Implementation(float NewOpacity)
-{
-    if (DynamicMat)
-    {
-        DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
-    }
-}
-
-void AWTBush::MulticastRPCRevealBush_Implementation(AWTCharacterBase* Attacker, float NewOpacity)
-{
-    // 1) 공격자 팀
-    bool bAttackerTeam = false;
-    if (auto* PSI = Cast<IWTPlayerStateInterface>(Attacker->GetPlayerState()))
-    {
-        bAttackerTeam = PSI->GetTeam();
-    }
-
-    // 2) 이 클라이언트를 보는 플레이어 팀
-    bool bViewerTeam = false;
-    if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
-    {
-        if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
-        {
-            bViewerTeam = VPSI->GetTeam();
-        }
-    }
-
-    // 3) 팀이 다를 때만 투명도 적용
-    if (bAttackerTeam != bViewerTeam)
-    {
-        if (DynamicMat)
-        {
-            DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
-        }
     }
 }
