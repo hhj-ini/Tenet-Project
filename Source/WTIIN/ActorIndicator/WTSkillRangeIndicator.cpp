@@ -52,6 +52,7 @@ void AWTSkillRangeIndicator::BeginPlay()
 void AWTSkillRangeIndicator::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
 	if (bIsActivated)
 	{
 		if (APlayerController* PC = Cast<APlayerController>(GetOwner()))
@@ -70,6 +71,7 @@ void AWTSkillRangeIndicator::InitSkillRange(float Range, float Radius)
 	SkillSize = Radius;
 	CircleDecalComponent->DecalSize = FVector(100.f, SkillSize, SkillSize);
 	RangeDecalComponent->DecalSize = FVector(100.f, SkillRange, SkillRange);
+
 	UE_LOG(LogTemp, Warning, TEXT("SkillRange: %f"), SkillRange);
 	UE_LOG(LogTemp, Warning, TEXT("SkillRadius: %f"), SkillSize);
 	UE_LOG(LogTemp, Warning, TEXT("DecalSize: %f"), CircleDecalComponent->DecalSize.Y);
@@ -78,6 +80,7 @@ void AWTSkillRangeIndicator::InitSkillRange(float Range, float Radius)
 void AWTSkillRangeIndicator::ShowSkillRange()
 {
 	bIsActivated = true;
+
 	CircleDecalComponent->SetVisibility(true);
 	RangeDecalComponent->SetVisibility(true);
 }
@@ -85,32 +88,9 @@ void AWTSkillRangeIndicator::ShowSkillRange()
 void AWTSkillRangeIndicator::HideSkillRange()
 {
 	bIsActivated = false;
+
 	CircleDecalComponent->SetVisibility(false);
 	RangeDecalComponent->SetVisibility(false);
-}
-
-void AWTSkillRangeIndicator::UpdateLocation()
-{
-	//// 스킬 범위 위치 업데이트
-	//FVector CharacterLocation;
-
-	//APlayerController* PC = Cast<APlayerController>(GetOwner());
-	//if (PC)
-	//{
-	//	APawn* ControlledPawn = PC->GetPawn();
-	//	if (ControlledPawn)
-	//	{
-	//		CharacterLocation = ControlledPawn->GetActorLocation();
-	//	}
-	//}
-
-	//// 사거리 위치 업데이트
-	//CharacterLocation.Z = 0.f;
-	//RangeDecalComponent->SetWorldLocation(CharacterLocation);
-
-	//// 디버그 구체로 디칼의 위치와 크기 확인
-	//// DrawDebugSphere(GetWorld(), MouseLocation, SkillSize, 12, FColor::Green, false, -1.0f);
-	//// UE_LOG(LogTemp, Warning, TEXT("New Location: %s"), *MouseLocation.ToString());
 }
 
 void AWTSkillRangeIndicator::SetIndicatorLocation(const FVector& NewLocation)
@@ -125,8 +105,9 @@ void AWTSkillRangeIndicator::SetIndicatorLocation(const FVector& NewLocation)
 	// 캐릭터 중심 기준 offset 계산 & SkillRange 클램프
 	FVector Dir = NewLocation - PawnLoc;
 	Dir.Z = 0.f;
-	if (Dir.Size() > SkillRange)
-		 Dir = Dir.GetSafeNormal() * SkillRange;
+	if (Dir.Size() > SkillRange) {
+		Dir = Dir.GetSafeNormal() * SkillRange;
+	}
 	
 	// 월드 위치로 decal 이동
 	FVector CircleLoc = PawnLoc + Dir;

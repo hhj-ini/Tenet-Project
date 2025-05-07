@@ -35,6 +35,7 @@ AWTBush::AWTBush()
     OverlapVolume->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
     OverlapVolume->SetGenerateOverlapEvents(true);
 
+    // 스켈레탈 매쉬 지정
     static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/SM_Bush.SM_Bush'"));
     if (MeshAsset.Succeeded())
     {
@@ -132,10 +133,16 @@ void AWTBush::OnOverlapBegin(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
         bool bCharTeam = false;
         bool bLocalTeam = false;
         if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
+        {
             bCharTeam = CSI->GetTeam();
+        }
         if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
-            if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+        {
+            if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState)) 
+            {
                 bLocalTeam = VPSI->GetTeam();
+            }
+        }
 
         // 2) 우리팀(==) 이면 즉시 부쉬 반투명
         if (bCharTeam == bLocalTeam)
@@ -160,10 +167,16 @@ void AWTBush::OnOverlapEnd(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
         bool bCharTeam = false;
         bool bLocalTeam = false;
         if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
+        {
             bCharTeam = CSI->GetTeam();
+        }
         if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+        {
             if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+            {
                 bLocalTeam = VPSI->GetTeam();
+            }
+        }
 
         // 2) 우리팀(==) 이면 즉시 부쉬 원상복귀
         if (bCharTeam == bLocalTeam)
@@ -206,12 +219,16 @@ bool AWTBush::IsCapsuleFullyInside(AWTCharacterBase* Char) const
     for (auto& R : Overlaps)
     {
         if (auto* Box = Cast<UBoxComponent>(R.Component.Get()))
+        {
             if (Box->GetOwner()->IsA<AWTBush>())
+            {
                 Boxes.Add(Box);
+            }
+        }
     }
     if (Boxes.Num() == 0) return false;
 
-    // 4) 모든 Box의 AABB(2D) 합집합 구하기
+    // 4) 모든 Box의 AABB(2D) 합집합 구하기 
     float MinX = FLT_MAX, MinY = FLT_MAX;
     float MaxX = -FLT_MAX, MaxY = -FLT_MAX;
     for (auto* Box : Boxes)
@@ -249,6 +266,7 @@ bool AWTBush::IsCapsuleFullyInside(AWTCharacterBase* Char) const
 
     bool bResult = (bInX && bInY);
     UE_LOG(LogTemp, Log, TEXT("  => Cluster check result = %s"), bResult ? TEXT("TRUE") : TEXT("FALSE"));
+
     return bResult;
 }
 
@@ -289,24 +307,36 @@ void AWTBush::MulticastRPCHideCharacter_Implementation(AWTCharacterBase* Char, b
 {
     // 각 클라이언트에서: 자신의 팀과 Char 팀이 다를 때만 숨김
     bool bCharTeam = false;
-    if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
+    if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))\
+    {
         bCharTeam = CSI->GetTeam();
+    }
 
     bool bViewerTeam = false;
     if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+    {
         if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+        {
             bViewerTeam = VPSI->GetTeam();
+        }
+    }
 
     if (bCharTeam != bViewerTeam)
+    {
         Char->SetActorHiddenInGame(bHide);
+    }
     else
+    { 
         Char->SetActorHiddenInGame(false);  // 같은 팀은 항상 보이도록
+    }
 }
 
 void AWTBush::MulticastRPCSetBushOpacity_Implementation(float NewOpacity)
 {
     if (DynamicMat)
+    {
         DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
+    }
 }
 
 void AWTBush::MulticastRPCRevealBush_Implementation(AWTCharacterBase* Attacker, float NewOpacity)
@@ -314,18 +344,26 @@ void AWTBush::MulticastRPCRevealBush_Implementation(AWTCharacterBase* Attacker, 
     // 1) 공격자 팀
     bool bAttackerTeam = false;
     if (auto* PSI = Cast<IWTPlayerStateInterface>(Attacker->GetPlayerState()))
+    {
         bAttackerTeam = PSI->GetTeam();
+    }
 
     // 2) 이 클라이언트를 보는 플레이어 팀
     bool bViewerTeam = false;
     if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+    {
         if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+        {
             bViewerTeam = VPSI->GetTeam();
+        }
+    }
 
     // 3) 팀이 다를 때만 투명도 적용
     if (bAttackerTeam != bViewerTeam)
     {
         if (DynamicMat)
+        {
             DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
+        }
     }
 }
