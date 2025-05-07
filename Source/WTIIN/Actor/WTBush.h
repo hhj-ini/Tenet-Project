@@ -65,6 +65,8 @@ private:
     // 캡슐이 박스에 완전히 들어왔는지 검사
     bool IsCapsuleFullyInside(class AWTCharacterBase* Char) const;
 
+    void SetBushOpacity(float NewOpacity);
+
     // 입장/퇴장 시 실행
     void ApplyEnter(AWTCharacterBase* Char);
     void ApplyExit(AWTCharacterBase* Char);

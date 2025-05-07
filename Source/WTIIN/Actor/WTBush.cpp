@@ -12,6 +12,7 @@
 #include "Engine/OverlapResult.h"
 #include "Game/WTPlayerState.h"
 #include "Character/WTCharacterBase.h"
+#include "WTIIN.h"
 
 
 AWTBush::AWTBush()
@@ -100,16 +101,18 @@ void AWTBush::HideCharacter(AWTCharacterBase* Char, bool bHide)
 {
     // 각 클라이언트에서: 자신의 팀과 Char 팀이 다를 때만 숨김
     bool bCharTeam = false;
-    if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
+    if (IWTPlayerStateInterface* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))  // 숨기려는 캐릭터의 PlayerState
     {
+        UE_LOG(LogTemp, Log, TEXT("CSI is Not null"));
         bCharTeam = CSI->GetTeam();
     }
 
     bool bViewerTeam = false;
-    if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
-    {
-        if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+    if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))    // 이 코드가 실행되는 로컬 컨트롤러
+    {   // 로컬의 팀과 숨기려는 캐릭터의 팀 정보
+        if (IWTPlayerStateInterface* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
         {
+            UE_LOG(LogTemp, Log, TEXT("VPSI is Not null"));
             bViewerTeam = VPSI->GetTeam();
         }
     }
@@ -149,14 +152,14 @@ void AWTBush::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    // 서버가 아닐 땐 아예 돌아가지 않게
-    if (!HasAuthority())
-        return;
-
-    // OverlappingCharacters는 "서버의" 캐시만 보고,
-    // Multicast_HideCharacter 를 호출
+    //if (GetNetMode() == ENetMode::NM_DedicatedServer)
+    //{   // 서버에서는 실행하지 않도록 함. 
+    //    return;
+    //}
+    
     for (int32 i = OverlappingCharacters.Num() - 1; i >= 0; --i)
     {
+        UE_LOG(LogTemp, Log, TEXT("Local Role: %s"), Log_GetLocalRole);
         AWTCharacterBase* Char = OverlappingCharacters[i].Get();
         if (!Char) { OverlappingCharacters.RemoveAt(i); continue; }
 
@@ -208,11 +211,11 @@ void AWTBush::OnOverlapBegin(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
         // 2) 우리팀(==) 이면 즉시 부쉬 반투명
         if (bCharTeam == bLocalTeam)
         {
-            ClientRPCSetBushOpacity(0.3f);
+            SetBushOpacity(0.3f);
         }
 
         // 3) 서버라면 Overlap 캐시 추가
-        if (HasAuthority())
+        if (!HasAuthority())
         {
             OverlappingCharacters.AddUnique(Char);
         }
@@ -242,11 +245,11 @@ void AWTBush::OnOverlapEnd(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
         // 2) 우리팀(==) 이면 즉시 부쉬 원상복귀
         if (bCharTeam == bLocalTeam)
         {
-            ClientRPCSetBushOpacity(1.0f);
+            SetBushOpacity(1.0f);
         }
 
         // 3) 서버라면 캐시/Processed 처리
-        if (HasAuthority())
+        if (!HasAuthority())
         {
             OverlappingCharacters.Remove(Char);
             if (ProcessedCharacters.Remove(Char) > 0) 
@@ -331,16 +334,26 @@ bool AWTBush::IsCapsuleFullyInside(AWTCharacterBase* Char) const
     return bResult;
 }
 
+void AWTBush::SetBushOpacity(float NewOpacity)
+{// 부시 투명도 설정.
+    if (DynamicMat)
+    {
+        DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);
+    }
+}
+
 void AWTBush::ApplyEnter(AWTCharacterBase* Char)
 {
     // 우리팀 투명도 처리(클라이언트용)
     if (Char->IsLocallyControlled())
     {
-        ClientRPCSetBushOpacity(0.3f);
+        SetBushOpacity(0.3f);
+        //ClientRPCSetBushOpacity(0.3f);
     }
     else
     {
-        MulticastRPCHideCharacter(Char, true);
+        UE_LOG(LogTemp, Log, TEXT("NotLocalControl"));
+        HideCharacter(Char, true);
     }
 }
 
@@ -348,11 +361,13 @@ void AWTBush::ApplyExit(AWTCharacterBase* Char)
 {
     if (Char->IsLocallyControlled())
     {
-        ClientRPCSetBushOpacity(1.0f);
+        SetBushOpacity(1.0f);
+        //ClientRPCSetBushOpacity(1.0f);
     }
     else
     {
-        MulticastRPCHideCharacter(Char, false);
+        UE_LOG(LogTemp, Log, TEXT("NotLocalControl"));
+        HideCharacter(Char, false);
     }
 }
 
