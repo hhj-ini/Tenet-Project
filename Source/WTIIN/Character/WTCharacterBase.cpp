@@ -330,18 +330,18 @@ void AWTCharacterBase::Attack()
 	if (HasAuthority())
 	{
 		// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
-		TArray<AActor*> BushActors;
-		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
-		for (AActor* Actor : BushActors)
-		{
-			if (AWTBush* Bush = Cast<AWTBush>(Actor))
-			{
-				if (Bush->IsCharacterOverlapping(this))
-				{
-					Bush->RevealForAttack(this, /*Duration=*/1.0f);
-				}
-			}
-		}
+		//TArray<AActor*> BushActors;
+		//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
+		//for (AActor* Actor : BushActors)
+		//{
+		//	if (AWTBush* Bush = Cast<AWTBush>(Actor))
+		//	{
+		//		if (Bush->IsCharacterOverlapping(this))
+		//		{
+		//			//Bush->RevealForAttack(this, /*Duration=*/1.0f);
+		//		}
+		//	}
+		//}
 
 		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
@@ -1295,6 +1295,20 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	{
 		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
+	}
+
+	// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
+	TArray<AActor*> BushActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
+	for (AActor* Actor : BushActors)
+	{
+		if (AWTBush* Bush = Cast<AWTBush>(Actor))
+		{
+			if (Bush->IsCharacterOverlapping(CharacterToPlay))
+			{
+				Bush->RevealForAttack(CharacterToPlay, /*Duration=*/1.0f);
+			}
+		}
 	}
 
 	if (CharacterToPlay->Stat->GetTotalStat().AttackTypeFlag < 0.5)
