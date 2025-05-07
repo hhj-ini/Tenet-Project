@@ -236,8 +236,8 @@ void AWTCharacterBase::OnRep_PlayerState()
 	// TopBar 이미지 설정하기 위함.
 	if (IsLocallyControlled())
 	{
-		AWTPlayerController* WTController = Cast<AWTPlayerController>(GetController());
-		if (WTController && WTController->IsLocalController())
+		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(GetController());
+		if (WTController && GetController()->IsLocalController())
 		{
 			UE_LOG(LogTemp, Log, TEXT("LocallControlled()"));
 			WTController->SetTopBarImage();

@@ -45,7 +45,7 @@ public:
 public:
 	void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore);
 
-	void SetTopBarImage();
+	virtual void SetTopBarImage() override;
 
 // Player Input Button Section
 public:

@@ -25,4 +25,5 @@ public:
 	virtual void SetAttackWidgetInput(bool NewState) = 0;
 	virtual void SetSkillWidgetInput(bool NewState) = 0;
 	virtual FVector GetCachedSkillRotation() = 0;
+	virtual void SetTopBarImage() = 0;
 };
