@@ -64,6 +64,5 @@ AWTCharacterDescent::AWTCharacterDescent()
     SkillRange = 500.f;
 
     bUseSkillJoystick = true;
-
 }
 

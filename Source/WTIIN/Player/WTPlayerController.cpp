@@ -466,7 +466,7 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 			}
 			else
 			{
-				// 클릭만 했을때 처리
+				// 클릭만 했을 때 처리
 				Attack();
 			}
 		}

@@ -312,7 +312,6 @@ void AWTCharacterPlayer::Attack()
 
 void AWTCharacterPlayer::AttackWithDirection(float AttackAngleDegrees)
 {
-
 	// 몽타주 재생 전, 캐릭터 회전을 드래그 방향으로 설정
 	FRotator NewRotation = GetActorRotation();
 	NewRotation.Yaw = AttackAngleDegrees;
@@ -360,13 +359,17 @@ bool AWTCharacterPlayer::ServerRPCAttack_Validate(FRotator NewRotation, float At
 	{
 		return true;
 	}
+
 	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - AttackTime;
 	float AttackDiffTime = LastAttackTime - AttackTime + ServerClientDiffTime;	// 서버와 클라이언트 지연 시간을 보정.
+
 	LastAttackTime = GetWorld()->GetTimeSeconds();
+
 	if (AttackDiffTime <= Stat->GetTotalStat().AttackDelay)
 	{
 		UE_LOG(LogTemp, Log, TEXT("ServerRPC Validate false"));
 	}
+
 	return AttackDiffTime > Stat->GetTotalStat().AttackDelay;
 }
 
