@@ -23,6 +23,8 @@ public:
     // 공격시 드러내게 할 트리거 함수(지속시간 초 단위)
     void RevealForAttack(class AWTCharacterBase* Attacker, float Duration);
 
+
+
     // 해당 캐릭터가 이 부쉬의 OverlapVolume과 오버랩 중인지 반환  
     bool IsCharacterOverlapping(const AWTCharacterBase* Char) const;
 
@@ -63,28 +65,15 @@ private:
     // 캡슐이 박스에 완전히 들어왔는지 검사
     bool IsCapsuleFullyInside(class AWTCharacterBase* Char) const;
 
+    void SetBushOpacity(float NewOpacity);
+
     // 입장/퇴장 시 실행
     void ApplyEnter(AWTCharacterBase* Char);
     void ApplyExit(AWTCharacterBase* Char);
 
-// RPCs
-protected:
-    // 로컬 클라이언트에서만 부쉬 투명도 변경
-    UFUNCTION(Client, Reliable)
-    void ClientRPCSetBushOpacity(float NewOpacity);
-    void ClientRPCSetBushOpacity_Implementation(float NewOpacity);
-
-    // 상대팀 캐릭터 숨김/보이기용 Multicast RPC
-    UFUNCTION(NetMulticast, Reliable)
-    void MulticastRPCHideCharacter(AWTCharacterBase* Char, bool bHide);
-    void MulticastRPCHideCharacter_Implementation(AWTCharacterBase* Char, bool bHide);
-
-    // 부쉬 메시 투명도 전파용 Multicast RPC
-    UFUNCTION(NetMulticast, Reliable)
-    void MulticastRPCSetBushOpacity(float NewOpacity);
-    void MulticastRPCSetBushOpacity_Implementation(float NewOpacity);
-
-    // bHide 대신 Attacker 파라미터를 받아, 공격자와 내 팀이 다를 때만 투명도를 변경
-    UFUNCTION(NetMulticast, Reliable)
-    void MulticastRPCRevealBush(AWTCharacterBase* Attacker, float NewOpacity);
+    // 아래 RevealBush 함수와 HideCharacter 함수는 MulticastRPC 함수의 내용 로컬화
+    //  bHide 대신 Attacker 파라미터를 받아, 공격자와 내 팀이 다를 때만 투명도를 변경
+    void RevealBush(AWTCharacterBase* Attacker, float NewOpacity);
+    // 상대팀 캐릭터 숨김/보이기용
+    void HideCharacter(AWTCharacterBase* Char, bool bHide);
 };

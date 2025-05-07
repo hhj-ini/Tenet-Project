@@ -134,14 +134,6 @@ public:
 	UPROPERTY(Replicated)
 	uint8 DesiredTeam;            // 예: 0 (Red), 1 (Blue)
 
-	/** 클라이언트가 선택한 캐릭터 클래스를 서버에 알려줌 */
-	UFUNCTION(Server, Reliable, BlueprintCallable, Category = "CharacterSelection")
-	void ServerSetSelectedCharacter(TSubclassOf<AActor> NewCharacterClass);
-	void ServerSetSelectedCharacter_Implementation(TSubclassOf<AActor> NewCharacterClass);
-
-	// (Optional) 검증 함수. 필요 없으면 생략 가능
-	bool ServerSetSelectedCharacter_Validate(TSubclassOf<AActor> NewCharacterClass) { return true; }
-
 protected:
 	// 입력 처리 함수 (1~7번 키, 팀 전환 키)
 	UFUNCTION()
