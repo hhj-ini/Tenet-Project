@@ -5,6 +5,7 @@
 #include "Character/WTCharacterPlayer.h"
 #include "Character/WTCharacterPlayerRanged.h"
 #include "ActorIndicator/WTSkillRangeIndicator.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
@@ -268,6 +269,11 @@ void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 {
 	SkillButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerController::SetMoveWidgetInput(bool NewState)
+{
+	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, bool NewTeam)
@@ -709,14 +715,88 @@ void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector
 
 void AWTPlayerController::OnMoveButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
+	// 터치 시작 시 이동 입력 활성화 플래그
+	bIsMoveButtonPressed = true;
 }
 
 void AWTPlayerController::OnMoveButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
+	if (!bIsMoveButtonPressed || !MoveButtonWidget)
+		return;
+
+	// 1) 위젯으로부터 현재 노브 오프셋 가져오기
+	FVector2D Offset = MoveButtonWidget->GetCurrentKnobOffset();
+
+	// 2) 캐시에 저장 (틱에서 재생)
+	CachedMoveOffset = Offset;
+	
+	// 3) 즉시 반응도 원하면 한 번만 호출
+	ProcessMoveInput(Offset);
 }
 
 void AWTPlayerController::OnMoveButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
+	bIsMoveButtonPressed = false;
+	CachedMoveOffset = FVector2D::ZeroVector;  // 캐시 초기화
+
+	if (APawn* MovePawn = GetPawn())
+	{
+		if (UCharacterMovementComponent* MoveComp = MovePawn->FindComponentByClass<UCharacterMovementComponent>())
+		{
+			MoveComp->StopMovementImmediately();
+		}
+	}
+}
+
+// 매 프레임마다 입력 재생
+void AWTPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+	
+	if (bIsMoveButtonPressed && !CachedMoveOffset.IsNearlyZero())
+	{
+		ProcessMoveInput(CachedMoveOffset);
+	}
+}
+
+// 실제 월드 방향 계산 & AddMovementInput
+void AWTPlayerController::ProcessMoveInput(const FVector2D & Offset)
+{
+	// UI→월드 변환
+	FVector WorldDir(-Offset.Y, Offset.X, 0.f);
+	if (auto* P = Cast<AWTCharacterPlayer>(GetPawn()))
+	{
+		if (P->IsInvertInputEnabled())
+			WorldDir *= -1.f;
+		}
+
+		// 최대 반경
+		float MaxRadius = 0.f;
+	if (MoveButtonWidget->MoveGuideImage)
+	{
+		if (UCanvasPanelSlot* PanSlot = Cast<UCanvasPanelSlot>(MoveButtonWidget->MoveGuideImage->Slot))
+		{
+			MaxRadius = PanSlot->GetSize().X * 0.5f;
+		}
+	}
+	
+	// 세기
+	float Strength = (MaxRadius > 0.f)
+		? FMath::Clamp(Offset.Size() / MaxRadius, 0.f, 1.f)
+		: 0.f;
+	
+	if (!WorldDir.IsNearlyZero() && Strength > 0.f)
+	{
+		WorldDir.Normalize();
+		
+		if (APawn* MovePawn = GetPawn())
+		{
+			// 캐릭터 회전
+			MovePawn->SetActorRotation(FRotationMatrix::MakeFromX(WorldDir).Rotator());
+			// 이동 입력
+			MovePawn->AddMovementInput(WorldDir, Strength);
+		}
+	}
 }
 
 //========================================================================================================================

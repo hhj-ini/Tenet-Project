@@ -73,6 +73,12 @@ private:
 	bool bIsMoveButtonPressed = false;
 	FVector2D AttackButtonInitialPosition;
 
+	// 마지막 드래그 오프셋을 저장
+	FVector2D CachedMoveOffset;
+
+	// 오프셋을 받아 실제 AddMovementInput 호출
+	void ProcessMoveInput(const FVector2D & Offset);
+
 // 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
 public:
 	UFUNCTION()
@@ -110,6 +116,9 @@ public:
 	UFUNCTION()
 	FORCEINLINE FVector GetCachedSkillRotation() override { return CachedSkillRotation; } 
 	// 의존성 줄이기 위해서 인터페이스에 vector 값 얻을 수 있는 함수 상속받음.
+
+	// 매 프레임 이동 입력 재생용
+	virtual void PlayerTick(float DeltaTime) override;
 
 protected:
 	FVector2D SkillButtonInitialPosition;
@@ -171,4 +180,5 @@ private:
 public:
 	virtual void SetAttackWidgetInput(bool NewState);
 	virtual void SetSkillWidgetInput(bool NewState);
+	virtual void SetMoveWidgetInput(bool NewState);
 };
