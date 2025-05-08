@@ -15,9 +15,10 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 
     if (GeometryCollectionComponent)
     {
+        GeometryCollectionComponent->SetSimulatePhysics(false);
         GeometryCollectionComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
         GeometryCollectionComponent->SetNotifyRigidBodyCollision(true);
-        GeometryCollectionComponent->EnableClustering = true;
+        GeometryCollectionComponent->EnableClustering = false;
     }
 
     static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Chaos/GC_WTBlock.GC_WTBlock"));
@@ -37,7 +38,7 @@ void AWTBreakableBlockActor::BeginPlay()
 
     if (GeometryCollectionComponent)
     {
-        GeometryCollectionComponent->SetSimulatePhysics(true);
+        GetWorldTimerManager().SetTimer(PhysicsEnableTimerHandle, this, &AWTBreakableBlockActor::EnablePhysicsSimulation, 1.0f, false);
         GeometryCollectionComponent->SetRestCollection(GeometryAsset);
         GeometryCollectionComponent->SetNotifyBreaks(true);
         GeometryCollectionComponent->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnHit);
@@ -67,6 +68,7 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
         for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
         {
             if (!Handle) continue;
+            Handle->SetDisabled(false);
 
             FFragmentRestoreData State;
             State.TargetPosition = Handle->X();
@@ -88,6 +90,12 @@ void AWTBreakableBlockActor::CapturePostBreakStates()
 
             InitialStates[i].StartPosition = Handles[i]->X();
             InitialStates[i].StartRotation = Handles[i]->R();
+
+            UE_LOG(LogTemp, Warning, TEXT("[CapturePost] Index %d: Disabled = %d, Mass = %.2f, InCluster = %s"),
+                i,
+                Handles[i]->Disabled() ? 1 : 0,
+                Handles[i]->M(),
+                Handles[i]->InternalCluster() ? TEXT("True") : TEXT("False"));
         }
     }
 }
@@ -101,15 +109,17 @@ void AWTBreakableBlockActor::DestroyActor()
     HitLocation.Z -= 80.f;
 
     URadialFalloff* RadialFalloff = NewObject<URadialFalloff>();
-    RadialFalloff->Magnitude = 1000000.f;
+    RadialFalloff->Magnitude = 5000000.f;
     RadialFalloff->Radius = 500.f;
-    RadialFalloff->Position = HitLocation;
+    RadialFalloff->Position = GetActorLocation();
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_ExternalClusterStrain, nullptr, RadialFalloff);
 
     URadialVector* ExplosionField = NewObject<URadialVector>();
-    ExplosionField->Magnitude = 500.f;
+    ExplosionField->Magnitude = 300.f;
     ExplosionField->Position = HitLocation;
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
+
+    CapturePreBreakStates();
 
     GetWorldTimerManager().SetTimer(RestoreTimerHandle, this, &AWTBreakableBlockActor::StartRestore, 2.f, false);
 }
@@ -118,6 +128,8 @@ void AWTBreakableBlockActor::DestroyActor()
 void AWTBreakableBlockActor::StartRestore()
 {
     if (Status != EBlockStatus::Broken) return;
+
+    PrepareRestoreHandles();
 
     Status = EBlockStatus::Restoring;
     CapturePostBreakStates();
@@ -131,7 +143,11 @@ void AWTBreakableBlockActor::StartRestore()
         {
             for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Proxy->GetParticles())
             {
-                if (Handle) Handle->SetDisabled(false);
+                if (Handle)
+                {
+                    Handle->SetDisabled(false);
+                    // Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Dynamic);
+                }
             }
         }
     }
@@ -145,13 +161,33 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
 
     RestoreElapsedTime += DeltaTime;
     float Alpha = FMath::Clamp(RestoreElapsedTime / RestoreDuration, 0.f, 1.f);
+    
+    // 검증용
+    if (!IsValid(GeometryCollectionComponent)) {
+        UE_LOG(LogTemp, Error, TEXT("[Restore] GeometryCollectionComponent INVALID at frame %.3f"), GetWorld()->GetTimeSeconds());
+        return;
+    }
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
+        if (!Proxy) {
+            UE_LOG(LogTemp, Error, TEXT("[Restore] Proxy INVALID at frame %.3f"), GetWorld()->GetTimeSeconds());
+            return;
+        }
+
         const auto& Handles = Proxy->GetParticles();
         for (int32 i = 0; i < Handles.Num(); ++i)
         {
-            if (!Handles.IsValidIndex(i) || !InitialStates.IsValidIndex(i)) continue;
+            if (!Handles.IsValidIndex(i) || !InitialStates.IsValidIndex(i)) {
+                UE_LOG(LogTemp, Warning, TEXT("[Restore] Index %d: Invalid index or missing initial state"), i);
+                continue;
+            }
+
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = Handles[i];
+            if (!Handle) {
+                UE_LOG(LogTemp, Warning, TEXT("[Restore] Index %d: Handle is nullptr"), i);
+                continue;
+            }
 
             const void* Key = static_cast<void*>(Handles[i]);
             UE_LOG(LogTemp, Warning, TEXT("[Restore] Handle[%d] 주소: %p"), i, Key);
@@ -166,8 +202,15 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
             Chaos::TRigidTransform<Chaos::FReal, 3> NewTransform(NewPos, NewRot);
             Handles[i]->UpdateWorldSpaceState(NewTransform, Chaos::FVec3(0.f));
 
-            /*UE_LOG(LogTemp, Log, TEXT("Fragment %d: Position = %s, Rotation = %s"),
-                i, *NewPos.ToString(), *NewRot.ToString());*/
+            // 검증용
+            const FVector& Start = State.StartPosition;
+            const FVector& Target = State.TargetPosition;
+
+            UE_LOG(LogTemp, Warning, TEXT("[Restore] Index %d: Start = %s, Target = %s"), i, *Start.ToString(), *Target.ToString());
+
+            if (Handle->Disabled()) {
+                UE_LOG(LogTemp, Warning, TEXT("[Restore] Index %d: Handle DISABLED 상태 유지됨"), i);
+            }
         }
     }
 
@@ -177,19 +220,7 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
         UE_LOG(LogTemp, Warning, TEXT("[Restore] BreakOwner cleared."));
         BreakOwner = nullptr;
 
-        if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
-        {
-            const auto& Handles = Proxy->GetParticles();
-            for (auto* Handle : Handles)
-            {
-                if (Handle)
-                {
-                    Handle->SetDisabled(true); // 비활성화
-                }
-            }
-        }
-        GeometryCollectionComponent->SetVisibility(false, true);
-        GeometryCollectionComponent->SetSimulatePhysics(false);
+        // GeometryCollectionComponent->SetVisibility(false, true);
 
         FActorSpawnParameters SpawnParams;
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -199,7 +230,6 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
         Destroy();
     }
 }
-
 
 void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
     UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
@@ -244,4 +274,52 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
     Status = EBlockStatus::Broken;
 }
 
+void AWTBreakableBlockActor::PrepareRestoreHandles()
+{
+    if (!GeometryCollectionComponent) return;
 
+    if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
+    {
+        const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
+
+        const float InterpDuration = 2.f; // 보간 시간 (RestoreTimer와 일치시킬 것)
+
+        for (int32 i = 0; i < Handles.Num(); ++i)
+        {
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = Handles[i];
+            if (!Handle || !InitialStates.IsValidIndex(i)) continue;
+
+            // 1. 비활성화 해제
+            Handle->SetDisabled(false);
+
+            // 2. 질량 보정 (optional, 너무 작거나 큰 값은 정지 원인 가능성 있음)
+            float ClampedMass = FMath::Clamp(Handle->M(), 1.f, 300.f);
+            Handle->SetM(ClampedMass);
+
+            // 3. 속도 보간 적용
+            const FVector Start = Handle->X();
+            const FVector Target = InitialStates[i].TargetPosition;
+
+            const FVector Velocity = (Target - Start) / InterpDuration;
+            Handle->SetV(Velocity);
+
+            const FQuat StartRot = Handle->R();
+            const FQuat TargetRot = InitialStates[i].TargetRotation;
+            const FQuat DeltaRot = TargetRot * StartRot.Inverse();
+            FVector Axis;
+            float Angle;
+            DeltaRot.ToAxisAndAngle(Axis, Angle);
+            FVector AngularVelocity = Axis * (Angle / InterpDuration);
+
+            Handle->SetW(AngularVelocity);  // 각속도 설정
+        }
+    }
+}
+
+void AWTBreakableBlockActor::EnablePhysicsSimulation()
+{
+    if (GeometryCollectionComponent)
+    {
+        GeometryCollectionComponent->SetSimulatePhysics(true);
+    }
+}

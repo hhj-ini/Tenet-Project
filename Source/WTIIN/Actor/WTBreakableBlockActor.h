@@ -62,6 +62,7 @@ private:
 	void DestroyActor();
 	void StartRestore();
 	void UpdateRestore(float DeltaTime);
+	void PrepareRestoreHandles();
 
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
@@ -70,4 +71,7 @@ private:
 	void OnBroken(const FChaosBreakEvent& BreakEvent);
 
 	FVector HitLocation;
+
+	FTimerHandle PhysicsEnableTimerHandle; // 물리 활성화 타이머 핸들
+	void EnablePhysicsSimulation(); // 타이머에 바인딩할 함수
 };
