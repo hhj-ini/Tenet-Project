@@ -11,14 +11,23 @@ struct FFragmentRestoreData
 {
 	GENERATED_BODY()
 
-	int32 TransformIndex;
-
 	FVector StartPosition;
 	FQuat StartRotation;
 
 	FVector TargetPosition;
 	FQuat TargetRotation;
 };
+
+UENUM(BlueprintType)
+enum class EBlockStatus : uint8
+{
+	Unbroken UMETA(DisplayName = "Unbroken"),
+	PendingBreak UMETA(DisplayName = "PendingBreak"),
+	Broken UMETA(DisplayName = "Broken"),
+	Restoring UMETA(DisplayName = "Restoring"),
+	Finished UMETA(DisplayName = "Finished")
+};
+
 
 UCLASS()
 class WTIIN_API AWTBreakableBlockActor : public AGeometryCollectionActor
@@ -37,10 +46,15 @@ private:
 
 	TArray<FFragmentRestoreData> InitialStates;
 
-	bool bIsDestroyed = false;
-	bool bIsRestoring = false;
+	FTimerHandle DestroyTimerHandle;
+	FTimerHandle RestoreTimerHandle;
+
+	EBlockStatus Status = EBlockStatus::Unbroken;
+
+	float LastHitTime = -1000.0f; 
+	float HitDebounceDuration = 0.2f;
 	float RestoreElapsedTime = 0.f;
-	float RestoreDuration = 2.f;
+	float RestoreDuration = 1.f;
 	float BeginTime = 0.f;
 
 	void CapturePreBreakStates();
@@ -51,6 +65,9 @@ private:
 
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+
+	UFUNCTION()
+	void OnBroken(const FChaosBreakEvent& BreakEvent);
 
 	FVector HitLocation;
 };
