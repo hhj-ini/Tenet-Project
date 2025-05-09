@@ -18,4 +18,6 @@ public:
 	/** 메인메뉴에서 선택된 캐릭터 클래스 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Character")
 	TSubclassOf<AActor> SelectedCharacter;
+
+
 };
