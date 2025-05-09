@@ -163,22 +163,29 @@ void AWTBush::Tick(float DeltaTime)
         bool bProcessed = ProcessedCharacters.Contains(Char);
 
         // '적' 팀인 경우에만 완전 겹침 검사
-        bool bCharTeam = Cast<IWTPlayerStateInterface>(Char->GetPlayerState())->GetTeam();
-        bool bViewerTeam = false; // 서버 입장에선 무시.
-        bool bFriendly = false; // 서버는 팀 구분 불필요.
-
-        if (!bFriendly)
+        IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(Char->GetPlayerState());
+        bool bCharTeam = true;
+        if (WTPS)
         {
-            if (bInside && !bProcessed)
-            {
-                ApplyEnter(Char);
-                ProcessedCharacters.Add(Char);
-            }
-            else if (!bInside && bProcessed)
-            {
-                ApplyExit(Char);
-                ProcessedCharacters.Remove(Char);
-            }
+            bCharTeam = WTPS->GetTeam();
+        }
+        bool bViewerTeam = false; // 서버 입장에선 무시.
+        //bool bFriendly = false; // 서버는 팀 구분 불필요.
+
+        //if (!bFriendly)
+        //{
+        //    
+        //}
+
+        if (bInside && !bProcessed)
+        {
+            ApplyEnter(Char);
+            ProcessedCharacters.Add(Char);
+        }
+        else if (!bInside && bProcessed)
+        {
+            ApplyExit(Char);
+            ProcessedCharacters.Remove(Char);
         }
     }
 }
