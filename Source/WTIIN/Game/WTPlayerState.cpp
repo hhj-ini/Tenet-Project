@@ -27,7 +27,7 @@ void AWTPlayerState::OnRep_Team()
 }
 
 void AWTPlayerState::SetupWithTeamInfo()
-{
+{	// 팀 정보가 생겨야지 설정할 수 있는 것들
 	AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
 	if (WTCharacter)
 	{
