@@ -60,7 +60,6 @@ AWTCharacterBase::AWTCharacterBase()
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);	
 	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);			// 임시로 Red팀 캡슐 콜리전으로 지정.
 		
-
 	// Movement
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 500.0f, 0.0f);
@@ -176,8 +175,8 @@ AWTCharacterBase::AWTCharacterBase()
 	InvincibilitySphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	InvincibilitySphere->SetHiddenInGame(true);
 
+	// 패키징 시 머터리얼 인스턴스 누락되지 않기 위함.
 	static ConstructorHelpers::FObjectFinder<UMaterialInstance> InvincibleMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_Invincible"));
-	// 패키징 시 머터리얼 인스턴스 누락되지 않기위함.
 
 	// Projectile Component
 	ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
