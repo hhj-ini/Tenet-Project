@@ -13,6 +13,10 @@
 #include "Interface/WTPlayerStateInterface.h"
 #include "Game/WTPlayerState.h"
 
+// 임시
+#include "Actor/WTBreakableBlockActor.h"
+#include "Kismet/GameplayStatics.h"
+
 AWTGameMode::AWTGameMode()
 {
 	//static ConstructorHelpers::FClassFinder<APawn> ThirdPersonClassRef(TEXT("/Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.BP_ThirdPersonCharacter_C"));
@@ -43,6 +47,21 @@ AWTGameMode::AWTGameMode()
 void AWTGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// 임시
+	TArray<AActor*> FoundActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBreakableBlockActor::StaticClass(), FoundActors);
+
+	AWTBreakableBlockActor::InvalidActors.Empty();
+	for (AActor* Actor : FoundActors)
+	{
+		if (AWTBreakableBlockActor* Breakable = Cast<AWTBreakableBlockActor>(Actor))
+		{
+			AWTBreakableBlockActor::InvalidActors.Add(Breakable);
+		}
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("[GameMode] Registered %d valid breakable block actors."), FoundActors.Num());
 }
 
 void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter)

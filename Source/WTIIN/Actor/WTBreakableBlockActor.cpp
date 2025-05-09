@@ -6,20 +6,14 @@
 #include "Field/FieldSystem.h"
 #include "Field/FieldSystemObjects.h"
 #include "Physics/WTCollision.h"
+#include "GameFramework/Character.h"
+#include "CharacterStat/WTCharacterStatComponent.h"
 
-AWTBreakableBlockActor* BreakOwner = nullptr; // 전역 제어용 포인터
+TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
 AWTBreakableBlockActor::AWTBreakableBlockActor()
 {
     PrimaryActorTick.bCanEverTick = true;
-
-    if (GeometryCollectionComponent)
-    {
-        GeometryCollectionComponent->SetSimulatePhysics(false);
-        GeometryCollectionComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
-        GeometryCollectionComponent->SetNotifyRigidBodyCollision(true);
-        GeometryCollectionComponent->EnableClustering = false;
-    }
 
     static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Chaos/GC_WTBlock.GC_WTBlock"));
     if (GCAsset.Succeeded())
@@ -30,6 +24,7 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     {
         UE_LOG(LogTemp, Warning, TEXT("Block Geometry Collection Asset not found"));
     }
+    Tags.Add(TEXT("WTBlock"));
 }
 
 void AWTBreakableBlockActor::BeginPlay()
@@ -38,11 +33,16 @@ void AWTBreakableBlockActor::BeginPlay()
 
     if (GeometryCollectionComponent)
     {
-        GetWorldTimerManager().SetTimer(PhysicsEnableTimerHandle, this, &AWTBreakableBlockActor::EnablePhysicsSimulation, 1.0f, false);
         GeometryCollectionComponent->SetRestCollection(GeometryAsset);
         GeometryCollectionComponent->SetNotifyBreaks(true);
+        GeometryCollectionComponent->SetSimulatePhysics(true);
+        GeometryCollectionComponent->EnableClustering = true;
+        GeometryCollectionComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
+        GeometryCollectionComponent->SetNotifyRigidBodyCollision(true);
         GeometryCollectionComponent->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnHit);
         GeometryCollectionComponent->OnChaosBreakEvent.AddDynamic(this, &AWTBreakableBlockActor::OnBroken);
+        GeometryCollectionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnOverlapBegin);
+        GeometryCollectionComponent->SetGenerateOverlapEvents(true);
     }
 
     BeginTime = GetWorld()->GetTimeSeconds();
@@ -115,7 +115,7 @@ void AWTBreakableBlockActor::DestroyActor()
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_ExternalClusterStrain, nullptr, RadialFalloff);
 
     URadialVector* ExplosionField = NewObject<URadialVector>();
-    ExplosionField->Magnitude = 300.f;
+    ExplosionField->Magnitude = 350.f;
     ExplosionField->Position = HitLocation;
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
 
@@ -137,6 +137,7 @@ void AWTBreakableBlockActor::StartRestore()
     if (GeometryCollectionComponent)
     {
         GeometryCollectionComponent->SetCollisionProfileName(TEXT("OverlapAll"));
+        GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
         GeometryCollectionComponent->SetSimulatePhysics(true);
 
         if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
@@ -146,12 +147,11 @@ void AWTBreakableBlockActor::StartRestore()
                 if (Handle)
                 {
                     Handle->SetDisabled(false);
-                    // Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Dynamic);
+                    Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Dynamic);
                 }
             }
         }
     }
-
     RestoreElapsedTime = 0.f;
 }
 
@@ -162,7 +162,6 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
     RestoreElapsedTime += DeltaTime;
     float Alpha = FMath::Clamp(RestoreElapsedTime / RestoreDuration, 0.f, 1.f);
     
-    // 검증용
     if (!IsValid(GeometryCollectionComponent)) {
         UE_LOG(LogTemp, Error, TEXT("[Restore] GeometryCollectionComponent INVALID at frame %.3f"), GetWorld()->GetTimeSeconds());
         return;
@@ -192,43 +191,65 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
             const void* Key = static_cast<void*>(Handles[i]);
             UE_LOG(LogTemp, Warning, TEXT("[Restore] Handle[%d] 주소: %p"), i, Key);
 
+            Handle->SetDisabled(false);
+
             const auto& State = InitialStates[i];
             FVector NewPos = FMath::Lerp(State.StartPosition, State.TargetPosition, Alpha);
             FQuat NewRot = FQuat::Slerp(State.StartRotation, State.TargetRotation, Alpha);
 
-            Handles[i]->X() = NewPos;
-            Handles[i]->R() = NewRot;
+            Handles[i]->SetX(NewPos);
+            Handles[i]->SetR(NewRot);
 
             Chaos::TRigidTransform<Chaos::FReal, 3> NewTransform(NewPos, NewRot);
             Handles[i]->UpdateWorldSpaceState(NewTransform, Chaos::FVec3(0.f));
 
-            // 검증용
-            const FVector& Start = State.StartPosition;
-            const FVector& Target = State.TargetPosition;
+            //// 검증용
+            //const FVector& Start = State.StartPosition;
+            //const FVector& Target = State.TargetPosition;
 
-            UE_LOG(LogTemp, Warning, TEXT("[Restore] Index %d: Start = %s, Target = %s"), i, *Start.ToString(), *Target.ToString());
+            //UE_LOG(LogTemp, Warning, TEXT("[Restore] Index %d: Start = %s, Target = %s"), i, *Start.ToString(), *Target.ToString());
 
-            if (Handle->Disabled()) {
-                UE_LOG(LogTemp, Warning, TEXT("[Restore] Index %d: Handle DISABLED 상태 유지됨"), i);
-            }
+            //if (Handle->Disabled()) {
+            //    UE_LOG(LogTemp, Warning, TEXT("[Restore] Index %d: Handle DISABLED 상태 유지됨"), i);
+            //}
         }
     }
 
     if (RestoreElapsedTime >= RestoreDuration)
     {
         Status = EBlockStatus::Finished;
-        UE_LOG(LogTemp, Warning, TEXT("[Restore] BreakOwner cleared."));
-        BreakOwner = nullptr;
 
-        // GeometryCollectionComponent->SetVisibility(false, true);
+        if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
+        {
+            const auto& Handles = Proxy->GetParticles();
+            for (auto* Handle : Handles)
+            {
+                if (Handle)
+                {
+                    Handle->SetDisabled(true);
+                }
+            }
+        }
+        GeometryCollectionComponent->SetVisibility(false, true);
+        GeometryCollectionComponent->SetSimulatePhysics(false);
 
         FActorSpawnParameters SpawnParams;
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        GetWorld()->SpawnActor<AWTBreakableBlockActor>(GetClass(), GetActorTransform(), SpawnParams);
+        AWTBreakableBlockActor* NewBlock = GetWorld()->SpawnActor<AWTBreakableBlockActor>(GetClass(), GetActorTransform(), SpawnParams);
 
         UE_LOG(LogTemp, Warning, TEXT("Restore Complete"));
         Destroy();
     }
+
+    GeometryCollectionComponent->MarkRenderTransformDirty();
+    GeometryCollectionComponent->MarkRenderDynamicDataDirty();
+
+    // GeometryCollectionComponent->RecreatePhysicsState(); // 강제 재등록
+    // GeometryCollectionComponent->UpdateBounds();         // AABB 재계산
+
+    //GeometryCollectionComponent->MarkRenderStateDirty(); // 전체 렌더 상태 강제 재생성
+    //GeometryCollectionComponent->MarkRenderTransformDirty();
+    //GeometryCollectionComponent->MarkRenderDynamicDataDirty();
 }
 
 void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
@@ -236,25 +257,47 @@ void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
 {
     const float CurrentTime = GetWorld()->GetTimeSeconds();
 
-    if (OtherActor == this || !OtherActor ||
-        OtherComp->ComponentHasTag("Floor") || OtherActor->ActorHasTag("Floor") ||
-        CurrentTime - BeginTime < 0.5f || Status != EBlockStatus::Unbroken)
+    if (IsActorInvalid()) return;
+    if (OtherComp->GetCollisionObjectType() == ECC_WorldStatic) return;
+    if (OtherActor == this || !OtherActor) return;
+    if (CurrentTime - BeginTime < 0.5f) return;
+    if (OtherActor->IsA(ACharacter::StaticClass())) return;
+
+    if (Status == EBlockStatus::Unbroken)
     {
-        return;
-    }
+        if (OtherActor->IsA(AWTBreakableBlockActor::StaticClass())) return;
+        HitCount += 1;
+        const FString ValidText = AWTBreakableBlockActor::IsActorInvalid() ? TEXT("True") : TEXT("False");
+        UE_LOG(LogTemp, Warning, TEXT("[OnHit] This: %s | IsInvalid: %s"), *GetName(), *ValidText);
 
-    if (BreakOwner != nullptr && BreakOwner != this)
+        if (HitCount > 2)
+        {
+            Status = EBlockStatus::PendingBreak;
+            HitLocation = Hit.ImpactPoint;
+
+            GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
+        }
+    }
+}
+
+void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+    if (Status == EBlockStatus::Broken || Status == EBlockStatus::Restoring)
     {
-        UE_LOG(LogTemp, Warning, TEXT("Another instance already started breaking process."));
-        return;
+        if (!OtherActor || !OtherComp) return;
+        UE_LOG(LogTemp, Warning, TEXT("OnOverlapBegin: Actor = %s, Component = %s"),
+            *OtherActor->GetName(), *OtherComp->GetName());
+
+        if (OtherActor->IsA(ACharacter::StaticClass()))
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Fragment OnOverlapBegin: %s"), *OtherActor->GetName());
+            if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+            {
+                UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
+                StatComp->ApplyDamage(FragmentDamage);
+            }
+        }
     }
-
-    BreakOwner = this;
-    UE_LOG(LogTemp, Warning, TEXT("[OnHit] Registering self as BreakOwner"));
-
-    Status = EBlockStatus::PendingBreak;
-    HitLocation = Hit.ImpactPoint;
-    GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
 }
 
 void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
@@ -316,10 +359,11 @@ void AWTBreakableBlockActor::PrepareRestoreHandles()
     }
 }
 
-void AWTBreakableBlockActor::EnablePhysicsSimulation()
+bool AWTBreakableBlockActor::IsActorInvalid()
 {
-    if (GeometryCollectionComponent)
+    if (InvalidActors.Contains(this))
     {
-        GeometryCollectionComponent->SetSimulatePhysics(true);
+        return true;
     }
+    return false;
 }

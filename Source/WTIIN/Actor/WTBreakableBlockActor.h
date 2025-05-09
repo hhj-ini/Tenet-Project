@@ -37,6 +37,8 @@ class WTIIN_API AWTBreakableBlockActor : public AGeometryCollectionActor
 public:
 	AWTBreakableBlockActor();
 
+	static TSet<TWeakObjectPtr<AWTBreakableBlockActor>> InvalidActors;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
@@ -51,11 +53,13 @@ private:
 
 	EBlockStatus Status = EBlockStatus::Unbroken;
 
+	float FragmentDamage = 170.f;
 	float LastHitTime = -1000.0f; 
 	float HitDebounceDuration = 0.2f;
 	float RestoreElapsedTime = 0.f;
 	float RestoreDuration = 1.f;
 	float BeginTime = 0.f;
+	int32 HitCount = 0;
 
 	void CapturePreBreakStates();
 	void CapturePostBreakStates();
@@ -63,15 +67,16 @@ private:
 	void StartRestore();
 	void UpdateRestore(float DeltaTime);
 	void PrepareRestoreHandles();
+	bool IsActorInvalid();
 
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
 	UFUNCTION()
+	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
+	UFUNCTION()
 	void OnBroken(const FChaosBreakEvent& BreakEvent);
 
 	FVector HitLocation;
-
-	FTimerHandle PhysicsEnableTimerHandle; // 물리 활성화 타이머 핸들
-	void EnablePhysicsSimulation(); // 타이머에 바인딩할 함수
 };
