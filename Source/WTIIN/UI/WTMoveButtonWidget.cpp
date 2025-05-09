@@ -77,7 +77,7 @@ FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, co
         if (MoveGuideImage)
         {
             MoveGuideImage->SetVisibility(ESlateVisibility::Visible);
-            MoveGuideImage->SetRenderOpacity(0.5f);
+            MoveGuideImage->SetRenderOpacity(0.7f);
         }
 
         OnMoveTouchStarted.Broadcast(InGeometry, InGestureEvent);

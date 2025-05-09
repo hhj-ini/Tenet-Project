@@ -106,7 +106,7 @@ FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, c
 		if (SkillGuideImage)
 		{
 			SkillGuideImage->SetVisibility(ESlateVisibility::Visible);
-			SkillGuideImage->SetRenderOpacity(0.5f);
+			SkillGuideImage->SetRenderOpacity(0.7f);
 		}
 
 		OnSkillTouchStarted.Broadcast(InGeometry, InGestureEvent);

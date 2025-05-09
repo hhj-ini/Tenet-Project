@@ -48,7 +48,7 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
         if (AttackGuideImage)
         {
             AttackGuideImage->SetVisibility(ESlateVisibility::Visible);
-            AttackGuideImage->SetRenderOpacity(0.5f);
+            AttackGuideImage->SetRenderOpacity(0.7f);
         }
 
         OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
