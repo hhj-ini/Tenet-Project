@@ -170,20 +170,6 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 			OldPawn->Destroy(); 
 		}
 
-		// 1) 우선 GameInstance에 저장된 SelectedCharacter 확인
-		//TSubclassOf<APawn> PawnClassToSpawn = nullptr;
-		//if (UWTGameInstance* GI = Cast<UWTGameInstance>(GetGameInstance()))
-		//{
-		//	if (GI->SelectedCharacter)
-		//	{
-		//		PawnClassToSpawn = GI->SelectedCharacter;
-		//	}
-		//	else 
-		//	{
-		//		UE_LOG(LogTemp, Warning, TEXT("SelectedCharacter is nullptr"));
-		//	}
-		//}
-
 		// 플레이어 컨트롤러에서 선택된 캐릭터 인덱스와 팀 정보를 읽어옴
 		AWTPlayerController* PC = Cast<AWTPlayerController>(NewPlayer);
 		int32 DesiredIndex = 1;

@@ -4,10 +4,12 @@
 #include "Game/WTPlayerState.h"
 #include "Net/UnrealNetwork.h"
 #include "Character/WTCharacterBase.h"
+#include "WTIIN.h"
 
 AWTPlayerState::AWTPlayerState()
 {
 	Team = false;	// 일단 red 팀으로 지정
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 }
 
 void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
