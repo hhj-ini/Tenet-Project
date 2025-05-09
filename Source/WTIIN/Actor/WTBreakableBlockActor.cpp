@@ -8,6 +8,7 @@
 #include "Physics/WTCollision.h"
 #include "GameFramework/Character.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "Interface/WTRicoSkillProjectileInterface.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -277,6 +278,16 @@ void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
             HitLocation = Hit.ImpactPoint;
 
             GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
+        }
+    }
+    else if (Status == EBlockStatus::Broken)
+    {
+        if (IWTRicoSkillProjectileInterface* ProjectileOther = Cast<IWTRicoSkillProjectileInterface>(OtherActor))
+        {
+            if (ProjectileOther->IsRicoProjectile())
+            {
+                StartRestore();
+            }
         }
     }
 }
