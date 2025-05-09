@@ -18,7 +18,6 @@ class WTIIN_API AWTBush : public AActor
 	
 public:	
 	AWTBush();
-	virtual void Tick(float DeltaTime) override;
 
     // 공격시 드러내게 할 트리거 함수(지속시간 초 단위)
     void RevealForAttack(class AWTCharacterBase* Attacker, float Duration);
@@ -76,4 +75,11 @@ private:
     void RevealBush(AWTCharacterBase* Attacker, float NewOpacity);
     // 상대팀 캐릭터 숨김/보이기용
     void HideCharacter(AWTCharacterBase* Char, bool bHide);
+
+// ProcessedCharacters 관리 section
+private:
+    // ProcessedCharacters 관리 로직 - 원래 Tick 에 있었음
+    void ManageProcessedCharacters();
+
+    FTimerHandle ProcessedCharactersManageHandle;
 };
