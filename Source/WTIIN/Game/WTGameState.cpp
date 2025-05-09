@@ -4,7 +4,7 @@
 #include "Game/WTGameState.h"
 
 #include "GameFramework/PlayerState.h"
-#include "Player/WTPlayerController.h"
+#include "Interface/WTPlayerControllerInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "EngineUtils.h"
 
@@ -37,8 +37,8 @@ void AWTGameState::OnRep_TeamScore()
 {
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
-		AWTPlayerController* WTController = Cast<AWTPlayerController>(PlayerController);
-		if (WTController && WTController->IsLocalController())
+		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
+		if (WTController && PlayerController->IsLocalController())
 		{
 			WTController->UpdateTeamScore(TeamScore[0], TeamScore[1]);
 		}

@@ -3,7 +3,7 @@
 
 #include "CharacterPlayable/WTCharacterSig.h"
 #include "ActorProjectile/WTProjectileSig.h"
-#include "Player/WTPlayerController.h"
+#include "Interface/WTPlayerControllerInterface.h"
 #include "Character/WTCharacterBase.h"
 
 AWTCharacterSig::AWTCharacterSig()
@@ -66,7 +66,7 @@ void AWTCharacterSig::AttackHitCheck()
 
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
     {
-        if (AWTPlayerController* MyPC = Cast<AWTPlayerController>(PC))
+        if (IWTPlayerControllerInterface* MyPC = Cast<IWTPlayerControllerInterface>(PC))
         {
             TargetLocation = MyPC->GetFinalAttackIndicatorLocation();
             UE_LOG(LogTemp, Log, TEXT("AttackHitCheck SetTargetLocation"));

@@ -43,9 +43,9 @@ public:
 
 // TopBar Update Section
 public:
-	void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore);
+	virtual void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore) override;
 
-	void SetTopBarImage();
+	virtual void SetTopBarImage() override;
 
 // Player Input Button Section
 public:
@@ -133,7 +133,7 @@ public:
 
 // Attack Indicator Sectoin
 public:
-	FORCEINLINE FVector GetFinalAttackIndicatorLocation() const { return FinalAttackIndicatorLocation; }
+	FORCEINLINE virtual FVector GetFinalAttackIndicatorLocation() const override { return FinalAttackIndicatorLocation; }
 
 // Character Selection & Team Selection Section
 public:
