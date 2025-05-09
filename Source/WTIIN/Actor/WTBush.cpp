@@ -17,7 +17,6 @@
 
 AWTBush::AWTBush()
 {
-	PrimaryActorTick.bCanEverTick = true;
     bReplicates = true;   // 복제 허용
     bNetUseOwnerRelevancy = false;  // 소유자 기반 relevancy 사용 안 함
     bAlwaysRelevant = true;   // 언제나 클라이언트에 전파
@@ -43,6 +42,8 @@ AWTBush::AWTBush()
         BushMesh->SetStaticMesh(MeshAsset.Object);
         OverlapVolume->SetRelativeLocation(FVector(0.f, 0.f, 45.5f));
     }
+
+
 }
 
 void AWTBush::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
@@ -132,6 +133,8 @@ void AWTBush::BeginPlay()
 {
 	Super::BeginPlay();
 
+    UE_LOG(LogTemp, Log, TEXT("Bush begin"));
+
     // 머티리얼 다이내믹 인스턴스로 교체
     if (UMaterialInterface* Mat = BushMesh->GetMaterial(0))
     {
@@ -142,17 +145,17 @@ void AWTBush::BeginPlay()
     // Overlap 이벤트 바인딩
     OverlapVolume->OnComponentBeginOverlap.AddDynamic(this, &AWTBush::OnOverlapBegin);
     OverlapVolume->OnComponentEndOverlap.AddDynamic(this, &AWTBush::OnOverlapEnd);
+
+    if (!HasAuthority())
+    {   // 매 프레임마다 호출하던 로직을 0.1 초 단위로 변경. 오버랩 영역 1개로 변한다면 로직 수정 해야함.
+        UE_LOG(LogTemp, Log, TEXT("Bush timer"));
+        GetWorldTimerManager().SetTimer(ProcessedCharactersManageHandle, this, &AWTBush::ManageProcessedCharacters, 0.1f, true);
+    }
 }
 
-void AWTBush::Tick(float DeltaTime)
-{
-    Super::Tick(DeltaTime);
 
-    if (GetNetMode() == ENetMode::NM_DedicatedServer)
-    {   // 서버에서는 실행하지 않도록 함. 
-        return;
-    }
-    
+void AWTBush::ManageProcessedCharacters()
+{
     for (int32 i = OverlappingCharacters.Num() - 1; i >= 0; --i)
     {
         UE_LOG(LogTemp, Log, TEXT("Local Role: %s"), Log_GetLocalRole);
@@ -161,21 +164,6 @@ void AWTBush::Tick(float DeltaTime)
 
         bool bInside = IsCapsuleFullyInside(Char);
         bool bProcessed = ProcessedCharacters.Contains(Char);
-
-        // '적' 팀인 경우에만 완전 겹침 검사
-        IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(Char->GetPlayerState());
-        bool bCharTeam = true;
-        if (WTPS)
-        {
-            bCharTeam = WTPS->GetTeam();
-        }
-        bool bViewerTeam = false; // 서버 입장에선 무시.
-        //bool bFriendly = false; // 서버는 팀 구분 불필요.
-
-        //if (!bFriendly)
-        //{
-        //    
-        //}
 
         if (bInside && !bProcessed)
         {
