@@ -5,10 +5,12 @@
 #include "Character/WTCharacterPlayer.h"
 #include "Character/WTCharacterPlayerRanged.h"
 #include "ActorIndicator/WTSkillRangeIndicator.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
 #include "UI/WTSkillCooldownWidget.h"
+#include "UI/WTMoveButtonWidget.h"
 #include "UI/WTTopBar.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/CanvasPanelSlot.h" 
@@ -24,8 +26,6 @@
 
 AWTPlayerController::AWTPlayerController()
 {
-
-	// Timer section
 	static ConstructorHelpers::FClassFinder<UWTTopBar> TopBarWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_TopBar.WBP_TopBar_C"));
 	if (TopBarWidgetClassRef.Class)
 	{
@@ -43,6 +43,12 @@ AWTPlayerController::AWTPlayerController()
 	{
 		SkillButtonClass = SkillButtonWidgetRef.Class;
 	}
+
+	static ConstructorHelpers::FClassFinder<UWTMoveButtonWidget> MoveButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_MoveButton.WBP_MoveButton_C"));
+	if (MoveButtonWidgetRef.Class)
+	{
+		MoveButtonClass = MoveButtonWidgetRef.Class;
+	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -55,14 +61,12 @@ void AWTPlayerController::BeginPlay()
 		SetInputMode(GameOnlyInputMode);
 
 		// Widget Binding
-
 		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
 		if (WTTopBarWidget)
 		{
 			WTTopBarWidget->AddToViewport();
 		}
 		
-
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
 		if (AttackButtonWidget)
 		{
@@ -87,7 +91,13 @@ void AWTPlayerController::BeginPlay()
 			}
 		}
 
-		// 터치 시작 이벤트 바인딩
+		MoveButtonWidget = CreateWidget<UWTMoveButtonWidget>(this, MoveButtonClass);
+		if (MoveButtonWidget)
+		{
+			MoveButtonWidget->AddToViewport();
+		}
+
+		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -96,7 +106,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// 터치 이동 이벤트 바인딩
+
 		AttackButtonWidget->OnAttackTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -105,7 +115,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// 터치 종료 이벤트 바인딩
+
 		AttackButtonWidget->OnAttackTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -138,6 +148,31 @@ void AWTPlayerController::BeginPlay()
 					WeakThis->OnSkillButtonReleased(InGeometry, InGestureEvent);
 				}
 			});
+
+		// 움직임 버튼 바인딩
+		MoveButtonWidget->OnMoveTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonPressed(InGeometry, InGestureEvent);
+				}
+			});
+
+		MoveButtonWidget->OnMoveTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonDragged(InGeometry, InGestureEvent);
+				}
+			});
+
+		MoveButtonWidget->OnMoveTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonReleased(InGeometry, InGestureEvent);
+				}
+			});
 	}
 
 	FTimerHandle TimerHandle;
@@ -152,8 +187,7 @@ void AWTPlayerController::BeginPlay()
 	bEnableMouseOverEvents = true;
 
 	//======== 캐릭터 & 팀 선택 =========//
-
-	DesiredCharacterIndex = 1;  // 기본값
+	DesiredCharacterIndex = 1;
 
 	// 입력 바인딩 추가 (키보드 입력은 InputComponent를 통해)
 	if (InputComponent)
@@ -222,7 +256,7 @@ void AWTPlayerController::OnToggleTeam()
 	// 토글 방식
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 	bool NewTeam = !(WTPlayerState->GetTeam());
-//	GetPawn()->DisableInput(this);
+	//GetPawn()->DisableInput(this);
 	UE_LOG(LogTemp, Log, TEXT("DesiredCharacterIndex = %d"), DesiredCharacterIndex);
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
@@ -237,8 +271,14 @@ void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 	SkillButtonWidget->SetIsEnabled(NewState);
 }
 
+void AWTPlayerController::SetMoveWidgetInput(bool NewState)
+{
+	MoveButtonWidget->SetIsEnabled(NewState);
+}
+
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, bool NewTeam)
-{// RPC
+{
+	// RPC
 	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
 
 	// 업데이트된 값 저장 (검증 가능)
@@ -667,6 +707,96 @@ void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector
 {
 	CachedSkillRotation = NewRotation;
 	UE_LOG(LogTemp, Warning, TEXT("ServerRPCSetCachedSkillRotation_Implementation (Server)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
+}
+
+//========================================================================================================================
+// Move Button Logic
+//========================================================================================================================
+
+void AWTPlayerController::OnMoveButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	// 터치 시작 시 이동 입력 활성화 플래그
+	bIsMoveButtonPressed = true;
+}
+
+void AWTPlayerController::OnMoveButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	if (!bIsMoveButtonPressed || !MoveButtonWidget)
+		return;
+
+	// 1) 위젯으로부터 현재 노브 오프셋 가져오기
+	FVector2D Offset = MoveButtonWidget->GetCurrentKnobOffset();
+
+	// 2) 캐시에 저장 (틱에서 재생)
+	CachedMoveOffset = Offset;
+	
+	// 3) 즉시 반응도 원하면 한 번만 호출
+	ProcessMoveInput(Offset);
+}
+
+void AWTPlayerController::OnMoveButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	bIsMoveButtonPressed = false;
+	CachedMoveOffset = FVector2D::ZeroVector;  // 캐시 초기화
+
+	if (APawn* MovePawn = GetPawn())
+	{
+		if (UCharacterMovementComponent* MoveComp = MovePawn->FindComponentByClass<UCharacterMovementComponent>())
+		{
+			MoveComp->StopMovementImmediately();
+		}
+	}
+}
+
+// 매 프레임마다 입력 재생
+void AWTPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+	
+	if (bIsMoveButtonPressed && !CachedMoveOffset.IsNearlyZero())
+	{
+		ProcessMoveInput(CachedMoveOffset);
+	}
+}
+
+// 실제 월드 방향 계산 & AddMovementInput
+void AWTPlayerController::ProcessMoveInput(const FVector2D & Offset)
+{
+	// UI→월드 변환
+	FVector WorldDir(-Offset.Y, Offset.X, 0.f);
+	if (auto* P = Cast<AWTCharacterPlayer>(GetPawn()))
+	{
+		if (P->IsInvertInputEnabled())
+			WorldDir *= -1.f;
+		}
+
+		// 최대 반경
+		float MaxRadius = 0.f;
+	if (MoveButtonWidget->MoveGuideImage)
+	{
+		if (UCanvasPanelSlot* PanSlot = Cast<UCanvasPanelSlot>(MoveButtonWidget->MoveGuideImage->Slot))
+		{
+			MaxRadius = PanSlot->GetSize().X * 0.5f;
+		}
+	}
+	
+	// 세기
+	float Strength = (MaxRadius > 0.f)
+		? FMath::Clamp(Offset.Size() / MaxRadius, 0.f, 1.f)
+		: 0.f;
+	
+	if (!WorldDir.IsNearlyZero() && Strength > 0.f)
+	{
+		WorldDir.Normalize();
+		
+		if (APawn* MovePawn = GetPawn())
+		{
+			// 캐릭터 회전
+			MovePawn->SetActorRotation(FRotationMatrix::MakeFromX(WorldDir).Rotator());
+			// 이동 입력
+			MovePawn->AddMovementInput(WorldDir, Strength);
+		}
+	}
 }
 
 //========================================================================================================================
