@@ -5,6 +5,8 @@
 #include "Net/UnrealNetwork.h"
 #include "Character/WTCharacterBase.h"
 #include "WTIIN.h"
+#include "EngineUtils.h"
+#include "Interface/WTPlayerControllerInterface.h"
 
 AWTPlayerState::AWTPlayerState()
 {
@@ -25,5 +27,14 @@ void AWTPlayerState::OnRep_Team()
 	if (WTCharacter)
 	{
 		WTCharacter->SetTeamCollisionPreset();
+	}
+
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
+		if (WTController && PlayerController->IsLocalController())
+		{
+			WTController->SetTopBarImage();
+		}
 	}
 }
