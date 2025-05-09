@@ -23,6 +23,11 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 
 void AWTPlayerState::OnRep_Team()
 {
+	SetupWithTeamInfo();
+}
+
+void AWTPlayerState::SetupWithTeamInfo()
+{
 	AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
 	if (WTCharacter)
 	{

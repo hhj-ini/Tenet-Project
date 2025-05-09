@@ -230,15 +230,16 @@ void AWTCharacterBase::PossessedBy(AController* NewController)
 
 void AWTCharacterBase::OnRep_PlayerState()
 {	// 클라이언트에서만 호출. 콜리전 프리셋 설정하기 위함. 
+	Super::OnRep_PlayerState();
+
 	SetTeamCollisionPreset();
 
 	// TopBar 이미지 설정하기 위함.
-	if (IsLocallyControlled())
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
-		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(GetController());
-		if (WTController && GetController()->IsLocalController())
+		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
+		if (WTController)
 		{
-			UE_LOG(LogTemp, Log, TEXT("LocallControlled()"));
 			WTController->SetTopBarImage();
 		}
 	}
