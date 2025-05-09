@@ -109,6 +109,31 @@ void UWTTopBar::SetCharacterImage()
 		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Mad1.Mad1'")
 	};
 
+	// 모든 이미지 초기화 - 매치 메이킹 붙어서 초기 캐릭터 안정되면 삭제해도 됨
+
+	for (auto i = 0; i < RedTeamGridPanel->GetChildrenCount(); ++i)
+	{
+		UWidget* Child = RedTeamGridPanel->GetChildAt(i);
+		if (UImage* Image = Cast<UImage>(Child))
+		{
+			FSlateBrush NewBrush;
+			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // 알파값 0.0f (투명하게 설정)
+			Image->SetBrush(NewBrush);
+		}
+	}
+
+	for (auto i = 0; i < BlueTeamGridPanel->GetChildrenCount(); ++i)
+	{
+		UWidget* Child = BlueTeamGridPanel->GetChildAt(i);
+		if (UImage* Image = Cast<UImage>(Child))
+		{
+			FSlateBrush NewBrush;
+			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // 알파값 0.0f (투명하게 설정)
+			Image->SetBrush(NewBrush);
+		}
+	}
+
+	// ========================================================================
 
 	for (auto i = 0; i < RedCharacterInfoArr.Num(); ++i)
 	{
@@ -120,6 +145,7 @@ void UWTTopBar::SetCharacterImage()
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
+			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 1.0f));	// 투명화 취소
 			Image->SetBrush(NewBrush);
 		}
 	}
