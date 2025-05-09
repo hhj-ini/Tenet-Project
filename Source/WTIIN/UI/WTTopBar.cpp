@@ -152,7 +152,8 @@ void UWTTopBar::SetCharacterImage()
 	UE_LOG(LogTemp, Log, TEXT("Red Player Num : %d"), RedCharacterInfoArr.Num());
 	for (auto i = 0; i < BlueCharacterInfoArr.Num(); ++i)
 	{
-		UWidget* Child = BlueTeamGridPanel->GetChildAt(i);
+		int32 PanelNum = BlueTeamGridPanel->GetChildrenCount() - 1;
+		UWidget* Child = BlueTeamGridPanel->GetChildAt(PanelNum - i);
 		uint8 Index = BlueCharacterInfoArr[i];	
 		if (UImage* Image = Cast<UImage>(Child))
 		{
@@ -160,6 +161,7 @@ void UWTTopBar::SetCharacterImage()
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
+			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 1.0f));	// 투명화 취소
 			Image->SetBrush(NewBrush);
 		}
 	}
