@@ -4,19 +4,24 @@
 
 #include "CoreMinimal.h"
 #include "ActorProjectile/WTProjectileLinear.h"
-#include "Interface/WTRicoSkillProjectileInterface.h"
 #include "WTRicoSkillProjectile.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API AWTRicoSkillProjectile : public AWTProjectileLinear, public IWTRicoSkillProjectileInterface
+class WTIIN_API AWTRicoSkillProjectile : public AWTProjectileLinear
 {
 	GENERATED_BODY()
 	
 public:
 	AWTRicoSkillProjectile();
-	
-	virtual bool IsRicoProjectile() const override { return true; }
+
+	virtual void BeginPlay() override;
+
+private:
+	FVector PreviousLocation;
+	void RestoreBlock();
+	FTimerHandle RestoreHandle;
+
 };

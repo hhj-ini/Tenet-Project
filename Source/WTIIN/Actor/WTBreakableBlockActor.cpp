@@ -8,7 +8,6 @@
 #include "Physics/WTCollision.h"
 #include "GameFramework/Character.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
-#include "Interface/WTRicoSkillProjectileInterface.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -250,6 +249,16 @@ void AWTBreakableBlockActor::ChangeMaterialTranslucent()
     GeometryCollectionComponent->SetMaterial(0, TranslucentMaterial);
 }
 
+void AWTBreakableBlockActor::ChangeCollisionStatus()
+{
+    if (GeometryCollectionComponent)
+    {
+        GeometryCollectionComponent->SetSimulatePhysics(false);
+        GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+    }
+}
+
 void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
     UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
@@ -278,16 +287,6 @@ void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
             HitLocation = Hit.ImpactPoint;
 
             GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
-        }
-    }
-    else if (Status == EBlockStatus::Broken)
-    {
-        if (IWTRicoSkillProjectileInterface* ProjectileOther = Cast<IWTRicoSkillProjectileInterface>(OtherActor))
-        {
-            if (ProjectileOther->IsRicoProjectile())
-            {
-                StartRestore();
-            }
         }
     }
 }
@@ -323,6 +322,12 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
         UE_LOG(LogTemp, Warning, TEXT("[검증] 캡처된 상태 개수: %d"), InitialStates.Num());
     }
     GeometryCollectionComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    GetWorld()->GetTimerManager().SetTimer(
+        DisableTimerHandle, // FTimerHandle 멤버
+        FTimerDelegate::CreateUObject(this, &AWTBreakableBlockActor::ChangeCollisionStatus),
+        2.0f,
+        false // 반복 아님
+    );
     Status = EBlockStatus::Broken;
 }
 
@@ -375,4 +380,15 @@ bool AWTBreakableBlockActor::IsActorInvalid()
         return true;
     }
     return false;
+}
+
+bool AWTBreakableBlockActor::IsBroken()
+{
+    if (Status == EBlockStatus::Broken) return true;
+    return false;
+}
+
+void AWTBreakableBlockActor::RequestRestore()
+{
+    StartRestore();
 }

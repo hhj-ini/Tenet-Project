@@ -40,6 +40,9 @@ public:
 	// 유효하지 않은 인스턴스를 등록 (무효화 시키기 위해서)
 	static TSet<TWeakObjectPtr<AWTBreakableBlockActor>> InvalidActors;
 
+	bool IsBroken();
+	void RequestRestore();
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
@@ -98,6 +101,8 @@ private:
 
 	// Materal 반투명으로 변경
 	void ChangeMaterialTranslucent();
+
+	void ChangeCollisionStatus();
 
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
