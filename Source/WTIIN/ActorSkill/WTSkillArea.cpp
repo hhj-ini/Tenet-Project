@@ -46,7 +46,7 @@ AWTSkillArea::AWTSkillArea()
 		}
 	}
 
-	// 전역적으로 모든 효과 클래스를 등록합니다.
+	// 전역적으로 모든 효과 클래스를 등록
 	if (SkillEffectClasses.Num() == 0)
 	{
 		SkillEffectClasses.Add(UWTFreezeSkillEffect::StaticClass());
@@ -56,8 +56,8 @@ AWTSkillArea::AWTSkillArea()
 		SkillEffectClasses.Add(UWTSigAttackEffect::StaticClass());
 	}
 
+	// 머터리얼 인스턴스 등록
 	static ConstructorHelpers::FObjectFinder<UMaterialInstance> SkillAreaMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea"));
-	// 패키징 시 머터리얼 인스턴스 누락되지 않기위함.
 
 	// Default Settings
 	SkillRadius = 300.f;
@@ -217,9 +217,27 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	{
 		if (BaseMaterial)
 		{
+			// 1) 크기 조절
 			BaseVisualComponent->SetWorldScale3D(FVector(ScaleFactor));
+			// 2) 머터리얼 인스턴스 생성 & 세팅
 			DynamicMaterial = UMaterialInstanceDynamic::Create(BaseMaterial, this);
 			BaseVisualComponent->SetMaterial(0, DynamicMaterial);
+
+			FLinearColor LightGreen(0.6f, 1.0f, 0.6f, 1.0f);
+
+			static const TMap<FName, FLinearColor> ColorMap = {
+			{ FName("DoT"),				FLinearColor::Green     },
+			{ FName("Regression"),		FLinearColor::Red       },
+			{ FName("Resurrection"),	FLinearColor::Yellow    },
+			{ FName("ProjectileSpeed"), LightGreen				},
+			// Freeze 은 맵에 없으므로 기본 머티리얼 색 유지
+			};
+
+			// 3) 해당 타입이 매핑에 있으면 BaseColor 파라미터만 설정
+			if (const FLinearColor* FoundColor = ColorMap.Find(EffectType))
+			{
+				DynamicMaterial->SetVectorParameterValue(FName("BaseColor"), *FoundColor);
+			}
 		}
 	}
 }
