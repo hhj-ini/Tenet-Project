@@ -1,0 +1,117 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GeometryCollection/GeometryCollectionActor.h"
+#include "WTBreakableBlockActor.generated.h"
+
+class UGeometryCollection;
+
+USTRUCT()
+struct FFragmentRestoreData
+{
+	GENERATED_BODY()
+
+	FVector StartPosition;
+	FQuat StartRotation;
+
+	FVector TargetPosition;
+	FQuat TargetRotation;
+};
+
+UENUM(BlueprintType)
+enum class EBlockStatus : uint8
+{
+	Unbroken UMETA(DisplayName = "Unbroken"),			// 파괴되지 않음
+	PendingBreak UMETA(DisplayName = "PendingBreak"),	// 파괴 대기중
+	Broken UMETA(DisplayName = "Broken"),				// 파괴됨
+	Restoring UMETA(DisplayName = "Restoring"),			// 복원중
+	Finished UMETA(DisplayName = "Finished")			// Destroy 대기중
+};
+
+
+UCLASS()
+class WTIIN_API AWTBreakableBlockActor : public AGeometryCollectionActor
+{
+	GENERATED_BODY()
+
+public:
+	AWTBreakableBlockActor();
+
+	// 유효하지 않은 인스턴스를 등록 (무효화 시키기 위해서)
+	static TSet<TWeakObjectPtr<AWTBreakableBlockActor>> InvalidActors;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaTime) override;
+
+private:
+	// Geometry Collection Asset
+	UGeometryCollection* GeometryAsset;
+
+	// 반투명 Material
+	UPROPERTY()
+	UMaterialInterface* TranslucentMaterial;
+
+	// 파괴 직후 조각들을 캡처한 정보
+	TArray<FFragmentRestoreData> InitialStates;
+
+	// 타이머 핸들
+	FTimerHandle DestroyTimerHandle;
+	FTimerHandle RestoreTimerHandle;
+	FTimerHandle DisableTimerHandle;
+
+	// 상태 관리 용도
+	EBlockStatus Status = EBlockStatus::Unbroken;
+
+	// 데미지
+	float FragmentDamage = 170.f;
+	
+	// 복원 진행된 시간
+	float RestoreElapsedTime = 0.f;
+
+	// 복원 애니메이션 재생 시간
+	float RestoreDuration = 1.f;
+
+	// 시작한 시간 (시작 직후 충돌 무시를 위해)
+	float BeginTime = 0.f;
+
+	// 타격된 횟수
+	int32 HitCount = 0;
+
+	// 파괴 직후 Transform 캡처
+	void CapturePreBreakStates();
+
+	// 파괴가 완료되고 조각이 멈춘 후 Transform 캡처
+	void CapturePostBreakStates();
+
+	// 파괴를 위해 Field 소환
+	void DestroyActor();
+
+	// 복원 시작
+	void StartRestore();
+
+	// 복원 업데이트 (Tick마다 호출)
+	void UpdateRestore(float DeltaTime);
+
+	// 조각을 복원에 알맞은 상태로 준비
+	void PrepareRestoreHandles();
+
+	// Materal 반투명으로 변경
+	void ChangeMaterialTranslucent();
+
+	// 유효하지 않은 인스턴스인지 확인
+	bool IsActorInvalid();
+
+	UFUNCTION()
+	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+
+	UFUNCTION()
+	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
+	// Geometry Collection이 파괴되었을 때 한 번 호출되는 이벤트
+	UFUNCTION()
+	void OnBroken(const FChaosBreakEvent& BreakEvent);
+
+	// 타격 위치
+	FVector HitLocation;
+};

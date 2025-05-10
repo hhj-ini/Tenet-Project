@@ -2,7 +2,6 @@
 
 
 #include "Game/WTGameMode.h"
-#include "WTGameMode.h"
 #include "Game/WTGameState.h"
 
 // Ranged-for
@@ -30,6 +29,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "UObject/SoftObjectPtr.h"
 
+// 임시
+#include "Actor/WTBreakableBlockActor.h"
+
 TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
 	AWTCharacterSig::StaticClass(),   // 1번
 	AWTCharacterSley::StaticClass(),   // 2번
@@ -39,6 +41,7 @@ TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
 	AWTCharacterForce::StaticClass(),  // 6번
 	AWTCharacterMad::StaticClass()     // 7번
 };
+
 
 AWTGameMode::AWTGameMode()
 {
@@ -70,6 +73,21 @@ void AWTGameMode::PostInitializeComponents()
 void AWTGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// 임시
+	TArray<AActor*> FoundActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBreakableBlockActor::StaticClass(), FoundActors);
+
+	AWTBreakableBlockActor::InvalidActors.Empty();
+	for (AActor* Actor : FoundActors)
+	{
+		if (AWTBreakableBlockActor* Breakable = Cast<AWTBreakableBlockActor>(Actor))
+		{
+			AWTBreakableBlockActor::InvalidActors.Add(Breakable);
+		}
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("[GameMode] Registered %d valid breakable block actors."), FoundActors.Num());
 }
 
 void AWTGameMode::GameTimerUpdate()
