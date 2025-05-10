@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "{0C352BFF-4CED-4294-E813-D2BE0F1E2456}",
+	"EngineAssociation": "{5FE58E87-48E1-35BB-07AB-C48AB91E5AA3}",
 	"Category": "",
 	"Description": "",
 	"Modules": [
@@ -11,11 +11,7 @@
 			"AdditionalDependencies": [
 				"Engine",
 				"UMG",
-				"CoreUObject",
-				"GeometryCollectionEngine",
-				"Chaos",
-				"ChaosCore",
-				"GeometryCache"
+				"CoreUObject"
 			]
 		}
 	],
@@ -26,10 +22,6 @@
 			"TargetAllowList": [
 				"Editor"
 			]
-		},
-		{
-			"Name": "ChaosCaching",
-			"Enabled": true
 		}
 	]
 }

@@ -7,6 +7,7 @@
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTSigAttackEffect.h" 
 #include "Net/UnrealNetwork.h"
+#include "Kismet/GameplayStatics.h"
 
 UMaterialInstance* AWTProjectileSig::StaticCachedBaseMaterial = nullptr;
 
@@ -19,16 +20,6 @@ AWTProjectileSig::AWTProjectileSig()
 
 	// 중력 값 (Unreal 단위: cm/s²)
 	Gravity = FVector(0.f, 0.f, -980.f);
-
-	CurrentTime = 0.f;
-
-	bSpawnArea = false;
-
-	if (ProjectileSphere) 
-	{
-		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
-		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHitSig);
-	}	
 
 	if (HasAuthority()) 
 	{
@@ -53,14 +44,21 @@ void AWTProjectileSig::BeginPlay()
 	// 발사체 생성 시점의 위치 저장
 	StartLocation = GetActorLocation();
 
-	// 최종 인디케이터 위치는 Sig의 AttackHitCheck에서 받아서 서버로 전해주는 방법으로 수정.
-
-	UE_LOG(LogTemp, Warning, TEXT("BeginPlay - SigAttackHitCheck: %s"), *TargetLocation.ToString());
+	// TargetLocation은 외부에서 설정(Replicated)되어야 합니다.
+	// 총 이동 거리 계산 (cm 단위)
+	TotalDistance = (TargetLocation - StartLocation).Size();
 
 	// 초기 속도 계산식
 	InitialVelocity = (TargetLocation - StartLocation - 0.5f * Gravity * FlightTime * FlightTime) / FlightTime;
-	CurrentVelocity = InitialVelocity;
-	CurrentTime = 0.f;
+
+	// AccumulatedDistance로 이동 누적 처리
+	AccumulatedDistance = 0.f;
+
+	if (ProjectileSphere)
+	{
+		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
+		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTProjectileSig::OnHitSig);
+	}
 
 	if (HasAuthority())
 	{
@@ -72,35 +70,26 @@ void AWTProjectileSig::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	// 이미 충돌하여 처리된 경우 더 이상 진행하지 않음.
+	// 이미 충돌하여 처리된 경우 진행하지 않음.
 	if (bHasHit) return;
 
-	CurrentTime += DeltaTime;
+	// 매 프레임 현재 ProjectileSpeed를 반영해 실제 이동한 거리 누적 (감속 효과가 반영됨)
+	AccumulatedDistance += ProjectileSpeed * DeltaTime;
 
-	if (CurrentTime < FlightTime)
-	{
-		FVector NewPosition = StartLocation + InitialVelocity * CurrentTime + 0.5f * Gravity * CurrentTime * CurrentTime;
-		SetActorLocation(NewPosition, true);
-	}
-	else // FlightTime 만료 시, 아직 충돌이 없으면
-	{
-		//SpawnDamageArea();
-		//Destroy();
-	}
-}
+	// 전체 이동 거리 대비 누적 거리의 비율 (0 ~ 1)
+	float u = AccumulatedDistance / TotalDistance;
+	u = FMath::Clamp(u, 0.0f, 1.0f);
 
-void AWTProjectileSig::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	// u에 기반하여 탄도 경로의 시간 파라미터 t (최종 FlightTime까지 선형 보간)
+	float t = u * FlightTime;
 
-	DOREPLIFETIME_CONDITION(AWTProjectileSig, TargetLocation, COND_InitialOnly);
-	DOREPLIFETIME(AWTProjectileSig, bSpawnArea);
+	// 탄도 공식으로 새 위치 계산: 시작위치 + 초기속도*t + 0.5*Gravity*t^2
+	FVector NewPosition = StartLocation + InitialVelocity * t + 0.5f * Gravity * t * t;
+	SetActorLocation(NewPosition, true);
 }
 
 void AWTProjectileSig::SpawnDamageArea()
 {
-	bSpawnArea = false;
-
 	if (!StaticCachedBaseMaterial)
 	{
 		UE_LOG(LogTemp, Error, TEXT("StaticCachedBaseMaterial is null!"));
@@ -123,7 +112,6 @@ void AWTProjectileSig::SpawnDamageArea()
 	bool bHitGround = GetWorld()->LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams);
 
 	FVector SpawnLocation = bHitGround ? GroundHit.Location : CurrentLocation; // 바닥 위치가 있으면 그 위치, 없으면 현재 위치
-
 	// 영역 스폰 파라미터 설정
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = GetOwner();
@@ -134,7 +122,7 @@ void AWTProjectileSig::SpawnDamageArea()
 	if (DamageArea)
 	{
 		// 영역 초기화: 반지름 300, 지속시간 1초, 효과 타입 "DoT"
-		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial,150.f, 1.f, FName("DoT"));
+		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial, 150.f, 1.f, FName("DoT"));
 	}
 }
 
@@ -143,6 +131,7 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 {
 	if (bHasHit) return;
 	bHasHit = true;
+	SetActorHiddenInGame(true);
 	UE_LOG(LogTemp, Log, TEXT("OnHitSig"));
 	if (GetNetMode() != ENetMode::NM_Client) 
 	{
@@ -158,13 +147,14 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 		if (OtherActor && OtherActor != this && OtherActor != MyOwner)
 		{
 			UE_LOG(LogTemp, Warning, TEXT("SpawnDamageArea Call"));
-			if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
-			{
-				StatComp->ApplyDamage(ProjDamage);
-			}
-			SpawnDamageArea();
-			bSpawnArea = true;
+			
+			APawn* ProjectileOwner = Cast<APawn>(MyOwner);
+			AController* CauserController = ProjectileOwner->GetController();
+			UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
 
+			SpawnDamageArea();
+			MulticastRPCSpawnArea();
+			
 			FTimerHandle DestroyTimerHandle;
 			GetWorldTimerManager().SetTimer(DestroyTimerHandle, FTimerDelegate::CreateLambda([&] {
 				Destroy();
@@ -184,8 +174,15 @@ void AWTProjectileSig::SetTargetLocation(FVector InVector)
 	}
 }
 
-void AWTProjectileSig::OnRep_SpawnArea()
+// Server Logic
+void AWTProjectileSig::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	UE_LOG(LogTemp, Log, TEXT("OnRep_SpawnArea"));
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME_CONDITION(AWTProjectileSig, TargetLocation, COND_InitialOnly);
+}
+
+void AWTProjectileSig::MulticastRPCSpawnArea_Implementation()
+{
 	SpawnDamageArea();
 }

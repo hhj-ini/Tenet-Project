@@ -4,29 +4,28 @@
 #include "Player/WTPlayerController.h"
 #include "Character/WTCharacterPlayer.h"
 #include "Character/WTCharacterPlayerRanged.h"
-#include "UI/WTHUDWidget.h"
-#include "ActorIndicator/WTShowSkillRangeActor.h"
+#include "ActorIndicator/WTSkillRangeIndicator.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Components/InputComponent.h"
 #include "UI/WTAttackButton.h"
 #include "UI/WTSkillButtonWidget.h"
 #include "UI/WTSkillCooldownWidget.h"
+#include "UI/WTMoveButtonWidget.h"
 #include "UI/WTTopBar.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/CanvasPanelSlot.h"
+#include "Components/CanvasPanelSlot.h" 
 #include "Blueprint/UserWidget.h"
 #include "Game/WTGameState.h"
+#include "Interface/WTPlayerStateInterface.h"
 #include "WTIIN.h"
-
+#include "Kismet/KismetMathLibrary.h"
+#include "Net/UnrealNetwork.h"
+#include "Game/WTGameInstance.h"
+#include "GameFramework/PlayerState.h"
+#include "Game/WTGameMode.h"
 
 AWTPlayerController::AWTPlayerController()
 {
-	static ConstructorHelpers::FClassFinder<UWTHUDWidget> WTHUDWidgetRef(TEXT("/Game/WTIIN/UI/WBP_WTHUD.WBP_WTHUD_C"));
-	if (WTHUDWidgetRef.Class)
-	{
-		WTHUDWidgetClass = WTHUDWidgetRef.Class;
-	}
-
-	// Timer section
 	static ConstructorHelpers::FClassFinder<UWTTopBar> TopBarWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_TopBar.WBP_TopBar_C"));
 	if (TopBarWidgetClassRef.Class)
 	{
@@ -44,6 +43,12 @@ AWTPlayerController::AWTPlayerController()
 	{
 		SkillButtonClass = SkillButtonWidgetRef.Class;
 	}
+
+	static ConstructorHelpers::FClassFinder<UWTMoveButtonWidget> MoveButtonWidgetRef(TEXT("/Game/WTIIN/UI/WBP_MoveButton.WBP_MoveButton_C"));
+	if (MoveButtonWidgetRef.Class)
+	{
+		MoveButtonClass = MoveButtonWidgetRef.Class;
+	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -56,19 +61,12 @@ void AWTPlayerController::BeginPlay()
 		SetInputMode(GameOnlyInputMode);
 
 		// Widget Binding
-		WTHUDWidget = CreateWidget<UWTHUDWidget>(this, WTHUDWidgetClass);
-		if (WTHUDWidget)
-		{
-			WTHUDWidget->AddToViewport();
-		}
-
 		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
 		if (WTTopBarWidget)
 		{
 			WTTopBarWidget->AddToViewport();
 		}
-
-
+		
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
 		if (AttackButtonWidget)
 		{
@@ -79,9 +77,27 @@ void AWTPlayerController::BeginPlay()
 		if (SkillButtonWidget)
 		{
 			SkillButtonWidget->AddToViewport();
+
+			// HUD 내에 배치된 SkillButtonWidget에서 Cooldown 위젯 참조를 얻어 캐릭터에 전달
+			UWTSkillCooldownWidget* CooldownWidget = SkillButtonWidget->GetSkillCooldownWidget();
+			APawn* PlayerPawn = GetPawn();
+			if (PlayerPawn)
+			{
+				AWTCharacterBase* PlayCharacter = Cast<AWTCharacterBase>(PlayerPawn);
+				if (PlayCharacter && CooldownWidget)
+				{
+					PlayCharacter->SetSkillCooldownWidget(CooldownWidget);
+				}
+			}
 		}
 
-		// 터치 시작 이벤트 바인딩
+		MoveButtonWidget = CreateWidget<UWTMoveButtonWidget>(this, MoveButtonClass);
+		if (MoveButtonWidget)
+		{
+			MoveButtonWidget->AddToViewport();
+		}
+
+		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -90,7 +106,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// 터치 이동 이벤트 바인딩
+
 		AttackButtonWidget->OnAttackTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -99,7 +115,7 @@ void AWTPlayerController::BeginPlay()
 				}
 			});
 
-		// 터치 종료 이벤트 바인딩
+
 		AttackButtonWidget->OnAttackTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 			{
 				if (WeakThis.IsValid())
@@ -132,6 +148,31 @@ void AWTPlayerController::BeginPlay()
 					WeakThis->OnSkillButtonReleased(InGeometry, InGestureEvent);
 				}
 			});
+
+		// 움직임 버튼 바인딩
+		MoveButtonWidget->OnMoveTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonPressed(InGeometry, InGestureEvent);
+				}
+			});
+
+		MoveButtonWidget->OnMoveTouchMoved.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonDragged(InGeometry, InGestureEvent);
+				}
+			});
+
+		MoveButtonWidget->OnMoveTouchEnded.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+			{
+				if (WeakThis.IsValid())
+				{
+					WeakThis->OnMoveButtonReleased(InGeometry, InGestureEvent);
+				}
+			});
 	}
 
 	FTimerHandle TimerHandle;
@@ -144,6 +185,122 @@ void AWTPlayerController::BeginPlay()
 	bShowMouseCursor = true;
 	bEnableClickEvents = true;
 	bEnableMouseOverEvents = true;
+
+	//======== 캐릭터 & 팀 선택 =========//
+	DesiredCharacterIndex = 1;
+
+	// 입력 바인딩 추가 (키보드 입력은 InputComponent를 통해)
+	if (InputComponent)
+	{
+		InputComponent->BindKey(EKeys::One, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter1);
+		InputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter2);
+		InputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter3);
+		InputComponent->BindKey(EKeys::Four, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter4);
+		InputComponent->BindKey(EKeys::Five, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter5);
+		InputComponent->BindKey(EKeys::Six, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter6);
+		InputComponent->BindKey(EKeys::Seven, IE_Pressed, this, &AWTPlayerController::OnSelectCharacter7);
+		// 팀 전환 (T키)
+		InputComponent->BindKey(EKeys::T, IE_Pressed, this, &AWTPlayerController::OnToggleTeam);
+	}
+}
+
+void AWTPlayerController::OnPossess(APawn* aPawn)
+{
+	Super::OnPossess(aPawn);
+
+	GetPawn()->EnableInput(this);
+}
+
+//========================================================================================================================
+// Character & Team Selection Logic
+//========================================================================================================================
+
+void AWTPlayerController::OnSelectCharacter1() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(1, WTPlayerState->GetTeam());
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter2() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(2, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter3() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(3, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter4() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(4, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter5() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(5, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter6() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(6, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+void AWTPlayerController::OnSelectCharacter7() { 
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	ServerRPCChangeSelection(7, WTPlayerState->GetTeam()); 
+	GetPawn()->DisableInput(this);
+}
+
+void AWTPlayerController::OnToggleTeam()
+{
+	// 토글 방식
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	uint8 NewTeam = ~(WTPlayerState->GetTeam());
+	//GetPawn()->DisableInput(this);
+	UE_LOG(LogTemp, Log, TEXT("DesiredCharacterIndex = %d"), DesiredCharacterIndex);
+	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
+}
+
+void AWTPlayerController::SetAttackWidgetInput(bool NewState)
+{
+	AttackButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerController::SetSkillWidgetInput(bool NewState)
+{
+	SkillButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerController::SetMoveWidgetInput(bool NewState)
+{
+	MoveButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
+{
+	// RPC
+	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
+
+	// 업데이트된 값 저장 (검증 가능)
+	DesiredCharacterIndex = FMath::Clamp(NewCharacterIndex, 1, 7);
+
+	// 디버깅용이기 때문에 단순화함.
+	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
+	{
+		APlayerState* NewState = GetPawn()->GetPlayerState<APlayerState>();
+
+		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
+		WTPlayerState->SetTeam(NewTeam);
+
+		GM->RestartPlayer(this);
+	}
+}
+
+void AWTPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AWTPlayerController, DesiredCharacterIndex);
 }
 
 //========================================================================================================================
@@ -208,11 +365,18 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
 	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
 
+	// 입력이 반전된 플레이어 처리
+	AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+	if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
+	{
+		DragDelta *= -1.0f;
+	}
+
 	// UI상의 최대 드래그 거리를 결정합니다.
 	float MaxScreenRadius = 0.0f;
-	if (AttackButtonWidget && AttackButtonWidget->CircleGuideImage)
+	if (AttackButtonWidget && AttackButtonWidget->AttackGuideImage)
 	{
-		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->CircleGuideImage->Slot))
+		if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackButtonWidget->AttackGuideImage->Slot))
 		{
 			FVector2D CircleSize = CanvasSlotCircle->GetSize();
 			MaxScreenRadius = CircleSize.X * 0.25; // 왜 0.25??
@@ -235,6 +399,13 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 	float DragDistance = DragDelta.Size();
 	float Ratio = (DragDistance >= MaxScreenRadius) ? 1.0f : (DragDistance / MaxScreenRadius);
 
+	// UI 드래그 방향을 월드 방향으로 변환
+	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
+	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
+	if (!WorldDragDir.IsNearlyZero())
+	{
+		WorldDragDir.Normalize();
+	}
 
 	// 플레이어의 기준 위치 (예: 액터의 중심)
 	APawn* ControlledPawn = GetPawn();
@@ -246,14 +417,6 @@ void AWTPlayerController::OnAttackButtonDragged(const FGeometry& MyGeometry, con
 		return;
 
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
-
-	// UI 드래그 방향을 월드 방향으로 변환
-	// UI 오른쪽(DragDelta.X) -> 월드 우측 (Y축), UI 위쪽(-DragDelta.Y) -> 월드 전방 (X축)
-	FVector WorldDragDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
-	if (!WorldDragDir.IsNearlyZero())
-	{
-		WorldDragDir.Normalize();
-	}
 
 	// AttackRange 보다 살짝 작은 값 적용 (예: 95%)
 	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
@@ -304,6 +467,14 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 			// 인디케이터 기능이 없으면 기존 공격 처리
 			FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
 			FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
+
+			// 현재 컨트롤되는 캐릭터가 bInvertInput 상태이면 Delta 반전
+			AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+			if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
+			{
+				Delta *= -1.0f;
+			}
+
 			if (Delta.SizeSquared() > 5.f) // 임계값 조정
 			{
 				float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
@@ -321,7 +492,7 @@ void AWTPlayerController::OnAttackButtonReleased(const FGeometry& MyGeometry, co
 			}
 			else
 			{
-				// 클릭만 했을때 처리
+				// 클릭만 했을 때 처리
 				Attack();
 			}
 		}
@@ -352,121 +523,275 @@ void AWTPlayerController::Skill()
 
 void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	APawn* ControlledPawn = GetPawn();
-	if (ControlledPawn)
-	{
+	SkillButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
+	bIsSkillButtonPressed = true;
 
-		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (PlayerCharacter && PlayerCharacter->UseSkillIndicator())
+	APawn* ControlledPawn = GetPawn();
+	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+	if (!PlayerCharacter) return;
+
+	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRotation.ToString());
+
+	// 1. 드래그 방식이 아닐 때: 즉시 스킬 실행
+	if (!PlayerCharacter->IsUsingSkillJoystick())
+	{
+		PlayerCharacter->Skill();
+		return;
+	}
+
+	// 2. 인디케이터 사용하면서 드래그 방식을 사용할 때
+	if (PlayerCharacter->IsUsingSkillJoystick() && PlayerCharacter->IsUsingSkillIndicator())
+	{
+		FActorSpawnParameters SpawnParams;
+		FVector SpawnLoc = PlayerCharacter->GetActorLocation();
+		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTSkillRangeIndicator>(
+			AWTSkillRangeIndicator::StaticClass(),
+			SpawnLoc, FRotator::ZeroRotator, SpawnParams);
+
+		if (CurrentSkillIndicator)
 		{
-			FActorSpawnParameters SpawnParams;
-			ShowSkillRangeActor = GetWorld()->SpawnActor<AWTShowSkillRangeActor>(AWTShowSkillRangeActor::StaticClass(),
-				FVector::ZeroVector,
-				FRotator::ZeroRotator,
-				SpawnParams);
-			
-			if (ShowSkillRangeActor)
-			{
-				ShowSkillRangeActor->InitSkillRange(PlayerCharacter->GetSkillRange(), PlayerCharacter->GetSkillRadius());
-				ShowSkillRangeActor->SetOwner(this);
-				ShowSkillRangeActor->ShowSkillRange();
-			}
+			CurrentSkillIndicator->InitSkillRange(PlayerCharacter->GetSkillRange(), PlayerCharacter->GetSkillRadius());
+			CurrentSkillIndicator->SetOwner(this);
+			CurrentSkillIndicator->ShowSkillRange();
 		}
 	}
+
+	// 3. 드래그 방식만 사용할 때
+	if (PlayerCharacter->IsUsingSkillJoystick() && !PlayerCharacter->IsUsingSkillIndicator())
+	{
+		// 처리 안함
+	}
+	
 	bIsSkillButtonPressed = true;
 }
 
 void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
+	if (!bIsSkillButtonPressed)
+		return;
+
+	// 1) 화면상의 Δ 계산
+	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
+	FVector2D DragDelta = CurrentScreenPos - SkillButtonInitialPosition;
+
+	// 2) 입력 반전 처리 (필요 시)
+	if (auto* P = Cast<AWTCharacterPlayer>(GetPawn()))
+		if (P->IsInvertInputEnabled())
+			DragDelta *= -1.0f;
+
+	// 3) UI상의 최대 반경 구하기 (가이드 이미지의 반)
+	float MaxScreenRadius = 0.f;
+	if (SkillButtonWidget && SkillButtonWidget->SkillGuideImage)
+	{
+		if (auto* CanvasSlot = Cast<UCanvasPanelSlot>(
+			SkillButtonWidget->SkillGuideImage->Slot))
+		{
+			FVector2D Size = CanvasSlot->GetSize();
+			MaxScreenRadius = Size.X * 0.25f;
+		}
+	}
+
+	// 4) 영역 밖→클램핑
+	if (!MyGeometry.IsUnderLocation(CurrentScreenPos))
+	{
+		// 위젯 영역 밖이면 최대 드래그 값 적용
+		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
+	}
+	else if (DragDelta.Size() > MaxScreenRadius)
+	{
+		// 내부에 있지만 최대 범위를 초과하면 클램핑
+		DragDelta = DragDelta.GetSafeNormal() * MaxScreenRadius;
+	}
+
+	// 5) 0~1 비율
+	float DragDistance = DragDelta.Size();
+	float Ratio = (DragDistance >= MaxScreenRadius) ? 1.0f : (DragDistance / MaxScreenRadius);
+
+	// 6) UI → 월드 방향 매핑
+	//    UI 우(+) → 월드 +Y, UI 상(–Y) → 월드 +X
+	FVector WorldDir = FVector(-DragDelta.Y, DragDelta.X, 0.f);
+	if (!WorldDir.IsNearlyZero())
+	{
+		WorldDir.Normalize();
+	}
+
+	if (CurrentSkillIndicator)
+	{
+		// 7) 스킬 사거리 만큼 스케일
+		float SkillRange = CurrentSkillIndicator->GetSkillRange();
+		float AdjustSkillRangeOffset = SkillRange * 0.95f;
+		FVector WorldOffset = WorldDir * (Ratio * AdjustSkillRangeOffset);
+
+		// 8) 캐릭터 중심 기준 위치 결정
+		FVector PawnLoc = GetPawn()->GetActorLocation();
+		PawnLoc.Z = 0.f;
+		FVector NewWorldLoc = PawnLoc + WorldOffset;
+
+		// 9) 인디케이터 이동
+		CurrentSkillIndicator->SetIndicatorLocation(NewWorldLoc);
+	}
 }
 
 void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
+	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonReleased"));
+
+	// Dragging을 거치지않은 경우 예외 처리
 	if (!bIsSkillButtonPressed) return;
-
-	APawn* ControlledPawn = GetPawn();
-	if (ControlledPawn)
-	{
-		CachedSkillRotation = ControlledPawn->GetActorRotation();
-		UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
-
-		AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (WTCharacter)
-		{
-			// Skill Indicator 사용하는 경우
-			if (WTCharacter->UseSkillIndicator())
-			{
-				FVector2D MouseLocation = FSlateApplication::Get().GetCursorPos();
-				if (!SkillButtonWidget->SkillButtonImage->GetCachedGeometry().IsUnderLocation(MouseLocation))
-				{
-					UE_LOG(LogTemp, Warning, TEXT("Use SkillIndicator Logic"));
-					WTCharacter->Skill(ShowSkillRangeActor->GetMouseLocation());
-					ShowSkillRangeActor->Destroy();
-				}
-			}
-			else
-			{
-				UE_LOG(LogTemp, Warning, TEXT("Default Skill Logic"));
-				WTCharacter->Skill();
-			}
-
-			if (ShowSkillRangeActor)
-			{
-				ShowSkillRangeActor->HideSkillRange();
-			}
-		}
-		FVector NewRotation;
-		NewRotation.X = CachedSkillRotation.Pitch;
-		NewRotation.Y = CachedSkillRotation.Yaw;
-		NewRotation.Z = CachedSkillRotation.Roll;
-		ServerRPCSetCachedSkillRotation(NewRotation);
-	}
 	bIsSkillButtonPressed = false;
-}
 
-void AWTPlayerController::SetupInputComponent()
-{
-	Super::SetupInputComponent();
+	// 컨트롤 중인 캐릭터 가져오기
+	APawn* ControlledPawn = GetPawn();
+	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+	if (!PlayerCharacter) return;
 
-	InputComponent->BindTouch(IE_Released, this, &AWTPlayerController::OnGlobalTouchReleased);
-}
-
-void AWTPlayerController::OnGlobalTouchReleased(const ETouchIndex::Type FingerIndex, const FVector Location)
-{
-	if (SkillButtonWidget)
+	// 2. 스킬 인디케이터 + 드래그 방식 처리
+	if (PlayerCharacter->IsUsingSkillIndicator())
 	{
-		FPointerEvent PointerEvent;
-		SkillButtonWidget->NativeOnTouchEnded(FGeometry(), PointerEvent);
+		// 드래그로 결정된 위치 가져오기
+		FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
+
+		// 위치 동기화
+		PlayerCharacter->ServerRPCSetSkillTargetLocation(FinalSkillIndicatorLocation);
+
+		// 강제로 회전 (클라에서 회전이 동작하지 않아서 일단 추가)
+		FVector StartLoc = PlayerCharacter->GetActorLocation();
+		FVector TargetLoc = FinalSkillIndicatorLocation;
+		TargetLoc.Z = StartLoc.Z;
+
+		FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
+		PlayerCharacter->SetActorRotation(R);
+
+		ServerRPCSetCachedSkillRotation(CachedSkillRotation);
+
+		// 인디케이터 제거
+		CurrentSkillIndicator->Destroy();
+		CurrentSkillIndicator = nullptr;
 	}
-}
-
-FVector AWTPlayerController::GetMouseLocation()
-{
-	FVector CharacterLocation = GetPawn()->GetActorLocation();
-	FVector HitLocation;
-
-	FHitResult HitResult;
-	if (GetHitResultUnderCursor(ECC_Visibility, false, HitResult))
+	else if(PlayerCharacter->IsUsingSkillJoystick()) // 드래그 방식만 처리 (Rico, Sley)
 	{
-		HitLocation = HitResult.ImpactPoint;
+		// 1) 화면 Δ 계산
+		FVector2D ReleasePos = InMouseEvent.GetScreenSpacePosition();
+		FVector2D Delta = ReleasePos - SkillButtonInitialPosition;
+		if (PlayerCharacter->IsInvertInputEnabled())
+			Delta *= -1.0f;
+
+		// 2) 월드 벡터 매핑
+		FVector WorldDir(-Delta.Y, Delta.X, 0.0f);
+		if (WorldDir.SizeSquared() > FMath::Square(5.0f))
+		{
+			WorldDir.Normalize();
+			float Deg = FMath::RadiansToDegrees(FMath::Atan2(WorldDir.Y, WorldDir.X));;
+
+			// 로컬 회전 & 서버 동기화
+			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));
+			ServerRPCSetCachedSkillRotation(FVector(0, 0, Deg));
+		}
+		else
+		{
+			// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
+			FRotator Cur = PlayerCharacter->GetActorRotation();
+			ServerRPCSetCachedSkillRotation(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
+		}
 	}
-
-	FVector Direction = HitLocation - CharacterLocation;
-
-	if (Direction.Size() > ShowSkillRangeActor->GetSkillRange())
-	{
-		HitLocation = CharacterLocation + Direction.GetSafeNormal() * ShowSkillRangeActor->GetSkillRange();
-	}
-	HitLocation.Z = 0.f;
-
-	return HitLocation;
+		// 공통 로직
+		PlayerCharacter->Skill();
 }
 
 void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector_NetQuantize NewRotation)
 {
-	CachedSkillRotation.Pitch = NewRotation.X;
-	CachedSkillRotation.Yaw = NewRotation.Y;
-	CachedSkillRotation.Roll = NewRotation.Z;
+	CachedSkillRotation = NewRotation;
+	UE_LOG(LogTemp, Warning, TEXT("ServerRPCSetCachedSkillRotation_Implementation (Server)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
+}
+
+//========================================================================================================================
+// Move Button Logic
+//========================================================================================================================
+
+void AWTPlayerController::OnMoveButtonPressed(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	// 터치 시작 시 이동 입력 활성화 플래그
+	bIsMoveButtonPressed = true;
+}
+
+void AWTPlayerController::OnMoveButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	if (!bIsMoveButtonPressed || !MoveButtonWidget)
+		return;
+
+	// 1) 위젯으로부터 현재 노브 오프셋 가져오기
+	FVector2D Offset = MoveButtonWidget->GetCurrentKnobOffset();
+
+	// 2) 캐시에 저장 (틱에서 재생)
+	CachedMoveOffset = Offset;
+	
+	// 3) 즉시 반응도 원하면 한 번만 호출
+	ProcessMoveInput(Offset);
+}
+
+void AWTPlayerController::OnMoveButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
+{
+	bIsMoveButtonPressed = false;
+	CachedMoveOffset = FVector2D::ZeroVector;  // 캐시 초기화
+
+	if (APawn* MovePawn = GetPawn())
+	{
+		if (UCharacterMovementComponent* MoveComp = MovePawn->FindComponentByClass<UCharacterMovementComponent>())
+		{
+			MoveComp->StopMovementImmediately();
+		}
+	}
+}
+
+// 매 프레임마다 입력 재생
+void AWTPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+	
+	if (bIsMoveButtonPressed && !CachedMoveOffset.IsNearlyZero())
+	{
+		ProcessMoveInput(CachedMoveOffset);
+	}
+}
+
+// 실제 월드 방향 계산 & AddMovementInput
+void AWTPlayerController::ProcessMoveInput(const FVector2D & Offset)
+{
+	// UI→월드 변환
+	FVector WorldDir(-Offset.Y, Offset.X, 0.f);
+	if (auto* P = Cast<AWTCharacterPlayer>(GetPawn()))
+	{
+		if (P->IsInvertInputEnabled())
+			WorldDir *= -1.f;
+		}
+
+		// 최대 반경
+		float MaxRadius = 0.f;
+	if (MoveButtonWidget->MoveGuideImage)
+	{
+		if (UCanvasPanelSlot* PanSlot = Cast<UCanvasPanelSlot>(MoveButtonWidget->MoveGuideImage->Slot))
+		{
+			MaxRadius = PanSlot->GetSize().X * 0.5f;
+		}
+	}
+	
+	// 세기
+	float Strength = (MaxRadius > 0.f)
+		? FMath::Clamp(Offset.Size() / MaxRadius, 0.f, 1.f)
+		: 0.f;
+	
+	if (!WorldDir.IsNearlyZero() && Strength > 0.f)
+	{
+		WorldDir.Normalize();
+		
+		if (APawn* MovePawn = GetPawn())
+		{
+			// 캐릭터 회전
+			MovePawn->SetActorRotation(FRotationMatrix::MakeFromX(WorldDir).Rotator());
+			// 이동 입력
+			MovePawn->AddMovementInput(WorldDir, Strength);
+		}
+	}
 }
 
 //========================================================================================================================
@@ -504,6 +829,23 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	else
 	{
 		//UE_LOG(LogTemp, Log, TEXT("%s - %s"), TEXT("WTTopBarWidget is Null"), Log_GetLocalRole );
+	}
+}
+
+void AWTPlayerController::UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore)
+{
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->SetTeamScore(RedTeamScore, BlueTeamScore);
+	}
+}
+
+void AWTPlayerController::SetTopBarImage()
+{
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->SetCharacterImage();
+		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
 	}
 }
 

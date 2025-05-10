@@ -22,9 +22,17 @@ public:
 	virtual void RemoveEffect_Implementation(AActor* Target) override;
 
 	// 매 프레임 효과를 업데이트 합니다.
-	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime);
+	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOwner);
 
 	virtual FName GetEffectType() const override { return FName("ProjectileSpeed"); }
 
-	
+protected:
+	// 각 투사체의 원래 ProjectileSpeed를 저장하는 맵
+	TMap<AActor*, float> OriginalProjectileSpeedMap;
+	// 각 투사체에 효과가 적용된 시각을 저장하는 맵
+	TMap<AActor*, float> EffectStartTimes;
+
+	// 효과 제거를 지연시킬 시간 (초)
+	UPROPERTY(EditDefaultsOnly, Category = "SkillEffect")
+	float LockDuration = 0.5f;
 };

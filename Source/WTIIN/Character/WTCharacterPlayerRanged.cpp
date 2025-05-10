@@ -13,5 +13,4 @@ AWTCharacterPlayerRanged::AWTCharacterPlayerRanged()
 void AWTCharacterPlayerRanged::BeginPlay()
 {
 	Super::BeginPlay();
-	
 }

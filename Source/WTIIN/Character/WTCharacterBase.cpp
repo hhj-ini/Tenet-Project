@@ -6,23 +6,24 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "WTCharacterControlData.h"
 #include "ActorProjectile/WTProjectileLinear.h"
-#include "ActorProjectile/WTProjectileDescent.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "Animation/AnimMontage.h"
 #include "WTComboActionData.h"
 #include "Physics/WTCollision.h"
 #include "Engine/DamageEvents.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "CharacterStat/WTRewindComponent.h"
 #include "UI/WTWidgetComponent.h"
 #include "UI/WTHpBarWidget.h"
 #include "UI/WTEnergyBarWidget.h"
 #include "Interface/WTProjectileInterface.h"
-#include "EnhancedInputComponent.h"
 #include "Actor/WTForcePortal.h"
 #include "Actor/WTPlayerGrave.h"
-#include "Game/WTPlayerStart.h"
+#include "Components/StaticMeshComponent.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "GameFramework/GameStateBase.h"
+#include "Actor/WTBush.h"
 
-#include "Engine/Engine.h"
 #include "EngineUtils.h"	// Ranged - for 사용
 #include "WTIIN.h"			// 로그
 
@@ -32,15 +33,20 @@
 // 쿨타임위젯
 #include "UI/WTSkillCooldownWidget.h"
 
-//
-#include "GameFramework/GameStateBase.h"
-#include "Character/WTCharacterPlayer.h"
-
 // PlayerState 위치 지정위함
 #include "Interface/WTGameInterface.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerStateInterface.h"
+#include "Interface/WTPlayerControllerInterface.h"
+#include "Game/WTGameMode.h"
+#include "Character/WTCharacterPlayer.h"
+
+#include "Kismet/GameplayStatics.h"
+#include "Game/WTPlayerState.h"	
+
+// 임시
+#include "Player/WTPlayerController.h"
 
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
@@ -51,9 +57,9 @@ AWTCharacterBase::AWTCharacterBase()
 	bUseControllerRotationRoll = false;
 
 	// Capsule
-	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);
-	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTCAPSULE);
-
+	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.0f);	
+	GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);			// 임시로 Red팀 캡슐 콜리전으로 지정.
+		
 	// Movement
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 500.0f, 0.0f);
@@ -64,22 +70,25 @@ AWTCharacterBase::AWTCharacterBase()
 	GetCharacterMovement()->BrakingDecelerationWalking = 2000.f;
 
 	// Mesh
-	GetMesh()->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, -100.0f), FRotator(0.0f, -90.0f, 0.0f));
+ 	GetMesh()->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, -100.0f), FRotator(0.0f, -90.0f, 0.0f));
 	GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	GetMesh()->SetCollisionProfileName(TEXT("NoCollision"));
 
-	static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/InfinityBladeWarriors/Character/CompleteCharacters/SK_CharM_Cardboard.SK_CharM_Cardboard'"));
+	// 스켈레탈 매쉬
+	static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Tabi/SM_Tabi.SM_Tabi'"));
 	if (CharacterMeshRef.Object)
 	{
 		GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
 	}
 
-	static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/ABP_WTCharacter.ABP_WTCharacter_C"));
+	// 애니메이션 블루프린트
+	static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Tabi/ABP_Tabi.ABP_Tabi_C"));
 	if (AnimInstanceClassRef.Class)
 	{
 		GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
 	}
 
+	// 데이터 에셋
 	static ConstructorHelpers::FObjectFinder<UWTCharacterControlData> ShoulderDataRef(TEXT("/Script/WTIIN.WTCharacterControlData'/Game/WTIIN/CharacterControl/ABC_Shoulder.ABC_Shoulder'"));
 	if (ShoulderDataRef.Object)
 	{
@@ -92,29 +101,30 @@ AWTCharacterBase::AWTCharacterBase()
 		CharacterControlManager.Add(ECharacterControlType::Top, TopDataRef.Object);
 	}
 
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_ComboAttack.AM_ComboAttack'"));
+	// 애님 몽타주
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiAttack.AM_TabiAttack'"));
 	if (AttackMontageRef.Object)
 	{
 		AttackMontage = AttackMontageRef.Object;
 	}
 
-	static ConstructorHelpers::FObjectFinder<UWTComboActionData> ComboActionDataRef(TEXT("/Script/WTIIN.WTComboActionData'/Game/WTIIN/CharacterAction/ABA_ComboAttack.ABA_ComboAttack'"));
-	if (ComboActionDataRef.Object)
-	{
-		ComboActionData = ComboActionDataRef.Object;
-	}
-
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_Dead.AM_Dead'"));
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> DeadMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiDead.AM_TabiDead'"));
 	if (DeadMontageRef.Object)
 	{
 		DeadMontage = DeadMontageRef.Object;
 	}
 
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> SkillMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/AM_Skill.AM_Skill'"));
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> SkillMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiSkill.AM_TabiSkill'"));
 	if (SkillMontageRef.Object)
 	{
 		SkillActionMontage = SkillMontageRef.Object;
 		SkillTime = SkillActionMontage->GetPlayLength();
+	}
+
+	static ConstructorHelpers::FObjectFinder<UAnimMontage> RewindMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Rico/AM_RicoRewind.AM_RicoRewind'"));
+	if (AttackMontageRef.Object)
+	{
+		RewindMontage = RewindMontageRef.Object;
 	}
 
 	// Stat Component 
@@ -150,33 +160,32 @@ AWTCharacterBase::AWTCharacterBase()
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
-	// 쿨타임 클라이언트 별 알림.
-	Cooldown = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("CooldownWidget"));
-	Cooldown->SetupAttachment(WidgetContainer);
-	Cooldown->SetRelativeLocation(FVector(20.f, 0.f, 0.f));
-	static ConstructorHelpers::FClassFinder<UUserWidget> CooldownWidgetRef(TEXT("/Game/WTIIN/UI/WBP_SkillCooldown.WBP_SkillCooldown_C"));
-	if (CooldownWidgetRef.Class)
+	// 쿨타임 위젯 레퍼런스 초기화
+	SkillCooldownWidgetInstance = nullptr;
+
+	// InvincibilitySphere Component
+	InvincibilitySphere = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("InvincibilitySphere"));
+	InvincibilitySphere->SetupAttachment(RootComponent);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	if (SphereMesh.Succeeded())
 	{
-		Cooldown->SetWidgetClass(CooldownWidgetRef.Class);
-		Cooldown->SetWidgetSpace(EWidgetSpace::Screen);
-		Cooldown->SetDrawSize(FVector2D(150.0f, 15.0f));
-		Cooldown->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Cooldown->SetHiddenInGame(true);
+		InvincibilitySphere->SetStaticMesh(SphereMesh.Object);
+		InvincibilitySphere->SetRelativeScale3D(FVector(2.5f));
 	}
+	InvincibilitySphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	InvincibilitySphere->SetHiddenInGame(true);
+
+	// 패키징 시 머터리얼 인스턴스 누락되지 않기 위함.
+	static ConstructorHelpers::FObjectFinder<UMaterialInstance> InvincibleMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_Invincible"));
 
 	// Projectile Component
-	//static ConstructorHelpers::FClassFinder<AActor> ProjectileBPClass(TEXT("/Game/WTIIN/Blueprint/BP_WTProjectile.BP_WTProjectile_C"));
-	//if (ProjectileBPClass.Class != nullptr)
-	//{
-	//	UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("ProgectileBPClass != nullptr"));
-	//	ProjectileClass = ProjectileBPClass.Class;
-	//}
-
 	ProjectileClass = AWTProjectileLinear::StaticClass(); // 발사 방식을 직접 선택하도록 
 
 	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
 	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
 	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
+
+	RewindComponent = CreateDefaultSubobject<UWTRewindComponent>(TEXT("RewindComponent"));
 
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
@@ -196,10 +205,43 @@ void AWTCharacterBase::PostInitializeComponents()
 	Stat->OnHpZero.AddUObject(this, &AWTCharacterBase::SetDead);
 	Stat->OnStatChanged.AddUObject(this, &AWTCharacterBase::ApplyStat);
 
-
 	if (!SelectedCharacter.IsNone())
 	{
 		Stat->SetCharacter(SelectedCharacter);
+	}
+	
+#if WITH_EDITOR
+	if (InvincibilitySphere)
+	{
+		InvincibilitySphere->SetIsTemporarilyHiddenInEditor(true);
+	}
+#endif
+}
+
+void AWTCharacterBase::PossessedBy(AController* NewController)
+{	// 서버에서만 호출. 콜리전 프리셋 설정하기 위함
+	Super::PossessedBy(NewController);
+	IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(NewController);
+	if (WTPC)
+	{
+		SetTeamCollisionPreset();	
+	}
+}
+
+void AWTCharacterBase::OnRep_PlayerState()
+{	// 클라이언트에서만 호출. 콜리전 프리셋 설정하기 위함. 
+	Super::OnRep_PlayerState();
+
+	SetTeamCollisionPreset();
+
+	// TopBar 이미지 설정하기 위함.
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
+		if (WTController)
+		{
+			WTController->SetTopBarImage();
+		}
 	}
 }
 
@@ -219,6 +261,27 @@ void AWTCharacterBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTCharacterBase, bCanSkill);
+	DOREPLIFETIME(AWTCharacterBase, SkillTargetLocation);
+}
+
+void AWTCharacterBase::SetTeamCollisionPreset()
+{
+	UE_LOG(LogTemp, Log, TEXT("SetTeamCollisionPreset"));
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
+	if (WTPlayerState)
+	{
+		UCapsuleComponent* Capsule = GetCapsuleComponent();
+		if (WTPlayerState->GetTeam() == 0)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("RedCapsule - SetTeamCollisionPreset / NetMode : %d"), GetNetMode());
+		}
+		else if (WTPlayerState->GetTeam() == 1)
+		{
+			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
+			UE_LOG(LogTemp, Log, TEXT("BlueCapsule - SetTeamCollisionPreset / NetRole : %d"), GetNetMode());
+		}
+	}
 }
 
 void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat)
@@ -233,7 +296,13 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 
 void AWTCharacterBase::Attack()
 {
-	// Movement Settings
+	// 무적 상태일 때 공격 입력 무시
+	if (bIsInvincible)
+	{
+		return;
+	}
+	
+	// 스킬 시전 중이면 공격 입력 무시
 	if (bIsSkillCasting)
 	{
 		return;
@@ -260,6 +329,20 @@ void AWTCharacterBase::Attack()
 	
 	if (HasAuthority())
 	{
+		// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
+		//TArray<AActor*> BushActors;
+		//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
+		//for (AActor* Actor : BushActors)
+		//{
+		//	if (AWTBush* Bush = Cast<AWTBush>(Actor))
+		//	{
+		//		if (Bush->IsCharacterOverlapping(this))
+		//		{
+		//			//Bush->RevealForAttack(this, /*Duration=*/1.0f);
+		//		}
+		//	}
+		//}
+
 		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -282,11 +365,25 @@ void AWTCharacterBase::Attack()
 
 }
 
-void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+uint8 AWTCharacterBase::GetTeam()
 {
+	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+	if (WTPS)
+	{
+		UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
+		return WTPS->GetTeam();
+	}
+	UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
+	return 0;	// 디버깅 용으로 일단 false 를 return 하도록 함.
+	// NonPlayer 는 PlayerState 존재하지 않음.
+}
+
+void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+{	
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
-	FDamageEvent DamageEvent;
-	HitActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
+	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
+	
 }
 
 void AWTCharacterBase::AttackHitCheck()
@@ -294,7 +391,7 @@ void AWTCharacterBase::AttackHitCheck()
 	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
 		// 디폴트 근접 공격 로직
-		if (!HasAuthority())		// 클라이언트에서 1차적으로 충돌 검사
+		if (!HasAuthority()) // 클라이언트에서 1차적으로 충돌 검사
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 			FHitResult OutHitResult;
@@ -320,12 +417,29 @@ void AWTCharacterBase::AttackHitCheck()
 				FCollisionShape::MakeBox(BoxHalfExtent),
 				Params
 			);
-
+			
 			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
-
+			// Action channel은 팀별로 나누지 않기 때문에 맞은 대상의 팀을 검사해서 반영.
 			if (HitDetected)
 			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
-				ServerRPCAttackHit(OutHitResult, HitCheckTime);
+				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(OutHitResult.GetActor());
+				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(OutHitResult.GetActor()->GetOwner());
+				if (WTHitActor)
+				{
+					if (WTHitActor->GetTeam() != this->GetTeam())
+					{
+						ServerRPCAttackHit(OutHitResult, HitCheckTime);
+						UE_LOG(LogTemp, Log, TEXT("hit"));
+					}
+				}
+				else if (OwnerActor)
+				{
+					if (OwnerActor->GetTeam() != this->GetTeam())
+					{
+						ServerRPCAttackHit(OutHitResult, HitCheckTime);
+						UE_LOG(LogTemp, Log, TEXT("hit"));
+					}
+				}
 			}
 
 #if ENABLE_DRAW_DEBUG
@@ -343,6 +457,13 @@ void AWTCharacterBase::AttackHitCheck()
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+	// 무적 상태이면 데미지 무시
+	if (bIsInvincible)
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s is invincible, ignoring damage."), *GetName());
+		return 0.0f;
+	}
+
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	Stat->ApplyDamage(DamageAmount);
@@ -447,6 +568,12 @@ void AWTCharacterBase::Skill()
 		return;
 	}
 
+	// 무적 상태일 때 스킬 입력 무시
+	if (bIsInvincible)
+	{ 
+		return;
+	}
+	
 	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
 	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
 	{
@@ -456,6 +583,9 @@ void AWTCharacterBase::Skill()
 
 	bCanSkill = false;
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+	// 1) 기존 회전 저장
+	CachedOriginalRotation = GetActorRotation();
 
 	if (HasAuthority())
 	{
@@ -473,31 +603,55 @@ void AWTCharacterBase::Skill()
 
 		// 스킬 캐스팅 상태로 전환 및 이동 정지
 		bIsSkillCasting = true;
-		
+
+		// 2) 목표 방향 계산
+		FRotator TargetRotation = CachedOriginalRotation;
+		if (!SkillTargetLocation.IsNearlyZero())
+		{
+			TargetRotation = UKismetMathLibrary::FindLookAtRotation(
+				GetActorLocation(), SkillTargetLocation
+			);
+		}
+
+		// 3) 회전 적용
+		SetActorRotation(TargetRotation);
+
+		// SkillActionEnd 함수의 내용.서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-
-			// SkillActionEnd 함수의 내용. 서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
 			bIsSkillCasting = false;
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-
 			StartSkillCooldown();
 			}), SkillTime, false);
 
-		// 애니메이션 동기화
+		// 애니메이션 및 스킬영역 생성 동기화
+		IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController());
+		FVector SpawnLocation = SkillTargetLocation;
+		UE_LOG(LogTemp, Warning, TEXT("ServerSkill- Controller CachedSkillRemote set to: %s"), *SpawnLocation.ToString());
+		
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
+			// 스킬 시전한 플레이어 제외. HasAuthority 분기로 처리
+			if (PlayerController && GetController() != PlayerController)
 			{
 				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
 				if (OtherPlayer)
 				{
-					OtherPlayer->ClientRPCPlaySkillAnimation(this);
+					if (IsUsingSkillIndicator())
+					{
+						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, SpawnLocation);
+						// 인디케이터를 사용한 영역 자체를 이 함수에서 생성.
+					}
+					else
+					{
+						OtherPlayer->ClientRPCPlaySkillAnimation(this);
+						// 인디케이터 사용하지 않으면 애니메이션만 재생.
+					}
 				}
 			}
 		}
 
-		// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
+		// 애님 노티파이가 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			SkillHitCheck();
@@ -507,8 +661,22 @@ void AWTCharacterBase::Skill()
 	else
 	{	
 		// 클라이언트에서 스킬 시전한 플레이어는, 로컬에서 바로 재생.
-		ServerRPCSkill();
+		float CurrentClientTime = GetWorld()->GetTimeSeconds();
 
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+		// 목표 방향 계산 & 즉시 회전
+		if (!SkillTargetLocation.IsNearlyZero())
+		{
+			FRotator TargetRot = UKismetMathLibrary::FindLookAtRotation(
+				GetActorLocation(), SkillTargetLocation);
+			SetActorRotation(TargetRot);
+		}
+
+		// 스킬 수행
+		ServerRPCSkill(CurrentClientTime);
+
+		// 몽타주 재생
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		if (AnimInstance && SkillActionMontage)
 		{
@@ -516,106 +684,17 @@ void AWTCharacterBase::Skill()
 			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 		}
 
-		// 서버 네트워크 대역폭 최적화로 인해 실행한 클라에서는 직접 타이머로 호출.
+		// 최적화를 위해 로컬에서는 직접 타이머로 호출.
 		FTimerHandle AnimNotifyHandle;
 		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
 			ExecuteSkill();
 			}), SkillAnimNotifyTime, false);
 
-		FTimerHandle SkillAnimTimerHandle;
-		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), SkillTime, false);	
-		// Movement mode 되돌리는 타이머
-	}
-}
-
-void AWTCharacterBase::Skill(FVector CastLocation)
-{
-	if (!bCanSkill)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("bCanSkill is false"));
-		return;
-	}
-
-	// 에너지 체크 (필요시, 예를 들어 최대 에너지가 요구된다면)
-	if (Stat->GetCurrentEnergy() < Stat->GetTotalStat().MaxEnergy)
-	{
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s %s"), Log_GetLocalRole, Log_GetFuncName, TEXT("Low Energy"));
-		return;
-	}
-
-	bCanSkill = false;
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-
-	if (HasAuthority())
-	{
-		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
-		if (bIsSkillCasting || bIsSkillOnCooldown)
-		{
-			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillCooldown"));
-			return;
-		}
-
-		// 에너지 소모
-		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
-
-		UE_LOG(LogWTNetwork, Log, TEXT("%s - complete Consume Energy"), Log_GetFuncName);
-
-		// 스킬 캐스팅 상태로 전환 및 이동 정지
-		bIsSkillCasting = true;
-
-		FTimerHandle SkillAnimTimerHandle;
-		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-
-			// SkillActionEnd 함수의 내용. 서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
-			bIsSkillCasting = false;
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-
-			StartSkillCooldown();
-			}), SkillTime, false);
-
-		// 애니메이션 동기화
-		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
-		{
-			if (PlayerController && GetController() != PlayerController)	// 스킬 시전한 플레이어 제외. 
-			{
-				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-				if (OtherPlayer)
-				{
-					OtherPlayer->ClientRPCPlaySkillAnimationUseIndicator(this, CastLocation);
-				}
-			}
-		}
-
-		// 애님 노티파이 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
-		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
-			SkillHitCheck(CastLocation);
-			}), SkillAnimNotifyTime, false);
-
-	}
-	else
-	{	// 클라이언트에서. 스킬 시전한 플레이어는 로컬에서 바로 재생함.
-		ServerRPCSkillUseIndicator(CastLocation);
-		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
-		if (AnimInstance && SkillActionMontage)
-		{
-			AnimInstance->StopAllMontages(0.0f);
-			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
-		}
-
-		// 서버 네트워크 대역폭 최적화로 인해 실행한 클라에서는 직접 타이머로 호출.
-		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&, CastLocation] {
-			ExecuteSkill(CastLocation);
-			}), SkillAnimNotifyTime, false);
-
+		// Movement Mode 복원 타이머 호출.
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 			}), SkillTime, false);
-		// Movement mode 되돌리는 타이머
 	}
 }
 
@@ -630,14 +709,13 @@ void AWTCharacterBase::SkillHitCheck()
 	}
 }
 
-void AWTCharacterBase::SkillHitCheck(FVector CastLocation)
+void AWTCharacterBase::PlaySkillAnimation(AWTCharacterBase* CharacterToPlay)
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s %s"), Log_GetFuncName, Log_GetLocalRole);
-	// 스킬 캐스팅 중일 때(= 적절히 스킬이 수행되었을 때)
-	if (bIsSkillCasting)
+	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+	if (AnimInstance && CharacterToPlay->SkillActionMontage)
 	{
-		// 스킬 효과를 실행
-		ExecuteSkill(CastLocation);
+		AnimInstance->StopAllMontages(0.0f);
+		AnimInstance->Montage_Play(CharacterToPlay->SkillActionMontage, CharacterToPlay->SkillPlayRate);
 	}
 }
 
@@ -661,8 +739,22 @@ void AWTCharacterBase::ExecuteSkill()
 		float DesiredRadius = GetSkillAreaRadius();
 		float DesiredLifeTime = GetSkillAreaLifeTime();
 		FName DesiredEffect = GetSkillAreaEffectType();  
+		
+		FVector SpawnLocation;
 
-		FVector SpawnLocation = GetActorLocation();
+		if (IsUsingSkillIndicator())
+		{	// 스킬 인디케이터를 사용하는 캐릭터는 로컬 컨트롤러에서 동기화를 거친 위치 사용
+			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController())) 
+			{
+				//SpawnLocation = WTPC->GetCachedSkillRemote();
+				SpawnLocation = SkillTargetLocation;
+			}
+		}
+		else
+		{	// 스킬 인디케이터 사용하지 않는 캐릭터는 본인의 위치에서 소환.
+			SpawnLocation = GetActorLocation();
+		}
+
 		FRotator SpawnRotation = GetActorRotation();
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
@@ -678,37 +770,6 @@ void AWTCharacterBase::ExecuteSkill()
 	}
 }
 
-void AWTCharacterBase::ExecuteSkill(FVector CastLocation)
-{
-	UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
-		nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
-	);
-
-	if (!BaseMaterial)
-	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
-		return;
-	}
-
-	float DesiredRadius = GetSkillAreaRadius();
-	float DesiredLifeTime = GetSkillAreaLifeTime();
-	FName DesiredEffect = GetSkillAreaEffectType();
-
-	FVector SpawnLocation = CastLocation;
-	FRotator SpawnRotation = GetActorRotation();
-	FActorSpawnParameters SpawnParams;
-	SpawnParams.Owner = this;
-
-	AWTSkillArea* SkillAreaActor = GetWorld()->SpawnActor<AWTSkillArea>(
-		AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
-	);
-
-	if (SkillAreaActor)
-	{
-		SkillAreaActor->InitializeSkillArea(this, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
-	}
-}
-
 void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	// 스킬 애니메이션이 끝났으면
@@ -717,6 +778,18 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 
 	// 스킬 쿨타임 적용 (기본 스탯의 값 사용)
 	StartSkillCooldown();
+}
+
+void AWTCharacterBase::SetSkillCooldownWidget(UWTSkillCooldownWidget* InCooldownWidget)
+{
+	SkillCooldownWidgetInstance = InCooldownWidget;
+	if (SkillCooldownWidgetInstance)
+	{
+		// 이벤트 델리게이트를 바인딩하여, 스킬 쿨다운 시작, 업데이트, 종료 시 HUD 위젯이 갱신되도록 함
+		OnSkillCooldownStarted.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
+		OnSkillCooldownUpdated.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
+		OnSkillCooldownFinished.AddUObject(SkillCooldownWidgetInstance, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
+	}
 }
 
 void AWTCharacterBase::ApplySkillCooldown(float CooldownTime) 
@@ -839,6 +912,30 @@ void AWTCharacterBase::SetDead()
 			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
 		}
 	}
+	else
+	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
+
+		APlayerController* PC = Cast<APlayerController>(GetController());
+		this->DisableInput(PC);
+		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+		{
+			WTPC->SetAttackWidgetInput(false);
+			WTPC->SetSkillWidgetInput(false);
+		}
+
+		FTimerHandle ControllerHandle;
+		GetWorldTimerManager().SetTimer(ControllerHandle, FTimerDelegate::CreateLambda([this]
+			{
+				APlayerController* PC = Cast<APlayerController>(GetController());
+				this->EnableInput(PC);
+				if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+				{
+					WTPC->SetAttackWidgetInput(true);
+					WTPC->SetSkillWidgetInput(true);
+				}
+				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
+			}), 10.0f, false);
+	}
 }
 
 void AWTCharacterBase::PlayDeadAnimation()
@@ -851,11 +948,12 @@ void AWTCharacterBase::PlayDeadAnimation()
 		float DeadTime = DeadMontage->GetPlayLength();
 
 		// 타이머 콜백: 부활 플래그가 false일 때만 캐릭터를 숨깁니다.
-		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]()
+		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]
 			{
 				if (!bInstantResurrected)
 				{
 					this->SetActorHiddenInGame(true);
+					GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 				}
 			}), DeadTime, false);
 	}
@@ -875,22 +973,22 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	// 캐스팅 성공 여부로 Player와 NonPlayer 구분
 	AWTCharacterPlayer* PlayableCharacter = Cast<AWTCharacterPlayer>(this);
-	if (PlayableCharacter)	
+	if (PlayableCharacter)
 	{
 		UE_LOG(LogTemp, Log, TEXT("Casting success"));
 
 		// 플레이어 부활 위치를 지정하는 로직
-		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
+		//IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		//const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
 
-		APawn* Pawn = this;
-		if (Pawn)
-		{
-			Pawn->SetActorTransform(NewLocation);
-		}
+		//APawn* Pawn = this;
+		//if (Pawn)
+		//{
+		//	Pawn->SetActorTransform(NewLocation);
+		//}
 	}
 	else
-	{
+	{	// 플레이어 캐릭터가 아닌 경우(예: AI 등)는 기존 로직대로 부활 처리
 		// 넌플레이어: 죽은 자리(SavedDeadLocation)에서 부활
 		SetActorLocation(SavedDeadLocation);
 	}
@@ -906,7 +1004,7 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	// 스테이터스 복원
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);
-	
+
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
 	this->SetActorHiddenInGame(false);
@@ -921,7 +1019,9 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 		}
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Character respawned."));
+	// 부활 후 무적 상태 활성화
+	EnableInvincibility();
+	UE_LOG(LogTemp, Log, TEXT("Character respawned at playerstart."));
 }
 
 // Sig 스킬 등이 호출할 수 있는 즉시 부활 함수
@@ -960,7 +1060,105 @@ void AWTCharacterBase::InstantRespawn()
 		}
 	}
 
+	// 부활 후 무적 상태 활성화
+	EnableInvincibility();
+
 	UE_LOG(LogTemp, Log, TEXT("%s has been instantly respawned."), *GetName());
+}
+
+//========================================================================================================================
+// Invincible Section
+//========================================================================================================================
+
+void AWTCharacterBase::EnableInvincibility()
+{
+	bIsInvincible = true;
+
+	if (InvincibilitySphere)
+	{
+		InvincibilitySphere->SetHiddenInGame(false);
+
+		// 머터리얼 적용
+		UMaterialInstance* InvincibleMaterial = LoadObject<UMaterialInstance>(nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_Invincible.MI_Invincible"));
+		if (InvincibleMaterial)
+		{
+			InvincibilitySphere->SetMaterial(0, InvincibleMaterial);
+		}
+	}
+
+	// 3초 후 무적 상태 해제
+	GetWorldTimerManager().SetTimer(InvincibilityTimerHandle, this, &AWTCharacterBase::DisableInvincibility, 3.0f, false);
+}
+
+void AWTCharacterBase::DisableInvincibility()
+{
+	bIsInvincible = false;
+
+	if (InvincibilitySphere)
+	{
+		InvincibilitySphere->SetHiddenInGame(true);
+	}
+}
+
+//========================================================================================================================
+// Rewind Section
+//========================================================================================================================
+
+void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& RewindState)
+{
+	if (UWTRewindComponent* RewindComp = FindComponentByClass<UWTRewindComponent>())
+	{
+		FWTRewindState ModifiedState = RewindState;
+		RewindComp->StartRewind(ModifiedState);
+		float RewindTime = RewindComp->GetRewindTime();
+
+		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		
+		FTimerHandle CollisionHandle;
+		GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([&] {
+			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+			}), RewindTime, false);
+
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+			if (OtherPlayer)
+			{
+				OtherPlayer->ClientRPCRewind(this);
+			}
+		}
+	}
+	else
+	{
+		// 컴포넌트가 없으면 즉시복원
+		SetActorLocation(RewindState.Location);
+		SetActorRotation(RewindState.Rotation);
+		if (UWTCharacterStatComponent* StatComp = FindComponentByClass<UWTCharacterStatComponent>())
+		{
+			StatComp->SetHp(RewindState.HP);
+		}
+	}
+}
+
+void AWTCharacterBase::RewindMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (!bInterrupted)
+	{
+		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+		if (AnimInstance && Montage == RewindMontage)
+		{
+			FAlphaBlend LoopingBlend;
+			LoopingBlend.SetBlendTime(0.25f);
+			LoopingBlend.SetBlendOption(EAlphaBlendOption::Linear);
+			RewindMontage->BlendIn = LoopingBlend;
+			RewindMontage->BlendOut = LoopingBlend;
+			
+			AnimInstance->Montage_Play(RewindMontage, 2.0f);
+
+			FOnMontageEnded EndDelegate = FOnMontageEnded::CreateUObject(this, &AWTCharacterBase::RewindMontageEnded);
+			AnimInstance->Montage_SetEndDelegate(EndDelegate, RewindMontage);
+		}
+	}
 }
 
 //========================================================================================================================
@@ -984,20 +1182,36 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 		EnergyBarWidget->UpdateEnergyBar(Stat->GetCurrentEnergy());
 		Stat->OnEnergyChanged.AddUObject(EnergyBarWidget, &UWTEnergyBarWidget::UpdateEnergyBar);
 	}
+}
 
-	UWTSkillCooldownWidget* SkillCooldownWidget = Cast<UWTSkillCooldownWidget>(InUserWidget);
-	if (SkillCooldownWidget)
+void AWTCharacterBase::DisableController()
+{	// Rewind 스킬 전용
+	if (IsLocallyControlled())
 	{
-		OnSkillCooldownStarted.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownStartedHandler);
-		OnSkillCooldownUpdated.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownUpdatedHandler);
-		OnSkillCooldownFinished.AddUObject(SkillCooldownWidget, &UWTSkillCooldownWidget::OnSkillCooldownFinishedHandler);
+		if (APlayerController* PC = Cast<APlayerController>(GetController()))
+		{
+			DisableInput(PC);
+
+			FTimerHandle EnputTimerHandle;
+			GetWorldTimerManager().SetTimer(EnputTimerHandle, FTimerDelegate::CreateLambda([&] {
+				if (IsLocallyControlled())
+				{
+					if (APlayerController* LocalPlayerController = Cast<APlayerController>(GetController()))
+					{
+						this->EnableInput(LocalPlayerController);
+					}
+				}
+				UE_LOG(LogTemp, Log, TEXT("Enable Input"));
+				}), 3.0f, false); // RewindTime
+		}
 	}
 }
+
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
-	float Remaining = FMath::Max(SkillCooldownTotal - Elapsed, 0.f);
+	float Remaining = FMath::Max(Stat->GetTotalStat().SkillCooldown - Elapsed, 0.f);
 
 	OnSkillCooldownUpdated.Broadcast(Remaining);
 
@@ -1013,26 +1227,62 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
-	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
-	{
-		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
-	}
-
-	//CharacterToPlay->ExecuteSkill();
+	PlaySkillAnimation(CharacterToPlay);
 
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
-		}), SkillAnimNotifyTime, false);
+		}), CharacterToPlay->SkillAnimNotifyTime, false);
+}
+
+void AWTCharacterBase::ClientRPCPlaySkillUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize SkillSpawnLocation)
+{
+	PlaySkillAnimation(CharacterToPlay);
+
+	FTimerHandle AnimNotifyHandle;
+	// ================================================
+	// 아래 구문 함수화 할지 말지 상의 필요
+	// 함수 오버로딩 vs 새로운 함수..
+	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
+		if (CharacterToPlay->GetWorld())
+		{
+			UMaterialInstance* BaseMaterial = LoadObject<UMaterialInstance>(
+				nullptr, TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea.MI_SkillArea")
+			);
+
+			if (!BaseMaterial)
+			{
+				UE_LOG(LogTemp, Error, TEXT("Failed to load material instance at runtime! Check asset path."));
+				return;
+			}
+
+			float DesiredRadius = CharacterToPlay->GetSkillAreaRadius();
+			float DesiredLifeTime = CharacterToPlay->GetSkillAreaLifeTime();
+			FName DesiredEffect = CharacterToPlay->GetSkillAreaEffectType();
+
+			FVector SpawnLocation = SkillSpawnLocation;
+			FRotator SpawnRotation = CharacterToPlay->GetActorRotation();
+			FActorSpawnParameters SpawnParams;
+			SpawnParams.Owner = CharacterToPlay;
+
+			AWTSkillArea* SkillAreaActor = CharacterToPlay->GetWorld()->SpawnActor<AWTSkillArea>(
+				AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
+			);
+
+			if (SkillAreaActor)
+			{
+				SkillAreaActor->InitializeSkillArea(CharacterToPlay, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
+			}
+		}
+		}), CharacterToPlay->SkillAnimNotifyTime, false);
+	// ================================================
 }
 
 void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	// Animation Setting
 	float AttackDelay = CharacterToPlay->Stat->GetTotalStat().AttackDelay;
-	float MontageLength = AttackMontage->GetPlayLength();
+	float MontageLength = CharacterToPlay->AttackMontage->GetPlayLength();
 
 	// 동적으로 AttackDelayFrameOffset을 계산
 	float CalculatedAttackDelayFrameOffset = MontageLength / (AttackDelay * AttackDelay);
@@ -1041,10 +1291,24 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	float AttackEndTime = MontageLength / AttackSpeedRate;
 
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && AttackMontage)
+	if (AnimInstance && CharacterToPlay->AttackMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
+		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
+	}
+
+	// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
+	TArray<AActor*> BushActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
+	for (AActor* Actor : BushActors)
+	{
+		if (AWTBush* Bush = Cast<AWTBush>(Actor))
+		{
+			if (Bush->IsCharacterOverlapping(CharacterToPlay))
+			{
+				Bush->RevealForAttack(CharacterToPlay, /*Duration=*/1.0f);
+			}
+		}
 	}
 
 	if (CharacterToPlay->Stat->GetTotalStat().AttackTypeFlag < 0.5)
@@ -1053,7 +1317,6 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	}
 	else
 	{	
-
 		UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("Projectile Attack"));
 	}
 }
@@ -1062,35 +1325,32 @@ void AWTCharacterBase::ClientRPCCooldown_Implementation(float CooldownTime)
 {
 	if (GetWorld())
 	{
-		Cooldown->SetHiddenInGame(false);
 		// 쿨타임 타이머 시작
-		//GetWorld()->GetTimerManager().SetTimer(SkillCooldownHandle, this, &AWTCharacterBase::OnSkillCooldownComplete, CooldownTime, false);
 		UE_LOG(LogTemp, Log, TEXT("Skill cooldown started for %s: %f seconds"), *GetName(), CooldownTime);
 		OnSkillCooldownStarted.Broadcast(CooldownTime);
-		SkillCooldownTotal = CooldownTime;
 		SkillCooldownStartTime = GetWorld()->GetTimeSeconds();
 		GetWorld()->GetTimerManager().SetTimer(SkillCooldownUpdateTimerHandle, this, &AWTCharacterBase::UpdateSkillCooldownWidget, 0.1f, true);
 
 		FTimerHandle Handle;
 		GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda([&] {
-			Cooldown->SetHiddenInGame(true);
 			}), CooldownTime, false);
 	}
 }
 
-
 void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
-{
+{	// 서버에서 검증하기 때문에 validate 함수 생략하였음.
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-	float AcceptCheckDistance = Cast<AWTCharacterBase>(HitResult.GetComponent()->GetOwner())->Stat->GetTotalStat().AttackRange * 100;	// 캐릭터 사이 허용 거리. 
-
+	float AcceptCheckDistance = this->Stat->GetTotalStat().AttackRange * 100;
+	UE_LOG(LogTemp, Log, TEXT("Accept Distance : %f"), AcceptCheckDistance);
+	
 	AActor* HitActor = HitResult.GetActor();
 	if (::IsValid(HitActor))
 	{
 		const FVector HitLocation = HitResult.Location;
 		const FBox HitBox = HitActor->GetComponentsBoundingBox();
 		const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
-		if (FVector::DistSquared(HitLocation, ActorBoxCenter) <= AcceptCheckDistance * AcceptCheckDistance)
+		UE_LOG(LogTemp, Log, TEXT("Dist : %f"), FVector::Dist(HitLocation, ActorBoxCenter));
+		if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance + 10.0f))	// 허용 범위에서 10cm 추가. 
 		{
 			// 최종 확인 후 데미지를 전달하는 함수
 			AttackHitConfirm(HitActor);
@@ -1102,27 +1362,18 @@ void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitRe
 	}
 }
 
-void AWTCharacterBase::ServerRPCAttackMiss_Implementation()
-{
-	
-}
-
 
 void AWTCharacterBase::ServerRPCSpawnProjectile_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	SpawnProjectile(CharacterToPlay);
 }
 
-bool AWTCharacterBase::ServerRPCSkill_Validate()
+bool AWTCharacterBase::ServerRPCSkill_Validate(float SkillClientTime)
 {
-	if (!bCanSkill)
-	{
-		return false;
-	}
-	return true;
+	return VerifySkill(SkillClientTime);
 }
 
-void AWTCharacterBase::ServerRPCSkill_Implementation()
+void AWTCharacterBase::ServerRPCSkill_Implementation(float SkillClientTime)
 {
 	Skill();
 }
@@ -1136,9 +1387,10 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	// 죽음 애니메이션 재생
 	DeadCharacter->PlayDeadAnimation();
 
-	// 충돌 비활성화
+	// 충돌
 	DeadCharacter->SetActorEnableCollision(false);
-
+	DeadCharacter->GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
+	
 	// UI 숨김
 	if (DeadCharacter->HpBar)
 	{
@@ -1147,17 +1399,6 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	if (DeadCharacter->EnergyBar)
 	{
 		DeadCharacter->EnergyBar->SetHiddenInGame(true);
-	}
-
-	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 비활성화
-	if (DeadCharacter->IsLocallyControlled())
-	{
-		UE_LOG(LogTemp, Log, TEXT("Local Controlled"));
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			UE_LOG(LogTemp, Log, TEXT("GetController"));
-			this->DisableInput(PC);
-		}
 	}
 }
 
@@ -1185,41 +1426,78 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
 	}
 
-	// 부활하는 캐릭터가 로컬 플레이어라면 플레이어 컨트롤러 입력 재활성화
-	if (RespawnCharacter->IsLocallyControlled())
+	RespawnCharacter->EnableInvincibility();
+}
+
+bool AWTCharacterBase::VerifySkill(float SkillClientTime)
+{
+	if (LastSkillTime <= 0.0f)
 	{
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			this->EnableInput(PC);
-		}
+		return bCanSkill;
 	}
+	float ServerClientDiffTime = GetWorld()->GetTimeSeconds() - SkillTime;
+	float SkillDiffTime = LastSkillTime - SkillTime + ServerClientDiffTime;
+	LastSkillTime = GetWorld()->GetTimeSeconds();
+	return bCanSkill && (SkillDiffTime >= Stat->GetTotalStat().SkillCooldown);
 }
 
-void AWTCharacterBase::ServerRPCSkillUseIndicator_Implementation(FVector_NetQuantize CastLocation)
+void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* CharacterToPlay)
 {
-	Skill(CastLocation);
-}
-
-bool AWTCharacterBase::ServerRPCSkillUseIndicator_Validate(FVector_NetQuantize CastLocation)
-{
-	return true;
-}
-
-void AWTCharacterBase::ClientRPCPlaySkillAnimationUseIndicator_Implementation(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation)
-{
-
 	UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-	if (AnimInstance && SkillActionMontage)
+	if (AnimInstance && CharacterToPlay->RewindMontage)
 	{
 		AnimInstance->StopAllMontages(0.0f);
-		AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
+		AnimInstance->Montage_Play(CharacterToPlay->RewindMontage, 2.0f);
+
+		FOnMontageEnded EndDelegate = FOnMontageEnded::CreateUObject(CharacterToPlay, &AWTCharacterBase::RewindMontageEnded);
+		AnimInstance->Montage_SetEndDelegate(EndDelegate, CharacterToPlay->RewindMontage);
 	}
 
-	//CharacterToPlay->ExecuteSkill();
+	CharacterToPlay->EnableInvincibility();
+	CharacterToPlay->DisableController();
+	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
 
-	FTimerHandle AnimNotifyHandle;
-	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
-		CharacterToPlay->ExecuteSkill(CastLocation);
-		}), SkillAnimNotifyTime, false);
+	FTimerHandle CollisionHandle;
+	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
+		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
+		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
+		UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
+		if (AnimInstance)
+		{
+			AnimInstance->StopAllMontages(0.0f);
+		}
+		}), 3.0f, false);
 }
 
+void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
+{
+	if (UCharacterMovementComponent* MoveComp = this->GetCharacterMovement())
+	{
+		UE_LOG(LogTemp, Log, TEXT("ClientRPCSleyAttackEffect"));
+		// 현재 이동 속도를 저장
+		float OriginalSpeed = MoveComp->MaxWalkSpeed;
+		// 슬로우 비율만큼 감소시킨 속도로 설정 (예: 10% 감소면 0.9배)
+		float NewSpeed = OriginalSpeed * (1.0f - 0.5f);  // 디버깅 위해서 임의로 수치 설정. 추후 수정 필요.
+		MoveComp->MaxWalkSpeed = NewSpeed;
+
+		// Duration 후에 원래 속도로 복구하는 타이머 설정
+		FTimerHandle TimerHandle;
+		GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([MoveComp, OriginalSpeed]()
+			{
+				MoveComp->MaxWalkSpeed = OriginalSpeed;
+				UE_LOG(LogTemp, Log, TEXT("Back"));
+				
+			}), 10.0f, false);
+	}
+}
+
+bool AWTCharacterBase::ServerRPCSetSkillTargetLocation_Validate(const FVector_NetQuantize& InLocation)
+{
+	return true; // 필요하다면 범위 체크 등 추가
+}
+
+void AWTCharacterBase::ServerRPCSetSkillTargetLocation_Implementation(const FVector_NetQuantize& InLocation)
+{
+	SkillTargetLocation = InLocation;
+}

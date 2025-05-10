@@ -25,6 +25,7 @@ protected:
 	// Timer Section
 	FTimerHandle TimerHandle;
 
+public:
 	UPROPERTY(Replicated)
 	float RemainingTime = 210.0f;
 
@@ -35,4 +36,13 @@ protected:
 	void StartTimer();
 	void UpdateTimer();
 	void StopTimer();
+
+	// Team Score Section
+public:
+	UPROPERTY(ReplicatedUsing = OnRep_TeamScore)
+	TArray<uint8> TeamScore;	// Team, Score
+
+private:
+	UFUNCTION()
+	void OnRep_TeamScore();
 };

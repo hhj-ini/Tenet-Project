@@ -11,6 +11,8 @@
 #include "TimerManager.h"
 #include "GameFramework/Character.h" // ACharacter 사용을 위해
 #include "GameFramework/GameStateBase.h"    // AGameStateBase 사용 위해
+#include "Character/WTCharacterBase.h"
+#include "Interface/WTPlayerControllerInterface.h"
 
 AWTCharacterSley::AWTCharacterSley()
 {
@@ -63,6 +65,9 @@ AWTCharacterSley::AWTCharacterSley()
     SkillAnimNotifyTime = 0.465f;
 
     bIsDashing = false;
+
+    bUseSkillJoystick = true;
+    bUseSkillIndicator = false;
 }
 
 void AWTCharacterSley::BeginPlay()
@@ -128,13 +133,13 @@ void AWTCharacterSley::AttackHitCheck()
         QueryParams
     );
 
-    const float AttackDamage = Stat->GetTotalStat().AttackDamage;
     bool bAttackHitPawn = false; // 이번 공격에서 Pawn에 데미지를 적용했는지 여부
 
     // 각 Hit 결과에 대해 부채꼴 영역(수평: InnerRadius ~ AttackRadius, 지정 각도 내, 수직: ±HalfHeight)에 있으면 데미지 및 슬로우 효과 적용
     for (auto& Hit : HitResults)
     {
         AActor* OtherActor = Hit.GetActor();
+
         if (OtherActor)
         {
             FVector OtherLocation = OtherActor->GetActorLocation();
@@ -158,17 +163,26 @@ void AWTCharacterSley::AttackHitCheck()
             FVector ToOtherXYNormalized = ToOtherXY.GetSafeNormal();
             float Dot = FVector::DotProduct(ForwardXY, ToOtherXYNormalized);
             if (Dot >= CosThreshold)
-            {
-                FDamageEvent DamageEvent;
-                OtherActor->TakeDamage(AttackDamage, DamageEvent, GetController(), this);
+            {   // 최종 검사 통과. 충돌되었음.
 
+                AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(Hit.GetActor());
+                AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(Hit.GetActor()->GetOwner());
+                
                 float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
-                ServerRPCAttackHit(Hit, HitCheckTime);
-
-                if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(OtherActor))
-                {
-                    bAttackHitPawn = true;
-                    ApplySlowDebuffToTarget(HitCharacter, 0.1f, 1.0f);
+                bAttackHitPawn = true;
+                if (WTHitActor)
+                {   // 피격당한 액터가 캐릭터일 때
+                    if (WTHitActor->GetTeam() != this->GetTeam())
+                    {
+                        ServerRPCSleyAttackHit(Hit, HitCheckTime);
+                    }
+                }
+                else if (OwnerActor)
+                {   // 피격당한 액터가 캐릭터가 아닐 때, 액터의 오너의 팀정보 검사.
+                    if (OwnerActor->GetTeam() != this->GetTeam())
+                    {
+                        ServerRPCAttackHit(Hit, HitCheckTime);
+                    }
                 }
             }
         }
@@ -243,6 +257,25 @@ void AWTCharacterSley::ExecuteSkill()
     GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
     // 현재 진행 방향을 기준으로 돌진
     FVector DashDirection = GetActorForwardVector();
+
+    // 컨트롤러에 동기화된 회전값 사용하기
+    if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
+    {
+        // X=Pitch, Y=Roll, Z=Yaw 순서로 저장된 원격 회전값을 FRotator로 변환
+        FVector Cached = WTPC->GetCachedSkillRotation();
+        FRotator SkillRot(Cached.X, Cached.Z, Cached.Y);
+
+        // 액터 회전에도 반영 (필요시)
+        SetActorRotation(SkillRot);
+
+        // 돌진 방향은 이 회전의 Forward 벡터로
+        DashDirection = SkillRot.Vector();
+
+        UE_LOG(LogTemp, Warning,
+            TEXT("Sley ExecuteSkill - Using CachedSkillRotation from controller: %s"),
+            *SkillRot.ToString());
+    }
+
     // 필요한 속도 = 거리 / 지속시간
     float DashSpeed = DashDistance / DashDuration;
 
@@ -253,7 +286,8 @@ void AWTCharacterSley::ExecuteSkill()
     FTimerHandle StopDashHandle;
     GetWorldTimerManager().SetTimer(StopDashHandle, this, &AWTCharacterSley::StopDashing, DashDuration, false);
 
-    UE_LOG(LogTemp, Log, TEXT("Sley executed dash: Distance=%f, Duration=%f, Speed=%f"), DashDistance, DashDuration, DashSpeed);
+    UE_LOG(LogTemp, Log, TEXT("Sley executed dash: Distance=%f, Duration=%f, Speed=%f"), 
+        DashDistance, DashDuration, DashSpeed);
 }
 
 void AWTCharacterSley::StopDashing()
@@ -264,6 +298,7 @@ void AWTCharacterSley::StopDashing()
     }
     bIsDashing = false;
 }
+
 
 // 돌진 중 충돌 시 호출되는 함수: 다른 플레이어 캐릭터(APawn)와 충돌하면 knockback 효과 적용
 void AWTCharacterSley::NotifyHit(
@@ -286,6 +321,36 @@ void AWTCharacterSley::NotifyHit(
 
             UE_LOG(LogTemp, Log, TEXT("Knockback applied to %s with velocity %s"),
                 *OtherCharacter->GetName(), *KnockbackVelocity.ToString());
+        }
+    }
+}
+
+void AWTCharacterSley::ServerRPCSleyAttackHit_Implementation(const FHitResult& HitResult, float HitCheckTime)
+{   // 이동속도 감소 디버프 부여 위해 슬리 전용 RPC 생성. 맞은 액터가 캐릭터일 경우 호출됨.
+    float AcceptCheckDistance = this->Stat->GetTotalStat().AttackRange * 100;
+    UE_LOG(LogTemp, Log, TEXT("Accept Distance : %f"), AcceptCheckDistance);
+
+    AActor* HitActor = HitResult.GetActor();
+    if (::IsValid(HitActor))
+    {
+        const FVector HitLocation = HitResult.Location;
+        const FBox HitBox = HitActor->GetComponentsBoundingBox();
+        const FVector ActorBoxCenter = (HitBox.Min + HitBox.Max) * 0.5f;
+        UE_LOG(LogTemp, Log, TEXT("Dist : %f"), FVector::Dist(HitLocation, ActorBoxCenter));
+        if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance + 10.0f))
+        {
+            // 최종 확인 후 데미지를 전달하는 함수
+            AttackHitConfirm(HitActor);
+
+            if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(HitActor))
+            {
+                HitCharacter->ClientRPCSleyAttackEffect();
+                ApplySlowDebuffToTarget(HitCharacter, 0.5f, 10.0f); // 디버깅 위해서 임의로 수치 설정. 추후 수정 필요.
+            }
+        }
+        else
+        {   // 치팅 가능성 존재
+            UE_LOG(LogTemp, Warning, TEXT("%s"), TEXT("HitTest Rejected!"));
         }
     }
 }

@@ -9,6 +9,8 @@
 #include "Engine/World.h"
 #include "DrawDebugHelpers.h"
 #include "Character/WTCharacterBase.h"
+#include "Interface/WTPlayerStateInterface.h"
+#include "GameFramework/PlayerState.h"
 
 AWTForcePortal::AWTForcePortal()
 {
@@ -18,8 +20,7 @@ AWTForcePortal::AWTForcePortal()
 	BoxComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxComponent"));
 	RootComponent = BoxComponent;
 	BoxComponent->SetBoxExtent(FVector(25.f, 25.f, 80.f)); // 필요에 따라 크기를 조정
-	BoxComponent->SetCollisionProfileName(CPROFILE_WTPORTAL);
-	BoxComponent->SetHiddenInGame(false); // 디버그용으로 보이게 하려면 false로 설정
+	BoxComponent->SetHiddenInGame(true); // 디버그용으로 보이게 하려면 false로 설정
 
 	// Mesh 컴포넌트 생성 및 BoxComponent에 부착
 	MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
@@ -35,10 +36,6 @@ AWTForcePortal::AWTForcePortal()
 		MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
 	}
 
-	// 오버랩 이벤트 바인딩
-	BoxComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
-	BoxComponent->OnComponentEndOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapEnd);
-
 	// 피해 관련 변수 초기화
 	DamageCount = 0;
 	MaxDamage = 4;
@@ -49,6 +46,32 @@ AWTForcePortal::AWTForcePortal()
 void AWTForcePortal::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// 팀별 콜리전 프리셋 적용 위해 플레이어 스테이트에서 팀 정보 가져오기.
+	ACharacter* PortalOwnerCharacter = Cast<ACharacter>(GetOwner());
+	if (PortalOwnerCharacter)
+	{
+		APlayerState* OwnerPlayerState = PortalOwnerCharacter->GetPlayerState();
+		UE_LOG(LogTemp, Log, TEXT("GetPS"));
+		if (OwnerPlayerState)
+		{
+			IWTPlayerStateInterface* OwnerWTPlayerState = Cast<IWTPlayerStateInterface>(OwnerPlayerState);
+			if (OwnerWTPlayerState->GetTeam() == 0)
+			{
+				BoxComponent->SetCollisionProfileName(CPROFILE_WTREDPORTAL);
+				UE_LOG(LogTemp, Log, TEXT("RedPortal"));
+			}
+			else 
+			{
+				BoxComponent->SetCollisionProfileName(CPROFILE_WTBLUEPORTAL);
+				UE_LOG(LogTemp, Log, TEXT("BluePortal"));
+			}
+		}
+	}
+
+	// 오버랩 이벤트 바인딩
+	BoxComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
+	BoxComponent->OnComponentEndOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapEnd);
 }
 
 void AWTForcePortal::Tick(float DeltaTime)
@@ -77,17 +100,13 @@ void AWTForcePortal::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor*
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 	bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (OtherActor)
-	{
-		UE_LOG(LogTemp, Log, TEXT("OnOverlapBegin: Overlap detected with actor: %s"), *OtherActor->GetName());
-	}
-
 	if (OtherActor && OtherActor != this)
 	{
 		AWTCharacterBase* TeleportCharacter = Cast<AWTCharacterBase>(OtherActor);
 		if (TeleportCharacter)
 		{
 			// 텔레포트 함수 호출 (각 캐릭터 클래스에서 구현 혹은 오버라이드)
+			UE_LOG(LogTemp, Log, TEXT("OnOverlapBegin: Overlap detected with actor: %s / Net Mode : %d"), *OtherActor->GetName(), GetNetMode());
 			TeleportCharacter->TeleportThroughPortal(this);
 		}
 	}

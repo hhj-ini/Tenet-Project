@@ -21,14 +21,15 @@
 AWTSkillArea::AWTSkillArea()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	
+	CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
+	CollisionComponent->InitSphereRadius(300.f);
+	CollisionComponent->SetCollisionProfileName(CPROFILE_WTSKILLAREA);
 
+	RootComponent = CollisionComponent;
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		// Collision Component
-		CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
-		RootComponent = CollisionComponent;
-		CollisionComponent->InitSphereRadius(300.f);
-		CollisionComponent->SetCollisionProfileName(CPROFILE_WTSKILLAREA);
 		CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
 		CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
 	}
@@ -54,6 +55,9 @@ AWTSkillArea::AWTSkillArea()
 		SkillEffectClasses.Add(UWTProjectileSpeedSkillEffect::StaticClass());
 		SkillEffectClasses.Add(UWTSigAttackEffect::StaticClass());
 	}
+
+	static ConstructorHelpers::FObjectFinder<UMaterialInstance> SkillAreaMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea"));
+	// 패키징 시 머터리얼 인스턴스 누락되지 않기위함.
 
 	// Default Settings
 	SkillRadius = 300.f;
@@ -110,7 +114,7 @@ void AWTSkillArea::Tick(float DeltaTime)
 		{
 			if (Effect)
 			{
-				Effect->TickEffect(Actor, DeltaTime);
+				Effect->TickEffect(Actor, DeltaTime, GetOwner());
 			}
 		}
 	}
@@ -263,7 +267,6 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 		{
 			return;
 		}
-
 
 		DetectedActors.Remove(OtherActor);
 

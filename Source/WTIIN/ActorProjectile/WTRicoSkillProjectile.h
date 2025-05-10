@@ -24,4 +24,9 @@ private:
 	void RestoreBlock();
 	FTimerHandle RestoreHandle;
 
+protected:
+	UFUNCTION()
+	void OnHitRico(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+	
+	virtual bool IsRicoProjectile() const override { return true; }
 };

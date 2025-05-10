@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ // Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -18,8 +18,22 @@ class WTIIN_API AWTPlayerState : public APlayerState, public IWTPlayerStateInter
 public:
 	AWTPlayerState();
 
+	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
+	
 	virtual uint8 GetTeam() const override{ return Team; }
+	virtual void SetTeam(uint8 NewTeam) override
+	{ 
+		Team = NewTeam;
+
+		OnRep_Team();
+	}
+
 	
 private:
+	UPROPERTY(ReplicatedUsing = OnRep_Team)
 	uint8 Team : 1;
+
+	UFUNCTION()
+	void OnRep_Team();
+	void SetupWithTeamInfo();
 };

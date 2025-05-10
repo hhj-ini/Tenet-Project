@@ -12,7 +12,7 @@
  * 
  */
 UCLASS()
-class WTIIN_API AWTCharacterPlayer : public AWTCharacterBase, public IWTCharacterHUDInterface
+class WTIIN_API AWTCharacterPlayer : public AWTCharacterBase
 {
 	GENERATED_BODY()
 	
@@ -22,10 +22,12 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	void Tick(float DeltaTime);
+
 public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-
+	bool IsInvertInputEnabled() const { return bInvertInput; }
 // Character Control Section
 protected:
 	void ChangeCharacterControl();
@@ -39,6 +41,13 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Camera, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UCameraComponent> FollowCamera;
+
+protected:
+	bool bVerticalFollowOnly = false;
+	float FixedHorizontalCoordinate = 0.0f;
+
+private:
+	bool bInvertInput = false;
 
 // Input Section
 protected:
@@ -70,10 +79,9 @@ protected:
 
 	ECharacterControlType CurrentCharacterControlType;
 
-
+// Player Skill & Attack Section
 public:
 	virtual void Skill() override;
-	virtual void Skill(FVector CastLocation) override;
 
 	virtual void Attack();
 
@@ -86,11 +94,14 @@ protected:
 
 // UI Section
 protected:
-	virtual void SetupHUDWidget(class UWTHUDWidget* InHUDWidget) override;
 
 // Attack Replecation Section / 
 protected:
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCAttack(FRotator NewRotation);
+	void ServerRPCAttack(FRotator NewRotation, float AttackTime);
 
+
+	// Attack Validation Section
+protected:
+	float LastAttackTime = 0.0f;	// 서버에서만 검증용으로 사용. 
 };

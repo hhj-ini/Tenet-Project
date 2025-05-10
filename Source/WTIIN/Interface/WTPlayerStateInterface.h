@@ -23,4 +23,5 @@ class WTIIN_API IWTPlayerStateInterface
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	virtual uint8 GetTeam() const = 0;
+	virtual void SetTeam(uint8 NewTeam) = 0;
 };

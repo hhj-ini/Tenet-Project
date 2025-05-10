@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ // Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -7,6 +7,7 @@
 #include "Interface/WTAnimationAttackInterface.h"
 #include "Interface/WTAnimationSkillInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
+#include "Interface/WTRewindableInterface.h"
 #include "Components/SphereComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
@@ -26,7 +27,8 @@ enum class ECharacterControlType : uint8
 };
 
 UCLASS()
-class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTAnimationSkillInterface, public IWTCharacterWidgetInterface
+class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTAnimationSkillInterface, 
+	public IWTCharacterWidgetInterface, public IWTRewindableInterface
 {
 	GENERATED_BODY()
 
@@ -35,17 +37,28 @@ public:
 	AWTCharacterBase();
 
 	virtual void PostInitializeComponents() override;
+	virtual void PossessedBy(AController* NewController) override;
+	virtual void OnRep_PlayerState() override;
+
+	// 콜리전 프리셋 팀별 등록 함수
+	void SetTeamCollisionPreset();
 
 	FOnSkillCooldownStartedDelegate OnSkillCooldownStarted;
-	FOnSkillCooldownUpdatedDelegate  OnSkillCooldownUpdated;
+	FOnSkillCooldownUpdatedDelegate OnSkillCooldownUpdated;
 	FOnSkillCooldownFinishedDelegate OnSkillCooldownFinished;
 
 	virtual void Skill();
-	virtual void Skill(FVector CastLocation);
 
-	bool UseSkillIndicator() { return bUseSkillIndicator; }
+	// 컨트롤러에서 드래그한 위치를 전달
+	bool IsUsingSkillIndicator() { return bUseSkillIndicator; }
+
 	float GetSkillRadius() { return SkillRangeRadius; }
 	float GetSkillRange() { return SkillRange; }
+
+	// 스킬 버튼 드래그 방식 사용
+	bool IsUsingSkillJoystick() { return bUseSkillJoystick; }
+
+	uint8 GetTeam();
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
@@ -60,9 +73,6 @@ protected:
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> AttackMontage;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Attack, Meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<class UWTComboActionData> ComboActionData;
 
 // Attack Hit Section
 protected:
@@ -107,11 +117,12 @@ protected:
 
 	// 스킬 효과 실행: 영역 액터를 생성하여 해당 영역에 효과를 부여합니다.
 	virtual void ExecuteSkill();
-	virtual void ExecuteSkill(FVector CastLocation);
 
 	// 애님 노티파이 함수
 	virtual void SkillHitCheck() override;
-	virtual void SkillHitCheck(FVector CastLocation);
+
+	// 스킬 애니메이션 재생 함수
+	void PlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> SkillActionMontage;
@@ -132,17 +143,40 @@ protected:
 	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-	// Skill Cooldown 관련 멤버 및 함수
+	// 스킬 호출 직전 저장한 원래 회전값
+	FRotator CachedOriginalRotation;
+
+	// 스킬 버튼 드래그로부터 설정된 목표 위치
+	UPROPERTY(Replicated)
+	FVector SkillTargetLocation;
+
+	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
+	float SkillAnimNotifyTime;
+
+	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
+
+	bool bUseSkillIndicator = false; // 스킬 인디케이터 사용여부
+	bool bUseSkillJoystick = false; // 스킬 드래그 방식 사용여부
+
+// Skill Cooldown 관련 멤버 및 함수
+public:
+	// 추가: HUD의 Cooldown 위젯 인스턴스를 저장할 포인터 및 설정 함수
+	UPROPERTY(BlueprintReadOnly, Category = "Skill")
+	class UWTSkillCooldownWidget* SkillCooldownWidgetInstance;
+
+	UFUNCTION(BlueprintCallable, Category = "Skill")
+	void SetSkillCooldownWidget(class UWTSkillCooldownWidget* InCooldownWidget);
+
+protected:
 	void ApplySkillCooldown(float CooldownTime);
-	virtual void StartSkillCooldown();
+	void StartSkillCooldown();
 	void UpdateSkillCooldownWidget();
 	void OnSkillCooldownComplete();
 
 	FTimerHandle SkillCooldownHandle;
 
 	bool bIsSkillOnCooldown = false;
-
-	float SkillCooldownTotal;
 	float SkillCooldownStartTime;
 	FTimerHandle SkillCooldownUpdateTimerHandle;
 
@@ -151,14 +185,6 @@ protected:
 	virtual void Attack();
 
 	void AttackHitConfirm(AActor* HitActor);
-
-	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
-	float SkillAnimNotifyTime;
-
-	float SkillPlayRate = 1.0f; // 스킬 몽타주 재생 속도
-
-	bool bUseSkillIndicator = false;
  
 // Attack Button Indicator Section
 public:
@@ -210,10 +236,24 @@ protected:
 	// 즉시 부활 처리되었는지 여부 플래그
 	bool bInstantResurrected = false;
 
+// Invincible Section
+protected:
+	// 무적 상태 플래그
+	bool bIsInvincible = false;
+
+	// 무적 상태를 표시할 구 컴포넌트
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Invincibility", meta = (HideInEditor))
+	TObjectPtr<UStaticMeshComponent> InvincibilitySphere;
+
+	// 무적 타이머 핸들
+	FTimerHandle InvincibilityTimerHandle;
+
+	// 무적 상태 활성화/비활성화 함수
+	void EnableInvincibility();
+	void DisableInvincibility();
 
 // Stat Section
 protected:
-
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Character")
 	FName SelectedCharacter;
 
@@ -222,9 +262,24 @@ protected:
 
 	void ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat);
 
+// Rewind Section
+public:
+	// IWTRewindableInterface 구현
+	virtual void SaveRewindState_Implementation(const FWTRewindState& NewState) override {} // 필요시 구현
+	virtual void RewindToState_Implementation(const FWTRewindState& RewindState) override;
+
+	void RewindMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
+	TObjectPtr<class UAnimMontage> RewindMontage;
+
+	// 기존 멤버들 외에 리와인드 컴포넌트 추가
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
+	class UWTRewindComponent* RewindComponent;
+
 // UI Widget Section
 protected:
-
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI") 
 	USceneComponent* WidgetContainer;
 
@@ -233,9 +288,6 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWidgetComponent> EnergyBar;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<class UWidgetComponent> Cooldown;
 
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
 
@@ -250,10 +302,20 @@ public:
 		return EnergyBar;
 	}
 
+// Controller Setting Section
+private:
+	void DisableController();
+
+//========================================================================================================================
 // Replecation Section
+//========================================================================================================================
+
 protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
+
+	UFUNCTION(Client, Reliable)
+	void ClientRPCPlaySkillUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize SkillSpawnLocation);
 
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCPlayAttackAnimation(AWTCharacterBase* CharacterToPlay);
@@ -269,28 +331,28 @@ protected:
 	void ServerRPCAttackHit(const FHitResult& HitResult, float HitCheckTime);
 
 	UFUNCTION(Server, Reliable)
-	void ServerRPCAttackMiss();
-
-	UFUNCTION(Server, Reliable)
 	void ServerRPCSpawnProjectile(AWTCharacterBase* CharacterToPlay);
 
 	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSkill();
+	void ServerRPCSkill(float SkillClientTime);
 
 	UFUNCTION(Client, Reliable)
 	void ClientRPCRespawn(AWTCharacterBase* RespawnCharacter);
 
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSkillUseIndicator(FVector_NetQuantize CastLocation);
-
 	UFUNCTION(Client, Reliable)
-	void ClientRPCPlaySkillAnimationUseIndicator(AWTCharacterBase* CharacterToPlay, FVector_NetQuantize CastLocation);
+	void ClientRPCRewind(AWTCharacterBase* CharacterToPlay);
+
+public:
+	UFUNCTION(Client, Reliable)
+	void ClientRPCSleyAttackEffect();
+
+	UFUNCTION(Server, Reliable, WithValidation)
+	void ServerRPCSetSkillTargetLocation(const FVector_NetQuantize& InLocation);
 
 // Skill Replecation Section
 protected:
 	UPROPERTY(Replicated)
 	uint8 bCanSkill : 1;
-
 
 	// 디폴트 스킬 애니메이션 시간, 생성자에서 GetPlayLength로 넘겨줌
 	float SkillTime = 0.0f;
@@ -300,4 +362,10 @@ protected:
 	// 공격 가능 변수
 	UPROPERTY()
 	uint8 bCanAttack : 1;
+
+// Skill Validation Section
+private:
+	float LastSkillTime = 0.0f;
+
+	bool VerifySkill(float SkillClientTime);
 };
