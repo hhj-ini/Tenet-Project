@@ -255,7 +255,7 @@ void AWTPlayerController::OnToggleTeam()
 {
 	// 토글 방식
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
-	bool NewTeam = !(WTPlayerState->GetTeam());
+	uint8 NewTeam = ~(WTPlayerState->GetTeam());
 	//GetPawn()->DisableInput(this);
 	UE_LOG(LogTemp, Log, TEXT("DesiredCharacterIndex = %d"), DesiredCharacterIndex);
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
@@ -276,7 +276,7 @@ void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
-void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, bool NewTeam)
+void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
 {
 	// RPC
 	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
@@ -291,11 +291,6 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 
 		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
 		WTPlayerState->SetTeam(NewTeam);
-		AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
-		if (WTCharacter)
-		{
-			WTCharacter->SetTeamCollisionPreset();
-		}
 
 		GM->RestartPlayer(this);
 	}

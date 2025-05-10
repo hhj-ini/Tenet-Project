@@ -58,7 +58,7 @@ public:
 	// 스킬 버튼 드래그 방식 사용
 	bool IsUsingSkillJoystick() { return bUseSkillJoystick; }
 
-	bool GetTeam();
+	uint8 GetTeam();
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);

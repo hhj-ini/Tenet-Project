@@ -271,12 +271,12 @@ void AWTCharacterBase::SetTeamCollisionPreset()
 	if (WTPlayerState)
 	{
 		UCapsuleComponent* Capsule = GetCapsuleComponent();
-		if (WTPlayerState->GetTeam() == false)
+		if (WTPlayerState->GetTeam() == 0)
 		{
 			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTREDCAPSULE);
 			UE_LOG(LogTemp, Log, TEXT("RedCapsule - SetTeamCollisionPreset / NetMode : %d"), GetNetMode());
 		}
-		else if (WTPlayerState->GetTeam() == true)
+		else if (WTPlayerState->GetTeam() == 1)
 		{
 			GetCapsuleComponent()->SetCollisionProfileName(CPROFILE_WTBLUECAPSULE);
 			UE_LOG(LogTemp, Log, TEXT("BlueCapsule - SetTeamCollisionPreset / NetRole : %d"), GetNetMode());
@@ -365,7 +365,7 @@ void AWTCharacterBase::Attack()
 
 }
 
-bool AWTCharacterBase::GetTeam()
+uint8 AWTCharacterBase::GetTeam()
 {
 	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
 	if (WTPS)
@@ -374,7 +374,7 @@ bool AWTCharacterBase::GetTeam()
 		return WTPS->GetTeam();
 	}
 	UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
-	return false;	// 디버깅 용으로 일단 false 를 return 하도록 함.
+	return 0;	// 디버깅 용으로 일단 false 를 return 하도록 함.
 	// NonPlayer 는 PlayerState 존재하지 않음.
 }
 
