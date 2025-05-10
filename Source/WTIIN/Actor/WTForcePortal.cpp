@@ -56,12 +56,12 @@ void AWTForcePortal::BeginPlay()
 		if (OwnerPlayerState)
 		{
 			IWTPlayerStateInterface* OwnerWTPlayerState = Cast<IWTPlayerStateInterface>(OwnerPlayerState);
-			if (OwnerWTPlayerState->GetTeam() == false)
+			if (OwnerWTPlayerState->GetTeam() == 0)
 			{
 				BoxComponent->SetCollisionProfileName(CPROFILE_WTREDPORTAL);
 				UE_LOG(LogTemp, Log, TEXT("RedPortal"));
 			}
-			else if (OwnerWTPlayerState->GetTeam() == true)
+			else 
 			{
 				BoxComponent->SetCollisionProfileName(CPROFILE_WTBLUEPORTAL);
 				UE_LOG(LogTemp, Log, TEXT("BluePortal"));

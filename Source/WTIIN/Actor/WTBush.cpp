@@ -36,7 +36,7 @@ AWTBush::AWTBush()
     OverlapVolume->SetGenerateOverlapEvents(true);
 
     // 스켈레탈 매쉬 지정
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/SM_Bush.SM_Bush'"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/SM_Bush2.SM_Bush2'"));
     if (MeshAsset.Succeeded())
     {
         BushMesh->SetStaticMesh(MeshAsset.Object);
@@ -71,7 +71,7 @@ void AWTBush::RevealBush(AWTCharacterBase* Attacker, float NewOpacity)
     bool bAttackerTeam = false;
     if (auto* PSI = Cast<IWTPlayerStateInterface>(Attacker->GetPlayerState()))
     {
-        bAttackerTeam = PSI->GetTeam();
+        bAttackerTeam = static_cast<bool>(PSI->GetTeam());
     }
 
     // 2) 이 클라이언트를 보는 플레이어 팀
@@ -80,7 +80,7 @@ void AWTBush::RevealBush(AWTCharacterBase* Attacker, float NewOpacity)
     {
         if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
         {
-            bViewerTeam = VPSI->GetTeam();
+            bViewerTeam = static_cast<bool>(VPSI->GetTeam());
         }
     }
 
@@ -101,7 +101,7 @@ void AWTBush::HideCharacter(AWTCharacterBase* Char, bool bHide)
     if (IWTPlayerStateInterface* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))  // 숨기려는 캐릭터의 PlayerState
     {
         UE_LOG(LogTemp, Log, TEXT("CSI is Not null"));
-        bCharTeam = CSI->GetTeam();
+        bCharTeam = static_cast<bool>(CSI->GetTeam());
     }
 
     bool bViewerTeam = false;
@@ -110,7 +110,7 @@ void AWTBush::HideCharacter(AWTCharacterBase* Char, bool bHide)
         if (IWTPlayerStateInterface* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
         {
             UE_LOG(LogTemp, Log, TEXT("VPSI is Not null"));
-            bViewerTeam = VPSI->GetTeam();
+            bViewerTeam = static_cast<bool>(VPSI->GetTeam());
         }
     }
 
@@ -189,13 +189,13 @@ void AWTBush::OnOverlapBegin(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
         bool bLocalTeam = false;
         if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
         {
-            bCharTeam = CSI->GetTeam();
+            bCharTeam = static_cast<bool>(CSI->GetTeam());
         }
         if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
         {
             if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState)) 
             {
-                bLocalTeam = VPSI->GetTeam();
+                bLocalTeam = static_cast<bool>(VPSI->GetTeam());
             }
         }
 
@@ -223,13 +223,13 @@ void AWTBush::OnOverlapEnd(UPrimitiveComponent* /*Comp*/, AActor* OtherActor,
         bool bLocalTeam = false;
         if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
         {
-            bCharTeam = CSI->GetTeam();
+            bCharTeam = static_cast<bool>(CSI->GetTeam());
         }
         if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
         {
             if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
             {
-                bLocalTeam = VPSI->GetTeam();
+                bLocalTeam = static_cast<bool>(VPSI->GetTeam());
             }
         }
 
