@@ -20,8 +20,8 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
 	
-	virtual bool GetTeam() const override{ return Team; }
-	virtual void SetTeam(bool NewTeam) override
+	virtual uint8 GetTeam() const override{ return Team; }
+	virtual void SetTeam(uint8 NewTeam) override
 	{ 
 		Team = NewTeam;
 
@@ -31,7 +31,7 @@ public:
 	
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_Team)
-	bool Team;
+	uint8 Team : 1;
 
 	UFUNCTION()
 	void OnRep_Team();

@@ -180,9 +180,9 @@ void AWTGameMode::StartPlay()
 	UE_LOG(LogTemp, Log, TEXT("RedTeamStart : %d / BlueTeamStart : %d"), RedTeamStartArray.Num(), BlueTeamStartArray.Num());
 }
 
-FTransform AWTGameMode::GetPlayerStartTransform(bool Team) const
+FTransform AWTGameMode::GetPlayerStartTransform(uint8 Team) const
 {	// 맵에 배치된 PlayerStart 의 Transform 을 팀별, 랜덤으로 반환하는 함수	
-	if (Team == false)	// Red Team
+	if (Team == 0)	// Red Team
 	{
 		if (RedTeamStartArray.Num() == 0) {
 			return FTransform();
@@ -241,7 +241,7 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
 
 		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<APlayerState>());
-		bool NewTeam = WTPlayerState->GetTeam();
+		uint8 NewTeam = WTPlayerState->GetTeam();
 		FTransform SpawnTransform = GetPlayerStartTransform(NewTeam);	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
 		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
 		if (NewPawn)

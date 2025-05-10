@@ -165,7 +165,7 @@ protected:
 
 	// 서버 RPC로 변경 요청 전달하는 함수
 	UFUNCTION(Server, Reliable)
-	void ServerRPCChangeSelection(int32 NewCharacterIndex, bool NewTeam);
+	void ServerRPCChangeSelection(int32 NewCharacterIndex, uint8 NewTeam);
 
 // Replication Section
 	UFUNCTION(Server, Reliable)
