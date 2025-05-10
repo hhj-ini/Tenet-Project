@@ -32,6 +32,8 @@
 // 임시
 #include "Actor/WTBreakableBlockActor.h"
 
+#include "WTIIN.h"
+
 TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
 	AWTCharacterSig::StaticClass(),   // 1번
 	AWTCharacterSley::StaticClass(),   // 2번
@@ -61,6 +63,7 @@ AWTGameMode::AWTGameMode()
 	GameStateClass = AWTGameState::StaticClass();
 	PlayerStateClass = AWTPlayerState::StaticClass();
 
+	CharacterCount = 0;
 }
 
 void AWTGameMode::PostInitializeComponents()
@@ -104,6 +107,26 @@ void AWTGameMode::GameTimerUpdate()
 			WTGameState->RemainingTime = 0.0f;
 		}
 	}
+}
+
+void AWTGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer)
+{
+	Super::HandleStartingNewPlayer_Implementation(NewPlayer);
+
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+	
+	IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<AWTPlayerState>());
+	if (WTPS)
+	{
+		WTPS->SetTeam(static_cast<bool>(CharacterCount / 3));
+		
+	}
+
+	AWTPlayerController* WTPC = Cast<AWTPlayerController>(NewPlayer);
+	WTPC->DesiredCharacterIndex = CharacterCount + 1;
+	RestartPlayer(NewPlayer);
+	UE_LOG(LogTemp, Log, TEXT("Character Count : %d"), CharacterCount);
+	++CharacterCount;
 }
 
 UClass* AWTGameMode::GetDefaultPawnClassForController(AController* Controller)

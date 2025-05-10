@@ -28,6 +28,8 @@ protected:
 	void BeginPlay();
 	virtual void GameTimerUpdate() override;
 
+	virtual void HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer) override;
+
 	UClass* GetDefaultPawnClassForController(AController* Controller);
 
 	FTimerHandle InGameTimerHandle;
@@ -35,4 +37,6 @@ protected:
 private:
 	TArray<TObjectPtr<class AWTPlayerStart>> RedTeamStartArray;
 	TArray<TObjectPtr<class AWTPlayerStart>> BlueTeamStartArray;
+
+	uint8 CharacterCount; // 데모 시연용 캐릭터 지정.
 };

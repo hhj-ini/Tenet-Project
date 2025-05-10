@@ -291,11 +291,6 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 
 		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
 		WTPlayerState->SetTeam(NewTeam);
-		AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
-		if (WTCharacter)
-		{
-			WTCharacter->SetTeamCollisionPreset();
-		}
 
 		GM->RestartPlayer(this);
 	}
