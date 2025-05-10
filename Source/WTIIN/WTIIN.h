@@ -9,3 +9,4 @@
 
 
 DECLARE_LOG_CATEGORY_EXTERN(LogWTNetwork, Log, All);
+DECLARE_LOG_CATEGORY_EXTERN(LogWTOrderCheck, Log, All);

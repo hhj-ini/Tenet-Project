@@ -19,7 +19,7 @@ public:
 	AWTPlayerState();
 
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
-
+	
 	virtual bool GetTeam() const override{ return Team; }
 	virtual void SetTeam(bool NewTeam) override
 	{ 
@@ -35,4 +35,5 @@ private:
 
 	UFUNCTION()
 	void OnRep_Team();
+	void SetupWithTeamInfo();
 };
