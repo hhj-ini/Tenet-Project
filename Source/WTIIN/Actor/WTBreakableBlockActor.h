@@ -102,7 +102,7 @@ private:
 	// Materal 반투명으로 변경
 	void ChangeMaterialTranslucent();
 
-	void ChangeCollisionStatus();
+	void HandleCollisionStatus();
 
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
