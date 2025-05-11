@@ -4,13 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "ActorProjectile/WTProjectileLinear.h"
+#include "Interface/WTRestoreBlockInterface.h"
 #include "WTRicoSkillProjectile.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API AWTRicoSkillProjectile : public AWTProjectileLinear
+class WTIIN_API AWTRicoSkillProjectile : public AWTProjectileLinear, public IWTRestoreBlockInterface
 {
 	GENERATED_BODY()
 	
@@ -28,5 +29,5 @@ protected:
 	UFUNCTION()
 	void OnHitRico(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 	
-	bool IsRicoProjectile() const { return true; }
+	virtual bool IsRicoProjectile() const override { return true; }
 };

@@ -8,6 +8,7 @@
 #include "Physics/WTCollision.h"
 #include "GameFramework/Character.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "Interface/WTRestoreBlockInterface.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -237,12 +238,11 @@ void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
     UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
     const float CurrentTime = GetWorld()->GetTimeSeconds();
-    UE_LOG(LogTemp, Warning, TEXT("OnHit"));
 
     if (OtherComp->GetCollisionObjectType() == ECC_WorldStatic) return;
     if (IsActorInvalid())
     {
-        UE_LOG(LogTemp, Warning, TEXT("OnHit Rejected - IsActorInvalid"));
+        // UE_LOG(LogTemp, Warning, TEXT("OnHit Rejected - IsActorInvalid"));
         return;
     }
     if (OtherActor == this || !OtherActor) return;
@@ -263,6 +263,18 @@ void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
             HitLocation = Hit.ImpactPoint;
 
             GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
+        }
+    }
+    else if (Status == EBlockStatus::Broken)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("[OnHit] Status Broken"));
+        if (IWTRestoreBlockInterface* Other = Cast<IWTRestoreBlockInterface>(OtherActor))
+        {
+            if (Other && Other->IsRicoProjectile())
+            {
+                StartRestore();
+                UE_LOG(LogTemp, Warning, TEXT("[OnHit] StartRestore"));
+            }
         }
     }
 }
@@ -298,12 +310,12 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
         UE_LOG(LogTemp, Warning, TEXT("[검증] 캡처된 상태 개수: %d"), InitialStates.Num());
     }
     GeometryCollectionComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
-    GetWorld()->GetTimerManager().SetTimer(
-        DisableTimerHandle, // FTimerHandle 멤버
-        FTimerDelegate::CreateUObject(this, &AWTBreakableBlockActor::HandleCollisionStatus),
-        2.0f,
-        false // 반복 아님
-    );
+    //GetWorld()->GetTimerManager().SetTimer(
+    //    DisableTimerHandle, // FTimerHandle 멤버
+    //    FTimerDelegate::CreateUObject(this, &AWTBreakableBlockActor::HandleCollisionStatus),
+    //    2.0f,
+    //    false // 반복 아님
+    //);
     Status = EBlockStatus::Broken;
 }
 
@@ -375,9 +387,8 @@ void AWTBreakableBlockActor::HandleCollisionStatus()
 
     if (Status == EBlockStatus::Broken)
     {
-        GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-        GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
-        GeometryCollectionComponent->SetSimulatePhysics(false);
+        // GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+        // GeometryCollectionComponent->SetSimulatePhysics(false);
 
         if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
         {
