@@ -1191,6 +1191,12 @@ void AWTCharacterBase::DisableController()
 		if (APlayerController* PC = Cast<APlayerController>(GetController()))
 		{
 			DisableInput(PC);
+			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+			{
+				WTPC->SetAttackWidgetInput(false);
+				WTPC->SetSkillWidgetInput(false);
+				WTPC->SetMoveWidgetInput(false);
+			}
 
 			FTimerHandle EnputTimerHandle;
 			GetWorldTimerManager().SetTimer(EnputTimerHandle, FTimerDelegate::CreateLambda([&] {
@@ -1199,6 +1205,12 @@ void AWTCharacterBase::DisableController()
 					if (APlayerController* LocalPlayerController = Cast<APlayerController>(GetController()))
 					{
 						this->EnableInput(LocalPlayerController);
+						if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(LocalPlayerController))
+						{
+							WTPC->SetAttackWidgetInput(true);
+							WTPC->SetSkillWidgetInput(true);
+							WTPC->SetMoveWidgetInput(true);
+						}
 					}
 				}
 				UE_LOG(LogTemp, Log, TEXT("Enable Input"));
