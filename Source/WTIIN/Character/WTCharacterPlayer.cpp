@@ -85,7 +85,8 @@ void AWTCharacterPlayer::BeginPlay()
 
 	// 플레이어의 초기 Yaw를 통해 입력 보정 여부 결정
 	float CurrentYaw = GetActorRotation().Yaw;
-	// 예를 들어 0와 180도의 차이가 90도보다 크면 180도 스폰이라고 판단
+
+	// 0와 180도의 차이가, 90도보다 크면, 180도 스폰이라고 판단
 	bInvertInput = (FMath::Abs(FMath::FindDeltaAngleDegrees(CurrentYaw, 0.0f)) > 90.0f);
 
 	SetCharacterControl(CurrentCharacterControlType);

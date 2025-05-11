@@ -61,7 +61,7 @@ AWTCharacterSig::AWTCharacterSig()
 
 void AWTCharacterSig::AttackHitCheck()
 {
-    // 여기를 로컬에서 계산한 다음에 다른 플레이어들한테 전달해줘야됨.
+    // 여기를 로컬에서 계산한 다음에 다른 플레이어들한테 전달해줘야 됨.
     FVector TargetLocation;
 
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
@@ -74,17 +74,19 @@ void AWTCharacterSig::AttackHitCheck()
     }
 
     float NewLocationDistance = FVector::Dist(TargetLocation, GetActorLocation());
-    float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f;
-    // 테이블에 cm단위로 저장되어 있음. 수정된다면 이쪽 코드 *100 지워야 함.
+    float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f; // 테이블에 100cm 단위로 저장
+
+    // 설정한 범위보다 멀다면 아무것도 하지 않기
     if (NewLocationDistance > AllowedRange)
-    {   // 설정한 범위보다 멀다면 아무것도 하지 않기
+    {   
         return;
     }
     ServerRPCSigAttack(TargetLocation);
 }
 
 void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize IndicatorLocation)
-{   // CharacterBase에서는 SpawnProjectile 호출.
+{   
+    // CharacterBase에서는 SpawnProjectile() 호출.
     if (this->ProjectileClass)
     {
         UE_LOG(LogTemp, Warning, TEXT("ServerRPCSigAttack - SigAttackHitCheck: %s"), *IndicatorLocation.ToString());
@@ -126,9 +128,9 @@ void AWTCharacterSig::ServerRPCSigAttack_Implementation(FVector_NetQuantize Indi
 
 bool AWTCharacterSig::ServerRPCSigAttack_Validate(FVector_NetQuantize IndicatorLocation)
 {
-    // 인자로 들어온 위치가 이 캐릭터 반경 허용 범위 넘으면 false. 아니면 true.
+    // 인자로 들어온 위치가, Sig의 AttackRange를 넘으면 false. 아니면 true.
     float NewLocationDistance = FVector::Dist(IndicatorLocation, GetActorLocation());
-    float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f;  // 테이블에 cm단위로 저장되어 있음. 수정된다면 이쪽 코드 *100 지워야 함.
+    float AllowedRange = Stat->GetBaseStat().AttackRange * 100.0f; // 테이블에 100cm 단위로 저장
     if (NewLocationDistance <= AllowedRange)
     {
         return true;

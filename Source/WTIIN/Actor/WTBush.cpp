@@ -42,8 +42,30 @@ AWTBush::AWTBush()
         BushMesh->SetStaticMesh(MeshAsset.Object);
         OverlapVolume->SetRelativeLocation(FVector(0.f, 0.f, 45.5f));
     }
+}
 
+void AWTBush::BeginPlay()
+{
+    Super::BeginPlay();
 
+    UE_LOG(LogTemp, Log, TEXT("Bush begin"));
+
+    // 머티리얼 다이내믹 인스턴스로 교체
+    if (UMaterialInterface* Mat = BushMesh->GetMaterial(0))
+    {
+        DynamicMat = UMaterialInstanceDynamic::Create(Mat, this);
+        BushMesh->SetMaterial(0, DynamicMat);
+    }
+
+    // Overlap 이벤트 바인딩
+    OverlapVolume->OnComponentBeginOverlap.AddDynamic(this, &AWTBush::OnOverlapBegin);
+    OverlapVolume->OnComponentEndOverlap.AddDynamic(this, &AWTBush::OnOverlapEnd);
+
+    if (!HasAuthority())
+    {   // 매 프레임마다 호출하던 로직을 0.1 초 단위로 변경. 오버랩 영역 1개로 변한다면 로직 수정 해야함.
+        UE_LOG(LogTemp, Log, TEXT("Bush timer"));
+        GetWorldTimerManager().SetTimer(ProcessedCharactersManageHandle, this, &AWTBush::ManageProcessedCharacters, 0.1f, true);
+    }
 }
 
 void AWTBush::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
@@ -106,7 +128,8 @@ void AWTBush::HideCharacter(AWTCharacterBase* Char, bool bHide)
 
     bool bViewerTeam = false;
     if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))    // 이 코드가 실행되는 로컬 컨트롤러
-    {   // 로컬의 팀과 숨기려는 캐릭터의 팀 정보
+    {   
+        // 로컬의 팀과 숨기려는 캐릭터의 팀 정보
         if (IWTPlayerStateInterface* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
         {
             UE_LOG(LogTemp, Log, TEXT("VPSI is Not null"));
@@ -128,31 +151,6 @@ bool AWTBush::IsCharacterOverlapping(const AWTCharacterBase* Char) const
 {
     return OverlapVolume->IsOverlappingActor(Char);   
 }
-
-void AWTBush::BeginPlay()
-{
-	Super::BeginPlay();
-
-    UE_LOG(LogTemp, Log, TEXT("Bush begin"));
-
-    // 머티리얼 다이내믹 인스턴스로 교체
-    if (UMaterialInterface* Mat = BushMesh->GetMaterial(0))
-    {
-        DynamicMat = UMaterialInstanceDynamic::Create(Mat, this);
-        BushMesh->SetMaterial(0, DynamicMat);
-    }
-
-    // Overlap 이벤트 바인딩
-    OverlapVolume->OnComponentBeginOverlap.AddDynamic(this, &AWTBush::OnOverlapBegin);
-    OverlapVolume->OnComponentEndOverlap.AddDynamic(this, &AWTBush::OnOverlapEnd);
-
-    if (!HasAuthority())
-    {   // 매 프레임마다 호출하던 로직을 0.1 초 단위로 변경. 오버랩 영역 1개로 변한다면 로직 수정 해야함.
-        UE_LOG(LogTemp, Log, TEXT("Bush timer"));
-        GetWorldTimerManager().SetTimer(ProcessedCharactersManageHandle, this, &AWTBush::ManageProcessedCharacters, 0.1f, true);
-    }
-}
-
 
 void AWTBush::ManageProcessedCharacters()
 {
@@ -326,7 +324,8 @@ bool AWTBush::IsCapsuleFullyInside(AWTCharacterBase* Char) const
 }
 
 void AWTBush::SetBushOpacity(float NewOpacity)
-{// 부시 투명도 설정.
+{
+    // 부시 투명도 설정.
     if (DynamicMat)
     {
         DynamicMat->SetScalarParameterValue(TEXT("Opacity"), NewOpacity);

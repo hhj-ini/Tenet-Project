@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+
 
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "GameData/WTGameSingleton.h"
@@ -7,7 +7,7 @@
 #include "Net/UnrealNetwork.h"
 #include "WTIIN.h"
 
-// Sets default values for this component's properties
+
 UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
 	bWantsInitializeComponent = true;
@@ -75,8 +75,9 @@ float UWTCharacterStatComponent::ApplyDamage(float InDamage)
 
 void UWTCharacterStatComponent::SetHp(float NewHp)
 {
+	// 체력 변경은 서버에서만
 	if (GetOwner()->HasAuthority())
-	{	// 체력 변경은 서버에서만
+	{	
 		CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
 		if (GetNetMode() == ENetMode::NM_Standalone)	// StandAlone 모드에서 실행할 때는 HP바 업데이트 하게 함. (디버깅용)
 		{
@@ -102,15 +103,15 @@ float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
 
 void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 {
+	// 에너지 변경은 서버에서만
 	if (GetOwner()->HasAuthority())
-	{	// 에너지 변경은 서버에서만
+	{	
 		CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, BaseStat.MaxEnergy);	
 		if (GetNetMode() == ENetMode::NM_Standalone)
 		{
 			OnEnergyChanged.Broadcast(CurrentEnergy);
 		}
 	}
-	
 }
 
 void UWTCharacterStatComponent::RegenerateEnergy()
