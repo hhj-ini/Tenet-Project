@@ -921,6 +921,7 @@ void AWTCharacterBase::SetDead()
 		{
 			WTPC->SetAttackWidgetInput(false);
 			WTPC->SetSkillWidgetInput(false);
+			WTPC->SetMoveWidgetInput(false);
 		}
 
 		FTimerHandle ControllerHandle;
@@ -932,6 +933,7 @@ void AWTCharacterBase::SetDead()
 				{
 					WTPC->SetAttackWidgetInput(true);
 					WTPC->SetSkillWidgetInput(true);
+					WTPC->SetMoveWidgetInput(true);
 				}
 				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
 			}), 10.0f, false);
