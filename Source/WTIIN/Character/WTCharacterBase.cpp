@@ -1114,11 +1114,13 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 		RewindComp->StartRewind(ModifiedState);
 		float RewindTime = RewindComp->GetRewindTime();
 
-		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+		GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
 		
 		FTimerHandle CollisionHandle;
 		GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([&] {
-			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+			GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
+			GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
 			}), RewindTime, false);
 
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
