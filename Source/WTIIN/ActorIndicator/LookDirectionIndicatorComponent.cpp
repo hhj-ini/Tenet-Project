@@ -4,32 +4,48 @@
 #include "ActorIndicator/LookDirectionIndicatorComponent.h"
 
 
-// Sets default values for this component's properties
 ULookDirectionIndicatorComponent::ULookDirectionIndicatorComponent()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = true;
+    PrimaryComponentTick.bCanEverTick = true;
+    //SetIsReplicated(true);
 
-	// ...
+    DirectionMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DirectionMesh"));
+    DirectionMesh->SetupAttachment(this);
+    DirectionMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    DirectionMesh->SetCastShadow(false);
+    DirectionMesh->SetRelativeLocation(FVector(100, 0, 50));
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> TriangleMeshObj(TEXT("/Engine/BasicShapes/Plane"));
+    if (TriangleMeshObj.Succeeded())
+    {
+        DirectionMesh->SetStaticMesh(TriangleMeshObj.Object);
+    }
 }
 
+void ULookDirectionIndicatorComponent::OnRegister()
+{
+    Super::OnRegister();
+    if (AActor* Owner = GetOwner())
+    {
+        AttachToComponent(Owner->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform);
+    }
+}
 
-// Called when the game starts
 void ULookDirectionIndicatorComponent::BeginPlay()
 {
-	Super::BeginPlay();
-
-	// ...
-	
+    Super::BeginPlay();
+    if (DirectionMesh && IndicatorMaterial)
+    {
+        DirectionMesh->SetMaterial(0, IndicatorMaterial);
+    }
 }
 
-
-// Called every frame
 void ULookDirectionIndicatorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+    if (AActor* Owner = GetOwner())
+    {
+        SetWorldRotation(Owner->GetActorRotation());
+    }
 }
 

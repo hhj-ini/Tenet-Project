@@ -13,17 +13,20 @@ class WTIIN_API ULookDirectionIndicatorComponent : public USceneComponent
 	GENERATED_BODY()
 
 public:	
-	// Sets default values for this component's properties
 	ULookDirectionIndicatorComponent();
 
 protected:
-	// Called when the game starts
-	virtual void BeginPlay() override;
+    virtual void OnRegister() override;
+    virtual void BeginPlay() override;
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+public:
+    /** Mesh showing the look direction */
+    UPROPERTY(EditDefaultsOnly, Category = "Indicator")
+    UStaticMeshComponent* DirectionMesh;
 
-		
+    /** Optional material for the indicator */
+    UPROPERTY(EditDefaultsOnly, Category = "Indicator")
+    UMaterialInterface* IndicatorMaterial;
 	
 };

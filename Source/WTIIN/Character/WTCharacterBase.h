@@ -9,6 +9,8 @@
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Interface/WTRewindableInterface.h"
 #include "Components/SphereComponent.h"
+#include "ActorIndicator/FootIndicatorComponent.h"
+#include "ActorIndicator/LookDirectionIndicatorComponent.h"
 #include "GameData/WTCharacterBaseStat.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "ActorProjectile/WTProjectile.h"
@@ -305,6 +307,14 @@ public:
 // Controller Setting Section
 private:
 	void DisableController();
+
+// Indicator Component Section
+protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
+	UFootIndicatorComponent* FootIndicator;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
+	ULookDirectionIndicatorComponent* LookIndicator;
 
 //========================================================================================================================
 // Replecation Section

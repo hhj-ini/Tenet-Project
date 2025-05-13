@@ -13,17 +13,18 @@ class WTIIN_API UFootIndicatorComponent : public USceneComponent
 	GENERATED_BODY()
 
 public:	
-	// Sets default values for this component's properties
 	UFootIndicatorComponent();
 
 protected:
-	// Called when the game starts
 	virtual void BeginPlay() override;
 
-public:	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+public:
+    UPROPERTY(EditDefaultsOnly, Category = "Indicator")
+    UStaticMeshComponent* IndicatorMesh;
 
-		
-	
+    UPROPERTY(EditDefaultsOnly, Category = "Indicator")
+    float HeightOffset;
+
+    UFUNCTION(BlueprintCallable, Category = "Indicator")
+    void SetIndicatorVisibility(bool isVisible);
 };
