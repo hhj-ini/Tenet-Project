@@ -45,7 +45,7 @@ protected:
 	virtual void Tick(float DeltaTime) override;
 
 private:
-	// Geometry Collection Asset
+	// Geometry Collection Asset : 분할된 메시 데이터 자산
 	UGeometryCollection* GeometryAsset;
 
 	// 반투명 Material

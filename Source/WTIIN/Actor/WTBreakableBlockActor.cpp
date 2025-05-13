@@ -53,9 +53,7 @@ void AWTBreakableBlockActor::BeginPlay()
 
         // 충돌 프로필 설정
         GeometryCollectionComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
-        GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-        GeometryCollectionComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
-        GeometryCollectionComponent->SetCollisionObjectType(ECC_WorldDynamic);
+        // 프로파일에서 설정되어 있는 부분은 생략함.
 
         // 이벤트 바인드
         GeometryCollectionComponent->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnHit);
@@ -322,7 +320,8 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
         UE_LOG(LogTemp, Warning, TEXT("[검증] 파편 개수: %d"), Handles.Num());
         UE_LOG(LogTemp, Warning, TEXT("[검증] 캡처된 상태 개수: %d"), InitialStates.Num());
     }
-    GeometryCollectionComponent->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Overlap);
+    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Overlap);
     Status = EBlockStatus::Broken;
 }
 
