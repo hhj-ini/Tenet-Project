@@ -13,6 +13,7 @@
 #include "Game/WTPlayerState.h"
 #include "Character/WTCharacterBase.h"
 #include "WTIIN.h"
+#include "Physics/WTCollision.h"
 
 
 AWTBush::AWTBush()
@@ -33,6 +34,7 @@ AWTBush::AWTBush()
     OverlapVolume->SetCollisionObjectType(ECC_WorldDynamic);
     OverlapVolume->SetCollisionResponseToAllChannels(ECR_Overlap);
     OverlapVolume->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+    OverlapVolume->SetCollisionResponseToChannel(CCHANNEL_WTSKILLAREACHANNEL, ECR_Ignore);
     OverlapVolume->SetGenerateOverlapEvents(true);
 
     // ½ºÄÌ·¹Å» ¸Å½¬ ÁöÁ¤
