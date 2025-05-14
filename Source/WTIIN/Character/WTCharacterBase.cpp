@@ -183,7 +183,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
 	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
-	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
+	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 30.f));
 
 	RewindComponent = CreateDefaultSubobject<UWTRewindComponent>(TEXT("RewindComponent"));
 
