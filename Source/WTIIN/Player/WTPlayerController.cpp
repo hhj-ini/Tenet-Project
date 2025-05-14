@@ -785,12 +785,14 @@ void AWTPlayerController::ProcessMoveInput(const FVector2D & Offset)
 	if (!WorldDir.IsNearlyZero() && Strength > 0.f)
 	{
 		WorldDir.Normalize();
-		
+
+		// 컨트롤러 회전 갱신
+		FRotator DesiredRot = FRotationMatrix::MakeFromX(WorldDir).Rotator();
+		SetControlRotation(DesiredRot);
+
+		// 이동 입력
 		if (APawn* MovePawn = GetPawn())
 		{
-			// 캐릭터 회전
-			MovePawn->SetActorRotation(FRotationMatrix::MakeFromX(WorldDir).Rotator());
-			// 이동 입력
 			MovePawn->AddMovementInput(WorldDir, Strength);
 		}
 	}

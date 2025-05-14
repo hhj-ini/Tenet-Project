@@ -2,12 +2,13 @@
 
 
 #include "ActorIndicator/FootIndicatorComponent.h"
-
+#include "Character/WTCharacterBase.h"
+#include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
 
 
 UFootIndicatorComponent::UFootIndicatorComponent()
 {
-
 	PrimaryComponentTick.bCanEverTick = true;
     HeightOffset = 1.f;
     //SetIsReplicated(true);
@@ -15,6 +16,7 @@ UFootIndicatorComponent::UFootIndicatorComponent()
     IndicatorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FootIndicatorMesh"));
     IndicatorMesh->SetupAttachment(this);
     IndicatorMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    IndicatorMesh->SetRelativeScale3D(FVector(1.5f, 1.5f, 1.5f));
     IndicatorMesh->SetCastShadow(false);
     IndicatorMesh->SetRelativeLocation(FVector(0, 0, HeightOffset));
     IndicatorMesh->SetVisibility(true);
@@ -25,12 +27,42 @@ UFootIndicatorComponent::UFootIndicatorComponent()
         IndicatorMesh->SetStaticMesh(PlaneMeshObj.Object);
     }
 
-    // 머터리얼 추가 필요
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> MatInst(
+        TEXT("/Game/WTIIN/MaterialLibrary/MI_FootIndicator.MI_FootIndicator")
+    );
+    if (MatInst.Succeeded())
+    {
+        IndicatorMesh->SetMaterial(0, MatInst.Object);
+    }
+
+    SetUsingAbsoluteRotation(true);
+    IndicatorMesh->SetUsingAbsoluteRotation(false);
 }
 
 void UFootIndicatorComponent::BeginPlay()
 {
 	Super::BeginPlay();
+}
+
+void UFootIndicatorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+    Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+    FVector CharLoc = GetOwner()->GetActorLocation();
+
+    // Flat 지형이라면 단순 오프셋
+    float HalfH = Cast<ACharacter>(GetOwner())->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    FVector GroundPos = FVector(CharLoc.X, CharLoc.Y, CharLoc.Z - HalfH + HeightOffset);
+
+    // 월드 위치 덮어쓰기
+    SetWorldLocation(GroundPos);
+
+    // 누적 Yaw 에 속도 곱해서 회전값 갱신
+    CurrentYaw += RotationSpeed * DeltaTime;
+    // 360도 넘어갈 때 정리
+    if (CurrentYaw > 360.f) CurrentYaw -= 360.f;
+
+    IndicatorMesh->SetRelativeRotation(FRotator(0.f, CurrentYaw, 0.f));
 }
 
 void UFootIndicatorComponent::SetIndicatorVisibility(bool isVisible)

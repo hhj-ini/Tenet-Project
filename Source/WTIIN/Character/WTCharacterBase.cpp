@@ -133,30 +133,30 @@ AWTCharacterBase::AWTCharacterBase()
 	// Widget Component 
 	WidgetContainer = CreateDefaultSubobject<USceneComponent>(TEXT("WidgetContainer"));
 	WidgetContainer->SetupAttachment(GetMesh());
-	WidgetContainer->SetRelativeLocation(FVector(0.f, 0.f, 180.f)); 
+	WidgetContainer->SetRelativeLocation(FVector(0.f, 0.f, 100.f)); 
 	WidgetContainer->SetAbsolute(false, true, false);
 
 	HpBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("HpWidget"));
 	HpBar->SetupAttachment(WidgetContainer);
-	HpBar->SetRelativeLocation(FVector(40.f, 0.f, 0.f));
+	HpBar->SetRelativeLocation(FVector(80.f, 0.f, 0.f));
 	static ConstructorHelpers::FClassFinder<UUserWidget> HpBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_HpBar.WBP_HpBar_C"));
 	if (HpBarWidgetRef.Class)
 	{
 		HpBar->SetWidgetClass(HpBarWidgetRef.Class);
 		HpBar->SetWidgetSpace(EWidgetSpace::Screen);
-		HpBar->SetDrawSize(FVector2D(150.0f, 15.0f));
+		HpBar->SetDrawSize(FVector2D(100.0f, 20.0f));
 		HpBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
 	EnergyBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("EnergyWidget"));
 	EnergyBar->SetupAttachment(WidgetContainer);
-	EnergyBar->SetRelativeLocation(FVector(20.f, 0.f, 0.f));
+	EnergyBar->SetRelativeLocation(FVector(65.f, 0.f, 0.f));
 	static ConstructorHelpers::FClassFinder<UUserWidget> EnergyBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_EnergyBar.WBP_EnergyBar_C"));
 	if (EnergyBarWidgetRef.Class)
 	{
 		EnergyBar->SetWidgetClass(EnergyBarWidgetRef.Class);
 		EnergyBar->SetWidgetSpace(EWidgetSpace::Screen);
-		EnergyBar->SetDrawSize(FVector2D(150.0f, 15.0f));
+		EnergyBar->SetDrawSize(FVector2D(100.0f, 15.0f));
 		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
@@ -187,6 +187,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	RewindComponent = CreateDefaultSubobject<UWTRewindComponent>(TEXT("RewindComponent"));
 
+	// 플레이어 개별 인디케이터 부착
 	FootIndicator = CreateDefaultSubobject<UFootIndicatorComponent>(TEXT("FootIndicator"));
 	FootIndicator->SetupAttachment(GetRootComponent());
 	LookIndicator = CreateDefaultSubobject<ULookDirectionIndicatorComponent>(TEXT("LookIndicator"));

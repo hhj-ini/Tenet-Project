@@ -28,5 +28,8 @@ public:
     /** Optional material for the indicator */
     UPROPERTY(EditDefaultsOnly, Category = "Indicator")
     UMaterialInterface* IndicatorMaterial;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Indicator")
+    float HeightOffset;
 	
 };
