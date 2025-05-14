@@ -266,7 +266,6 @@ void AWTCharacterBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTCharacterBase, bCanSkill);
-	DOREPLIFETIME(AWTCharacterBase, SkillTargetLocation);
 }
 
 void AWTCharacterBase::SetTeamCollisionPreset()
@@ -611,11 +610,27 @@ void AWTCharacterBase::Skill()
 
 		// 2) 목표 방향 계산
 		FRotator TargetRotation = CachedOriginalRotation;
-		if (!SkillTargetLocation.IsNearlyZero())
+		FVector RemoteLocation;	// 스킬 인디케이터 사용으로 인해 스킬 영역 생성 위치를 동기화 해야하는 경우	(디센트, 매드)
+		FRotator RemoteRotation;	// 스킬 버튼 드래그 사용으로 인해 스킬 시전 시에 캐릭터 방향 동기화 해야하는 경우 (리코, 슬리)
+		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
 		{
-			TargetRotation = UKismetMathLibrary::FindLookAtRotation(
-				GetActorLocation(), SkillTargetLocation
-			);
+			if (IsUsingSkillIndicator())
+			{
+				RemoteLocation = WTPC->GetCachedSkillRemote();	// 스킬 인디케이터 사용하는 캐릭터 (디센트, 매드)
+
+				// (스킬 시전 위치에 따라서 바라보는 방향 조절이 필요한 경우)
+				TargetRotation = UKismetMathLibrary::FindLookAtRotation(
+					GetActorLocation(), RemoteLocation
+				);
+			}
+			else
+			{
+				RemoteRotation.Pitch = WTPC->GetCachedSkillRemote().X;
+				RemoteRotation.Roll = WTPC->GetCachedSkillRemote().Y;
+				RemoteRotation.Yaw = WTPC->GetCachedSkillRemote().Z;
+
+				TargetRotation = RemoteRotation;
+			}
 		}
 
 		// 3) 회전 적용
@@ -631,8 +646,7 @@ void AWTCharacterBase::Skill()
 
 		// 애니메이션 및 스킬영역 생성 동기화
 		IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController());
-		FVector SpawnLocation = SkillTargetLocation;
-		UE_LOG(LogTemp, Warning, TEXT("ServerSkill- Controller CachedSkillRemote set to: %s"), *SpawnLocation.ToString());
+		UE_LOG(LogTemp, Warning, TEXT("ServerSkill- Controller CachedSkillRemote set to: %s"), *RemoteLocation.ToString());
 		
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -644,7 +658,7 @@ void AWTCharacterBase::Skill()
 				{
 					if (IsUsingSkillIndicator())
 					{
-						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, SpawnLocation);
+						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, RemoteLocation);
 						// 인디케이터를 사용한 영역 자체를 이 함수에서 생성.
 					}
 					else
@@ -663,18 +677,19 @@ void AWTCharacterBase::Skill()
 			}), SkillAnimNotifyTime, false);
 
 	}
-	else
+	else	// == 클라이언트 로직 ==
 	{	
 		// 클라이언트에서 스킬 시전한 플레이어는, 로컬에서 바로 재생.
 		float CurrentClientTime = GetWorld()->GetTimeSeconds();
 
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
+		FVector TargetLocation;
 		// 목표 방향 계산 & 즉시 회전
-		if (!SkillTargetLocation.IsNearlyZero())
+		if (!TargetLocation.IsNearlyZero())
 		{
 			FRotator TargetRot = UKismetMathLibrary::FindLookAtRotation(
-				GetActorLocation(), SkillTargetLocation);
+				GetActorLocation(), TargetLocation);
 			SetActorRotation(TargetRot);
 		}
 
@@ -751,8 +766,7 @@ void AWTCharacterBase::ExecuteSkill()
 		{	// 스킬 인디케이터를 사용하는 캐릭터는 로컬 컨트롤러에서 동기화를 거친 위치 사용
 			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController())) 
 			{
-				//SpawnLocation = WTPC->GetCachedSkillRemote();
-				SpawnLocation = SkillTargetLocation;
+				SpawnLocation = WTPC->GetCachedSkillRemote();
 			}
 		}
 		else
@@ -1545,12 +1559,12 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 	}
 }
 
-bool AWTCharacterBase::ServerRPCSetSkillTargetLocation_Validate(const FVector_NetQuantize& InLocation)
-{
-	return true; // 필요하다면 범위 체크 등 추가
-}
-
-void AWTCharacterBase::ServerRPCSetSkillTargetLocation_Implementation(const FVector_NetQuantize& InLocation)
-{
-	SkillTargetLocation = InLocation;
-}
+//bool AWTCharacterBase::ServerRPCSetSkillTargetLocation_Validate(const FVector_NetQuantize& InLocation)
+//{
+//	return true; // 필요하다면 범위 체크 등 추가
+//}
+//
+//void AWTCharacterBase::ServerRPCSetSkillTargetLocation_Implementation(const FVector_NetQuantize& InLocation)
+//{
+//	SkillTargetLocation = InLocation;
+//}

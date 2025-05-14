@@ -110,11 +110,11 @@ public:
 
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Skill")
-	FVector CachedSkillRotation; // 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용 / 시그 기본공격 영역 생성 위치 동기화
+	FVector CachedSkillRemote; // 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용 
 
 public:
 	UFUNCTION()
-	FORCEINLINE FVector GetCachedSkillRotation() override { return CachedSkillRotation; } 
+	FORCEINLINE FVector GetCachedSkillRemote() override { return CachedSkillRemote; } 
 	// 의존성 줄이기 위해서 인터페이스에 vector 값 얻을 수 있는 함수 상속받음.
 
 	// 매 프레임 이동 입력 재생용
@@ -169,7 +169,7 @@ protected:
 
 // Replication Section
 	UFUNCTION(Server, Reliable)
-	void ServerRPCSetCachedSkillRotation(FVector_NetQuantize NewRotation);
+	void ServerRPCSetCachedSkillRemote(FVector_NetQuantize NewRotation);
 
 private:
 	UPROPERTY()

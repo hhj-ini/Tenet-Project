@@ -262,7 +262,7 @@ void AWTCharacterSley::ExecuteSkill()
     if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
     {
         // X=Pitch, Y=Roll, Z=Yaw 순서로 저장된 원격 회전값을 FRotator로 변환
-        FVector Cached = WTPC->GetCachedSkillRotation();
+        FVector Cached = WTPC->GetCachedSkillRemote();
         FRotator SkillRot(Cached.X, Cached.Z, Cached.Y);
 
         // 액터 회전에도 반영 (필요시)

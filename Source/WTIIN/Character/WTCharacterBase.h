@@ -149,7 +149,6 @@ protected:
 	FRotator CachedOriginalRotation;
 
 	// 스킬 버튼 드래그로부터 설정된 목표 위치
-	UPROPERTY(Replicated)
 	FVector SkillTargetLocation;
 
 	// 스킬 애님 노티파이 시간: 상속받은 클래스에서 값을 변경할 수 있도록 BlueprintReadOnly 속성 추가
@@ -356,8 +355,8 @@ public:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCSleyAttackEffect();
 
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerRPCSetSkillTargetLocation(const FVector_NetQuantize& InLocation);
+	//UFUNCTION(Server, Reliable, WithValidation)
+	//void ServerRPCSetSkillTargetLocation(const FVector_NetQuantize& InLocation);
 
 // Skill Replecation Section
 protected:
