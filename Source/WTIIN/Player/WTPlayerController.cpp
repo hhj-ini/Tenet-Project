@@ -651,9 +651,6 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		// 드래그로 결정된 위치 가져오기
 		FVector FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
 
-		// 위치 동기화
-		//PlayerCharacter->ServerRPCSetSkillTargetLocation(FinalSkillIndicatorLocation);
-
 		// 강제로 회전 (클라에서 회전이 동작하지 않아서 일단 추가)
 		FVector StartLoc = PlayerCharacter->GetActorLocation();
 		FVector TargetLoc = FinalSkillIndicatorLocation;
@@ -664,6 +661,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 
 		UE_LOG(LogTemp, Warning, TEXT("R : %s"), *R.ToString());
 
+		CachedSkillRemote = FinalSkillIndicatorLocation;
 		ServerRPCSetCachedSkillRemote(FinalSkillIndicatorLocation);
 
 		// 인디케이터 제거

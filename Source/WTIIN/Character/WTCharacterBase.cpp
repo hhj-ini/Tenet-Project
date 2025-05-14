@@ -684,15 +684,6 @@ void AWTCharacterBase::Skill()
 
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-		FVector TargetLocation;
-		// 목표 방향 계산 & 즉시 회전
-		if (!TargetLocation.IsNearlyZero())
-		{
-			FRotator TargetRot = UKismetMathLibrary::FindLookAtRotation(
-				GetActorLocation(), TargetLocation);
-			SetActorRotation(TargetRot);
-		}
-
 		// 스킬 수행
 		ServerRPCSkill(CurrentClientTime);
 
@@ -1558,13 +1549,3 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 			}), 10.0f, false);
 	}
 }
-
-//bool AWTCharacterBase::ServerRPCSetSkillTargetLocation_Validate(const FVector_NetQuantize& InLocation)
-//{
-//	return true; // 필요하다면 범위 체크 등 추가
-//}
-//
-//void AWTCharacterBase::ServerRPCSetSkillTargetLocation_Implementation(const FVector_NetQuantize& InLocation)
-//{
-//	SkillTargetLocation = InLocation;
-//}

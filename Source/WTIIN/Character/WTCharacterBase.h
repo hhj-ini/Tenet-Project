@@ -355,9 +355,6 @@ public:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCSleyAttackEffect();
 
-	//UFUNCTION(Server, Reliable, WithValidation)
-	//void ServerRPCSetSkillTargetLocation(const FVector_NetQuantize& InLocation);
-
 // Skill Replecation Section
 protected:
 	UPROPERTY(Replicated)
