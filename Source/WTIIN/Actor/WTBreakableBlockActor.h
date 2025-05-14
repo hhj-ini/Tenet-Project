@@ -37,7 +37,6 @@ class WTIIN_API AWTBreakableBlockActor : public AGeometryCollectionActor
 public:
 	AWTBreakableBlockActor();
 
-	// 유효하지 않은 인스턴스를 등록 (무효화 시키기 위해서)
 	static TSet<TWeakObjectPtr<AWTBreakableBlockActor>> InvalidActors;
 
 	bool IsBroken();
@@ -50,10 +49,6 @@ protected:
 private:
 	// Geometry Collection Asset : 분할된 메시 데이터 자산
 	UGeometryCollection* GeometryAsset;
-
-	// 반투명 Material
-	UPROPERTY()
-	UMaterialInterface* TranslucentMaterial;
 
 	// 파괴 직후 조각들을 캡처한 정보
 	TArray<FFragmentRestoreData> InitialStates;
@@ -98,9 +93,6 @@ private:
 
 	// 조각을 복원에 알맞은 상태로 준비
 	void PrepareRestoreHandles();
-
-	// Materal 반투명으로 변경
-	void ChangeMaterialTranslucent();
 
 	void HandleCollisionStatus();
 

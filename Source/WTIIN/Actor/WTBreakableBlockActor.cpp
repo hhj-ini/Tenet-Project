@@ -25,17 +25,6 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     {
         UE_LOG(LogTemp, Warning, TEXT("Block Geometry Collection Asset not found"));
     }
-
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> MatAsset(TEXT("/Game/WTIIN/Model/BreakableBlock/M_BreakableBlock_translucent.M_BreakableBlock_translucent"));
-    if (MatAsset.Succeeded())
-    {
-        TranslucentMaterial = MatAsset.Object;
-    }
-    else
-    {
-        UE_LOG(LogTemp, Warning, TEXT("Material Asset not found"));
-    }
-
 }
 
 void AWTBreakableBlockActor::BeginPlay()
@@ -128,7 +117,7 @@ void AWTBreakableBlockActor::DestroyActor()
     // 부수는 Field
     URadialFalloff* RadialFalloff = NewObject<URadialFalloff>();
     RadialFalloff->Magnitude = 5000000.f;
-    RadialFalloff->Radius = 500.f;
+    RadialFalloff->Radius = 200.f;
     RadialFalloff->Position = GetActorLocation();
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_ExternalClusterStrain, nullptr, RadialFalloff);
 
@@ -139,10 +128,6 @@ void AWTBreakableBlockActor::DestroyActor()
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
 
     CapturePreBreakStates();
-
-    // GetWorldTimerManager().SetTimer(RestoreTimerHandle, this, &AWTBreakableBlockActor::StartRestore, 2.f, false);
-
-    // GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeMaterialTranslucent, 5.f, false);
 }
 
 
@@ -225,11 +210,6 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
     // 렌더링, 충돌 영역 갱신 (필수)
     GeometryCollectionComponent->MarkRenderTransformDirty();
     GeometryCollectionComponent->MarkRenderDynamicDataDirty();
-}
-
-void AWTBreakableBlockActor::ChangeMaterialTranslucent()
-{
-    GeometryCollectionComponent->SetMaterial(0, TranslucentMaterial);
 }
 
 void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
@@ -317,7 +297,6 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
     //    2.0f,
     //    false // 반복 아님
     //);
-
     Status = EBlockStatus::Broken;
 }
 
@@ -390,7 +369,7 @@ void AWTBreakableBlockActor::HandleCollisionStatus()
     if (Status == EBlockStatus::Broken)
     {
         // GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
-        // GeometryCollectionComponent->SetSimulatePhysics(false);
+        GeometryCollectionComponent->SetSimulatePhysics(false);
 
         if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
         {
