@@ -12,6 +12,8 @@
 #include "Player/WTPlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Game/WTPlayerState.h"
+#include "UI/WTWidgetComponent.h"
+
 
 // 움직임 관리 로직 추가 위함
 #include "GameFramework/CharacterMovementComponent.h"
@@ -98,6 +100,12 @@ void AWTCharacterPlayer::BeginPlay()
 	if (CurrentCharacterControlType == ECharacterControlType::Top)
 	{
 		FollowCamera->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+	}
+
+	// Invert된 캐릭터만 WidgetContainer를 180° 회전
+	if (bInvertInput && WidgetContainer)
+	{
+		WidgetContainer->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
 	}
 }
 
