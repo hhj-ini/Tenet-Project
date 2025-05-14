@@ -527,37 +527,37 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	bIsSkillButtonPressed = true;
 
 	APawn* ControlledPawn = GetPawn();
-	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-	if (!PlayerCharacter) return;
+	AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+	if (!WTCharacter) return;
 
 	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRotation.ToString());
 
 	// 1. 드래그 방식이 아닐 때: 즉시 스킬 실행
-	if (!PlayerCharacter->IsUsingSkillJoystick())
+	if (!WTCharacter->IsUsingSkillJoystick())
 	{
-		PlayerCharacter->Skill();
+		WTCharacter->Skill();
 		return;
 	}
 
 	// 2. 인디케이터 사용하면서 드래그 방식을 사용할 때
-	if (PlayerCharacter->IsUsingSkillJoystick() && PlayerCharacter->IsUsingSkillIndicator())
+	if (WTCharacter->IsUsingSkillJoystick() && WTCharacter->IsUsingSkillIndicator())
 	{
 		FActorSpawnParameters SpawnParams;
-		FVector SpawnLoc = PlayerCharacter->GetActorLocation();
+		FVector SpawnLoc = WTCharacter->GetActorLocation();
 		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTSkillRangeIndicator>(
 			AWTSkillRangeIndicator::StaticClass(),
 			SpawnLoc, FRotator::ZeroRotator, SpawnParams);
 
 		if (CurrentSkillIndicator)
 		{
-			CurrentSkillIndicator->InitSkillRange(PlayerCharacter->GetSkillRange(), PlayerCharacter->GetSkillRadius());
+			CurrentSkillIndicator->InitSkillRange(WTCharacter->GetSkillRange(), WTCharacter->GetSkillRadius());
 			CurrentSkillIndicator->SetOwner(this);
 			CurrentSkillIndicator->ShowSkillRange();
 		}
 	}
 
 	// 3. 드래그 방식만 사용할 때
-	if (PlayerCharacter->IsUsingSkillJoystick() && !PlayerCharacter->IsUsingSkillIndicator())
+	if (WTCharacter->IsUsingSkillJoystick() && !WTCharacter->IsUsingSkillIndicator())
 	{
 		// 처리 안함
 	}
@@ -649,7 +649,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	if (PlayerCharacter->IsUsingSkillIndicator())
 	{
 		// 드래그로 결정된 위치 가져오기
-		FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
+		FVector FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
 
 		// 위치 동기화
 		PlayerCharacter->ServerRPCSetSkillTargetLocation(FinalSkillIndicatorLocation);
