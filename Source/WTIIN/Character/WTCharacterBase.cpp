@@ -892,13 +892,18 @@ void AWTCharacterBase::SetDead()
 		// 충돌 비활성화
 		this->SetActorEnableCollision(false);
 
+		
+
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-			if (OtherPlayer)
+			if (PlayerController && GetController() != PlayerController)	// 죽음 당사자 플레이어 제외. 
 			{
-				OtherPlayer->ClientRPCDead(this);
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCDead(this);
+				}
 			}
 		}
 
@@ -921,6 +926,7 @@ void AWTCharacterBase::SetDead()
 	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
 
 		APlayerController* PC = Cast<APlayerController>(GetController());
+
 		this->DisableInput(PC);
 		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
 		{
@@ -941,7 +947,27 @@ void AWTCharacterBase::SetDead()
 					WTPC->SetMoveWidgetInput(true);
 				}
 				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
-			}), 10.0f, false);
+		}), 10.0f, false);
+
+		// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+		// 죽음 애니메이션 재생
+		PlayDeadAnimation();
+
+		// 충돌
+		SetActorEnableCollision(false);
+		GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
+
+		// UI 숨김
+		if (HpBar)
+		{
+			HpBar->SetHiddenInGame(true);
+		}
+		if (EnergyBar)
+		{
+			EnergyBar->SetHiddenInGame(true);
+		}
 	}
 }
 
@@ -960,8 +986,8 @@ void AWTCharacterBase::PlayDeadAnimation()
 				if (!bInstantResurrected)
 				{
 					this->SetActorHiddenInGame(true);
-					GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 				}
+				GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 			}), DeadTime, false);
 	}
 }
