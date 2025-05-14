@@ -1036,7 +1036,7 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 	}
 
 	// 스테이터스 복원
-	Stat->SetHp(Stat->GetBaseStat().MaxHp);
+	Stat->SetHp(Stat->GetBaseStat().MaxHp);	
 
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
@@ -1522,18 +1522,24 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 	if (UCharacterMovementComponent* MoveComp = this->GetCharacterMovement())
 	{
 		UE_LOG(LogTemp, Log, TEXT("ClientRPCSleyAttackEffect"));
+
 		// 현재 이동 속도를 저장
-		float OriginalSpeed = MoveComp->MaxWalkSpeed;
+		//float OriginalSpeed = MoveComp->MaxWalkSpeed;	// 이렇게 받으면 연속으로 맞았을 때 저하된 속도로 잘못 저장됨..!!! 아래 방법으로 수정. 추후 리팩토링 필수
+		float OriginalSpeed = this->Stat->GetTotalStat().MovementSpeed;	// 이 방법으로 수정
+
 		// 슬로우 비율만큼 감소시킨 속도로 설정 (예: 10% 감소면 0.9배)
 		float NewSpeed = OriginalSpeed * (1.0f - 0.5f);  // 디버깅 위해서 임의로 수치 설정. 추후 수정 필요.
 		MoveComp->MaxWalkSpeed = NewSpeed;
 
 		// Duration 후에 원래 속도로 복구하는 타이머 설정
 		FTimerHandle TimerHandle;
-		GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([MoveComp, OriginalSpeed]()
+		GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([&, OriginalSpeed]()
 			{
-				MoveComp->MaxWalkSpeed = OriginalSpeed;
-				UE_LOG(LogTemp, Log, TEXT("Back"));
+				if (UCharacterMovementComponent* LamdaMoveComp = this->GetCharacterMovement())
+				{
+					LamdaMoveComp->MaxWalkSpeed = OriginalSpeed;
+					UE_LOG(LogTemp, Log, TEXT("Speed Reset"));
+				}
 				
 			}), 10.0f, false);
 	}
