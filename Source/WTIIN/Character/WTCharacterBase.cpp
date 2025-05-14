@@ -187,6 +187,11 @@ AWTCharacterBase::AWTCharacterBase()
 
 	RewindComponent = CreateDefaultSubobject<UWTRewindComponent>(TEXT("RewindComponent"));
 
+	FootIndicator = CreateDefaultSubobject<UFootIndicatorComponent>(TEXT("FootIndicator"));
+	FootIndicator->SetupAttachment(GetRootComponent());
+	LookIndicator = CreateDefaultSubobject<ULookDirectionIndicatorComponent>(TEXT("LookIndicator"));
+	LookIndicator->SetupAttachment(GetRootComponent());
+
 	// 현재 디버그용 캐릭터 선택
 	SelectedCharacter = FName("Tabi");
 
