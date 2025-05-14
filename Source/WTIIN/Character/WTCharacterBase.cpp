@@ -183,7 +183,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	ProjectileSpawnPoint = CreateDefaultSubobject<USceneComponent>(TEXT("Projectile Spawn Point"));
 	ProjectileSpawnPoint->SetupAttachment(GetCapsuleComponent());
-	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
+	ProjectileSpawnPoint->SetRelativeLocation(FVector(0.f, 0.f, 30.f));
 
 	RewindComponent = CreateDefaultSubobject<UWTRewindComponent>(TEXT("RewindComponent"));
 
@@ -267,7 +267,6 @@ void AWTCharacterBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTCharacterBase, bCanSkill);
-	DOREPLIFETIME(AWTCharacterBase, SkillTargetLocation);
 }
 
 void AWTCharacterBase::SetTeamCollisionPreset()
@@ -612,11 +611,27 @@ void AWTCharacterBase::Skill()
 
 		// 2) 목표 방향 계산
 		FRotator TargetRotation = CachedOriginalRotation;
-		if (!SkillTargetLocation.IsNearlyZero())
+		FVector RemoteLocation;	// 스킬 인디케이터 사용으로 인해 스킬 영역 생성 위치를 동기화 해야하는 경우	(디센트, 매드)
+		FRotator RemoteRotation;	// 스킬 버튼 드래그 사용으로 인해 스킬 시전 시에 캐릭터 방향 동기화 해야하는 경우 (리코, 슬리)
+		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
 		{
-			TargetRotation = UKismetMathLibrary::FindLookAtRotation(
-				GetActorLocation(), SkillTargetLocation
-			);
+			if (IsUsingSkillIndicator())
+			{
+				RemoteLocation = WTPC->GetCachedSkillRemote();	// 스킬 인디케이터 사용하는 캐릭터 (디센트, 매드)
+
+				// (스킬 시전 위치에 따라서 바라보는 방향 조절이 필요한 경우)
+				TargetRotation = UKismetMathLibrary::FindLookAtRotation(
+					GetActorLocation(), RemoteLocation
+				);
+			}
+			else
+			{
+				RemoteRotation.Pitch = WTPC->GetCachedSkillRemote().X;
+				RemoteRotation.Roll = WTPC->GetCachedSkillRemote().Y;
+				RemoteRotation.Yaw = WTPC->GetCachedSkillRemote().Z;
+
+				TargetRotation = RemoteRotation;
+			}
 		}
 
 		// 3) 회전 적용
@@ -632,8 +647,7 @@ void AWTCharacterBase::Skill()
 
 		// 애니메이션 및 스킬영역 생성 동기화
 		IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController());
-		FVector SpawnLocation = SkillTargetLocation;
-		UE_LOG(LogTemp, Warning, TEXT("ServerSkill- Controller CachedSkillRemote set to: %s"), *SpawnLocation.ToString());
+		UE_LOG(LogTemp, Warning, TEXT("ServerSkill- Controller CachedSkillRemote set to: %s"), *RemoteLocation.ToString());
 		
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -645,7 +659,7 @@ void AWTCharacterBase::Skill()
 				{
 					if (IsUsingSkillIndicator())
 					{
-						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, SpawnLocation);
+						OtherPlayer->ClientRPCPlaySkillUseIndicator(this, RemoteLocation);
 						// 인디케이터를 사용한 영역 자체를 이 함수에서 생성.
 					}
 					else
@@ -664,20 +678,12 @@ void AWTCharacterBase::Skill()
 			}), SkillAnimNotifyTime, false);
 
 	}
-	else
+	else	// == 클라이언트 로직 ==
 	{	
 		// 클라이언트에서 스킬 시전한 플레이어는, 로컬에서 바로 재생.
 		float CurrentClientTime = GetWorld()->GetTimeSeconds();
 
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-
-		// 목표 방향 계산 & 즉시 회전
-		if (!SkillTargetLocation.IsNearlyZero())
-		{
-			FRotator TargetRot = UKismetMathLibrary::FindLookAtRotation(
-				GetActorLocation(), SkillTargetLocation);
-			SetActorRotation(TargetRot);
-		}
 
 		// 스킬 수행
 		ServerRPCSkill(CurrentClientTime);
@@ -752,8 +758,7 @@ void AWTCharacterBase::ExecuteSkill()
 		{	// 스킬 인디케이터를 사용하는 캐릭터는 로컬 컨트롤러에서 동기화를 거친 위치 사용
 			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController())) 
 			{
-				//SpawnLocation = WTPC->GetCachedSkillRemote();
-				SpawnLocation = SkillTargetLocation;
+				SpawnLocation = WTPC->GetCachedSkillRemote();
 			}
 		}
 		else
@@ -893,13 +898,18 @@ void AWTCharacterBase::SetDead()
 		// 충돌 비활성화
 		this->SetActorEnableCollision(false);
 
+		
+
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
-			AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-			if (OtherPlayer)
+			if (PlayerController && GetController() != PlayerController)	// 죽음 당사자 플레이어 제외. 
 			{
-				OtherPlayer->ClientRPCDead(this);
+				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+				if (OtherPlayer)
+				{
+					OtherPlayer->ClientRPCDead(this);
+				}
 			}
 		}
 
@@ -922,6 +932,7 @@ void AWTCharacterBase::SetDead()
 	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
 
 		APlayerController* PC = Cast<APlayerController>(GetController());
+
 		this->DisableInput(PC);
 		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
 		{
@@ -942,7 +953,27 @@ void AWTCharacterBase::SetDead()
 					WTPC->SetMoveWidgetInput(true);
 				}
 				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
-			}), 10.0f, false);
+		}), 10.0f, false);
+
+		// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+		// 죽음 애니메이션 재생
+		PlayDeadAnimation();
+
+		// 충돌
+		SetActorEnableCollision(false);
+		GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
+
+		// UI 숨김
+		if (HpBar)
+		{
+			HpBar->SetHiddenInGame(true);
+		}
+		if (EnergyBar)
+		{
+			EnergyBar->SetHiddenInGame(true);
+		}
 	}
 }
 
@@ -961,8 +992,8 @@ void AWTCharacterBase::PlayDeadAnimation()
 				if (!bInstantResurrected)
 				{
 					this->SetActorHiddenInGame(true);
-					GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 				}
+				GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 			}), DeadTime, false);
 	}
 }
@@ -986,14 +1017,14 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 		UE_LOG(LogTemp, Log, TEXT("Casting success"));
 
 		// 플레이어 부활 위치를 지정하는 로직
-		//IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
-		//const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetPlayerState<APlayerState>());
+		IWTGameInterface* GameMode = GetWorld()->GetAuthGameMode<IWTGameInterface>();
+		const FTransform NewLocation = GameMode->GetPlayerStartTransform(GetTeam());
 
-		//APawn* Pawn = this;
-		//if (Pawn)
-		//{
-		//	Pawn->SetActorTransform(NewLocation);
-		//}
+		APawn* Pawn = this;
+		if (Pawn)
+		{
+			Pawn->SetActorTransform(NewLocation);
+		}
 	}
 	else
 	{	// 플레이어 캐릭터가 아닌 경우(예: AI 등)는 기존 로직대로 부활 처리
@@ -1011,7 +1042,7 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 	}
 
 	// 스테이터스 복원
-	Stat->SetHp(Stat->GetBaseStat().MaxHp);
+	Stat->SetHp(Stat->GetBaseStat().MaxHp);	
 
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
@@ -1120,11 +1151,13 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 		RewindComp->StartRewind(ModifiedState);
 		float RewindTime = RewindComp->GetRewindTime();
 
-		GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+		GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
 		
 		FTimerHandle CollisionHandle;
 		GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([&] {
-			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+			GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
+			GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
 			}), RewindTime, false);
 
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
@@ -1495,29 +1528,25 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 	if (UCharacterMovementComponent* MoveComp = this->GetCharacterMovement())
 	{
 		UE_LOG(LogTemp, Log, TEXT("ClientRPCSleyAttackEffect"));
+
 		// 현재 이동 속도를 저장
-		float OriginalSpeed = MoveComp->MaxWalkSpeed;
+		//float OriginalSpeed = MoveComp->MaxWalkSpeed;	// 이렇게 받으면 연속으로 맞았을 때 저하된 속도로 잘못 저장됨..!!! 아래 방법으로 수정. 추후 리팩토링 필수
+		float OriginalSpeed = this->Stat->GetTotalStat().MovementSpeed;	// 이 방법으로 수정
+
 		// 슬로우 비율만큼 감소시킨 속도로 설정 (예: 10% 감소면 0.9배)
 		float NewSpeed = OriginalSpeed * (1.0f - 0.5f);  // 디버깅 위해서 임의로 수치 설정. 추후 수정 필요.
 		MoveComp->MaxWalkSpeed = NewSpeed;
 
 		// Duration 후에 원래 속도로 복구하는 타이머 설정
 		FTimerHandle TimerHandle;
-		GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([MoveComp, OriginalSpeed]()
+		GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([&, OriginalSpeed]()
 			{
-				MoveComp->MaxWalkSpeed = OriginalSpeed;
-				UE_LOG(LogTemp, Log, TEXT("Back"));
+				if (UCharacterMovementComponent* LamdaMoveComp = this->GetCharacterMovement())
+				{
+					LamdaMoveComp->MaxWalkSpeed = OriginalSpeed;
+					UE_LOG(LogTemp, Log, TEXT("Speed Reset"));
+				}
 				
 			}), 10.0f, false);
 	}
-}
-
-bool AWTCharacterBase::ServerRPCSetSkillTargetLocation_Validate(const FVector_NetQuantize& InLocation)
-{
-	return true; // 필요하다면 범위 체크 등 추가
-}
-
-void AWTCharacterBase::ServerRPCSetSkillTargetLocation_Implementation(const FVector_NetQuantize& InLocation)
-{
-	SkillTargetLocation = InLocation;
 }

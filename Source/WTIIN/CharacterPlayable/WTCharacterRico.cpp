@@ -66,28 +66,31 @@ void AWTCharacterRico::ExecuteSkill()
     }
 
     if (UWorld* World = GetWorld())
-    {
+    {    
         FActorSpawnParameters SpawnParams;
         SpawnParams.Owner = this;
         SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
         FVector SpawnLocation = GetProjectileSpawnLocation();
-        FRotator SpawnRotation = GetActorRotation();
+        FRotator SpawnRotation ;
 
         // 컨트롤러의 CachedSkillRotation을 사용
         if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
         {
-            SpawnRotation.Pitch = WTPC->GetCachedSkillRotation().X;
-            SpawnRotation.Roll = WTPC->GetCachedSkillRotation().Y;
-            SpawnRotation.Yaw = WTPC->GetCachedSkillRotation().Z;
+            SpawnRotation.Pitch = WTPC->GetCachedSkillRemote().X;
+            SpawnRotation.Roll = WTPC->GetCachedSkillRemote().Y;
+            SpawnRotation.Yaw = WTPC->GetCachedSkillRemote().Z;
+
+            SetActorRotation(SpawnRotation);
             UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill (Server)- Using CachedSkillRotation from controller: %s"), *SpawnRotation.ToString());
         }
+
 
         UE_LOG(LogTemp, Warning, TEXT("Spawning projectile at location: %s, rotation: %s"),
             *SpawnLocation.ToString(), *SpawnRotation.ToString());
 
         AWTRicoSkillProjectile* SkillProjectile = World->SpawnActor<AWTRicoSkillProjectile>(
-            AWTRicoSkillProjectile::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
+            AWTRicoSkillProjectile::StaticClass(), SpawnLocation, GetActorRotation(), SpawnParams);
 
         if (SkillProjectile)
         {

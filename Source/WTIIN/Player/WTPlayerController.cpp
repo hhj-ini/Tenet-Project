@@ -527,37 +527,37 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 	bIsSkillButtonPressed = true;
 
 	APawn* ControlledPawn = GetPawn();
-	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-	if (!PlayerCharacter) return;
+	AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+	if (!WTCharacter) return;
 
-	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRotation.ToString());
+	UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonPressed (Client)- Controller CachedSkillRemote set to: %s"), *CachedSkillRemote.ToString());
 
 	// 1. 드래그 방식이 아닐 때: 즉시 스킬 실행
-	if (!PlayerCharacter->IsUsingSkillJoystick())
+	if (!WTCharacter->IsUsingSkillJoystick())
 	{
-		PlayerCharacter->Skill();
+		WTCharacter->Skill();
 		return;
 	}
 
 	// 2. 인디케이터 사용하면서 드래그 방식을 사용할 때
-	if (PlayerCharacter->IsUsingSkillJoystick() && PlayerCharacter->IsUsingSkillIndicator())
+	if (WTCharacter->IsUsingSkillJoystick() && WTCharacter->IsUsingSkillIndicator())
 	{
 		FActorSpawnParameters SpawnParams;
-		FVector SpawnLoc = PlayerCharacter->GetActorLocation();
+		FVector SpawnLoc = WTCharacter->GetActorLocation();
 		CurrentSkillIndicator = GetWorld()->SpawnActor<AWTSkillRangeIndicator>(
 			AWTSkillRangeIndicator::StaticClass(),
 			SpawnLoc, FRotator::ZeroRotator, SpawnParams);
 
 		if (CurrentSkillIndicator)
 		{
-			CurrentSkillIndicator->InitSkillRange(PlayerCharacter->GetSkillRange(), PlayerCharacter->GetSkillRadius());
+			CurrentSkillIndicator->InitSkillRange(WTCharacter->GetSkillRange(), WTCharacter->GetSkillRadius());
 			CurrentSkillIndicator->SetOwner(this);
 			CurrentSkillIndicator->ShowSkillRange();
 		}
 	}
 
 	// 3. 드래그 방식만 사용할 때
-	if (PlayerCharacter->IsUsingSkillJoystick() && !PlayerCharacter->IsUsingSkillIndicator())
+	if (WTCharacter->IsUsingSkillJoystick() && !WTCharacter->IsUsingSkillIndicator())
 	{
 		// 처리 안함
 	}
@@ -645,14 +645,11 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 	if (!PlayerCharacter) return;
 
-	// 2. 스킬 인디케이터 + 드래그 방식 처리
-	if (PlayerCharacter->IsUsingSkillIndicator())
+	// 2. 스킬 인디케이터 + 드래그 방식 처리	(디센트, 매드)
+	if (PlayerCharacter->IsUsingSkillIndicator())	
 	{
 		// 드래그로 결정된 위치 가져오기
-		FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
-
-		// 위치 동기화
-		PlayerCharacter->ServerRPCSetSkillTargetLocation(FinalSkillIndicatorLocation);
+		FVector FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
 
 		// 강제로 회전 (클라에서 회전이 동작하지 않아서 일단 추가)
 		FVector StartLoc = PlayerCharacter->GetActorLocation();
@@ -662,7 +659,10 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
 		PlayerCharacter->SetActorRotation(R);
 
-		ServerRPCSetCachedSkillRotation(CachedSkillRotation);
+		UE_LOG(LogTemp, Warning, TEXT("R : %s"), *R.ToString());
+
+		CachedSkillRemote = FinalSkillIndicatorLocation;
+		ServerRPCSetCachedSkillRemote(FinalSkillIndicatorLocation);
 
 		// 인디케이터 제거
 		CurrentSkillIndicator->Destroy();
@@ -684,24 +684,26 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			float Deg = FMath::RadiansToDegrees(FMath::Atan2(WorldDir.Y, WorldDir.X));;
 
 			// 로컬 회전 & 서버 동기화
-			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));
-			ServerRPCSetCachedSkillRotation(FVector(0, 0, Deg));
+			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));		// pitch, yaw, roll 순
+			ServerRPCSetCachedSkillRemote(FVector(0, 0, Deg));					// x, y, z 순 ( pitch, roll, yaw
+
+			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
 		}
 		else
 		{
 			// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
 			FRotator Cur = PlayerCharacter->GetActorRotation();
-			ServerRPCSetCachedSkillRotation(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
+			ServerRPCSetCachedSkillRemote(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
 		}
 	}
 		// 공통 로직
 		PlayerCharacter->Skill();
 }
 
-void AWTPlayerController::ServerRPCSetCachedSkillRotation_Implementation(FVector_NetQuantize NewRotation)
+void AWTPlayerController::ServerRPCSetCachedSkillRemote_Implementation(FVector_NetQuantize NewRotation)
 {
-	CachedSkillRotation = NewRotation;
-	UE_LOG(LogTemp, Warning, TEXT("ServerRPCSetCachedSkillRotation_Implementation (Server)- Controller CachedSkillRotation set to: %s"), *CachedSkillRotation.ToString());
+	CachedSkillRemote = NewRotation;
+	UE_LOG(LogTemp, Warning, TEXT("ServerRPCSetCachedSkillRotation_Implementation (Server)- Controller CachedSkillRotation set to: %s"), *CachedSkillRemote.ToString());
 }
 
 //========================================================================================================================
