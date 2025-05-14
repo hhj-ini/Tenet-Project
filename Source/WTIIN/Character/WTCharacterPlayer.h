@@ -95,13 +95,12 @@ protected:
 // UI Section
 protected:
 
-// Attack Replecation Section / 
+// Attack Replecation Section 
 protected:
 	UFUNCTION(Server, Reliable, WithValidation)
 	void ServerRPCAttack(FRotator NewRotation, float AttackTime);
 
-
-	// Attack Validation Section
+// Attack Validation Section
 protected:
 	float LastAttackTime = 0.0f;	// 서버에서만 검증용으로 사용. 
 };

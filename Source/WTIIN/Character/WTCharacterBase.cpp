@@ -187,6 +187,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	RewindComponent = CreateDefaultSubobject<UWTRewindComponent>(TEXT("RewindComponent"));
 
+	// 플레이어 개별 인디케이터 부착
 	FootIndicator = CreateDefaultSubobject<UFootIndicatorComponent>(TEXT("FootIndicator"));
 	FootIndicator->SetupAttachment(GetRootComponent());
 	LookIndicator = CreateDefaultSubobject<ULookDirectionIndicatorComponent>(TEXT("LookIndicator"));

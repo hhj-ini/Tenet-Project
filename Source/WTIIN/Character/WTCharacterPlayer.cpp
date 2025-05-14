@@ -87,7 +87,10 @@ void AWTCharacterPlayer::BeginPlay()
 	float CurrentYaw = GetActorRotation().Yaw;
 
 	// 0와 180도의 차이가, 90도보다 크면, 180도 스폰이라고 판단
+	// 팀을 가져와서 bInvertInput을 결정하려고 했으나, 시점이 안맞음.
 	bInvertInput = (FMath::Abs(FMath::FindDeltaAngleDegrees(CurrentYaw, 0.0f)) > 90.0f);
+
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 
 	SetCharacterControl(CurrentCharacterControlType);
 
@@ -136,7 +139,6 @@ void AWTCharacterPlayer::Tick(float DeltaTime)
 
 		FollowCamera->SetWorldLocation(NewCamPos);
 	}
-
 }
 
 void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent)
@@ -197,14 +199,14 @@ void AWTCharacterPlayer::SetCharacterControl(ECharacterControlType NewCharacterC
 		// Top 모드일 경우, SpringArm의 자동 업데이트 영향 없이 직접 위치 제어를 위해 Detach
 		FollowCamera->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
 
-		// bInvertInput이 true라면, 추가적으로 180도 회전을 적용할 수도 있습니다.
+		// bInvertInput이 true라면, 카메라 180도 회전
 		FRotator TopViewRotation = NewCharacterControl->TopViewRotation;
 		if (bInvertInput)
 		{
 			TopViewRotation.Yaw += 180.f;
 		}
 
-		// 데이터 에셋에 등록된 Top 모드 뷰 회전 값 사용
+		// Top 모드 뷰 회전 값 사용
 		FollowCamera->SetWorldRotation(TopViewRotation);
 	}
 	else if (NewCharacterControlType == ECharacterControlType::Shoulder)
