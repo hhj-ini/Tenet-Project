@@ -122,7 +122,6 @@ public:
 
 protected:
 	FVector2D SkillButtonInitialPosition;
-	//FVector FinalSkillIndicatorLocation;
 
 public:
 	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }
