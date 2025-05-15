@@ -96,6 +96,10 @@ private:
 
 	void HandleCollisionStatus();
 
+	void DisableGeometry();
+
+	void SpawnNewActor();
+
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
 
