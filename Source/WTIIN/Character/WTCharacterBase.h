@@ -60,6 +60,11 @@ public:
 	// 스킬 버튼 드래그 방식 사용
 	bool IsUsingSkillJoystick() { return bUseSkillJoystick; }
 
+	// 넉백중인지 전달
+	bool IsKnockback() { return bIsKnockback; }
+	void SetKnockback(bool Status) { bIsKnockback = Status; }
+	void ResetKnockbackFlag() { bIsKnockback = false; }
+
 	uint8 GetTeam();
 
 protected:
@@ -159,6 +164,8 @@ protected:
 
 	bool bUseSkillIndicator = false; // 스킬 인디케이터 사용여부
 	bool bUseSkillJoystick = false; // 스킬 드래그 방식 사용여부
+
+	uint8 bIsKnockback : 1;
 
 // Skill Cooldown 관련 멤버 및 함수
 public:

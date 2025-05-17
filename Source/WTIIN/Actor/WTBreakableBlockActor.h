@@ -41,6 +41,7 @@ public:
 
 	bool IsBroken();
 	void RequestRestore();
+	void SetFrozenStatus(bool Status);
 
 protected:
 	virtual void BeginPlay() override;
@@ -74,7 +75,10 @@ private:
 	float BeginTime = 0.f;
 
 	// 타격된 횟수
-	int32 HitCount = 0;
+	uint8 HitCount = 0;
+
+	// 타비 스킬 적용되었는지
+	uint8 bIsFrozen : 1;
 
 	// 파괴 직후 Transform 캡처
 	void CapturePreBreakStates();
@@ -94,11 +98,12 @@ private:
 	// 조각을 복원에 알맞은 상태로 준비
 	void PrepareRestoreHandles();
 
-	void HandleCollisionStatus();
-
-	void DisableGeometry();
+	void DestroyGeometry();
 
 	void SpawnNewActor();
+
+	void DisableGeometry();
+	void ActiveGeometry();
 
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
