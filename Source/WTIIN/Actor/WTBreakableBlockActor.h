@@ -41,7 +41,7 @@ public:
 
 	bool IsBroken();
 	void RequestRestore();
-	void SetFrozenStatus(bool Status);
+	void SetFrozenStatus(bool IsFrozen);
 
 protected:
 	virtual void BeginPlay() override;
@@ -50,6 +50,10 @@ protected:
 private:
 	// Geometry Collection Asset : 분할된 메시 데이터 자산
 	UGeometryCollection* GeometryAsset;
+
+	UMaterialInterface* DamagedMaterial0;
+	UMaterialInterface* DamagedMaterial1;
+	UMaterialInterface* DamagedMaterial2;
 
 	// 파괴 직후 조각들을 캡처한 정보
 	TArray<FFragmentRestoreData> InitialStates;
@@ -104,6 +108,8 @@ private:
 
 	void DisableGeometry();
 	void ActiveGeometry();
+
+	void ChangeMaterial();
 
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();

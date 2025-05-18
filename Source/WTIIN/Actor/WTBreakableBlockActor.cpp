@@ -27,6 +27,36 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
         UE_LOG(LogTemp, Warning, TEXT("Block Geometry Collection Asset not found"));
     }
 
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Damaged0(TEXT("/Game/WTIIN/Model/Actor/M_breakablewall.M_breakablewall"));
+    if (Damaged0.Succeeded())
+    {
+        DamagedMaterial0 = Damaged0.Object;
+    }   
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Damaged0 Material Asset not found"));
+    }
+    
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Damaged1(TEXT("/Game/WTIIN/Model/Actor/M_DamagedBreakableBlock1_Mat.M_DamagedBreakableBlock1_Mat"));
+    if (Damaged1.Succeeded())
+    {
+        DamagedMaterial1 = Damaged1.Object;
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Damaged1 Material Asset not found"));
+    }
+
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Damaged2(TEXT("/Game/WTIIN/Model/Actor/M_DamagedBreakableBlock2_Mat.M_DamagedBreakableBlock2_Mat"));
+    if (Damaged2.Succeeded())
+    {
+        DamagedMaterial2 = Damaged2.Object;
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Damaged2 Material Asset not found"));
+    }
+
     bIsFrozen = false;
 }
 
@@ -243,18 +273,19 @@ void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
             GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
         }
     }
-    else if (Status == EBlockStatus::Broken)
-    {
-        UE_LOG(LogTemp, Warning, TEXT("[OnHit] Status Broken"));
-        if (IWTRestoreBlockInterface* Other = Cast<IWTRestoreBlockInterface>(OtherActor))
-        {
-            if (Other && Other->IsRicoProjectile())
-            {
-                StartRestore();
-                UE_LOG(LogTemp, Warning, TEXT("[OnHit] StartRestore"));
-            }
-        }
-    }
+    //else if (Status == EBlockStatus::Broken)
+    //{
+    //    UE_LOG(LogTemp, Warning, TEXT("[OnHit] Status Broken"));
+    //    if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
+    //    {
+    //        if (Interface && Interface->GetSkillType() == EWTSkillType::RicoSkill)
+    //        {
+    //            StartRestore();
+    //            UE_LOG(LogTemp, Warning, TEXT("[OnHit] StartRestore"));
+    //        }
+    //    }
+    //}
+    ChangeMaterial();
 }
 
 void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -270,6 +301,18 @@ void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp,
             {
                 UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
                 StatComp->ApplyDamage(FragmentDamage);
+                return;
+            }
+        }
+
+        if (Status == EBlockStatus::Broken)
+        {
+            if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
+            {
+                if (Interface->GetSkillType() == EWTSkillType::RicoSkill)
+                {
+                    StartRestore();
+                }
             }
         }
     }
@@ -296,8 +339,8 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
             false
         );
 
-        Status = EBlockStatus::Broken;
     }
+    Status = EBlockStatus::Broken;
 }
 
 void AWTBreakableBlockActor::PrepareRestoreHandles()
@@ -362,11 +405,11 @@ void AWTBreakableBlockActor::RequestRestore()
     StartRestore();
 }
 
-void AWTBreakableBlockActor::SetFrozenStatus(bool Status)
+void AWTBreakableBlockActor::SetFrozenStatus(bool IsFrozen)
 {
-    bIsFrozen = Status;
+    bIsFrozen = IsFrozen;
 
-    UE_LOG(LogTemp, Log, TEXT("[WTBreakableBlock] %s → Frozen: %s"), *GetName(), Status ? TEXT("true") : TEXT("false"));
+    UE_LOG(LogTemp, Log, TEXT("[WTBreakableBlock] %s → Frozen: %s"), *GetName(), IsFrozen ? TEXT("true") : TEXT("false"));
 }
 
 void AWTBreakableBlockActor::DestroyGeometry()
@@ -460,4 +503,25 @@ void AWTBreakableBlockActor::ActiveGeometry()
 
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
+}
+
+void AWTBreakableBlockActor::ChangeMaterial()
+{
+    UMaterialInterface* TargetMaterial = nullptr;
+
+    switch (HitCount)
+    {
+    case 0: TargetMaterial = DamagedMaterial0; break;
+    case 1: TargetMaterial = DamagedMaterial1; break;
+    case 2: TargetMaterial = DamagedMaterial2; break;
+    default: TargetMaterial = DamagedMaterial0; break;
+    }
+
+    if (TargetMaterial && GeometryCollectionComponent)
+    {
+        for (int32 i = 0; i < GeometryCollectionComponent->GetNumMaterials(); ++i)
+        {
+            GeometryCollectionComponent->SetMaterial(i, TargetMaterial);
+        }
+    }
 }

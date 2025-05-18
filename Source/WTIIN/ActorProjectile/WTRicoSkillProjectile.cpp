@@ -83,6 +83,11 @@ void AWTRicoSkillProjectile::OnHitRico(UPrimitiveComponent* HitComp, AActor* Oth
     
 }
 
+EWTSkillType AWTRicoSkillProjectile::GetSkillType()
+{
+	return EWTSkillType::RicoSkill;
+}
+
 void AWTRicoSkillProjectile::BeginPlay()
 {
 	Super::BeginPlay();

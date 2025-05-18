@@ -7,6 +7,15 @@
 
 #include "WTRestoreBlockInterface.generated.h"
 
+UENUM(BlueprintType)
+enum class EWTSkillType : uint8
+{
+	TabiSkill,
+	RicoSkill,
+	SleySkill,
+	DescentSkill
+};
+
 // This class does not need to be modified.
 UINTERFACE(MinimalAPI)
 class UWTRestoreBlockInterface : public UInterface
@@ -23,6 +32,5 @@ class WTIIN_API IWTRestoreBlockInterface
 
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
-	virtual bool IsRicoProjectile() const = 0;
-	
+	virtual EWTSkillType GetSkillType() = 0;
 };
