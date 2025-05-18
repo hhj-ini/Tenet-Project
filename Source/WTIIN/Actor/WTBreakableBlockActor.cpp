@@ -93,6 +93,8 @@ void AWTBreakableBlockActor::BeginPlay()
         GeometryCollectionComponent->OnChaosBreakEvent.AddDynamic(this, &AWTBreakableBlockActor::OnBroken);
         GeometryCollectionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnOverlapBegin);
         GeometryCollectionComponent->SetGenerateOverlapEvents(true);
+
+        BoxCollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnBoxOverlapBegin);
     }
 
     BeginTime = GetWorld()->GetTimeSeconds();
@@ -105,6 +107,22 @@ void AWTBreakableBlockActor::Tick(float DeltaTime)
     if (Status == EBlockStatus::Restoring && !bIsFrozen)
     {
         UpdateRestore(DeltaTime);
+    }
+}
+
+void AWTBreakableBlockActor::OnBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+    UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxOverlapBegin"));
+
+    if (Status == EBlockStatus::Broken)
+    {
+        if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
+        {
+            if (Interface->GetSkillType() == EWTSkillType::RicoSkill)
+            {
+                StartRestore();
+            }
+        }
     }
 }
 
