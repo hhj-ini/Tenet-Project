@@ -10,10 +10,9 @@
 UENUM(BlueprintType)
 enum class EWTSkillType : uint8
 {
-	TabiSkill,
 	RicoSkill,
 	SleySkill,
-	DescentSkill
+	None
 };
 
 // This class does not need to be modified.

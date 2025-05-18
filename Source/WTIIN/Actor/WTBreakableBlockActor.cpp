@@ -10,6 +10,7 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Interface/WTRestoreBlockInterface.h"
 #include "Character/WTCharacterBase.h"
+#include "Components/BoxComponent.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -58,6 +59,16 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     }
 
     bIsFrozen = false;
+
+    BoxCollisionComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("Box Collision Component"));
+    BoxCollisionComponent->SetupAttachment(RootComponent);
+    BoxCollisionComponent->SetBoxExtent(FVector(100.f));
+    BoxCollisionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    BoxCollisionComponent->SetCollisionObjectType(ECC_WorldDynamic);
+    BoxCollisionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+    BoxCollisionComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Overlap);
+    BoxCollisionComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Overlap);
+    BoxCollisionComponent->SetGenerateOverlapEvents(true);
 }
 
 void AWTBreakableBlockActor::BeginPlay()
@@ -235,57 +246,59 @@ void AWTBreakableBlockActor::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
 {
     const float CurrentTime = GetWorld()->GetTimeSeconds();
 
+    // 얼리 리턴 조건
     if (OtherComp->GetCollisionObjectType() == ECC_WorldStatic) return;
-    if (IsActorInvalid())
-    {
-        // UE_LOG(LogTemp, Warning, TEXT("OnHit Rejected - IsActorInvalid"));
-        return;
-    }
+    if (IsActorInvalid()) return;
     if (OtherActor == this || !OtherActor) return;
     if (CurrentTime - BeginTime < 0.5f) return;
     if (OtherActor->IsA(AWTBreakableBlockActor::StaticClass())) return;
+
+    HitLocation = Hit.Location;
+
+    // 캐릭터 충돌 처리
     if (AWTCharacterBase* OtherCharacter = Cast<AWTCharacterBase>(OtherActor))
     {
         // 만약에 OtherCharacter가 넉백중이면
-        if (!OtherCharacter->IsKnockback()) return;
-        else
+        if (OtherCharacter->IsKnockback())
         {
-            Status = EBlockStatus::PendingBreak;
-            HitLocation = Hit.ImpactPoint;
             OtherCharacter->SetKnockback(false);
-
-            GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
+            ReserveDestroy();
         }
+        else if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
+        {
+            // 슬리가 스킬 사용중이라면
+            if (Interface->GetSkillType() == EWTSkillType::SleySkill)
+            {
+                ReserveDestroy();
+            }
+        }
+        else return;
     }
 
+    if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
+    {
+        UE_LOG(LogTemp, Warning, TEXT("GCComponent PhysicsProxy valid → Handles count: %d"), Proxy->GetParticles().Num());
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("GCComponent PhysicsProxy is NULL"));
+    }
+
+    // 파괴 카운트 누적 처리
     if (Status == EBlockStatus::Unbroken)
     {
         if (OtherActor->IsA(AWTBreakableBlockActor::StaticClass())) return;
         HitCount += 1;
+
         const FString ValidText = AWTBreakableBlockActor::IsActorInvalid() ? TEXT("True") : TEXT("False");
         UE_LOG(LogTemp, Warning, TEXT("[OnHit] This: %s | IsInvalid: %s"), *GetName(), *ValidText);
 
         if (HitCount > 2)
         {
-            Status = EBlockStatus::PendingBreak;
-            HitLocation = Hit.ImpactPoint;
-
-            GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
+            ReserveDestroy();
         }
+        ChangeMaterial();
     }
-    //else if (Status == EBlockStatus::Broken)
-    //{
-    //    UE_LOG(LogTemp, Warning, TEXT("[OnHit] Status Broken"));
-    //    if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
-    //    {
-    //        if (Interface && Interface->GetSkillType() == EWTSkillType::RicoSkill)
-    //        {
-    //            StartRestore();
-    //            UE_LOG(LogTemp, Warning, TEXT("[OnHit] StartRestore"));
-    //        }
-    //    }
-    //}
-    ChangeMaterial();
 }
 
 void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -322,7 +335,7 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
 {
     if (IsActorInvalid()) return;
 
-    if (Status == EBlockStatus::PendingBreak)
+    if (Status == EBlockStatus::PendingBreak || Status == EBlockStatus::Unbroken)
     {
         UE_LOG(LogTemp, Warning, TEXT(">>> OnBroken fired. Breaking has occurred."));
 
@@ -456,8 +469,13 @@ void AWTBreakableBlockActor::SpawnNewActor()
 void AWTBreakableBlockActor::DisableGeometry()
 {
     GeometryCollectionComponent->SetVisibility(false, true);
-    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision); 
+    GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+    GeometryCollectionComponent->SetGenerateOverlapEvents(false);
+    GeometryCollectionComponent->SetNotifyRigidBodyCollision(false);
     GeometryCollectionComponent->SetSimulatePhysics(false);
+    SetActorEnableCollision(false);
+
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
 
@@ -473,7 +491,6 @@ void AWTBreakableBlockActor::DisableGeometry()
             Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Static);
         }
     }
-    // SetActorEnableCollision(false);
 }
 
 void AWTBreakableBlockActor::ActiveGeometry()
@@ -499,7 +516,6 @@ void AWTBreakableBlockActor::ActiveGeometry()
             Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Dynamic);
         }
     }
-    // SetActorEnableCollision(false);
 
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
@@ -524,4 +540,11 @@ void AWTBreakableBlockActor::ChangeMaterial()
             GeometryCollectionComponent->SetMaterial(i, TargetMaterial);
         }
     }
+}
+
+void AWTBreakableBlockActor::ReserveDestroy()
+{
+    Status = EBlockStatus::PendingBreak;
+
+    GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
 }

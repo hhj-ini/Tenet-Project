@@ -71,6 +71,12 @@ AWTCharacterSley::AWTCharacterSley()
     bUseSkillIndicator = false;
 }
 
+EWTSkillType AWTCharacterSley::GetSkillType()
+{
+    if (bIsDashing) return EWTSkillType::SleySkill;
+    return EWTSkillType::None;
+}
+
 void AWTCharacterSley::BeginPlay()
 {
     Super::BeginPlay();

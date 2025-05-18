@@ -58,6 +58,14 @@ private:
 	// 파괴 직후 조각들을 캡처한 정보
 	TArray<FFragmentRestoreData> InitialStates;
 
+	// Overlap 감지용 Collision Component
+	UPROPERTY()
+	class UBoxComponent* BoxCollisionComponent;
+
+	UFUNCTION()
+	void OnBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
 	// 타이머 핸들
 	FTimerHandle DestroyTimerHandle;
 	FTimerHandle RestoreTimerHandle;
@@ -80,6 +88,7 @@ private:
 
 	// 타격된 횟수
 	uint8 HitCount = 0;
+	uint8 DamageCount = 0;
 
 	// 타비 스킬 적용되었는지
 	uint8 bIsFrozen : 1;
@@ -110,6 +119,8 @@ private:
 	void ActiveGeometry();
 
 	void ChangeMaterial();
+
+	void ReserveDestroy();
 
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
