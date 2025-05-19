@@ -51,6 +51,8 @@
 // Sets default values
 AWTCharacterBase::AWTCharacterBase()
 {
+	PrimaryActorTick.bCanEverTick = true;
+
 	// Pawn
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
@@ -130,34 +132,11 @@ AWTCharacterBase::AWTCharacterBase()
 	// Stat Component 
 	Stat = CreateDefaultSubobject<UWTCharacterStatComponent>(TEXT("Stat"));
 
-	// Widget Component 
-	WidgetContainer = CreateDefaultSubobject<USceneComponent>(TEXT("WidgetContainer"));
-	WidgetContainer->SetupAttachment(GetMesh());
-	WidgetContainer->SetRelativeLocation(FVector(0.f, 0.f, 100.f)); 
-	WidgetContainer->SetAbsolute(false, true, false);
-
-	HpBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("HpWidget"));
-	HpBar->SetupAttachment(WidgetContainer);
-	HpBar->SetRelativeLocation(FVector(80.f, 0.f, 0.f));
-	static ConstructorHelpers::FClassFinder<UUserWidget> HpBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_HpBar.WBP_HpBar_C"));
-	if (HpBarWidgetRef.Class)
+	// Widget BP Reference 
+	static ConstructorHelpers::FClassFinder<UOverlayBarWidget> OverlayBP(TEXT("/Game/WTIIN/UI/WBP_OverlayBar.WBP_OverlayBar_C"));
+	if (OverlayBP.Succeeded())
 	{
-		HpBar->SetWidgetClass(HpBarWidgetRef.Class);
-		HpBar->SetWidgetSpace(EWidgetSpace::Screen);
-		HpBar->SetDrawSize(FVector2D(100.0f, 20.0f));
-		HpBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	}
-
-	EnergyBar = CreateDefaultSubobject<UWTWidgetComponent>(TEXT("EnergyWidget"));
-	EnergyBar->SetupAttachment(WidgetContainer);
-	EnergyBar->SetRelativeLocation(FVector(65.f, 0.f, 0.f));
-	static ConstructorHelpers::FClassFinder<UUserWidget> EnergyBarWidgetRef(TEXT("/Game/WTIIN/UI/WBP_EnergyBar.WBP_EnergyBar_C"));
-	if (EnergyBarWidgetRef.Class)
-	{
-		EnergyBar->SetWidgetClass(EnergyBarWidgetRef.Class);
-		EnergyBar->SetWidgetSpace(EWidgetSpace::Screen);
-		EnergyBar->SetDrawSize(FVector2D(100.0f, 15.0f));
-		EnergyBar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		OverlayBarClass = OverlayBP.Class;
 	}
 
 	// 쿨타임 위젯 레퍼런스 초기화
@@ -215,13 +194,56 @@ void AWTCharacterBase::PostInitializeComponents()
 	{
 		Stat->SetCharacter(SelectedCharacter);
 	}
-	
+
 #if WITH_EDITOR
 	if (InvincibilitySphere)
 	{
 		InvincibilitySphere->SetIsTemporarilyHiddenInEditor(true);
 	}
 #endif
+}
+
+void AWTCharacterBase::Tick(float DeltaTime)
+{
+	if (!OverlayBar) return;
+
+	 // 1) 캐릭터 월드 위치
+	FVector CharWorld = GetActorLocation();
+
+	// 2) 로컬 플레이어 컨트롤러 가져오기
+	APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (!LocalPC) return;
+
+	// 3) 월드→스크린
+	FVector2D ScreenPos;
+	if (!LocalPC->ProjectWorldLocationToScreen(CharWorld, ScreenPos))
+		return;
+
+	// 4) 오프셋 계산
+	ScreenPos.X -= OverlayBar->GetDesiredSize().X * 0.25f;
+	ScreenPos.Y -= OverlayBar->GetDesiredSize().Y + 25.f;
+
+	// 5) 뷰포트에 위치 적용
+	OverlayBar->SetPositionInViewport(ScreenPos, /*bRemoveDPIScale=*/ true);
+}
+
+void AWTCharacterBase::BeginPlay()
+{
+	Super::BeginPlay(); 
+
+	if (IsNetMode(NM_Client) && OverlayBarClass)
+	{
+		// GetController() 대신 항상 로컬 PC를 가져옴
+		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+		if (LocalPC)
+		{
+			OverlayBar = CreateWidget<UOverlayBarWidget>(LocalPC, OverlayBarClass);
+			OverlayBar->AddToViewport(/*ZOrder=*/ 100);
+
+			SetupCharacterWidget(OverlayBar->HpBar);
+			SetupCharacterWidget(OverlayBar->EnergyBar);
+		}
+	}
 }
 
 void AWTCharacterBase::PossessedBy(AController* NewController)
@@ -898,8 +920,6 @@ void AWTCharacterBase::SetDead()
 		// 충돌 비활성화
 		this->SetActorEnableCollision(false);
 
-		
-
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -966,13 +986,17 @@ void AWTCharacterBase::SetDead()
 		GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
 
 		// UI 숨김
-		if (HpBar)
+		//if (HpBar)
+		//{
+		//	HpBar->SetHiddenInGame(true);
+		//}
+		//if (EnergyBar)
+		//{
+		//	EnergyBar->SetHiddenInGame(true);
+		//}
+		if (OverlayBar)
 		{
-			HpBar->SetHiddenInGame(true);
-		}
-		if (EnergyBar)
-		{
-			EnergyBar->SetHiddenInGame(true);
+			OverlayBar->SetVisibility(ESlateVisibility::Hidden);
 		}
 	}
 }
@@ -1260,7 +1284,6 @@ void AWTCharacterBase::DisableController()
 	}
 }
 
-
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -1445,13 +1468,9 @@ void AWTCharacterBase::ClientRPCDead_Implementation(AWTCharacterBase* DeadCharac
 	DeadCharacter->GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
 	
 	// UI 숨김
-	if (DeadCharacter->HpBar)
+	if (DeadCharacter->OverlayBar)
 	{
-		DeadCharacter->HpBar->SetHiddenInGame(true);
-	}
-	if (DeadCharacter->EnergyBar)
-	{
-		DeadCharacter->EnergyBar->SetHiddenInGame(true);
+		DeadCharacter->OverlayBar->SetVisibility(ESlateVisibility::Hidden);
 	}
 }
 
@@ -1470,13 +1489,9 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	RespawnCharacter->SetActorEnableCollision(true);
 	RespawnCharacter->SetActorHiddenInGame(false);
 
-	if (RespawnCharacter->HpBar)
+	if (RespawnCharacter->OverlayBar)
 	{
-		RespawnCharacter->HpBar->SetHiddenInGame(false);
-	}
-	if (RespawnCharacter->EnergyBar)
-	{
-		RespawnCharacter->EnergyBar->SetHiddenInGame(false);
+		RespawnCharacter->OverlayBar->SetVisibility(ESlateVisibility::Visible);
 	}
 
 	RespawnCharacter->EnableInvincibility();

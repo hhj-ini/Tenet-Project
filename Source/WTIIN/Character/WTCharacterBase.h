@@ -8,6 +8,7 @@
 #include "Interface/WTAnimationSkillInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Interface/WTRewindableInterface.h"
+#include "UI/OverlayBarWidget.h"
 #include "Components/SphereComponent.h"
 #include "ActorIndicator/FootIndicatorComponent.h"
 #include "ActorIndicator/LookDirectionIndicatorComponent.h"
@@ -38,6 +39,8 @@ public:
 	// Sets default values for this character's properties
 	AWTCharacterBase();
 
+	virtual void Tick(float DeltaTime) override;
+	virtual void BeginPlay() override;
 	virtual void PostInitializeComponents() override;
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void OnRep_PlayerState() override;
@@ -281,27 +284,18 @@ protected:
 
 // UI Widget Section
 protected:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI") 
-	USceneComponent* WidgetContainer;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
+	TObjectPtr<class UWidgetComponent> OverlayWidgetComponent;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<class UWidgetComponent> HpBar;
+	// 블루프린트에서 세팅할 OverlayBar 클래스 레퍼런스
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UOverlayBarWidget> OverlayBarClass;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Widget, Meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<class UWidgetComponent> EnergyBar;
+	// 생성된 OverlayBar 인스턴스
+	UPROPERTY()
+	UOverlayBarWidget* OverlayBar;
 
 	virtual void SetupCharacterWidget(class UWTUserWidget* InUserWidget) override;
-
-public:
-	FORCEINLINE UWidgetComponent* GetHpBar()
-	{
-		return HpBar;
-	};
-
-	FORCEINLINE UWidgetComponent* GetEnergyBar()
-	{
-		return EnergyBar;
-	}
 
 // Controller Setting Section
 private:
