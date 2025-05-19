@@ -13,11 +13,9 @@ public class WTIIN : ModuleRules
 
         PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Slate", 
 															"SlateCore", "UMG", "NavigationSystem", "AIModule", "GameplayTasks", 
-															"Chaos", "ChaosSolverEngine", "ChaosCore", "GeometryCollectionEngine", "FieldSystemEngine"});
+															"Chaos", "ChaosSolverEngine", "ChaosCore", "GeometryCollectionEngine", "FieldSystemEngine", "Boost"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
-
-		PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "../../ThirdParty/Boost"));
 
         PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "../../Server/LobbyServer/LobbyServer"));
 

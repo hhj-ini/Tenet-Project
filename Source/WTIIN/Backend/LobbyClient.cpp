@@ -1,0 +1,169 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Backend/LobbyClient.h"
+#include <boost/bind/bind.hpp>
+
+
+LobbyClient::LobbyClient(boost::asio::io_context& io_context)
+	: m_IOContext(io_context), m_Socket(io_context)
+{
+	m_bIsLogin = false;
+}
+
+LobbyClient::~LobbyClient()
+{
+	while (!m_SendDataQueue.empty())
+	{
+		delete m_SendDataQueue.front();
+		m_SendDataQueue.pop_front();
+	}
+}
+
+void LobbyClient::Connect(boost::asio::ip::tcp::endpoint endpoint)
+{
+	m_nPacketBufferMark = 0;
+
+	m_Socket.async_connect(endpoint,
+		boost::bind(&LobbyClient::handle_connect, this,
+			boost::asio::placeholders::error));
+}
+
+void LobbyClient::Close()
+{
+	if (m_Socket.is_open())
+	{
+		m_Socket.close();
+	}
+}
+
+void LobbyClient::PostSend(const bool bImmediately, const int nSize, char* pData)
+{
+	char* pSendData = nullptr;
+
+	if (bImmediately == false)
+	{
+		pSendData = new char[nSize];
+		memcpy(pSendData, pData, nSize);
+
+		m_SendDataQueue.push_back(pSendData);
+	}
+	else
+	{
+		pSendData = pData;
+	}
+
+	if (bImmediately || m_SendDataQueue.size() < 2)
+	{
+		boost::asio::async_write(m_Socket, boost::asio::buffer(pSendData, nSize),
+			boost::bind(&LobbyClient::handle_write, this,
+				boost::asio::placeholders::error,
+				boost::asio::placeholders::bytes_transferred));
+	}
+}
+
+void LobbyClient::PostReceive()
+{
+	memset(&m_ReceiveBuffer, '\0', sizeof(m_ReceiveBuffer));
+
+	m_Socket.async_read_some(
+		boost::asio::buffer(m_ReceiveBuffer),
+		boost::bind(&LobbyClient::handle_receive, this,
+			boost::asio::placeholders::error,
+			boost::asio::placeholders::bytes_transferred)
+	);
+}
+
+void LobbyClient::handle_connect(const boost::system::error_code& error)
+{
+	if (!error)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Server Connect Success!"));
+
+		PostReceive();
+	}
+	else
+	{
+		FString ErrorMessage(error.message().c_str());
+		//UE_LOG(LogTemp, Warning, TEXT("Server Connect fail! Error No : %d / Error Message : %s"), error.value(), ErrorMessage);
+	}
+}
+
+void LobbyClient::handle_write(const boost::system::error_code& error, size_t bytes_transferred)
+{
+
+}
+
+void LobbyClient::handle_receive(const boost::system::error_code& error, size_t bytes_transferred)
+{
+	if (!error)
+	{
+		memcpy(&m_PacketBuffer[m_nPacketBufferMark], m_ReceiveBuffer.data(), bytes_transferred);
+
+		int nPacketData = m_nPacketBufferMark + bytes_transferred;
+		int nReadData = 0;
+
+		while (nPacketData > 0)
+		{
+			if (nPacketData < sizeof(PKT_HEADER))
+			{
+				break;
+			}
+
+			PKT_HEADER* pHeader = (PKT_HEADER*)&m_PacketBuffer[nReadData];
+
+			if (pHeader->nSize <= nPacketData)
+			{
+				ProcessPacket(&m_PacketBuffer[nReadData]);
+
+				nPacketData -= pHeader->nSize;
+				nReadData += pHeader->nSize;
+			}
+			else
+			{
+				break;
+			}
+		}
+
+		if (nPacketData > 0)
+		{
+			char TempBuffer[MAX_RECEIVE_BUFFER_LEN]{};
+			memcpy(&TempBuffer[0], &m_PacketBuffer[nReadData], nPacketData);
+			memcpy(&m_PacketBuffer[0], &TempBuffer[0], nPacketData);
+		}
+
+		m_nPacketBufferMark = nPacketData;
+
+		PostReceive();
+	}
+	else
+	{
+		if (error == boost::asio::error::eof)
+		{
+			UE_LOG(LogTemp, Log, TEXT("Disconnected!"));
+		}
+		else
+		{
+			FString ErrorMessage(error.message().c_str());
+			//UE_LOG(LogTemp, Warning, TEXT(" Error No : %d / Error Message : %s"), error.value(), ErrorMessage);
+		}
+	}
+}
+
+void LobbyClient::ProcessPacket(const char* pData)
+{
+	PKT_HEADER* pHeader = (PKT_HEADER*)pData;
+
+	switch (pHeader->nID) {
+	case LOGIN_SUCCESS_PKT_SC:
+	{
+		SC_LOGIN_OK_PKT* pPacket = (SC_LOGIN_OK_PKT*)pData;
+
+		LoginOk();
+
+		UE_LOG(LogTemp, Log, TEXT("client login result : %s"), pPacket->bConnectSuccess ? TEXT("true") : TEXT("false"));
+		break;
+	}
+	}
+
+}
