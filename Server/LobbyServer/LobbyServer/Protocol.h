@@ -9,6 +9,8 @@ const int MAX_RECEIVE_BUFFER_LEN = 512;
 
 const short LOGIN_PKT_CS = 1;
 const short LOGIN_SUCCESS_PKT_SC = 2;
+const short MATCH_REQUEST_CS = 3;
+const short MATCH_SUCCESS_SC = 4;
 
 struct PKT_HEADER {
 	unsigned char nID;
@@ -37,4 +39,25 @@ struct SC_LOGIN_OK_PKT : PKT_HEADER
 	}
 
 	bool bConnectSuccess;
+};
+
+struct CS_MATCH_PKT : PKT_HEADER
+{
+	void Init()
+	{
+		nID = MATCH_REQUEST_CS;
+		nSize = sizeof(CS_MATCH_PKT);
+	}
+};
+
+struct SC_MATCH_OK_PKT : PKT_HEADER
+{
+	void Init()
+	{
+		nID = MATCH_SUCCESS_SC;
+		nSize = sizeof(SC_MATCH_OK_PKT);
+		bMatchSuccess = false;
+	}
+
+	bool bMatchSuccess;
 };
