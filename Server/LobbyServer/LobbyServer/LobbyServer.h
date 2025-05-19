@@ -1,0 +1,136 @@
+#pragma once
+#include <iostream>
+#include <vector>
+#include <deque>
+#include <algorithm>
+#include <string>
+
+#include "ServerSession.h"
+#include "Protocol.h"
+
+class LobbyServer 
+{
+public:
+	LobbyServer(boost::asio::io_context& io_context)
+		: m_acceptor(io_context, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), PORT))
+	{ }
+
+	~LobbyServer()
+	{
+		for (auto& session : m_SessionList)
+		{
+			if (session->Socket().is_open())
+			{
+				session->Socket().close();
+			}
+
+			delete session;
+		}
+	}
+
+	void Init(const int nMaxSessionCount)
+	{
+		for (int i = 0; i < nMaxSessionCount; ++i) {
+			auto& io_context = static_cast<boost::asio::io_context&>(m_acceptor.get_executor().context());
+			ServerSession* pSession = new ServerSession(i, io_context, this);	// 차례대로 세션 id, io_context, server 포인터
+			m_SessionList.push_back(pSession);
+			m_SessionQueue.push_back(i);
+		}
+	}
+
+	void Start()
+	{
+		std::cout << "Start Lobby Server!" << std::endl;
+
+		PostAccept();
+	}
+
+	void CloseSession(const int nSessionID)
+	{
+		std::cout << "Client [" << nSessionID << "] end Connection." << std::endl;
+
+		m_SessionList[nSessionID]->Socket().close();
+
+		m_SessionQueue.push_back(nSessionID);	// 다시 사용 가능하도록 세션 id 를 push
+
+		if (!m_bIsAccepting)
+		{
+			PostAccept();
+		}
+	}
+
+	void ProcessPacket(const int nSessionID, const char* pData)
+	{	
+		PKT_HEADER* pHeader = (PKT_HEADER*)pData;
+
+		switch (pHeader->nID) {
+		case LOGIN_PKT_CS:
+		{
+			CS_LOGIN_PKT* pPacket = (CS_LOGIN_PKT*)pData;
+
+			std::cout << "Client Login" << std::endl;
+
+			SC_LOGIN_OK_PKT SendPkt;
+			SendPkt.Init();
+			SendPkt.bConnectSuccess = true;
+
+			m_SessionList[nSessionID]->PostSend(false, SendPkt.nSize, (char*)&SendPkt);	
+			break;
+		} 
+		}
+		return;
+	}
+
+private:
+	bool PostAccept()
+	{
+		if (m_SessionQueue.empty())
+		{
+			m_bIsAccepting = false;
+			return false;
+		}
+
+		m_bIsAccepting = true;
+		int nSessionID = m_SessionQueue.front();
+
+		m_SessionQueue.pop_front();
+
+		m_acceptor.async_accept(
+			m_SessionList[nSessionID]->Socket(),
+			boost::bind(&LobbyServer::handle_accept,
+				this,
+				m_SessionList[nSessionID],
+				boost::asio::placeholders::error)
+		);
+
+		return true;
+	}
+
+	void handle_accept(ServerSession* pSession, const boost::system::error_code& error)
+	{
+		if (!error)
+		{
+			std::cout << "Client Connect Success. Session ID : " << pSession->SessionID() << std::endl;
+
+			pSession->Init();
+			pSession->PostReceive();
+
+			PostAccept();
+		}
+		else
+		{
+			std::cout << "error No: " << error.value() << ", error Message : " << error.message() << std::endl;
+		}
+ 	}
+
+
+private:
+	// int m_nSeqNumber;
+
+	bool m_bIsAccepting;
+
+	boost::asio::ip::tcp::acceptor m_acceptor;
+
+	std::vector<ServerSession*> m_SessionList;
+	std::deque<int> m_SessionQueue;
+};

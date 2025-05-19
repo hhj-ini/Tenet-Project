@@ -1,7 +1,11 @@
 #pragma once
 #include <iostream>
 
+const unsigned short PORT = 31400;
+
 const int MAX_NAME_LEN = 7;
+const int MAX_RECEIVE_BUFFER_LEN = 512;
+
 
 const short LOGIN_PKT_CS = 1;
 const short LOGIN_SUCCESS_PKT_SC = 2;
