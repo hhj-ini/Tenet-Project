@@ -50,4 +50,6 @@ private:
 	std::deque<char*> m_SendDataQueue;
 
 	bool m_bIsLogin;
+
+	std::mutex m_lock;
 };

@@ -15,8 +15,10 @@ LobbyClient::~LobbyClient()
 {
 	while (!m_SendDataQueue.empty())
 	{
+		m_lock.lock();
 		delete m_SendDataQueue.front();
 		m_SendDataQueue.pop_front();
+		m_lock.unlock();
 	}
 }
 
@@ -41,6 +43,8 @@ void LobbyClient::PostSend(const bool bImmediately, const int nSize, char* pData
 {
 	char* pSendData = nullptr;
 
+	m_lock.lock();
+
 	if (bImmediately == false)
 	{
 		pSendData = new char[nSize];
@@ -60,6 +64,8 @@ void LobbyClient::PostSend(const bool bImmediately, const int nSize, char* pData
 				boost::asio::placeholders::error,
 				boost::asio::placeholders::bytes_transferred));
 	}
+
+	m_lock.unlock();
 }
 
 void LobbyClient::PostReceive()

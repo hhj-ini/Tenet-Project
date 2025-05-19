@@ -104,7 +104,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>"../../../ThirdParty/Boost"</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>"C:\UE\UnrealEngine\Engine\Source\ThirdParty\Boost\boost-1_82_0\include"</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
