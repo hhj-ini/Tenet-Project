@@ -3,6 +3,7 @@
 
 #include "Backend/LobbyClient.h"
 #include <boost/bind/bind.hpp>
+#include "WTIIN.h"
 
 
 LobbyClient::LobbyClient(boost::asio::io_context& io_context)
@@ -84,7 +85,7 @@ void LobbyClient::handle_connect(const boost::system::error_code& error)
 {
 	if (!error)
 	{
-		UE_LOG(LogTemp, Log, TEXT("Server Connect Success!"));
+		UE_LOG(LogWTNetwork, Log, TEXT("Server Connect Success!"));
 
 		PostReceive();
 	}
@@ -146,7 +147,7 @@ void LobbyClient::handle_receive(const boost::system::error_code& error, size_t 
 	{
 		if (error == boost::asio::error::eof)
 		{
-			UE_LOG(LogTemp, Log, TEXT("Disconnected!"));
+			UE_LOG(LogWTNetwork, Log, TEXT("Disconnected!"));
 		}
 		else
 		{
@@ -167,7 +168,7 @@ void LobbyClient::ProcessPacket(const char* pData)
 
 		LoginOk();
 
-		UE_LOG(LogTemp, Log, TEXT("client login result : %s"), pPacket->bConnectSuccess ? TEXT("true") : TEXT("false"));
+		UE_LOG(LogWTNetwork, Log, TEXT("client login result : %s"), pPacket->bConnectSuccess ? TEXT("true") : TEXT("false"));
 		break;
 	}
 	}

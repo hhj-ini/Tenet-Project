@@ -4,10 +4,15 @@
 #include "Game/WTGameInstance.h"
 #include "Backend/LobbyClient.h"
 
+
 void UWTGameInstance::Init()
 {
 	Super::Init();
-
+	if (IsRunningDedicatedServer())
+	{	// 데디케이티드 서버에서는 실행할 필요 없음	(PIE 에서는 제대로 작동하지 않는 구문. 어쩔수없음)
+		return;
+	}
+	
 	IOContext = std::make_shared < boost::asio::io_context>();
 
 	boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("127.0.0.1"), PORT);
@@ -33,6 +38,11 @@ void UWTGameInstance::Init()
 void UWTGameInstance::Shutdown()
 {
 	Super::Shutdown();
+	
+	if (IsRunningDedicatedServer())
+	{	// 데디케이티드 서버에서는 실행할 필요 없음 (PIE 에서는 제대로 작동하지 않는 구문. 어쩔수없음)
+		return;
+	}
 
 	if (Client)
 	{
