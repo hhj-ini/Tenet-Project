@@ -21,6 +21,10 @@ public:
 	virtual void Init() override;
 	virtual void Shutdown() override;
 
+	UFUNCTION(BlueprintCallable, category = "Backend")
+	void SendMatchingPacket();
+
+
 public:
 	/** 메인메뉴에서 선택된 캐릭터 클래스 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Character")

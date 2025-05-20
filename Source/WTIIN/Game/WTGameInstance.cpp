@@ -63,3 +63,8 @@ void UWTGameInstance::Shutdown()
 
 	IOContext.reset();
 }
+
+void UWTGameInstance::SendMatchingPacket()
+{
+	Client->SendMatchingRequestPacket();
+}

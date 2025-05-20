@@ -106,7 +106,25 @@ void LobbyClient::handle_connect(const boost::system::error_code& error)
 
 void LobbyClient::handle_write(const boost::system::error_code& error, size_t bytes_transferred)
 {
-	
+	m_lock.lock();
+
+	delete[] m_SendDataQueue.front();
+	m_SendDataQueue.pop_front();
+
+	char* pData = nullptr;
+
+	if (!m_SendDataQueue.empty())
+	{
+		pData = m_SendDataQueue.front();
+	}
+
+	m_lock.unlock();
+
+	if (pData != nullptr)
+	{
+		PKT_HEADER* pHeader = (PKT_HEADER*)pData;
+		PostSend(true, pHeader->nSize, pData);
+	}
 }
 
 void LobbyClient::handle_receive(const boost::system::error_code& error, size_t bytes_transferred)
