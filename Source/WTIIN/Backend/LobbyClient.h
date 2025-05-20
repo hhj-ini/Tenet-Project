@@ -27,6 +27,8 @@ public:
 
 	void PostSend(const bool bImmediately, const int nSize, char* pData);
 
+	void SendMatchingRequestPacket();
+
 private:
 	void PostReceive();
 

@@ -4,6 +4,7 @@
 #include "Backend/LobbyClient.h"
 #include <boost/bind/bind.hpp>
 #include "WTIIN.h"
+#include "Protocol.h"
 
 
 LobbyClient::LobbyClient(boost::asio::io_context& io_context)
@@ -14,13 +15,13 @@ LobbyClient::LobbyClient(boost::asio::io_context& io_context)
 
 LobbyClient::~LobbyClient()
 {
+	m_lock.lock();
 	while (!m_SendDataQueue.empty())
 	{
-		m_lock.lock();
 		delete m_SendDataQueue.front();
 		m_SendDataQueue.pop_front();
-		m_lock.unlock();
 	}
+	m_lock.unlock();
 }
 
 void LobbyClient::Connect(boost::asio::ip::tcp::endpoint endpoint)
@@ -69,6 +70,13 @@ void LobbyClient::PostSend(const bool bImmediately, const int nSize, char* pData
 	m_lock.unlock();
 }
 
+void LobbyClient::SendMatchingRequestPacket()
+{
+	CS_MATCH_PKT SendPkt;
+	SendPkt.Init();
+	PostSend(false, SendPkt.nSize, (char*)&SendPkt);
+}
+
 void LobbyClient::PostReceive()
 {
 	memset(&m_ReceiveBuffer, '\0', sizeof(m_ReceiveBuffer));
@@ -98,7 +106,7 @@ void LobbyClient::handle_connect(const boost::system::error_code& error)
 
 void LobbyClient::handle_write(const boost::system::error_code& error, size_t bytes_transferred)
 {
-
+	
 }
 
 void LobbyClient::handle_receive(const boost::system::error_code& error, size_t bytes_transferred)

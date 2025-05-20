@@ -64,7 +64,7 @@ public:
 		PKT_HEADER* pHeader = (PKT_HEADER*)pData;
 
 		switch (pHeader->nID) {
-		case LOGIN_PKT_CS:
+		case LOGIN_PKT_CS:	// 로그인 요청
 		{
 			CS_LOGIN_PKT* pPacket = (CS_LOGIN_PKT*)pData;
 
@@ -77,6 +77,11 @@ public:
 			m_SessionList[nSessionID]->PostSend(false, SendPkt.nSize, (char*)&SendPkt);	
 			break;
 		} 
+		case MATCH_REQUEST_CS:	// 매칭 요청
+		{
+			std::cout << "Client[" << nSessionID << "] Request Matching." << std::endl;
+			break;
+		}
 		}
 		return;
 	}
@@ -115,7 +120,7 @@ private:
 			pSession->Init();
 			pSession->PostReceive();
 
-			PostAccept();
+			PostAccept();	// 다음 클라이언트의 연결을 accept 하기 위함. 
 		}
 		else
 		{
