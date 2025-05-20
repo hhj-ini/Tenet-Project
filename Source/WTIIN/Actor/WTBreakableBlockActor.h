@@ -23,6 +23,7 @@ enum class EBlockStatus : uint8
 {
 	Unbroken UMETA(DisplayName = "Unbroken"),			// 파괴되지 않음
 	PendingBreak UMETA(DisplayName = "PendingBreak"),	// 파괴 대기중
+	Breaking UMETA(DisplayName = "Breaking"),			// 파괴중
 	Broken UMETA(DisplayName = "Broken"),				// 파괴됨
 	Restoring UMETA(DisplayName = "Restoring"),			// 복원중
 	Finished UMETA(DisplayName = "Finished")			// Destroy 대기중
@@ -61,10 +62,6 @@ private:
 	// Overlap 감지용 Collision Component
 	UPROPERTY()
 	class UBoxComponent* BoxCollisionComponent;
-
-	UFUNCTION()
-	void OnBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
-		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	// 타이머 핸들
 	FTimerHandle DestroyTimerHandle;
@@ -122,14 +119,24 @@ private:
 
 	void ReserveDestroy();
 
+	void ChangeStatusBroken();
+
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
+
+	UFUNCTION()
+	void OnBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+
+	UFUNCTION()
+	void OnBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
 	UFUNCTION()
-	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, 
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	// Geometry Collection이 파괴되었을 때 한 번 호출되는 이벤트
 	UFUNCTION()
