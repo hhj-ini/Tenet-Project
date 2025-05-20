@@ -38,7 +38,7 @@ AWTBush::AWTBush()
     OverlapVolume->SetGenerateOverlapEvents(true);
 
     // ½ºÄÌ·¹Å» ¸Å½¬ ÁöÁ¤
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/SM_Bush2.SM_Bush2'"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/SM_NewBush.SM_NewBush'"));
     if (MeshAsset.Succeeded())
     {
         BushMesh->SetStaticMesh(MeshAsset.Object);

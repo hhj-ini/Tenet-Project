@@ -101,12 +101,6 @@ void AWTCharacterPlayer::BeginPlay()
 	{
 		FollowCamera->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
 	}
-
-	// Invert된 캐릭터만 WidgetContainer를 180° 회전
-	if (bInvertInput && WidgetContainer)
-	{
-		WidgetContainer->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
-	}
 }
 
 void AWTCharacterPlayer::Tick(float DeltaTime)
