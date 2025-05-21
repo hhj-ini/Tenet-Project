@@ -103,6 +103,9 @@ public:
 		case MATCH_REQUEST_CS:	// ¸ÅÄª ¿äÃ»
 		{
 			std::cout << "Client[" << nSessionID << "] Request Matching." << std::endl;
+
+			MatchMaker.InsertSessionInPlayerQueue(m_SessionList[nSessionID]);
+
 			break;
 		}
 		}

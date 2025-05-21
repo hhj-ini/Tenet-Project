@@ -80,7 +80,7 @@ void ServerSession::handle_receive(const boost::system::error_code& error, size_
 	{
 		memcpy(&m_PacketBuffer[m_nPacketBufferMark], m_ReceiveBuffer.data(), bytes_transferred);
 
-		int nPacketData = m_nPacketBufferMark + bytes_transferred;
+		size_t nPacketData = m_nPacketBufferMark + bytes_transferred;
 		int nReadData = 0;
 
 		while (nPacketData > 0)

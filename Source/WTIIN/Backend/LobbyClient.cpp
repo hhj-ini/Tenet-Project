@@ -197,6 +197,14 @@ void LobbyClient::ProcessPacket(const char* pData)
 		UE_LOG(LogWTNetwork, Log, TEXT("client login result : %s"), pPacket->bConnectSuccess ? TEXT("true") : TEXT("false"));
 		break;
 	}
+	case MATCH_SUCCESS_SC:
+	{
+		SC_MATCH_OK_PKT* pPacket = (SC_MATCH_OK_PKT*)pData;
+
+		UE_LOG(LogWTNetwork, Log, TEXT("Matching Result : %s / PORT : %d"), pPacket->bMatchSuccess ? TEXT("true") : TEXT("false"), pPacket->PortNumber);
+		
+		break;
+	}
 	}
 
 }

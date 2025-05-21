@@ -9,6 +9,8 @@ public:
 
 	void ProcessMatcing();
 
+	void InsertSessionInPlayerQueue(ServerSession* Session);
+
 private:
 	std::deque<ServerSession*> PlayerQueue;	// 매치 요청한 플레이어들의 세션을 저장.
 

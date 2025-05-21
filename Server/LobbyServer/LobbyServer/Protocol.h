@@ -57,7 +57,9 @@ struct SC_MATCH_OK_PKT : PKT_HEADER
 		nID = MATCH_SUCCESS_SC;
 		nSize = sizeof(SC_MATCH_OK_PKT);
 		bMatchSuccess = false;
+		PortNumber = 0;
 	}
 
 	bool bMatchSuccess;
+	unsigned short PortNumber;
 };
