@@ -130,11 +130,13 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="LobbyServer.h" />
+    <ClInclude Include="MatchingManager.h" />
     <ClInclude Include="Protocol.h" />
     <ClInclude Include="ServerSession.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="LobbyServerMain.cpp" />
+    <ClCompile Include="MatchingManager.cpp" />
     <ClCompile Include="ServerSession.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

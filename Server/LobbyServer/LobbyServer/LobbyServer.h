@@ -7,6 +7,7 @@
 #include <thread>
 #include <mutex>
 #include "ServerSession.h"
+#include "MatchingManager.h"
 #include "Protocol.h"
 
 class LobbyServer 
@@ -167,4 +168,6 @@ private:
 
 	std::mutex m_ListLock;
 	std::vector<std::thread> worker_threads;
+
+	MatchingManager MatchMaker;
 };
