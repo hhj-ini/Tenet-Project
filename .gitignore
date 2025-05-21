@@ -109,3 +109,6 @@ Packed/
 [Oo]bj/
 x64/Debug/
 x64/Release/
+
+/Server/LobbyServer/LobbyServer/x64/
+
