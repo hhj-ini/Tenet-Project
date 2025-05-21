@@ -23,6 +23,8 @@ void ServerSession::Init()
 
 void ServerSession::PostReceive()
 {
+	std::cout << "PostReceive - thread num : " << std::this_thread::get_id() << std::endl;
+
 	m_Socket.async_read_some(
 		boost::asio::buffer(m_ReceiveBuffer),
 		boost::bind(&ServerSession::handle_receive, this,
@@ -33,6 +35,8 @@ void ServerSession::PostReceive()
 
 void ServerSession::PostSend(const bool bImmediately, const int nSize, char* pData)
 {
+	std::cout << "PostSend - thread num : " << std::this_thread::get_id() << std::endl;
+
 	char* pSendData = nullptr;
 
 	if (bImmediately == false)
@@ -55,6 +59,8 @@ void ServerSession::PostSend(const bool bImmediately, const int nSize, char* pDa
 
 void ServerSession::handle_write(const boost::system::error_code& error, size_t bytes_transffered)
 {
+	std::cout << "handle_write - thread num : " << std::this_thread::get_id() << std::endl;
+
 	delete[] m_SendDataQueue.front();
 	m_SendDataQueue.pop_front();
 
@@ -69,6 +75,7 @@ void ServerSession::handle_write(const boost::system::error_code& error, size_t 
 
 void ServerSession::handle_receive(const boost::system::error_code& error, size_t bytes_transferred)
 {
+	std::cout << "handle_receive - thread num : " << std::this_thread::get_id() << std::endl;
 	if (!error)
 	{
 		memcpy(&m_PacketBuffer[m_nPacketBufferMark], m_ReceiveBuffer.data(), bytes_transferred);

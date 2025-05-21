@@ -4,7 +4,8 @@
 #include <deque>
 #include <algorithm>
 #include <string>
-
+#include <thread>
+#include <mutex>
 #include "ServerSession.h"
 #include "Protocol.h"
 
@@ -26,32 +27,52 @@ public:
 
 			delete session;
 		}
+
+		for (auto& worker : worker_threads)
+		{
+			worker.join();
+		}
 	}
 
 	void Init(const int nMaxSessionCount)
 	{
+		m_ListLock.lock();
 		for (int i = 0; i < nMaxSessionCount; ++i) {
 			auto& io_context = static_cast<boost::asio::io_context&>(m_acceptor.get_executor().context());
 			ServerSession* pSession = new ServerSession(i, io_context, this);	// 차례대로 세션 id, io_context, server 포인터
 			m_SessionList.push_back(pSession);
 			m_SessionQueue.push_back(i);
 		}
+		m_ListLock.unlock();
+		// 최대 동접 수 세션 리스트와 세션 큐 할당.
 	}
 
 	void Start()
 	{
 		std::cout << "Start Lobby Server!" << std::endl;
-
 		PostAccept();
+
+		int thread_num = std::thread::hardware_concurrency();
+		std::cout << "core num: " << thread_num << std::endl;
+		for (int i = 0; i < thread_num; ++i)
+		{
+			worker_threads.emplace_back([this, i]() {
+				auto& io_context = static_cast<boost::asio::io_context&>(m_acceptor.get_executor().context());
+				io_context.run();
+				});
+		}
 	}
 
 	void CloseSession(const int nSessionID)
 	{
+		std::cout << "CloseSession - thread num : " << std::this_thread::get_id() << std::endl;
 		std::cout << "Client [" << nSessionID << "] end Connection." << std::endl;
 
 		m_SessionList[nSessionID]->Socket().close();
-
+		
+		m_ListLock.lock();
 		m_SessionQueue.push_back(nSessionID);	// 다시 사용 가능하도록 세션 id 를 push
+		m_ListLock.unlock();
 
 		if (!m_bIsAccepting)
 		{
@@ -61,6 +82,7 @@ public:
 
 	void ProcessPacket(const int nSessionID, const char* pData)
 	{	
+		std::cout << "ProcessPacket - thread num : " << std::this_thread::get_id() << std::endl;
 		PKT_HEADER* pHeader = (PKT_HEADER*)pData;
 
 		switch (pHeader->nID) {
@@ -89,6 +111,7 @@ public:
 private:
 	bool PostAccept()
 	{
+		std::cout << "PostAccept - thread num : " << std::this_thread::get_id() << std::endl;
 		if (m_SessionQueue.empty())
 		{
 			m_bIsAccepting = false;
@@ -96,9 +119,11 @@ private:
 		}
 
 		m_bIsAccepting = true;
-		int nSessionID = m_SessionQueue.front();
 
+		m_ListLock.lock();
+		int nSessionID = m_SessionQueue.front();
 		m_SessionQueue.pop_front();
+		m_ListLock.unlock();
 
 		m_acceptor.async_accept(
 			m_SessionList[nSessionID]->Socket(),
@@ -113,6 +138,7 @@ private:
 
 	void handle_accept(ServerSession* pSession, const boost::system::error_code& error)
 	{
+		std::cout << "handle_accept - thread num : " << std::this_thread::get_id() << std::endl;
 		if (!error)
 		{
 			std::cout << "Client Connect Success. Session ID : " << pSession->SessionID() << std::endl;
@@ -138,4 +164,7 @@ private:
 
 	std::vector<ServerSession*> m_SessionList;
 	std::deque<int> m_SessionQueue;
+
+	std::mutex m_ListLock;
+	std::vector<std::thread> worker_threads;
 };
