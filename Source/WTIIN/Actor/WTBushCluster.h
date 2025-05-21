@@ -65,8 +65,18 @@ private:
         UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
     // 페이드 처리
-    void UpdateFadeForCharacter(AWTCharacterBase* Char, bool bFade);
-    void FadeCells(int32 CenterX, int32 CenterY, float NewOpacity);
     bool ComputeCellIndex(const FVector& WorldLocation, int32& OutX, int32& OutY) const;
     void RefreshInstanceColors();
+
+private:
+    TSet<AWTCharacterBase*> OverlappingChars;
+    static constexpr float DefaultOpacity = 1.0f;
+    static constexpr float BaseFadeOpacity = 0.3f;  // 이 값으로만 페이드
+
+    // 부쉬를 완전 초기화 할지
+    bool bNeedsRefresh = false;
+    // 이전 프레임에 겹친 상태였는지
+    bool bHadOverlap = false;
+
+    void RecalculateOpacities();
 };

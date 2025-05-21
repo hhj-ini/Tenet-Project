@@ -52,6 +52,7 @@ void AWTBushCluster::PostInitializeComponents()
 {
     Super::PostInitializeComponents();
 
+    // 다이나믹 머터리얼 생성
     if (!HasAnyFlags(RF_ClassDefaultObject))
     {
         DynamicMaterial = BushInstances->CreateDynamicMaterialInstance(0);
@@ -60,6 +61,8 @@ void AWTBushCluster::PostInitializeComponents()
 
 void AWTBushCluster::BuildInstances()
 {
+    // 클러스터 박스 내부를 구성해주는 함수
+
     BushInstances->ClearInstances();
     InstancePositions.Empty();
     InstanceOpacities.Empty();
@@ -102,73 +105,87 @@ void AWTBushCluster::BuildInstances()
 
 void AWTBushCluster::OnConstruction(const FTransform& Transform)
 {
+    // 에디터에서 변경될때 호출되는 함수
     Super::OnConstruction(Transform);
-    UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] OnConstruction (editor)"));
 
     if (!DynamicMaterial)
         DynamicMaterial = BushInstances->CreateDynamicMaterialInstance(0);
 
     BuildInstances();
+    UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] OnConstruction (editor)"));
 }
 
 void AWTBushCluster::BeginPlay()
 {
     Super::BeginPlay();
+
+    // 런타임에도 부쉬가 구성되도록 BeginPlay에서도 BuildInstances 필요
+    BuildInstances(); 
     UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] BeginPlay (runtime)"));
-    BuildInstances();
 }
 
 void AWTBushCluster::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+
+    if (OverlappingChars.IsEmpty())
+    {
+        if (bHadOverlap)
+        {
+            // 겹침이 완전히 끝났을 때 한 번만 복원
+            for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
+            {
+                InstanceOpacities[i] = DefaultOpacity;
+            }
+            RefreshInstanceColors();
+            bHadOverlap = false;
+        }
+    }
+    else
+    {
+        // 부쉬 안에 플레이어가 있으면 매 Tick마다 셀 재계산
+        RecalculateOpacities();
+        bHadOverlap = true;
+    }
 }
 
 void AWTBushCluster::OnClusterBeginOverlap(UPrimitiveComponent*, AActor* OtherActor,
     UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
-        UpdateFadeForCharacter(Char, true);
+    {
+        OverlappingChars.Add(Char);
+        bNeedsRefresh = true;
+    }
 }
 
 void AWTBushCluster::OnClusterEndOverlap(UPrimitiveComponent*, AActor* OtherActor,
     UPrimitiveComponent*, int32)
 {
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
-        UpdateFadeForCharacter(Char, false);
-}
-
-void AWTBushCluster::UpdateFadeForCharacter(AWTCharacterBase* Char, bool bFade)
-{
-    int32 cx, cy;
-    if (!ComputeCellIndex(Char->GetActorLocation(), cx, cy)) return;
-    float Op = bFade ? 0.3f : 1.0f;
-    FadeCells(cx, cy, Op); // 주변 3×3 셀 Opacity를 설정
-    RefreshInstanceColors();     // 실제 머티리얼에 반영
+    {
+        OverlappingChars.Remove(Char);
+        bNeedsRefresh = true;
+    }
 }
 
 bool AWTBushCluster::ComputeCellIndex(const FVector& WorldLocation, int32& OutX, int32& OutY) const
 {
-    // 캐릭터의 위치로 격자 셀 X/Y 인덱스를 얻음
     FVector Local = GetActorTransform().InverseTransformPosition(WorldLocation);
-    FVector MeshExt = BushInstances->GetStaticMesh()->GetBounds().BoxExtent;
-    FVector MeshSize = MeshExt * 2.f;
     FVector BoxExt = ClusterVolume->GetScaledBoxExtent();
+    FVector MeshSize = BushInstances->GetStaticMesh()->GetBounds().BoxExtent * 2.0f;
 
-    float StartX = -BoxExt.X + MeshSize.X * 0.5f;
-    float StartY = -BoxExt.Y + MeshSize.Y * 0.5f;
-    OutX = FMath::FloorToInt((Local.X - StartX) / MeshSize.X);
-    OutY = FMath::FloorToInt((Local.Y - StartY) / MeshSize.Y);
-    return !(OutX < 0 || OutX >= CountX || OutY < 0 || OutY >= CountY);
-}
+    float StartX = -BoxExt.X;  
+    float StartY = -BoxExt.Y;
 
-void AWTBushCluster::FadeCells(int32 CenterX, int32 CenterY, float NewOpacity)
-{
-    for (int32 y = FMath::Max(0, CenterY - 1); y <= FMath::Min(CountY - 1, CenterY + 1); ++y)
-        for (int32 x = FMath::Max(0, CenterX - 1); x <= FMath::Min(CountX - 1, CenterX + 1); ++x)
-        {
-            int32 idx = y * CountX + x;
-            InstanceOpacities[idx] = NewOpacity;
-        }
+    int32 X = FMath::FloorToInt((Local.X - StartX) / MeshSize.X);
+    int32 Y = FMath::FloorToInt((Local.Y - StartY) / MeshSize.Y);
+
+    OutX = FMath::Clamp(X, 0, CountX - 1);
+    OutY = FMath::Clamp(Y, 0, CountY - 1);
+
+    return !(Local.X < -BoxExt.X || Local.X > BoxExt.X
+        || Local.Y < -BoxExt.Y || Local.Y > BoxExt.Y);
 }
 
 void AWTBushCluster::RefreshInstanceColors()
@@ -192,6 +209,34 @@ void AWTBushCluster::RefreshInstanceColors()
             i, Op, bResult ? TEXT("OK") : TEXT("Failed"));
     }
     BushInstances->MarkRenderStateDirty();
-    BushInstances->MarkRenderStateDirty();
-    UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] MarkRenderStateDirty called"));
+    //UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] MarkRenderStateDirty called"));
+}
+
+void AWTBushCluster::RecalculateOpacities()
+{
+    // 1) 초기화: 모두 원상 복원
+    for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
+    {
+        InstanceOpacities[i] = DefaultOpacity;
+    }
+
+    // 2) 겹친 각 캐릭터마다 3×3 영역 모두 BaseFadeOpacity 로 페이드
+    for (AWTCharacterBase* Char : OverlappingChars)
+    {
+        int32 cx, cy;
+        if (!ComputeCellIndex(Char->GetActorLocation(), cx, cy))
+            continue;
+
+        for (int32 y = FMath::Max(0, cy - 1); y <= FMath::Min(CountY - 1, cy + 1); ++y)
+        {
+            for (int32 x = FMath::Max(0, cx - 1); x <= FMath::Min(CountX - 1, cx + 1); ++x)
+            {
+                int32 idx = y * CountX + x;
+                InstanceOpacities[idx] = FMath::Min(InstanceOpacities[idx], BaseFadeOpacity);
+            }
+        }
+    }
+
+    // 3) 머티리얼에 반영
+    RefreshInstanceColors();
 }
