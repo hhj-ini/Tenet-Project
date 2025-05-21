@@ -24,6 +24,8 @@ public:
 	UFUNCTION(BlueprintCallable, category = "Backend")
 	void SendMatchingPacket();
 
+	UFUNCTION(BlueprintCallable, category = "Backend")
+	void SendQuitGame();
 
 public:
 	/** 메인메뉴에서 선택된 캐릭터 클래스 */

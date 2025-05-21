@@ -43,16 +43,25 @@ void UWTGameInstance::Shutdown()
 	{	// 데디케이티드 서버에서는 실행할 필요 없음 (PIE 에서는 제대로 작동하지 않는 구문. 어쩔수없음)
 		return;
 	}
+	SendQuitGame();
+}
+
+void UWTGameInstance::SendMatchingPacket()
+{
+	Client->SendMatchingRequestPacket();
+}
+
+void UWTGameInstance::SendQuitGame()
+{
+	if (IOContext)
+	{
+		IOContext->stop();
+	}
 
 	if (Client)
 	{
 		Client->Close();
 		Client.reset();
-	}
-
-	if (IOContext)
-	{
-		IOContext->stop();
 	}
 
 	if (IOThread && IOThread->joinable())
@@ -62,9 +71,4 @@ void UWTGameInstance::Shutdown()
 	}
 
 	IOContext.reset();
-}
-
-void UWTGameInstance::SendMatchingPacket()
-{
-	Client->SendMatchingRequestPacket();
 }

@@ -126,6 +126,8 @@ void ServerSession::handle_receive(const boost::system::error_code& error, size_
 		{
 			std::cout << "error No : " << error.value() << " error Message: " << error.message() << std::endl;
 		}
+
+		m_pServer->CloseSession(m_nSessionID);
 	}
 
 
