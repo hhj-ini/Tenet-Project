@@ -29,6 +29,8 @@ public:
 
 	void SendMatchingRequestPacket();
 
+	void SendMatchingCancelPacket();
+
 private:
 	void PostReceive();
 

@@ -25,6 +25,9 @@ public:
 	void SendMatchingPacket();
 
 	UFUNCTION(BlueprintCallable, category = "Backend")
+	void SendMatchingCancelPacket();
+
+	UFUNCTION(BlueprintCallable, category = "Backend")
 	void SendQuitGame();
 
 public:

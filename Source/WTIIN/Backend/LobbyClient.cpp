@@ -79,6 +79,13 @@ void LobbyClient::SendMatchingRequestPacket()
 	PostSend(false, SendPkt.nSize, (char*)&SendPkt);
 }
 
+void LobbyClient::SendMatchingCancelPacket()
+{
+	CS_MATCH_CANCEL_PKT SendPkt;
+	SendPkt.Init();
+	PostSend(false, SendPkt.nSize, (char*)&SendPkt);
+}
+
 void LobbyClient::PostReceive()
 {
 	memset(&m_ReceiveBuffer, '\0', sizeof(m_ReceiveBuffer));

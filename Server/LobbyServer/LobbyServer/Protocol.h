@@ -11,6 +11,7 @@ const short LOGIN_PKT_CS = 1;
 const short LOGIN_SUCCESS_PKT_SC = 2;
 const short MATCH_REQUEST_CS = 3;
 const short MATCH_SUCCESS_SC = 4;
+const short MATCH_CANCEL_CS = 5;
 
 struct PKT_HEADER {
 	unsigned char nID;
@@ -62,4 +63,13 @@ struct SC_MATCH_OK_PKT : PKT_HEADER
 
 	bool bMatchSuccess;
 	unsigned short PortNumber;
+};
+
+struct CS_MATCH_CANCEL_PKT : PKT_HEADER
+{
+	void Init()
+	{
+		nID = MATCH_CANCEL_CS;
+		nSize = sizeof(CS_MATCH_CANCEL_PKT);
+	}
 };

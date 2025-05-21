@@ -52,6 +52,11 @@ void UWTGameInstance::SendMatchingPacket()
 	Client->SendMatchingRequestPacket();
 }
 
+void UWTGameInstance::SendMatchingCancelPacket()
+{
+	Client->SendMatchingCancelPacket();
+}
+
 void UWTGameInstance::SendQuitGame()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);

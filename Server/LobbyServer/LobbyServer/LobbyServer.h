@@ -108,6 +108,11 @@ public:
 
 			break;
 		}
+		case MATCH_CANCEL_CS:	// 매칭 요청 취소
+		{
+			std::cout << "Client[" << nSessionID << "] Cancel Matching." << std::endl;
+			break;
+		}
 		}
 		return;
 	}
