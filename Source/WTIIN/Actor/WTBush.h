@@ -22,8 +22,6 @@ public:
     // 공격시 드러내게 할 트리거 함수(지속시간 초 단위)
     void RevealForAttack(class AWTCharacterBase* Attacker, float Duration);
 
-
-
     // 해당 캐릭터가 이 부쉬의 OverlapVolume과 오버랩 중인지 반환  
     bool IsCharacterOverlapping(const AWTCharacterBase* Char) const;
 
