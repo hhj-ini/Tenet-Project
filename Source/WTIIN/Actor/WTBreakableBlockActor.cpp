@@ -11,6 +11,7 @@
 #include "Interface/WTRestoreBlockInterface.h"
 #include "Character/WTCharacterBase.h"
 #include "Components/BoxComponent.h"
+#include "Game/WTPlayerState.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -342,6 +343,11 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         {
             OtherCharacter->SetKnockback(false);
             ReserveDestroy();
+            // 넉백중인 캐릭터의 팀 정보 얻어서 반대 팀 저장
+            if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
+            {
+                DestroyedTeam = !State->GetTeam();
+            }
         }
         else if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
         {
@@ -349,6 +355,11 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
             if (Interface->GetSkillType() == EWTSkillType::SleySkill)
             {
                 ReserveDestroy();
+                // 슬리의 팀 정보 저장
+                if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
+                {
+                    DestroyedTeam = State->GetTeam();
+                }
             }
         }
         else return;
@@ -366,6 +377,17 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         if (HitCount > 2)
         {
             ReserveDestroy();
+            // Projectile이면 Owner의 팀 정보 저장
+            if (AWTProjectile* Projectile = Cast<AWTProjectile>(OtherActor))
+            {
+                if (AWTCharacterBase* CharacterBase = Cast<AWTCharacterBase>(Projectile->GetOwner()))
+                {
+                    if (AWTPlayerState* State = Cast<AWTPlayerState>(CharacterBase->GetPlayerState()))
+                    {
+                        DestroyedTeam = State->GetTeam();
+                    }
+                }
+            }
         }
         ChangeMaterial();
     }
@@ -608,4 +630,24 @@ void AWTBreakableBlockActor::ChangeStatusBroken()
 {
     Status = EBlockStatus::Broken;
     DisableGeometry();
-}  
+}
+
+float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+    if (Status == EBlockStatus::Unbroken)
+    {
+        HitCount += 1;
+
+        if (HitCount > 2)
+        {
+            ReserveDestroy();
+            if (AWTPlayerState* State = Cast<AWTPlayerState>(EventInstigator->PlayerState))
+            {
+                DestroyedTeam = State->GetTeam();
+            }
+
+            ChangeMaterial();
+        }
+    }
+    return Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+}

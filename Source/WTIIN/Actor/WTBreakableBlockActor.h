@@ -90,6 +90,9 @@ private:
 	uint8 HitCount = 0;
 	uint8 DamageCount = 0;
 
+	// 파괴한 팀
+	bool DestroyedTeam;
+
 	// 타비 스킬 적용되었는지
 	uint8 bIsFrozen : 1;
 
@@ -123,6 +126,9 @@ private:
 	void ReserveDestroy();
 
 	void ChangeStatusBroken();
+
+	// 근접공격 감지용
+	float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
