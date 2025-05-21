@@ -75,6 +75,11 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
     OverlapBox->SetGenerateOverlapEvents(true);
+
+    if (GeometryCollectionComponent)
+    {
+        RootComponent->SetCanEverAffectNavigation(false);
+    }
 }
 
 void AWTBreakableBlockActor::BeginPlay()
