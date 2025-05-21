@@ -61,7 +61,10 @@ private:
 
 	// Overlap 감지용 Collision Component
 	UPROPERTY()
-	class UBoxComponent* BoxCollisionComponent;
+	class UBoxComponent* BlockBox;
+
+	UPROPERTY()
+	class UBoxComponent* OverlapBox;
 
 	// 타이머 핸들
 	FTimerHandle DestroyTimerHandle;
@@ -125,14 +128,11 @@ private:
 	bool IsActorInvalid();
 
 	UFUNCTION()
-	void OnBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+	void OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
 	UFUNCTION()
-	void OnBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	void OnOverlapBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
-
-	UFUNCTION()
-	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
 	UFUNCTION()
 	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, 
