@@ -3,6 +3,7 @@
 
 #include "Game/WTGameInstance.h"
 #include "Backend/LobbyClient.h"
+#include "WTIIN.h"
 
 
 void UWTGameInstance::Init()
@@ -53,15 +54,16 @@ void UWTGameInstance::SendMatchingPacket()
 
 void UWTGameInstance::SendQuitGame()
 {
-	if (IOContext)
-	{
-		IOContext->stop();
-	}
-
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 	if (Client)
 	{
 		Client->Close();
 		Client.reset();
+	}
+
+	if (IOContext)
+	{
+		IOContext->stop();
 	}
 
 	if (IOThread && IOThread->joinable())

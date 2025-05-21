@@ -37,6 +37,8 @@ void LobbyClient::Close()
 {
 	if (m_Socket.is_open())
 	{
+		boost::system::error_code ec;
+		m_Socket.shutdown(boost::asio::ip::tcp::socket::shutdown_send, ec);
 		m_Socket.close();
 	}
 }
