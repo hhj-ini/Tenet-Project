@@ -84,3 +84,31 @@ MemoryInsightsEditor.bat
 
 #Unreal Packed
 Packed/
+
+
+# Visual Studio build files
+*.ilk
+*.pdb
+*.idb
+*.log
+*.tlog/
+*.obj
+*.exe
+*.vcxproj.user
+*.suo
+*.cache
+*.db
+*.ipch
+*.aps
+*.ncb
+*.opensdf
+*.sdf
+
+# Build directories
+[Bb]in/
+[Oo]bj/
+x64/Debug/
+x64/Release/
+
+/Server/LobbyServer/LobbyServer/x64/
+

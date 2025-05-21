@@ -4,7 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
+#include "Backend/LobbyClient.h"
+
 #include "WTGameInstance.generated.h"
+
 
 /**
  * 
@@ -15,9 +18,25 @@ class WTIIN_API UWTGameInstance : public UGameInstance
 	GENERATED_BODY()
 	
 public:
+	virtual void Init() override;
+	virtual void Shutdown() override;
+
+	UFUNCTION(BlueprintCallable, category = "Backend")
+	void SendMatchingPacket();
+
+	UFUNCTION(BlueprintCallable, category = "Backend")
+	void SendMatchingCancelPacket();
+
+	UFUNCTION(BlueprintCallable, category = "Backend")
+	void SendQuitGame();
+
+public:
 	/** 메인메뉴에서 선택된 캐릭터 클래스 */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Character")
 	TSubclassOf<AActor> SelectedCharacter;
 
-
+private:
+	std::unique_ptr<LobbyClient> Client;
+	std::shared_ptr<boost::asio::io_context> IOContext;
+	std::unique_ptr<std::thread> IOThread;
 };

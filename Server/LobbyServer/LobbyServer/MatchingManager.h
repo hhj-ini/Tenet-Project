@@ -1,0 +1,18 @@
+#pragma once
+#include "ServerSession.h"
+
+
+class MatchingManager
+{
+public:
+	MatchingManager();
+
+	void ProcessMatcing();
+
+	void InsertSessionInPlayerQueue(ServerSession* Session);
+
+private:
+	std::deque<ServerSession*> PlayerQueue;	// 매치 요청한 플레이어들의 세션을 저장.
+
+	std::mutex m_PlayerQueueLock;
+};

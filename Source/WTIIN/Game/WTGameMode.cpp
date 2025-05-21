@@ -110,7 +110,7 @@ void AWTGameMode::GameTimerUpdate()
 }
 
 void AWTGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewPlayer)
-{
+{	// 새로운 플레이어가 들어올 때 호출됨. 
 	Super::HandleStartingNewPlayer_Implementation(NewPlayer);
 
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -125,6 +125,19 @@ void AWTGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewP
 	AWTPlayerController* WTPC = Cast<AWTPlayerController>(NewPlayer);
 	WTPC->DesiredCharacterIndex = CharacterCount + 1;
 	RestartPlayer(NewPlayer);
+	FTransform StartTransform;
+	if (CharacterCount < 3)	// 초기에 red 팀으로 설정됨
+	{
+		StartTransform = RedTeamStartArray[CharacterCount % 3].Get()->GetTransform();
+		// 플레이어가 3명이고, 플레이어 스타트가 3개일 경우를 가정하고 접근중임.
+		// 만일 그렇지 않다면 nullptr 접근 오류 날 것! 주의 
+	}
+	else
+	{
+		StartTransform = BlueTeamStartArray[CharacterCount % 3].Get()->GetTransform();
+	}
+
+	NewPlayer->GetPawn()->SetActorTransform(StartTransform);
 	UE_LOG(LogTemp, Log, TEXT("Character Count : %d"), CharacterCount);
 	++CharacterCount;
 }
