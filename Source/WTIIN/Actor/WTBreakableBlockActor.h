@@ -43,6 +43,8 @@ public:
 	bool IsBroken();
 	void RequestRestore();
 	void SetFrozenStatus(bool IsFrozen);
+	void SetHitLocation(const FVector& InLocation) { HitLocation = InLocation; }
+
 
 protected:
 	virtual void BeginPlay() override;
@@ -91,7 +93,7 @@ private:
 	uint8 DamageCount = 0;
 
 	// 파괴한 팀
-	bool DestroyedTeam;
+	uint8 bDestroyedTeamFlag : 1;
 
 	// 타비 스킬 적용되었는지
 	uint8 bIsFrozen : 1;
