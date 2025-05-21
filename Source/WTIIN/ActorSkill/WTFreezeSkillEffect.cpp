@@ -4,6 +4,7 @@
 #include "ActorSkill/WTFreezeSkillEffect.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Actor/WTBreakableBlockActor.h"
 
 void UWTFreezeSkillEffect::ApplyEffect_Implementation(AActor* Target)
 {
@@ -16,6 +17,11 @@ void UWTFreezeSkillEffect::ApplyEffect_Implementation(AActor* Target)
 			Character->GetCharacterMovement()->StopMovementImmediately();
 		}
 	}
+	else if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
+	{
+		Block->SetFrozenStatus(true);
+	}
+	
 }
 
 void UWTFreezeSkillEffect::RemoveEffect_Implementation(AActor* Target)
@@ -27,5 +33,9 @@ void UWTFreezeSkillEffect::RemoveEffect_Implementation(AActor* Target)
 			// 기본적으로 MOVE_Walking 모드로 복원합니다.
 			Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 		}
+	}
+	else if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
+	{
+		Block->SetFrozenStatus(false);
 	}
 }

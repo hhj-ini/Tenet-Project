@@ -4,18 +4,21 @@
 
 #include "CoreMinimal.h"
 #include "Character/WTCharacterPlayerMelee.h"
+#include "Interface/WTRestoreBlockInterface.h"
 #include "WTCharacterSley.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class WTIIN_API AWTCharacterSley : public AWTCharacterPlayerMelee
+class WTIIN_API AWTCharacterSley : public AWTCharacterPlayerMelee, public IWTRestoreBlockInterface
 {
 	GENERATED_BODY()
 
 public:
 	AWTCharacterSley();
+
+	virtual EWTSkillType GetSkillType() override;
 
 protected:
 	virtual void BeginPlay() override;

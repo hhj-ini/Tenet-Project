@@ -181,6 +181,7 @@ AWTCharacterBase::AWTCharacterBase()
 
 	bCanAttack = true;
 	bCanSkill = true;
+	bIsKnockback = false;
 }
 
 void AWTCharacterBase::PostInitializeComponents()

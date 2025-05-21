@@ -23,6 +23,7 @@ enum class EBlockStatus : uint8
 {
 	Unbroken UMETA(DisplayName = "Unbroken"),			// 파괴되지 않음
 	PendingBreak UMETA(DisplayName = "PendingBreak"),	// 파괴 대기중
+	Breaking UMETA(DisplayName = "Breaking"),			// 파괴중
 	Broken UMETA(DisplayName = "Broken"),				// 파괴됨
 	Restoring UMETA(DisplayName = "Restoring"),			// 복원중
 	Finished UMETA(DisplayName = "Finished")			// Destroy 대기중
@@ -37,11 +38,11 @@ class WTIIN_API AWTBreakableBlockActor : public AGeometryCollectionActor
 public:
 	AWTBreakableBlockActor();
 
-	// 유효하지 않은 인스턴스를 등록 (무효화 시키기 위해서)
 	static TSet<TWeakObjectPtr<AWTBreakableBlockActor>> InvalidActors;
 
 	bool IsBroken();
 	void RequestRestore();
+	void SetFrozenStatus(bool IsFrozen);
 
 protected:
 	virtual void BeginPlay() override;
@@ -51,12 +52,19 @@ private:
 	// Geometry Collection Asset : 분할된 메시 데이터 자산
 	UGeometryCollection* GeometryAsset;
 
-	// 반투명 Material
-	UPROPERTY()
-	UMaterialInterface* TranslucentMaterial;
+	UMaterialInterface* DamagedMaterial0;
+	UMaterialInterface* DamagedMaterial1;
+	UMaterialInterface* DamagedMaterial2;
 
 	// 파괴 직후 조각들을 캡처한 정보
 	TArray<FFragmentRestoreData> InitialStates;
+
+	// Overlap 감지용 Collision Component
+	UPROPERTY()
+	class UBoxComponent* BlockBox;
+
+	UPROPERTY()
+	class UBoxComponent* OverlapBox;
 
 	// 타이머 핸들
 	FTimerHandle DestroyTimerHandle;
@@ -79,7 +87,11 @@ private:
 	float BeginTime = 0.f;
 
 	// 타격된 횟수
-	int32 HitCount = 0;
+	uint8 HitCount = 0;
+	uint8 DamageCount = 0;
+
+	// 타비 스킬 적용되었는지
+	uint8 bIsFrozen : 1;
 
 	// 파괴 직후 Transform 캡처
 	void CapturePreBreakStates();
@@ -99,19 +111,32 @@ private:
 	// 조각을 복원에 알맞은 상태로 준비
 	void PrepareRestoreHandles();
 
-	// Materal 반투명으로 변경
-	void ChangeMaterialTranslucent();
+	void DestroyGeometry();
 
-	void HandleCollisionStatus();
+	void SpawnNewActor();
+
+	void DisableGeometry();
+	void ActiveGeometry();
+
+	void ChangeMaterial();
+
+	void ReserveDestroy();
+
+	void ChangeStatusBroken();
 
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
 
 	UFUNCTION()
-	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+	void OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
 	UFUNCTION()
-	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+	void OnOverlapBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
+	UFUNCTION()
+	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, 
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	// Geometry Collection이 파괴되었을 때 한 번 호출되는 이벤트
 	UFUNCTION()

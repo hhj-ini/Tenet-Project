@@ -13,6 +13,7 @@
 #include "GameFramework/GameStateBase.h"    // AGameStateBase 사용 위해
 #include "Character/WTCharacterBase.h"
 #include "Interface/WTPlayerControllerInterface.h"
+#include "Actor/WTBreakableBlockActor.h"
 
 AWTCharacterSley::AWTCharacterSley()
 {
@@ -68,6 +69,12 @@ AWTCharacterSley::AWTCharacterSley()
 
     bUseSkillJoystick = true;
     bUseSkillIndicator = false;
+}
+
+EWTSkillType AWTCharacterSley::GetSkillType()
+{
+    if (bIsDashing) return EWTSkillType::SleySkill;
+    return EWTSkillType::None;
 }
 
 void AWTCharacterSley::BeginPlay()
@@ -311,15 +318,25 @@ void AWTCharacterSley::NotifyHit(
     // 돌진 중이고, 자신이 아닌 다른 Pawn과 충돌한 경우
     if (bIsDashing && Other && Other != this && Other->IsA(APawn::StaticClass()))
     {
-        ACharacter* OtherCharacter = Cast<ACharacter>(Other);
-        if (OtherCharacter)
+        if (Other->IsA(APawn::StaticClass()))
         {
-            // 슬리의 진행 방향으로 KnockbackScale 크기의 속도를 부여하여 knockback 효과 적용
-            FVector KnockbackVelocity = GetActorForwardVector() * KnockbackScale;
-            OtherCharacter->LaunchCharacter(KnockbackVelocity, true, true);
+            AWTCharacterBase* OtherCharacter = Cast<AWTCharacterBase>(Other);
+            if (OtherCharacter)
+            {
+                // 슬리의 진행 방향으로 KnockbackScale 크기의 속도를 부여하여 knockback 효과 적용
+                FVector KnockbackVelocity = GetActorForwardVector() * KnockbackScale;
+                OtherCharacter->LaunchCharacter(KnockbackVelocity, true, true);
 
-            UE_LOG(LogTemp, Log, TEXT("Knockback applied to %s with velocity %s"),
-                *OtherCharacter->GetName(), *KnockbackVelocity.ToString());
+                // 넉백 플래그 설정
+                OtherCharacter->SetKnockback(true);
+                // 1초 후 해제
+                AWTCharacterBase* OtherCharacterBase = Cast<AWTCharacterBase>(OtherCharacter);
+                FTimerHandle TimerHandle;
+                OtherCharacter->GetWorldTimerManager().SetTimer(TimerHandle, OtherCharacter, &AWTCharacterBase::ResetKnockbackFlag, 1.f, false);
+
+                UE_LOG(LogTemp, Log, TEXT("Knockback applied to %s with velocity %s"),
+                    *OtherCharacter->GetName(), *KnockbackVelocity.ToString());
+            }
         }
     }
 }
