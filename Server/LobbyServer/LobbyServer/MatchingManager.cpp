@@ -23,11 +23,38 @@ void MatchingManager::ProcessMatcing()
 	}
 }
 
-void MatchingManager::InsertSessionInPlayerQueue(ServerSession* Session)
+void MatchingManager::RemoveSessionFromPlayerQueue(ServerSession* Session)
+{
+	m_PlayerQueueLock.lock();	// iterator 유지하기 위해서 for 문 전체 lock. 
+	for (auto i = PlayerQueue.begin(); i != PlayerQueue.end(); ++i)
+	{	// O(n) 수정 필요..
+		if (*i == Session) {
+			PlayerQueue.erase(i);
+			break;
+		}
+	}
+
+	std::cout << "New Queue: ";
+	for (auto& elem : PlayerQueue)
+	{
+		std::cout << elem->SessionID() << ", ";
+	}
+	std::cout << std::endl;
+	m_PlayerQueueLock.unlock();
+}
+
+void MatchingManager::InsertSessionIntoPlayerQueue(ServerSession* Session)
 {
 	m_PlayerQueueLock.lock();
 	PlayerQueue.push_back(Session);
 	m_PlayerQueueLock.unlock();
+
+	std::cout << "New Queue: ";
+	for (auto& elem : PlayerQueue)
+	{
+		std::cout << elem->SessionID() << ", ";
+	}
+	std::cout << std::endl;
 
 	if (PlayerQueue.size() >= 6)
 	{
