@@ -51,6 +51,7 @@ AWTBushCluster::AWTBushCluster()
 void AWTBushCluster::PostInitializeComponents()
 {
     Super::PostInitializeComponents();
+
     if (!HasAnyFlags(RF_ClassDefaultObject))
     {
         DynamicMaterial = BushInstances->CreateDynamicMaterialInstance(0);
@@ -66,24 +67,28 @@ void AWTBushCluster::BuildInstances()
     CountX = GridCountX;
     CountY = GridCountY;
 
+    // 1) 메쉬 바운드 가져오기
     FVector MeshExt = BushInstances->GetStaticMesh()
         ? BushInstances->GetStaticMesh()->GetBounds().BoxExtent
         : FVector(50.f);
     FVector MeshSize = MeshExt * 2.f;
 
-    FVector NewExtents = FVector(MeshSize.X * CountX * 0.5f,
-                                 MeshSize.Y * CountY * 0.5f,
-                                 ClusterVolume->GetUnscaledBoxExtent().Z);
+    // 2) 박스 Extent 재계산: X/Y는 기존, Z는 메쉬 반높이로
+    float HalfX = MeshSize.X * CountX * 0.5f;
+    float HalfY = MeshSize.Y * CountY * 0.5f;
+
+    FVector NewExtents(HalfX, HalfY, MeshExt.Z);
     ClusterVolume->SetBoxExtent(NewExtents, true);
 
+    // 3) 인스턴스 배치: Z 위치도 메쉬 바닥이 지면에 닿도록 MeshExt.Z
     for (int32 y = 0; y < CountY; ++y)
     {
         for (int32 x = 0; x < CountX; ++x)
         {
             FVector Loc;
-            Loc.X = -NewExtents.X + MeshSize.X * 0.5f + x * MeshSize.X;
-            Loc.Y = -NewExtents.Y + MeshSize.Y * 0.5f + y * MeshSize.Y;
-            Loc.Z = -NewExtents.Z + MeshExt.Z;
+            Loc.X = -HalfX + MeshSize.X * 0.5f + x * MeshSize.X;
+            Loc.Y = -HalfY + MeshSize.Y * 0.5f + y * MeshSize.Y;
+            Loc.Z = -MeshSize.Z * 0.5;  // 로컬 Z=0(지면) 위로 반높이만큼 올리기
             InstancePositions.Add(Loc);
             InstanceOpacities.Add(1.0f);
             BushInstances->AddInstance(FTransform(Loc));
@@ -91,7 +96,8 @@ void AWTBushCluster::BuildInstances()
     }
 
     RefreshInstanceColors();
-    UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] BuildInstances() complete (%dx%d)"), CountX, CountY);
+    UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] BuildInstances() complete (%dx%d)"),
+        CountX, CountY);
 }
 
 void AWTBushCluster::OnConstruction(const FTransform& Transform)
@@ -136,14 +142,13 @@ void AWTBushCluster::UpdateFadeForCharacter(AWTCharacterBase* Char, bool bFade)
     int32 cx, cy;
     if (!ComputeCellIndex(Char->GetActorLocation(), cx, cy)) return;
     float Op = bFade ? 0.3f : 1.0f;
-    // 주변 3×3 셀 Opacity를 설정
-    FadeCells(cx, cy, Op);
-    // 실제 머티리얼에 반영
-    RefreshInstanceColors();
+    FadeCells(cx, cy, Op); // 주변 3×3 셀 Opacity를 설정
+    RefreshInstanceColors();     // 실제 머티리얼에 반영
 }
 
 bool AWTBushCluster::ComputeCellIndex(const FVector& WorldLocation, int32& OutX, int32& OutY) const
 {
+    // 캐릭터의 위치로 격자 셀 X/Y 인덱스를 얻음
     FVector Local = GetActorTransform().InverseTransformPosition(WorldLocation);
     FVector MeshExt = BushInstances->GetStaticMesh()->GetBounds().BoxExtent;
     FVector MeshSize = MeshExt * 2.f;
