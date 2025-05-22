@@ -183,24 +183,6 @@ void AWTBreakableBlockActor::DestroyActor()
 
     UE_LOG(LogTemp, Warning, TEXT("DestroyActor"));
 
-    TArray<AActor*> OverlappedActors;
-    const float Radius = 50.f;
-
-    UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBreakableBlockActor::StaticClass(), OverlappedActors);
-
-    for (AActor* Actor : OverlappedActors)
-    {
-        if (Actor != this && FVector::Dist(Actor->GetActorLocation(), GetActorLocation()) <= Radius)
-        {
-            AWTBreakableBlockActor* OtherBlock = Cast<AWTBreakableBlockActor>(Actor);
-            if (OtherBlock)
-            {
-                OtherBlock->Destroy();
-                UE_LOG(LogTemp, Warning, TEXT("Nearby Block Destroyed: %s"), *OtherBlock->GetName());
-            }
-        }
-    }
-
     BlockBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
     BlockBox->DestroyComponent();
@@ -216,6 +198,21 @@ void AWTBreakableBlockActor::DestroyActor()
     RadialFalloff->Radius = 200.f;
     RadialFalloff->Position = GetActorLocation();
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_ExternalClusterStrain, nullptr, RadialFalloff);
+
+    float Magnitude;
+    if (bDescentSkill)
+    {
+        if (bDescentTeam == bDestroyedTeamFlag)
+        {
+            // 디센트와 파괴자가 같은 팀이면 빠르게
+            Magnitude = 300.f;
+        }
+        else
+        {
+            // 디센트와 파괴자가 다른 팀이면 느리게
+            Magnitude = 200.f;
+        }
+    }
 
     // 날리는 Field
     URadialVector* ExplosionField = NewObject<URadialVector>();
@@ -233,6 +230,7 @@ void AWTBreakableBlockActor::StartRestore()
 {
     if (Status != EBlockStatus::Broken) return;
     UE_LOG(LogTemp, Warning, TEXT(">>> StartRestore"));
+
 
     PrepareRestoreHandles();
 
@@ -353,10 +351,11 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
                 }
                 return;
             }
+
             if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
             {
                 // 슬리가 스킬 사용중이라면
-                if (Interface && Interface->GetSkillType() == EWTSkillType::SleySkill)
+                if (Interface && Interface->GetSkillType() == EWTSkillType::SleySkill)  
                 {
                     ReserveDestroy();
                     // 슬리의 팀 정보 저장
@@ -498,16 +497,21 @@ bool AWTBreakableBlockActor::IsBroken()
     return false;
 }
 
-void AWTBreakableBlockActor::RequestRestore()
-{
-    StartRestore();
-}
-
 void AWTBreakableBlockActor::SetFrozenStatus(bool IsFrozen)
 {
     bIsFrozen = IsFrozen;
 
     UE_LOG(LogTemp, Log, TEXT("[WTBreakableBlock] %s → Frozen: %s"), *GetName(), IsFrozen ? TEXT("true") : TEXT("false"));
+}
+
+void AWTBreakableBlockActor::SetSpeedStatus(bool IsSpeedChanged)
+{
+    bDescentSkill = IsSpeedChanged;
+}
+
+void AWTBreakableBlockActor::SetDescentTeam(bool Team)
+{
+    bDescentTeam = Team;
 }
 
 void AWTBreakableBlockActor::DestroyGeometry()

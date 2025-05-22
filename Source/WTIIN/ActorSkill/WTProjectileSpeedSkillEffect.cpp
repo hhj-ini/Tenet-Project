@@ -8,9 +8,12 @@
 #include "GameFramework/PlayerState.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "Actor/WTBreakableBlockActor.h"
 
 void UWTProjectileSpeedSkillEffect::ApplyEffect_Implementation(AActor* Target)
 {
+    uint8 OwnerTeam = 0;
+
     if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
     {
         // 최초 적용 시 원래 속도를 Map에 저장
@@ -35,6 +38,7 @@ void UWTProjectileSpeedSkillEffect::ApplyEffect_Implementation(AActor* Target)
                     {
                         if (OwnerPS->GetTeam() == ProjPS->GetTeam())
                         {
+                            OwnerTeam = OwnerPS->GetTeam();
                             // 같은 팀: 30% 가속
                             Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 1.3f;
                         }
@@ -53,9 +57,13 @@ void UWTProjectileSpeedSkillEffect::ApplyEffect_Implementation(AActor* Target)
                     }
             }
         }
-
         // 혹시 Owner 정보가 없거나 캐스팅에 실패하면, 기본 감속 처리
         Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 0.7f;
+    }
+    if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
+    {
+        Block->SetDescentTeam(OwnerTeam != 0);
+        Block->SetSpeedStatus(true);
     }
 }
 
@@ -80,6 +88,10 @@ void UWTProjectileSpeedSkillEffect::RemoveEffect_Implementation(AActor* Target)
 			}
 		}
 	}
+    else if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
+    {
+        Block->SetSpeedStatus(false);
+    }
 }
 
 void UWTProjectileSpeedSkillEffect::TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOwner)

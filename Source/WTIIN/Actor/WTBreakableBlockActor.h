@@ -41,10 +41,10 @@ public:
 	static TSet<TWeakObjectPtr<AWTBreakableBlockActor>> InvalidActors;
 
 	bool IsBroken();
-	void RequestRestore();
 	void SetFrozenStatus(bool IsFrozen);
+	void SetSpeedStatus(bool IsSpeedChanged);
+	void SetDescentTeam(bool Team);
 	void SetHitLocation(const FVector& InLocation) { HitLocation = InLocation; }
-
 
 protected:
 	virtual void BeginPlay() override;
@@ -94,6 +94,11 @@ private:
 
 	// 파괴한 팀
 	uint8 bDestroyedTeamFlag : 1;
+
+	// Descent 스킬이 적용되어 있는지
+	uint8 bDescentSkill : 1;
+	// 적용되어있다면 팀이 어디인지
+	uint8 bDescentTeam : 1;
 
 	// 타비 스킬 적용되었는지
 	uint8 bIsFrozen : 1;
