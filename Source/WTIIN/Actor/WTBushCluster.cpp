@@ -4,7 +4,10 @@
 #include "Actor/WTBushCluster.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Interface/WTPlayerStateInterface.h"
+#include "GameFramework/PlayerState.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Components/CapsuleComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Kismet/GameplayStatics.h"
 #include "Character/WTCharacterBase.h"
@@ -61,7 +64,7 @@ void AWTBushCluster::PostInitializeComponents()
 
 void AWTBushCluster::BuildInstances()
 {
-    // 클러스터 박스 내부를 구성해주는 함수
+    // ClusterVolume 내부를 구성해주는 함수
 
     BushInstances->ClearInstances();
     InstancePositions.Empty();
@@ -119,16 +122,23 @@ void AWTBushCluster::BeginPlay()
 {
     Super::BeginPlay();
 
-    // 런타임에도 부쉬가 구성되도록 BeginPlay에서도 BuildInstances 필요
+    // 런타임에도 부쉬가 구성되도록 BeginPlay에서도 BuildInstances() 호출 필요
     BuildInstances(); 
     UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] BeginPlay (runtime)"));
+
+    // WTBush 처럼 0.1초마다 “완전 오버랩” 검사  
+    GetWorldTimerManager().SetTimer(
+        ProcessedCharactersManageHandle,
+        this, &AWTBushCluster::ManageProcessedCharacters,
+        0.1f, true
+    );
 }
 
 void AWTBushCluster::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    if (OverlappingChars.IsEmpty())
+    if (OverlappingCharacters.IsEmpty())
     {
         if (bHadOverlap)
         {
@@ -154,7 +164,10 @@ void AWTBushCluster::OnClusterBeginOverlap(UPrimitiveComponent*, AActor* OtherAc
 {
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
-        OverlappingChars.Add(Char);
+        OverlappingCharacters.Add(Char);
+        // 퇴장 시에도 관리 대상에서 빼기
+        if (ProcessedCharacters.Remove(Char) > 0)
+            ApplyExit(Char);
         bNeedsRefresh = true;
     }
 }
@@ -164,7 +177,7 @@ void AWTBushCluster::OnClusterEndOverlap(UPrimitiveComponent*, AActor* OtherActo
 {
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
-        OverlappingChars.Remove(Char);
+        OverlappingCharacters.Remove(Char);
         bNeedsRefresh = true;
     }
 }
@@ -221,22 +234,89 @@ void AWTBushCluster::RecalculateOpacities()
     }
 
     // 2) 겹친 각 캐릭터마다 3×3 영역 모두 BaseFadeOpacity 로 페이드
-    for (AWTCharacterBase* Char : OverlappingChars)
+    for (auto& WeakPtr : OverlappingCharacters)
     {
-        int32 cx, cy;
-        if (!ComputeCellIndex(Char->GetActorLocation(), cx, cy))
-            continue;
-
-        for (int32 y = FMath::Max(0, cy - 1); y <= FMath::Min(CountY - 1, cy + 1); ++y)
+        if (AWTCharacterBase* Char = WeakPtr.Get())  // .Get() 으로 원래 포인터 꺼내기
         {
-            for (int32 x = FMath::Max(0, cx - 1); x <= FMath::Min(CountX - 1, cx + 1); ++x)
-            {
-                int32 idx = y * CountX + x;
-                InstanceOpacities[idx] = FMath::Min(InstanceOpacities[idx], BaseFadeOpacity);
-            }
+            int32 cx, cy;
+            if (!ComputeCellIndex(Char->GetActorLocation(), cx, cy))
+                continue;
+
+            for (int32 y = FMath::Max(0, cy - 1); y <= FMath::Min(CountY - 1, cy + 1); ++y)
+                for (int32 x = FMath::Max(0, cx - 1); x <= FMath::Min(CountX - 1, cx + 1); ++x)
+                {
+                    int32 idx = y * CountX + x;
+                    InstanceOpacities[idx] = FMath::Min(InstanceOpacities[idx], BaseFadeOpacity);
+                }
         }
     }
 
     // 3) 머티리얼에 반영
     RefreshInstanceColors();
+}
+
+bool AWTBushCluster::IsCapsuleFullyInside(AWTCharacterBase* Char) const
+{
+    // WTBush 의 로직을 그대로 차용해서 ClusterVolume 한 개만 검사하도록 변경 :contentReference[oaicite:0]{index=0}
+    UCapsuleComponent* Cap = Char->FindComponentByClass<UCapsuleComponent>();
+    if (!Cap) return false;
+
+    // 박스 AABB (2D)
+    FVector C = ClusterVolume->GetComponentLocation();
+    FVector E = ClusterVolume->GetScaledBoxExtent();
+    float MinX = C.X - E.X, MaxX = C.X + E.X;
+    float MinY = C.Y - E.Y, MaxY = C.Y + E.Y;
+    constexpr float Margin = 5.0f;
+    MinX -= Margin; MinY -= Margin; MaxX += Margin; MaxY += Margin;
+
+    // 캡슐 중심·반지름
+    FVector Center = Cap->GetComponentLocation();
+    float   R = Cap->GetScaledCapsuleRadius();
+
+    bool bInX = (Center.X - R) >= MinX && (Center.X + R) <= MaxX;
+    bool bInY = (Center.Y - R) >= MinY && (Center.Y + R) <= MaxY;
+    return (bInX && bInY);
+}
+
+void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
+{
+    // “완전 오버랩” 된 순간: 상대팀 플레이어만 숨기기
+    bool bCharTeam = false, bViewerTeam = false;
+    if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
+        bCharTeam = (CSI->GetTeam() != 0);
+    if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+        if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+            bViewerTeam = (VPSI->GetTeam() != 0);
+
+    if (bCharTeam != bViewerTeam)
+        Char->SetActorHiddenInGame(true);
+}
+
+void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
+{
+    // 나갈 때: 다시 보이기
+    Char->SetActorHiddenInGame(false);
+}
+
+void AWTBushCluster::ManageProcessedCharacters()
+{
+    for (int32 i = OverlappingCharacters.Num() - 1; i >= 0; --i)
+    {
+        AWTCharacterBase* Char = OverlappingCharacters[i].Get();
+        if (!Char) { OverlappingCharacters.RemoveAt(i); continue; }
+
+        bool bInside = IsCapsuleFullyInside(Char);
+        bool bProcessed = ProcessedCharacters.Contains(Char);
+
+        if (bInside && !bProcessed)
+        {
+            ApplyEnter(Char);
+            ProcessedCharacters.Add(Char);
+        }
+        else if (!bInside && bProcessed)
+        {
+            ApplyExit(Char);
+            ProcessedCharacters.Remove(Char);
+        }
+    }
 }

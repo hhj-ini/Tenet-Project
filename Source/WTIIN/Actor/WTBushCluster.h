@@ -69,9 +69,16 @@ private:
     void RefreshInstanceColors();
 
 private:
-    TSet<AWTCharacterBase*> OverlappingChars;
+
+    UPROPERTY()
+    TArray<TWeakObjectPtr<AWTCharacterBase>> OverlappingCharacters;  // 부분 충돌 캐시
+    UPROPERTY()
+    TSet<TWeakObjectPtr<AWTCharacterBase>> ProcessedCharacters;      // 이미 완전 오버랩 처리된 캐시
+
+    FTimerHandle ProcessedCharactersManageHandle; // 완전 충돌 검사 타이머
+
     static constexpr float DefaultOpacity = 1.0f;
-    static constexpr float BaseFadeOpacity = 0.3f;  // 이 값으로만 페이드
+    static constexpr float BaseFadeOpacity = 0.3f;
 
     // 부쉬를 완전 초기화 할지
     bool bNeedsRefresh = false;
@@ -79,4 +86,13 @@ private:
     bool bHadOverlap = false;
 
     void RecalculateOpacities();
+
+private:
+    // 완전 오버랩 여부 검사
+    bool IsCapsuleFullyInside(AWTCharacterBase* Char) const;
+    // 입장·퇴장 처리
+    void ApplyEnter(AWTCharacterBase* Char);
+    void ApplyExit(AWTCharacterBase* Char);
+    // 주기적 검사
+    void ManageProcessedCharacters();
 };
