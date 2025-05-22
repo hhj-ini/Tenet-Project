@@ -9,55 +9,62 @@
 void UWTSelectCharacter::NativeConstruct()
 {
 	// 버튼 바인딩
-	if (DescentButton) DescentButton->OnClicked.AddDynamic(this, UWTSelectCharacter::OnDescentButtonClicked);
-	if (RicoButton) RicoButton->OnClicked.AddDynamic(this, UWTSelectCharacter::OnRicoButtonClicked);
-	if (MadButton) MadButton->OnClicked.AddDynamic(this, UWTSelectCharacter::OnMadButtonClicked);
-	if (SleyButton) SleyButton->OnClicked.AddDynamic(this, UWTSelectCharacter::OnSleyButtonClicked);
-	if (SigButton) SigButton->OnClicked.AddDynamic(this, UWTSelectCharacter::OnSigButtonClicked);
-	if (TabiButton) TabiButton->OnClicked.AddDynamic(this, UWTSelectCharacter::OnTabiButtonClicked);
-	if (ForceButton) ForceButton->OnClicked.AddDynamic(this, UWTSelectCharacter::OnForceButtonClicked);
+	if (DescentButton) DescentButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnDescentButtonClicked);
+	if (RicoButton) RicoButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnRicoButtonClicked);
+	if (MadButton) MadButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnMadButtonClicked);
+	if (SleyButton) SleyButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnSleyButtonClicked);
+	if (SigButton) SigButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnSigButtonClicked);
+	if (TabiButton) TabiButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnTabiButtonClicked);
+	if (ForceButton) ForceButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnForceButtonClicked);
+	if (CompleteButton) CompleteButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnCompleteButtonClicked);
 
 	// 캐릭터 초상화 Load
-	ConstructorHelpers::FObjectFinder<UTexture2D> DescentAsset(TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Descent.C_Descent"));
-	if (DescentAsset.Succeeded())
+	UTexture2D* EnemyTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Enemy.C_Enemy"));
+	if (EnemyTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::Descent, DescentAsset.Object);
+		CharacterPortraitMap.Add(ECharacterType::Enemy, EnemyTexture);
 	}
 
-	ConstructorHelpers::FObjectFinder<UTexture2D> RicoAsset(TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Rico.C_Rico"));
-	if (RicoAsset.Succeeded())
+	UTexture2D* DescentTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Descent.C_Descent"));
+	if (DescentTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::Rico, RicoAsset.Object);
+		CharacterPortraitMap.Add(ECharacterType::Descent, DescentTexture);
 	}
 
-	ConstructorHelpers::FObjectFinder<UTexture2D> MadAsset(TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Mad.C_Mad"));
-	if (MadAsset.Succeeded())
+	UTexture2D* RicoTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Rico.C_Rico"));
+	if (RicoTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::Mad, MadAsset.Object);
+		CharacterPortraitMap.Add(ECharacterType::Rico, RicoTexture);
 	}
 
-	ConstructorHelpers::FObjectFinder<UTexture2D> SleyAsset(TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Sley.C_Sley"));
-	if (SleyAsset.Succeeded())
+	UTexture2D* MadTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Mad.C_Mad"));
+	if (MadTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::Sley, SleyAsset.Object);
+		CharacterPortraitMap.Add(ECharacterType::Mad, MadTexture);
 	}
 
-	ConstructorHelpers::FObjectFinder<UTexture2D> SigAsset(TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Sig.C_Sig"));
-	if (SigAsset.Succeeded())
+	UTexture2D* SleyTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Sley.C_Sley"));
+	if (SleyTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::Sig, SigAsset.Object);
+		CharacterPortraitMap.Add(ECharacterType::Sley, SleyTexture);
 	}
 
-	ConstructorHelpers::FObjectFinder<UTexture2D> TabiAsset(TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Tabi.C_Tabi"));
-	if (TabiAsset.Succeeded())
+	UTexture2D* SigTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Sig.C_Sig"));
+	if (SigTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::Tabi, TabiAsset.Object);
+		CharacterPortraitMap.Add(ECharacterType::Sig, SigTexture);
 	}
 
-	ConstructorHelpers::FObjectFinder<UTexture2D> ForceAsset(TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Force.C_Force"));
-	if (ForceAsset.Succeeded())
+	UTexture2D* TabiTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Tabi.C_Tabi"));
+	if (TabiTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::Force, ForceAsset.Object);
+		CharacterPortraitMap.Add(ECharacterType::Tabi, TabiTexture);
+	}
+
+	UTexture2D* ForceTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Force.C_Force"));
+	if (ForceTexture)
+	{
+		CharacterPortraitMap.Add(ECharacterType::Force, ForceTexture);
 	}
 
 	// 타이머 업데이트
@@ -97,6 +104,10 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 	}
 }
 
+void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index, bool bReady)
+{
+}
+
 void UWTSelectCharacter::UpdateTimerText()
 {
 	if (RemainingTime <= 0.f)
@@ -111,6 +122,7 @@ void UWTSelectCharacter::UpdateTimerText()
 	TimerText->SetText(FText::FromString(TimerString));
 
 	RemainingTime -= 1.f;
+	UE_LOG(LogTemp, Warning, TEXT("RemainingTime: %.2f"), RemainingTime);
 }
 
 void UWTSelectCharacter::OnDescentButtonClicked()
@@ -160,4 +172,9 @@ void UWTSelectCharacter::OnForceButtonClicked()
 	SelectedCharacter = ECharacterType::Force;
 	EnableAllButtons();
 	ForceButton->SetIsEnabled(false);
+}
+
+void UWTSelectCharacter::OnCompleteButtonClicked()
+{
+	this->SetVisibility(ESlateVisibility::HitTestInvisible);
 }

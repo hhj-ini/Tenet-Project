@@ -12,7 +12,7 @@ class UImage;
 UENUM(BlueprintType)
 enum class ECharacterType : uint8
 {
-	None,
+	Enemy,
 	Descent,
 	Rico,
 	Mad,
@@ -37,15 +37,16 @@ private:
 	// 선택 시간
 	float RemainingTime = 30.f;
 	
-	ECharacterType SelectedCharacter;
 	TMap<ECharacterType, UTexture2D*> CharacterPortraitMap;
+	ECharacterType SelectedCharacter;
 	FTimerHandle TimerHandle;
 
 private:
 	void EnableAllButtons();
 
-	// 아군 팀 초상화 이미지 바꾸기
+	// 팀 초상화 이미지 바꾸기
 	void ChangeAllyCharacterImage(int Index, ECharacterType Character);
+	void ChangeEmemyCharacterImage(int Index, bool bReady);
 
 	void UpdateTimerText();
 
@@ -76,6 +77,10 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	UButton* ForceButton;
+
+	// 선택 완료 버튼
+	UPROPERTY(meta = (BindWidget))
+	UButton* CompleteButton;
 
 	// 아군 팀 초상화
 	UPROPERTY(meta = (BindWidget))
@@ -118,4 +123,7 @@ private:
 
 	UFUNCTION()
 	void OnForceButtonClicked();
+
+	UFUNCTION()
+	void OnCompleteButtonClicked();
 };
