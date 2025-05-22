@@ -291,6 +291,15 @@ protected:
 	class UWTRewindComponent* RewindComponent;
 
 // UI Widget Section
+public:
+	/** OverlayBarWidget 포인터를 안전하게 꺼내거나, 바로 숨김/표시할 수 있는 함수 */
+	UOverlayBarWidget* GetOverlayBarWidget() const { return OverlayBar; }
+	void SetOverlayBarVisibility(ESlateVisibility InVisibility)
+	{
+		if (OverlayBar)
+			OverlayBar->SetVisibility(InVisibility);
+	}
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<class UWidgetComponent> OverlayWidgetComponent;

@@ -213,11 +213,9 @@ void AWTBushCluster::RefreshInstanceColors()
     for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
     {
         float Op = InstanceOpacities[i];
-        // 1개 요소짜리 배열 생성
-        TArray<float> Data; 
+        TArray<float> Data; // 1개 요소짜리 배열 생성
         Data.Add(Op);
-        // (인스턴스 인덱스, 커스텀데이터 배열, bMarkRenderStateDirty=false)
-        bool bResult = BushInstances->SetCustomData(i, Data, false);
+        bool bResult = BushInstances->SetCustomData(i, Data, false);  // (인스턴스 인덱스, 커스텀데이터 배열, bMarkRenderStateDirty=false)
         UE_LOG(LogTemp, Verbose, TEXT("[WTBushCluster] SetCustomData idx=%d, Opacity=%.2f, result=%s"),
             i, Op, bResult ? TEXT("OK") : TEXT("Failed"));
     }
@@ -227,17 +225,26 @@ void AWTBushCluster::RefreshInstanceColors()
 
 void AWTBushCluster::RecalculateOpacities()
 {
-    // 1) 초기화: 모두 원상 복원
-    for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
+    // 1) 로컬 플레이어(뷰어)의 팀 정보 가져오기
+    uint8 bViewerTeam = 0;
+    if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
     {
-        InstanceOpacities[i] = DefaultOpacity;
+        if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+            bViewerTeam = VPSI->GetTeam();
     }
 
-    // 2) 겹친 각 캐릭터마다 3×3 영역 모두 BaseFadeOpacity 로 페이드
+    // 2) 모든 인스턴스를 불투명 상태로 초기화
+    for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
+        InstanceOpacities[i] = DefaultOpacity;
+
+    // 3) 중첩된 캐릭터 중, 아군에 대해서만 3×3 블록을 BaseFadeOpacity로 반투명 처리
     for (auto& WeakPtr : OverlappingCharacters)
     {
-        if (AWTCharacterBase* Char = WeakPtr.Get())  // .Get() 으로 원래 포인터 꺼내기
+        if (AWTCharacterBase* Char = WeakPtr.Get())
         {
+            if (Char->GetTeam() != bViewerTeam)
+                continue;   // 적팀은 무시
+
             int32 cx, cy;
             if (!ComputeCellIndex(Char->GetActorLocation(), cx, cy))
                 continue;
@@ -251,13 +258,12 @@ void AWTBushCluster::RecalculateOpacities()
         }
     }
 
-    // 3) 머티리얼에 반영
+    // 4) 머티리얼에 반영
     RefreshInstanceColors();
 }
 
 bool AWTBushCluster::IsCapsuleFullyInside(AWTCharacterBase* Char) const
 {
-    // WTBush 의 로직을 그대로 차용해서 ClusterVolume 한 개만 검사하도록 변경 :contentReference[oaicite:0]{index=0}
     UCapsuleComponent* Cap = Char->FindComponentByClass<UCapsuleComponent>();
     if (!Cap) return false;
 
@@ -280,26 +286,43 @@ bool AWTBushCluster::IsCapsuleFullyInside(AWTCharacterBase* Char) const
 
 void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
 {
-    // “완전 오버랩” 된 순간: 상대팀 플레이어만 숨기기
-    bool bCharTeam = false, bViewerTeam = false;
-    if (auto* CSI = Cast<IWTPlayerStateInterface>(Char->GetPlayerState()))
-        bCharTeam = (CSI->GetTeam() != 0);
-    if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
-        if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
-            bViewerTeam = (VPSI->GetTeam() != 0);
+    // 서버 권한이면 무조건 스킵
+    if (HasAuthority())
+        return;
 
-    if (bCharTeam != bViewerTeam)
+    // 로컬 플레이어 자신이면 스킵
+    if (Char->IsLocallyControlled())
+        return;
+
+    // "완전 오버랩"된 순간에 상대팀 플레이어게만 숨기기
+    // 인터페이스 대신 CharacterBase의 GetTeam으로 비교(시점 문제)
+    auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+    auto* Self = PC ? Cast<AWTCharacterBase>(PC->GetPawn()) : nullptr;
+    uint8 ViewerTeam = Self ? Self->GetTeam() : 0;
+    uint8 CharTeam = Char->GetTeam();
+
+    // 적팀일 때만 숨기기
+    if (CharTeam != ViewerTeam)
+    {
         Char->SetActorHiddenInGame(true);
+        Char->SetOverlayBarVisibility(ESlateVisibility::Hidden);
+    }
 }
 
 void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
 {
     // 나갈 때: 다시 보이기
     Char->SetActorHiddenInGame(false);
+    Char->SetOverlayBarVisibility(ESlateVisibility::Visible);
+
 }
 
 void AWTBushCluster::ManageProcessedCharacters()
 {
+    // 서버에선 FullyInside 처리하지 않도록
+    if (HasAuthority())
+        return;
+
     for (int32 i = OverlappingCharacters.Num() - 1; i >= 0; --i)
     {
         AWTCharacterBase* Char = OverlappingCharacters[i].Get();
