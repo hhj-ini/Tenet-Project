@@ -6,6 +6,9 @@
 #include "Blueprint/UserWidget.h"
 #include "WTSelectCharacter.generated.h"
 
+class UButton;
+class UImage;
+
 UENUM(BlueprintType)
 enum class ECharacterType : uint8
 {
@@ -31,34 +34,68 @@ protected:
 	virtual void NativeConstruct() override;
 
 private:
-	float SelectTime = 30.f;
+	// 선택 시간
+	float RemainingTime = 30.f;
 	
 	ECharacterType SelectedCharacter;
+	TMap<ECharacterType, UTexture2D*> CharacterPortraitMap;
+	FTimerHandle TimerHandle;
 
 private:
+	void EnableAllButtons();
+
+	// 아군 팀 초상화 이미지 바꾸기
+	void ChangeAllyCharacterImage(int Index, ECharacterType Character);
+
+	void UpdateTimerText();
+
+private:
+
+	// 타이머
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* TimerText;
 
+	// 버튼
 	UPROPERTY(meta = (BindWidget))
-	class UButton* DescentButton;
+	UButton* DescentButton;
 
 	UPROPERTY(meta = (BindWidget))
-	class UButton* RicoButton;
+	UButton* RicoButton;
 
 	UPROPERTY(meta = (BindWidget))
-	class UButton* MadButton;
+	UButton* MadButton;
 
 	UPROPERTY(meta = (BindWidget))
-	class UButton* SleyButton;
+	UButton* SleyButton;
 
 	UPROPERTY(meta = (BindWidget))
-	class UButton* SigButton;
+	UButton* SigButton;
 
 	UPROPERTY(meta = (BindWidget))
-	class UButton* TabiButton;
+	UButton* TabiButton;
 
 	UPROPERTY(meta = (BindWidget))
-	class UButton* ForceButton;
+	UButton* ForceButton;
+
+	// 아군 팀 초상화
+	UPROPERTY(meta = (BindWidget))
+	UImage* AllyCharacter1;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* AllyCharacter2;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* AllyCharacter3;
+
+	// 적군 팀 초상화
+	UPROPERTY(meta = (BindWidget))
+	UImage* EnemyCharacter1;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* EnemyCharacter2;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* EnemyCharacter3;
 
 private:
 	UFUNCTION()
