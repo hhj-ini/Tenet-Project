@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Actor/WTBushCluster.h"
@@ -33,7 +33,7 @@ AWTBushCluster::AWTBushCluster()
         BushInstances->SetStaticMesh(MeshAsset.Object);
     }
 
-    // ¸ÓÅÍ¸®¾ó ¼¼ÆÃ
+    // ë¨¸í„°ë¦¬ì–¼ ì„¸íŒ…
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> MIAsset(
         TEXT("/Game/WTIIN/Model/Actor/MI_NewBush.MI_NewBush"));
     if (MIAsset.Succeeded())
@@ -46,7 +46,7 @@ AWTBushCluster::AWTBushCluster()
         UE_LOG(LogTemp, Error, TEXT("[WTBushCluster] Failed to find MI_BushInstanced"));
     }
 
-    // CustomDataFloats ¼¼ÆÃ ·Î±×
+    // CustomDataFloats ì„¸íŒ… ë¡œê·¸
     BushInstances->NumCustomDataFloats = 1;
     UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] NumCustomDataFloats = %d"), BushInstances->NumCustomDataFloats);
 }
@@ -55,7 +55,7 @@ void AWTBushCluster::PostInitializeComponents()
 {
     Super::PostInitializeComponents();
 
-    // ´ÙÀÌ³ª¹Í ¸ÓÅÍ¸®¾ó »ı¼º
+    // ë‹¤ì´ë‚˜ë¯¹ ë¨¸í„°ë¦¬ì–¼ ìƒì„±
     if (!HasAnyFlags(RF_ClassDefaultObject))
     {
         DynamicMaterial = BushInstances->CreateDynamicMaterialInstance(0);
@@ -64,7 +64,7 @@ void AWTBushCluster::PostInitializeComponents()
 
 void AWTBushCluster::BuildInstances()
 {
-    // ClusterVolume ³»ºÎ¸¦ ±¸¼ºÇØÁÖ´Â ÇÔ¼ö
+    // ClusterVolume ë‚´ë¶€ë¥¼ êµ¬ì„±í•´ì£¼ëŠ” í•¨ìˆ˜
 
     BushInstances->ClearInstances();
     InstancePositions.Empty();
@@ -73,20 +73,20 @@ void AWTBushCluster::BuildInstances()
     CountX = GridCountX;
     CountY = GridCountY;
 
-    // 1) ¸Ş½¬ ¹Ù¿îµå °¡Á®¿À±â
+    // 1) ë©”ì‰¬ ë°”ìš´ë“œ ê°€ì ¸ì˜¤ê¸°
     FVector MeshExt = BushInstances->GetStaticMesh()
         ? BushInstances->GetStaticMesh()->GetBounds().BoxExtent
         : FVector(50.f);
     FVector MeshSize = MeshExt * 2.f;
 
-    // 2) ¹Ú½º Extent Àç°è»ê: X/Y´Â ±âÁ¸, Z´Â ¸Ş½¬ ¹İ³ôÀÌ·Î
+    // 2) ë°•ìŠ¤ Extent ì¬ê³„ì‚°: X/YëŠ” ê¸°ì¡´, ZëŠ” ë©”ì‰¬ ë°˜ë†’ì´ë¡œ
     float HalfX = MeshSize.X * CountX * 0.5f;
     float HalfY = MeshSize.Y * CountY * 0.5f;
 
     FVector NewExtents(HalfX, HalfY, MeshExt.Z);
     ClusterVolume->SetBoxExtent(NewExtents, true);
 
-    // 3) ÀÎ½ºÅÏ½º ¹èÄ¡: Z À§Ä¡µµ ¸Ş½¬ ¹Ù´ÚÀÌ Áö¸é¿¡ ´êµµ·Ï MeshExt.Z
+    // 3) ì¸ìŠ¤í„´ìŠ¤ ë°°ì¹˜: Z ìœ„ì¹˜ë„ ë©”ì‰¬ ë°”ë‹¥ì´ ì§€ë©´ì— ë‹¿ë„ë¡ MeshExt.Z
     for (int32 y = 0; y < CountY; ++y)
     {
         for (int32 x = 0; x < CountX; ++x)
@@ -94,7 +94,7 @@ void AWTBushCluster::BuildInstances()
             FVector Loc;
             Loc.X = -HalfX + MeshSize.X * 0.5f + x * MeshSize.X;
             Loc.Y = -HalfY + MeshSize.Y * 0.5f + y * MeshSize.Y;
-            Loc.Z = -MeshSize.Z * 0.5;  // ·ÎÄÃ Z=0(Áö¸é) À§·Î ¹İ³ôÀÌ¸¸Å­ ¿Ã¸®±â
+            Loc.Z = -MeshSize.Z * 0.5;  // ë¡œì»¬ Z=0(ì§€ë©´) ìœ„ë¡œ ë°˜ë†’ì´ë§Œí¼ ì˜¬ë¦¬ê¸°
             InstancePositions.Add(Loc);
             InstanceOpacities.Add(1.0f);
             BushInstances->AddInstance(FTransform(Loc));
@@ -108,7 +108,7 @@ void AWTBushCluster::BuildInstances()
 
 void AWTBushCluster::OnConstruction(const FTransform& Transform)
 {
-    // ¿¡µğÅÍ¿¡¼­ º¯°æµÉ¶§ È£ÃâµÇ´Â ÇÔ¼ö
+    // ì—ë””í„°ì—ì„œ ë³€ê²½ë ë•Œ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜
     Super::OnConstruction(Transform);
 
     if (!DynamicMaterial)
@@ -122,11 +122,11 @@ void AWTBushCluster::BeginPlay()
 {
     Super::BeginPlay();
 
-    // ·±Å¸ÀÓ¿¡µµ ºÎ½¬°¡ ±¸¼ºµÇµµ·Ï BeginPlay¿¡¼­µµ BuildInstances() È£Ãâ ÇÊ¿ä
+    // ëŸ°íƒ€ì„ì—ë„ ë¶€ì‰¬ê°€ êµ¬ì„±ë˜ë„ë¡ BeginPlayì—ì„œë„ BuildInstances() í˜¸ì¶œ í•„ìš”
     BuildInstances(); 
     UE_LOG(LogTemp, Log, TEXT("[WTBushCluster] BeginPlay (runtime)"));
 
-    // WTBush Ã³·³ 0.1ÃÊ¸¶´Ù ¡°¿ÏÀü ¿À¹ö·¦¡± °Ë»ç  
+    // WTBush ì²˜ëŸ¼ 0.1ì´ˆë§ˆë‹¤ â€œì™„ì „ ì˜¤ë²„ë©â€ ê²€ì‚¬  
     GetWorldTimerManager().SetTimer(
         ProcessedCharactersManageHandle,
         this, &AWTBushCluster::ManageProcessedCharacters,
@@ -142,7 +142,7 @@ void AWTBushCluster::Tick(float DeltaTime)
     {
         if (bHadOverlap)
         {
-            // °ãÄ§ÀÌ ¿ÏÀüÈ÷ ³¡³µÀ» ¶§ ÇÑ ¹ø¸¸ º¹¿ø
+            // ê²¹ì¹¨ì´ ì™„ì „íˆ ëë‚¬ì„ ë•Œ í•œ ë²ˆë§Œ ë³µì›
             for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
             {
                 InstanceOpacities[i] = DefaultOpacity;
@@ -153,7 +153,7 @@ void AWTBushCluster::Tick(float DeltaTime)
     }
     else
     {
-        // ºÎ½¬ ¾È¿¡ ÇÃ·¹ÀÌ¾î°¡ ÀÖÀ¸¸é ¸Å Tick¸¶´Ù ¼¿ Àç°è»ê
+        // ë¶€ì‰¬ ì•ˆì— í”Œë ˆì´ì–´ê°€ ìˆìœ¼ë©´ ë§¤ Tickë§ˆë‹¤ ì…€ ì¬ê³„ì‚°
         RecalculateOpacities();
         bHadOverlap = true;
     }
@@ -165,7 +165,7 @@ void AWTBushCluster::OnClusterBeginOverlap(UPrimitiveComponent*, AActor* OtherAc
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
         OverlappingCharacters.Add(Char);
-        // ÅğÀå ½Ã¿¡µµ °ü¸® ´ë»ó¿¡¼­ »©±â
+        // í‡´ì¥ ì‹œì—ë„ ê´€ë¦¬ ëŒ€ìƒì—ì„œ ë¹¼ê¸°
         if (ProcessedCharacters.Remove(Char) > 0)
             ApplyExit(Char);
         bNeedsRefresh = true;
@@ -177,7 +177,26 @@ void AWTBushCluster::OnClusterEndOverlap(UPrimitiveComponent*, AActor* OtherActo
 {
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
+        // 1) ê¸°ì¡´ ë¡œì§: OverlappingCharacters ì—ì„œ ì œê±°
         OverlappingCharacters.Remove(Char);
+
+        // 2) ì™„ì „ ì˜¤ë²„ë©ì—ì„œ ë¹ ì ¸ë‚˜ê°„ ê²½ìš° ApplyExit í˜¸ì¶œ
+        if (ProcessedCharacters.Remove(Char) > 0)
+            ApplyExit(Char);
+
+        // 3) ë¶€ë¶„ ì˜¤ë²„ë©(fade) ìƒíƒœì—ì„œ ë²—ì–´ë‚  ë•Œë„ ë³µì›
+        //    (ë¡œì»¬ë·°ì–´/ì íŒ€ ìºë¦­í„°ë§Œ ì²˜ë¦¬)
+        auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+        auto* Self = PC ? Cast<AWTCharacterBase>(PC->GetPawn()) : nullptr;
+        uint8 ViewerTeam = Self ? Self->GetTeam() : 0;
+
+        if (Char->GetTeam() != ViewerTeam)
+        {
+            // fade ë¡œ ìˆ¨ê²¨ì¡Œë˜ ì  ìºë¦­í„° ë³µì›
+            Char->SetActorHiddenInGame(false);
+            Char->SetOverlayBarVisibility(ESlateVisibility::Visible);
+        }
+
         bNeedsRefresh = true;
     }
 }
@@ -209,13 +228,13 @@ void AWTBushCluster::RefreshInstanceColors()
         return;
     }
 
-    // InstanceOpacities ¹è¿­¿¡ °¢ ÀÎµ¦½ºº° float(0.0~1.0)°¡ µé¾î ÀÖ´Ù°í °¡Á¤
+    // InstanceOpacities ë°°ì—´ì— ê° ì¸ë±ìŠ¤ë³„ float(0.0~1.0)ê°€ ë“¤ì–´ ìˆë‹¤ê³  ê°€ì •
     for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
     {
         float Op = InstanceOpacities[i];
-        TArray<float> Data; // 1°³ ¿ä¼ÒÂ¥¸® ¹è¿­ »ı¼º
+        TArray<float> Data; // 1ê°œ ìš”ì†Œì§œë¦¬ ë°°ì—´ ìƒì„±
         Data.Add(Op);
-        bool bResult = BushInstances->SetCustomData(i, Data, false);  // (ÀÎ½ºÅÏ½º ÀÎµ¦½º, Ä¿½ºÅÒµ¥ÀÌÅÍ ¹è¿­, bMarkRenderStateDirty=false)
+        bool bResult = BushInstances->SetCustomData(i, Data, false);  // (ì¸ìŠ¤í„´ìŠ¤ ì¸ë±ìŠ¤, ì»¤ìŠ¤í…€ë°ì´í„° ë°°ì—´, bMarkRenderStateDirty=false)
         UE_LOG(LogTemp, Verbose, TEXT("[WTBushCluster] SetCustomData idx=%d, Opacity=%.2f, result=%s"),
             i, Op, bResult ? TEXT("OK") : TEXT("Failed"));
     }
@@ -225,7 +244,7 @@ void AWTBushCluster::RefreshInstanceColors()
 
 void AWTBushCluster::RecalculateOpacities()
 {
-    // 1) ·ÎÄÃ ÇÃ·¹ÀÌ¾î(ºä¾î)ÀÇ ÆÀ Á¤º¸ °¡Á®¿À±â
+    // 1) ë¡œì»¬ í”Œë ˆì´ì–´(ë·°ì–´)ì˜ íŒ€ ì •ë³´ ê°€ì ¸ì˜¤ê¸°
     uint8 bViewerTeam = 0;
     if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
     {
@@ -233,17 +252,17 @@ void AWTBushCluster::RecalculateOpacities()
             bViewerTeam = VPSI->GetTeam();
     }
 
-    // 2) ¸ğµç ÀÎ½ºÅÏ½º¸¦ ºÒÅõ¸í »óÅÂ·Î ÃÊ±âÈ­
+    // 2) ëª¨ë“  ì¸ìŠ¤í„´ìŠ¤ë¥¼ ë¶ˆíˆ¬ëª… ìƒíƒœë¡œ ì´ˆê¸°í™”
     for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
         InstanceOpacities[i] = DefaultOpacity;
 
-    // 3) ÁßÃ¸µÈ Ä³¸¯ÅÍ Áß, ¾Æ±º¿¡ ´ëÇØ¼­¸¸ 3¡¿3 ºí·ÏÀ» BaseFadeOpacity·Î ¹İÅõ¸í Ã³¸®
+    // 3) ì¤‘ì²©ëœ ìºë¦­í„° ì¤‘, ì•„êµ°ì— ëŒ€í•´ì„œë§Œ 3Ã—3 ë¸”ë¡ì„ BaseFadeOpacityë¡œ ë°˜íˆ¬ëª… ì²˜ë¦¬
     for (auto& WeakPtr : OverlappingCharacters)
     {
         if (AWTCharacterBase* Char = WeakPtr.Get())
         {
             if (Char->GetTeam() != bViewerTeam)
-                continue;   // ÀûÆÀÀº ¹«½Ã
+                continue;   // ì íŒ€ì€ ë¬´ì‹œ
 
             int32 cx, cy;
             if (!ComputeCellIndex(Char->GetActorLocation(), cx, cy))
@@ -258,7 +277,7 @@ void AWTBushCluster::RecalculateOpacities()
         }
     }
 
-    // 4) ¸ÓÆ¼¸®¾ó¿¡ ¹İ¿µ
+    // 4) ë¨¸í‹°ë¦¬ì–¼ì— ë°˜ì˜
     RefreshInstanceColors();
 }
 
@@ -267,7 +286,7 @@ bool AWTBushCluster::IsCapsuleFullyInside(AWTCharacterBase* Char) const
     UCapsuleComponent* Cap = Char->FindComponentByClass<UCapsuleComponent>();
     if (!Cap) return false;
 
-    // ¹Ú½º AABB (2D)
+    // ë°•ìŠ¤ AABB (2D)
     FVector C = ClusterVolume->GetComponentLocation();
     FVector E = ClusterVolume->GetScaledBoxExtent();
     float MinX = C.X - E.X, MaxX = C.X + E.X;
@@ -275,7 +294,7 @@ bool AWTBushCluster::IsCapsuleFullyInside(AWTCharacterBase* Char) const
     constexpr float Margin = 5.0f;
     MinX -= Margin; MinY -= Margin; MaxX += Margin; MaxY += Margin;
 
-    // Ä¸½¶ Áß½É¡¤¹İÁö¸§
+    // ìº¡ìŠ ì¤‘ì‹¬Â·ë°˜ì§€ë¦„
     FVector Center = Cap->GetComponentLocation();
     float   R = Cap->GetScaledCapsuleRadius();
 
@@ -286,22 +305,22 @@ bool AWTBushCluster::IsCapsuleFullyInside(AWTCharacterBase* Char) const
 
 void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
 {
-    // ¼­¹ö ±ÇÇÑÀÌ¸é ¹«Á¶°Ç ½ºÅµ
+    // ì„œë²„ ê¶Œí•œì´ë©´ ë¬´ì¡°ê±´ ìŠ¤í‚µ
     if (HasAuthority())
         return;
 
-    // ·ÎÄÃ ÇÃ·¹ÀÌ¾î ÀÚ½ÅÀÌ¸é ½ºÅµ
+    // ë¡œì»¬ í”Œë ˆì´ì–´ ìì‹ ì´ë©´ ìŠ¤í‚µ
     if (Char->IsLocallyControlled())
         return;
 
-    // "¿ÏÀü ¿À¹ö·¦"µÈ ¼ø°£¿¡ »ó´ëÆÀ ÇÃ·¹ÀÌ¾î°Ô¸¸ ¼û±â±â
-    // ÀÎÅÍÆäÀÌ½º ´ë½Å CharacterBaseÀÇ GetTeamÀ¸·Î ºñ±³(½ÃÁ¡ ¹®Á¦)
+    // "ì™„ì „ ì˜¤ë²„ë©"ëœ ìˆœê°„ì— ìƒëŒ€íŒ€ í”Œë ˆì´ì–´ê²Œë§Œ ìˆ¨ê¸°ê¸°
+    // ì¸í„°í˜ì´ìŠ¤ ëŒ€ì‹  CharacterBaseì˜ GetTeamìœ¼ë¡œ ë¹„êµ(ì‹œì  ë¬¸ì œ)
     auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
     auto* Self = PC ? Cast<AWTCharacterBase>(PC->GetPawn()) : nullptr;
     uint8 ViewerTeam = Self ? Self->GetTeam() : 0;
     uint8 CharTeam = Char->GetTeam();
 
-    // ÀûÆÀÀÏ ¶§¸¸ ¼û±â±â
+    // ì íŒ€ì¼ ë•Œë§Œ ìˆ¨ê¸°ê¸°
     if (CharTeam != ViewerTeam)
     {
         Char->SetActorHiddenInGame(true);
@@ -311,7 +330,7 @@ void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
 
 void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
 {
-    // ³ª°¥ ¶§: ´Ù½Ã º¸ÀÌ±â
+    // ë‚˜ê°ˆ ë•Œ: ë‹¤ì‹œ ë³´ì´ê¸°
     Char->SetActorHiddenInGame(false);
     Char->SetOverlayBarVisibility(ESlateVisibility::Visible);
 
@@ -319,10 +338,16 @@ void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
 
 void AWTBushCluster::ManageProcessedCharacters()
 {
-    // ¼­¹ö¿¡¼± FullyInside Ã³¸®ÇÏÁö ¾Êµµ·Ï
+    // 1) ì„œë²„ëŠ” ì²˜ë¦¬ ì•ˆ í•¨
     if (HasAuthority())
         return;
 
+    // 2) ë¡œì»¬ í”Œë ˆì´ì–´(Self)ì™€ íŒ€ ì •ë³´
+    auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+    AWTCharacterBase* Self = PC ? Cast<AWTCharacterBase>(PC->GetPawn()) : nullptr;
+    uint8 ViewerTeam = Self ? Self->GetTeam() : 0;
+
+    // 3) ê¸°ì¡´ â€œì™„ì „ ì˜¤ë²„ë©â€ ê°ì§€ & ApplyEnter/Exit
     for (int32 i = OverlappingCharacters.Num() - 1; i >= 0; --i)
     {
         AWTCharacterBase* Char = OverlappingCharacters[i].Get();
@@ -341,5 +366,43 @@ void AWTBushCluster::ManageProcessedCharacters()
             ApplyExit(Char);
             ProcessedCharacters.Remove(Char);
         }
+    }
+
+    // 4) â€œ3Ã—3 ë°˜íˆ¬ëª… ì˜ì—­â€ íŒì •ê³¼ ë™ì¼í•˜ê²Œâ€”ê° ì…€ì˜ íˆ¬ëª…ë„ ë°°ì—´(InstanceOpacities) ê¸°ì¤€ìœ¼ë¡œ ì  ë³´ì—¬ì£¼ê¸°
+    for (auto& WeakPtr : ProcessedCharacters)
+    {
+        AWTCharacterBase* Char = WeakPtr.Get();
+        if (!Char) continue;
+
+        // ë‚´ ìºë¦­í„°(Self)ì™€ ì•„êµ°ì€ í•­ìƒ ìŠ¤í‚µ
+        auto* PlayerCon = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+        AWTCharacterBase* SelfChar = PlayerCon ? Cast<AWTCharacterBase>(PlayerCon->GetPawn()) : nullptr;
+        uint8 ViewTeam = SelfChar ? SelfChar->GetTeam() : 0;
+        if (Char == SelfChar || Char->GetTeam() == ViewTeam)
+            continue;
+
+        // 2-1) ì´ ìºë¦­í„°ê°€ ìœ„ì¹˜í•œ ì…€ ì¸ë±ìŠ¤ ê³„ì‚°
+        int32 CX, CY;
+        if (!ComputeCellIndex(Char->GetActorLocation(), CX, CY))
+        {
+            // ì…€ ë²”ìœ„ ë°–ì´ë©´ ìˆ¨ê¹€
+            Char->SetActorHiddenInGame(true);
+            Char->SetOverlayBarVisibility(ESlateVisibility::Hidden);
+            continue;
+        }
+
+        int32 Idx = CY * CountX + CX;
+
+        // 2-2) í•´ë‹¹ ì…€ì˜ InstanceOpacityê°€ DefaultOpacityë³´ë‹¤ ì‘ìœ¼ë©´ â€˜fade ì˜ì—­â€™ â†’ ë³´ì´ê¸°
+        const bool bInFadeCell =
+            InstanceOpacities.IsValidIndex(Idx) &&
+            InstanceOpacities[Idx] < DefaultOpacity;
+
+        Char->SetActorHiddenInGame(!bInFadeCell);
+        Char->SetOverlayBarVisibility(
+            bInFadeCell
+            ? ESlateVisibility::Visible
+            : ESlateVisibility::Hidden
+        );
     }
 }
