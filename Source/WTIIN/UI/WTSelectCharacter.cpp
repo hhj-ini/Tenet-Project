@@ -18,13 +18,26 @@ void UWTSelectCharacter::NativeConstruct()
 	if (ForceButton) ForceButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnForceButtonClicked);
 	if (CompleteButton) CompleteButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnCompleteButtonClicked);
 
-	// 캐릭터 초상화 Load
-	UTexture2D* EnemyTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Enemy.C_Enemy"));
-	if (EnemyTexture)
+	// 기본 초상화 이미지 Load
+	UTexture2D* EnemyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Enemy.C_Enemy"));
+	if (EnemyNotSelectedTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::Enemy, EnemyTexture);
+		CharacterPortraitMap.Add(ECharacterType::EnemyNotSelected, EnemyNotSelectedTexture);
 	}
 
+	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Enemy.C_Enemy"));
+	if (EnemySelectedTexture)
+	{
+		CharacterPortraitMap.Add(ECharacterType::EnemySelected, EnemySelectedTexture);
+	}
+
+	UTexture2D* AllyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Enemy.C_Enemy"));
+	if (AllyNotSelectedTexture)
+	{
+		CharacterPortraitMap.Add(ECharacterType::AllyNotSelected, AllyNotSelectedTexture);
+	}
+
+	// 캐릭터 초상화 Load
 	UTexture2D* DescentTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Descent.C_Descent"));
 	if (DescentTexture)
 	{
@@ -71,6 +84,15 @@ void UWTSelectCharacter::NativeConstruct()
 	UpdateTimerText();
 
 	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &UWTSelectCharacter::UpdateTimerText, 1.f, true);
+
+	// 팀 초상화를 모두 기본으로 변경
+	AllyCharacter1->SetBrushFromTexture(AllyNotSelectedTexture);
+	AllyCharacter2->SetBrushFromTexture(AllyNotSelectedTexture);
+	AllyCharacter3->SetBrushFromTexture(AllyNotSelectedTexture);
+
+	EnemyCharacter1->SetBrushFromTexture(EnemyNotSelectedTexture);
+	EnemyCharacter2->SetBrushFromTexture(EnemyNotSelectedTexture);
+	EnemyCharacter3->SetBrushFromTexture(EnemyNotSelectedTexture);
 }
 
 void UWTSelectCharacter::EnableAllButtons()
@@ -86,6 +108,7 @@ void UWTSelectCharacter::EnableAllButtons()
 
 void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Character)
 {
+	// 아군 팀이 캐릭터 선택했을 때 초상화 변경
 	UTexture2D** FoundPortrait = CharacterPortraitMap.Find(Character);
 	if (!FoundPortrait || !(*FoundPortrait)) return;
 
@@ -104,8 +127,42 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 	}
 }
 
-void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index, bool bReady)
+void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
 {
+	// 상대 팀이 선택 확정했을 경우 이미지 변경
+	UTexture2D** SelectEnemy = CharacterPortraitMap.Find(ECharacterType::EnemySelected);
+	if (!SelectEnemy || !(*SelectEnemy)) return;
+
+	UImage* TargetImage = nullptr;
+	switch (Index)
+	{
+	case 1: TargetImage = AllyCharacter1; break;
+	case 2: TargetImage = AllyCharacter2; break;
+	case 3: TargetImage = AllyCharacter3; break;
+	default: return;
+	}
+
+	if (TargetImage)
+	{
+		TargetImage->SetBrushFromTexture(*SelectEnemy);
+	}
+}
+
+void UWTSelectCharacter::SelectRandomCharacter()
+{
+	TArray<ECharacterType> SelectableCharacters = {
+		ECharacterType::Descent,
+		ECharacterType::Rico,
+		ECharacterType::Mad,
+		ECharacterType::Sley,
+		ECharacterType::Sig,
+		ECharacterType::Tabi,
+		ECharacterType::Force
+	};
+
+	int32 Index = FMath::RandRange(0, SelectableCharacters.Num() - 1);
+	// 중복 방지 처리 필요
+	SelectedCharacter = SelectableCharacters[Index];
 }
 
 void UWTSelectCharacter::UpdateTimerText()
@@ -114,6 +171,10 @@ void UWTSelectCharacter::UpdateTimerText()
 	{
 		GetWorld()->GetTimerManager().ClearTimer(TimerHandle);
 		TimerText->SetText(FText::FromString(TEXT("00:00")));
+		if (SelectedCharacter == ECharacterType::AllyNotSelected)
+		{
+			SelectRandomCharacter();
+		}
 		return;
 	}
 
@@ -176,5 +237,6 @@ void UWTSelectCharacter::OnForceButtonClicked()
 
 void UWTSelectCharacter::OnCompleteButtonClicked()
 {
+	if (SelectedCharacter == ECharacterType::AllyNotSelected) return;
 	this->SetVisibility(ESlateVisibility::HitTestInvisible);
 }

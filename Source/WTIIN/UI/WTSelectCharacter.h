@@ -12,7 +12,9 @@ class UImage;
 UENUM(BlueprintType)
 enum class ECharacterType : uint8
 {
-	Enemy,
+	EnemyNotSelected,
+	EnemySelected,
+	AllyNotSelected,
 	Descent,
 	Rico,
 	Mad,
@@ -30,23 +32,29 @@ class WTIIN_API UWTSelectCharacter : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	ECharacterType GetSelectedCharacter() const { return SelectedCharacter; }
+
 protected:
 	virtual void NativeConstruct() override;
 
 private:
 	// 선택 시간
-	float RemainingTime = 30.f;
+	float RemainingTime = 10.f;
 	
 	TMap<ECharacterType, UTexture2D*> CharacterPortraitMap;
-	ECharacterType SelectedCharacter;
+	ECharacterType SelectedCharacter = ECharacterType::AllyNotSelected;
 	FTimerHandle TimerHandle;
 
 private:
 	void EnableAllButtons();
 
-	// 팀 초상화 이미지 바꾸기
+	// 팀 초상화 이미지 바꾸기 (인덱스 1, 2, 3)
 	void ChangeAllyCharacterImage(int Index, ECharacterType Character);
-	void ChangeEmemyCharacterImage(int Index, bool bReady);
+	// 적팀 초상화 선택완료 상태로 변경 (인덱스 1, 2, 3)
+	void ChangeEmemyCharacterImage(int Index);
+
+	void SelectRandomCharacter();
 
 	void UpdateTimerText();
 
