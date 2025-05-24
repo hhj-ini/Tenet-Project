@@ -192,10 +192,11 @@ void AWTBreakableBlockActor::DestroyActor()
 
     BlockBox->DestroyComponent();
 
-    UE_LOG(LogTemp, Warning, TEXT("DestroyActor: BlockBox IsValid=%d, CollisionEnabled=%d, Visible=%d"),
+    UE_LOG(LogTemp, Warning, TEXT("DestroyActor: BlockBox IsValid=%d, CollisionEnabled=%d, Visible=%d, ID=%d"),
         IsValid(BlockBox),
-        (int32)BlockBox->GetCollisionEnabled(),
-        BlockBox->IsVisible()
+        (int32)(BlockBox ? BlockBox->GetCollisionEnabled() : -1),
+        (BlockBox ? BlockBox->IsVisible() : -1),
+        this->GetUniqueID()
     );
 
     BlockBox = nullptr;
@@ -329,7 +330,10 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
 
     // 얼리 리턴 조건
     if (OtherComp->GetCollisionObjectType() == ECC_WorldStatic) return;
-    if (IsActorInvalid()) return;
+    if (IsActorInvalid())
+    {
+        UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox - Invalid Request"));
+    }
     if (OtherActor == this || !OtherActor) return;
     if (CurrentTime - BeginTime < 0.5f) return;
     if (OtherActor->IsA(AWTBreakableBlockActor::StaticClass())) return;
@@ -344,6 +348,16 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
 
     HitLocation = Hit.Location;
     UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox"));
+    if (GeometryCollectionComponent)
+    {
+        const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
+        UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
+            *GetName(),
+            GetUniqueID(),
+            *Bounds.GetBox().ToString(),
+            GeometryCollectionComponent->GetNumElements(FName("Transform"))
+        );
+    }
     
     if (Status == EBlockStatus::Unbroken)
     {
