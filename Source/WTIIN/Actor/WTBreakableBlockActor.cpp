@@ -185,8 +185,20 @@ void AWTBreakableBlockActor::DestroyActor()
 
     BlockBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
+    BlockBox->SetGenerateOverlapEvents(false);
+
+    BlockBox->MarkRenderStateDirty();
+    BlockBox->MarkRenderTransformDirty();
+
     BlockBox->DestroyComponent();
-    BlockBox->UnregisterComponent();
+
+    UE_LOG(LogTemp, Warning, TEXT("DestroyActor: BlockBox IsValid=%d, CollisionEnabled=%d, Visible=%d"),
+        IsValid(BlockBox),
+        (int32)BlockBox->GetCollisionEnabled(),
+        BlockBox->IsVisible()
+    );
+
+    BlockBox = nullptr;
 
     HitLocation.Z -= 80.f;
     GeometryCollectionComponent->SetSimulatePhysics(true);
@@ -426,11 +438,11 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
 
         CapturePreBreakStates();
 
-        BlockBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-        BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
-        BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
-        BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
-        BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
+        // BlockBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
+        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
+        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
 
         // UE_LOG(LogTemp, Warning, TEXT("GC CollisionEnabled = %d"), (int32)BlockBox->GetCollisionEnabled());
         // UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL));

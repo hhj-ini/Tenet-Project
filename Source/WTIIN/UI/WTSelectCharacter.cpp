@@ -19,19 +19,19 @@ void UWTSelectCharacter::NativeConstruct()
 	if (CompleteButton) CompleteButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnCompleteButtonClicked);
 
 	// 기본 초상화 이미지 Load
-	UTexture2D* EnemyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Enemy.C_Enemy"));
+	UTexture2D* EnemyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemyNotSelected.C_EnemyNotSelected"));
 	if (EnemyNotSelectedTexture)
 	{
 		CharacterPortraitMap.Add(ECharacterType::EnemyNotSelected, EnemyNotSelectedTexture);
 	}
 
-	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Enemy.C_Enemy"));
+	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemyNotSelected.C_EnemyNotSelected"));
 	if (EnemySelectedTexture)
 	{
 		CharacterPortraitMap.Add(ECharacterType::EnemySelected, EnemySelectedTexture);
 	}
 
-	UTexture2D* AllyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Enemy.C_Enemy"));
+	UTexture2D* AllyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_NotSelected.C_NotSelected"));
 	if (AllyNotSelectedTexture)
 	{
 		CharacterPortraitMap.Add(ECharacterType::AllyNotSelected, AllyNotSelectedTexture);
@@ -80,11 +80,6 @@ void UWTSelectCharacter::NativeConstruct()
 		CharacterPortraitMap.Add(ECharacterType::Force, ForceTexture);
 	}
 
-	// 타이머 업데이트
-	UpdateTimerText();
-
-	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &UWTSelectCharacter::UpdateTimerText, 1.f, true);
-
 	// 팀 초상화를 모두 기본으로 변경
 	AllyCharacter1->SetBrushFromTexture(AllyNotSelectedTexture);
 	AllyCharacter2->SetBrushFromTexture(AllyNotSelectedTexture);
@@ -93,6 +88,11 @@ void UWTSelectCharacter::NativeConstruct()
 	EnemyCharacter1->SetBrushFromTexture(EnemyNotSelectedTexture);
 	EnemyCharacter2->SetBrushFromTexture(EnemyNotSelectedTexture);
 	EnemyCharacter3->SetBrushFromTexture(EnemyNotSelectedTexture);
+
+	// 타이머 업데이트
+	UpdateTimerText();
+
+	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &UWTSelectCharacter::UpdateTimerText, 1.f, true);
 }
 
 void UWTSelectCharacter::EnableAllButtons()
