@@ -184,22 +184,7 @@ void AWTBreakableBlockActor::DestroyActor()
     UE_LOG(LogTemp, Warning, TEXT("DestroyActor"));
 
     BlockBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
-    BlockBox->SetGenerateOverlapEvents(false);
-
-    BlockBox->MarkRenderStateDirty();
-    BlockBox->MarkRenderTransformDirty();
-
     BlockBox->DestroyComponent();
-
-    UE_LOG(LogTemp, Warning, TEXT("DestroyActor: BlockBox IsValid=%d, CollisionEnabled=%d, Visible=%d, ID=%d"),
-        IsValid(BlockBox),
-        (int32)(BlockBox ? BlockBox->GetCollisionEnabled() : -1),
-        (BlockBox ? BlockBox->IsVisible() : -1),
-        this->GetUniqueID()
-    );
-
-    BlockBox = nullptr;
 
     HitLocation.Z -= 80.f;
     GeometryCollectionComponent->SetSimulatePhysics(true);
@@ -234,23 +219,25 @@ void AWTBreakableBlockActor::DestroyActor()
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
 
     Status = EBlockStatus::Breaking;
+    GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::DisableGeometry, 1.5f, false);
 
     CapturePreBreakStates();
 }
 
-
 void AWTBreakableBlockActor::StartRestore()
 {
     if (Status != EBlockStatus::Broken) return;
+    if (IsActorInvalid()) return;
+
     UE_LOG(LogTemp, Warning, TEXT(">>> StartRestore"));
 
+    ActiveGeometry();
 
     PrepareRestoreHandles();
 
     Status = EBlockStatus::Restoring;
     CapturePostBreakStates();
 
-    ActiveGeometry();
     RestoreElapsedTime = 0.f;
 }
 
@@ -429,6 +416,7 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
 void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
     UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox"));
+    UE_LOG(LogTemp, Warning, TEXT("Block [%s] - Status: %d"), *GetName(), static_cast<uint8>(Status));
     if (Status == EBlockStatus::Broken)
     {
         if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
@@ -444,7 +432,10 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
 
 void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
 {
-    if (IsActorInvalid()) return;
+    if (IsActorInvalid())
+    {
+        UE_LOG(LogTemp, Warning, TEXT(">>> OnBroken - BlockBox - Invalid Request"));
+    }
 
     if (Status == EBlockStatus::Breaking || Status == EBlockStatus::Unbroken)
     {
@@ -457,12 +448,6 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
         // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
         // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
         // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
-
-        // UE_LOG(LogTemp, Warning, TEXT("GC CollisionEnabled = %d"), (int32)BlockBox->GetCollisionEnabled());
-        // UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL));
-        // UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL));
-
-        GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
     }
 }
 
@@ -583,50 +568,29 @@ void AWTBreakableBlockActor::SpawnNewActor()
 
 void AWTBreakableBlockActor::DisableGeometry()
 {
-    GeometryCollectionComponent->SetVisibility(false, true);
-    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision); 
-    GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
-    GeometryCollectionComponent->SetGenerateOverlapEvents(false);
-    GeometryCollectionComponent->SetNotifyRigidBodyCollision(false);
-    GeometryCollectionComponent->SetSimulatePhysics(false);
-    SetActorEnableCollision(false);
+    Status = EBlockStatus::Broken;
+
+    // GeometryCollectionComponent->SetVisibility(false, true);
 
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
-
-    if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
-    {
-        const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
-
-        for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
-        {
-            if (!Handle) continue;
-
-            Handle->SetDisabled(true);
-            Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Static);
-        }
-    }
 }
 
 void AWTBreakableBlockActor::ActiveGeometry()
 {
     if (!GeometryCollectionComponent) return;
+    if (IsActorInvalid()) return;
 
-    GeometryCollectionComponent->SetVisibility(true, true);
-    // GeometryCollectionComponent->SetSimulatePhysics(false);
-
-    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-    GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Overlap); // 필요한 채널만 선택도 가능
-    GeometryCollectionComponent->SetSimulatePhysics(true);
+    // GeometryCollectionComponent->SetVisibility(true, true);
+    //GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    //GeometryCollectionComponent->SetSimulatePhysics(true);
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
         const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
-
         for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
         {
             if (!Handle) continue;
-
             Handle->SetDisabled(false);
             Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Dynamic);
         }
@@ -662,12 +626,6 @@ void AWTBreakableBlockActor::ReserveDestroy()
     Status = EBlockStatus::PendingBreak;
 
     GetWorldTimerManager().SetTimer(DestroyTimerHandle, this, &AWTBreakableBlockActor::DestroyActor, 0.05f, false);
-}
-
-void AWTBreakableBlockActor::ChangeStatusBroken()
-{
-    Status = EBlockStatus::Broken;
-    DisableGeometry();
 }
 
 float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
