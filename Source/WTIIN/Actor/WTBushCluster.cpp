@@ -426,7 +426,7 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
     if (bIsRevealing) return;
     bIsRevealing = true;
 
-    // (1) 공격자 위치의 셀 인덱스 계산
+    // 1) 공격자 위치의 셀 좌표 계산
     int32 CX, CY;
     if (!ComputeCellIndex(Attacker->GetActorLocation(), CX, CY))
     {
@@ -434,7 +434,7 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
         return;
     }
 
-    // (2) 3×3 블록 인덱스 수집 + 기존 opacity 백업
+    // 2) 3×3 셀 인덱스 수집 + 기존 opacity 백업
     TArray<int32> ToRevealCells;
     for (int32 y = FMath::Max(0, CY - 1); y <= FMath::Min(CountY - 1, CY + 1); ++y)
     {
@@ -446,43 +446,44 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
         }
     }
 
-    // (3) 관리 타이머 중지
+    // 3) 기존 fade/overlap 관리 타이머 중지
     GetWorldTimerManager().ClearTimer(ProcessedCharactersManageHandle);
     GetWorldTimerManager().ClearTimer(RevealTimerHandle);
 
-    // (4) 셀 완전 노출
+    // 4) 그 셀들만 노출
     for (int32 Idx : ToRevealCells)
-        InstanceOpacities[Idx] = DefaultOpacity;
+        InstanceOpacities[Idx] = BaseFadeOpacity;
     RefreshInstanceColors();
 
-    // (5) 공격자 + 영역 내 아군 리빌
+    // 5) 공격자 + 같은 셀 내 아군 캐릭터도 보여 주기
     TArray<AWTCharacterBase*> ToRevealChars;
     ToRevealChars.AddUnique(Attacker);
     for (auto& Weak : OverlappingCharacters)
         if (auto* C = Weak.Get())
             if (C->GetTeam() == Attacker->GetTeam())
                 ToRevealChars.AddUnique(C);
+
     for (auto* C : ToRevealChars)
     {
         C->SetActorHiddenInGame(false);
         C->SetOverlayBarVisibility(ESlateVisibility::Visible);
     }
 
-    // (6) Duration 뒤 복원
+    // 6) Duration 뒤에 복원
     FTimerDelegate TimerDel = FTimerDelegate::CreateLambda(
         [this, ToRevealCells, ToRevealChars]()
         {
-            // 복원: 셀
+            // a) 셀 opacity 복원
             for (int32 Idx : ToRevealCells)
-                if (SavedOpacities.Contains(Idx))
-                    InstanceOpacities[Idx] = SavedOpacities[Idx];
+                InstanceOpacities[Idx] = SavedOpacities[Idx];
             SavedOpacities.Empty();
             RefreshInstanceColors();
 
-            // 복원: 캐릭터
+            // b) 캐릭터 다시 숨기기
             uint8 LocalTeam = 0;
             if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
                 LocalTeam = Cast<IWTPlayerStateInterface>(PC->PlayerState)->GetTeam();
+
             for (auto* C : ToRevealChars)
                 if (C && C->GetTeam() != LocalTeam)
                 {
@@ -490,13 +491,14 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
                     C->SetOverlayBarVisibility(ESlateVisibility::Hidden);
                 }
 
-            // 타이머 재시작
+            // c) 관리 타이머 재시작
             bIsRevealing = false;
             GetWorldTimerManager().SetTimer(
                 ProcessedCharactersManageHandle,
                 this, &AWTBushCluster::ManageProcessedCharacters,
                 0.1f, true
             );
-        });
+        }
+    );
     GetWorldTimerManager().SetTimer(RevealTimerHandle, TimerDel, Duration, false);
 }
