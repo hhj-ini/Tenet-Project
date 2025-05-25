@@ -479,17 +479,29 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
             SavedOpacities.Empty();
             RefreshInstanceColors();
 
-            // b) 캐릭터 다시 숨기기
+            // b) 캐릭터 다시 숨김 + UI 숨기기
             uint8 LocalTeam = 0;
             if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
                 LocalTeam = Cast<IWTPlayerStateInterface>(PC->PlayerState)->GetTeam();
 
             for (auto* C : ToRevealChars)
+            {
                 if (C && C->GetTeam() != LocalTeam)
                 {
+                    // 현재 셀 인덱스 계산
+                    int32 X, Y;
+                    if (ComputeCellIndex(C->GetActorLocation(), X, Y))
+                    {
+                        int32 Idx = Y * CountX + X;
+                        // 리빌 영역(3×3)에 있으면 숨기지 않는다
+                        if (ToRevealCells.Contains(Idx))
+                            continue;
+                    }
+                    // 영역 밖에 있으면 평소대로 숨김
                     C->SetActorHiddenInGame(true);
                     C->SetOverlayBarVisibility(ESlateVisibility::Hidden);
                 }
+            }
 
             // c) 관리 타이머 재시작
             bIsRevealing = false;
