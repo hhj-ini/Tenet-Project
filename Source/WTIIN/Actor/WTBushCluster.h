@@ -69,7 +69,6 @@ private:
     void RefreshInstanceColors();
 
 private:
-
     UPROPERTY()
     TArray<TWeakObjectPtr<AWTCharacterBase>> OverlappingCharacters;  // 부분 충돌 캐시
     UPROPERTY()
@@ -95,4 +94,18 @@ private:
     void ApplyExit(AWTCharacterBase* Char);
     // 주기적 검사
     void ManageProcessedCharacters();
+
+public:
+    // 공격 시 3×3 영역을 1초간 적에게 리빌하고, 같은 영역 내 아군도 함께 리빌 후 재숨김
+    void RevealForAttack(class AWTCharacterBase* Attacker, float Duration);
+
+private:
+    // Reveal 중 덮어쓴 셀들의 원래 opacity 저장
+    TMap<int32, float> SavedOpacities;
+
+    bool bIsRevealing = false; // 내부에서 사용할 Reveal 플래그
+
+    // RevealTimer용 핸들
+    FTimerHandle RevealTimerHandle;
+
 };

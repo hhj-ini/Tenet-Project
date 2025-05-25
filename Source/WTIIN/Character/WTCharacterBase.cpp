@@ -23,6 +23,7 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/GameStateBase.h"
 #include "Actor/WTBush.h"
+#include "Actor/WTBushCluster.h"
 
 #include "EngineUtils.h"	// Ranged - for 사용
 #include "WTIIN.h"			// 로그
@@ -1390,15 +1391,29 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 	}
 
 	// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
-	TArray<AActor*> BushActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
-	for (AActor* Actor : BushActors)
+	//TArray<AActor*> BushActors;
+	//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
+	//for (AActor* Actor : BushActors)
+	//{
+	//	if (AWTBush* Bush = Cast<AWTBush>(Actor))
+	//	{
+	//		if (Bush->IsCharacterOverlapping(CharacterToPlay))
+	//		{
+	//			Bush->RevealForAttack(CharacterToPlay, /*Duration=*/1.0f);
+	//		}
+	//	}
+	//}
+	TArray<AActor*> ClusterActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBushCluster::StaticClass(), ClusterActors);
+	for (AActor* Actor : ClusterActors)
 	{
-		if (AWTBush* Bush = Cast<AWTBush>(Actor))
+		if (auto* Cluster = Cast<AWTBushCluster>(Actor))
 		{
-			if (Bush->IsCharacterOverlapping(CharacterToPlay))
+			// 공격자(CharacterToPlay)가 해당 클러스터 안에 있는지 검사
+			if (Cluster->ClusterVolume->IsOverlappingActor(CharacterToPlay))
 			{
-				Bush->RevealForAttack(CharacterToPlay, /*Duration=*/1.0f);
+				// 공격자를 전달해야 올바르게 노출됨
+				Cluster->RevealForAttack(CharacterToPlay, /*Duration=*/1.0f);
 			}
 		}
 	}
