@@ -14,8 +14,6 @@
 #include "UObject/ConstructorHelpers.h"
 #include "TimerManager.h"
 
-extern FTimerHandle ProcessedCharactersManageHandle;
-
 AWTBushCluster::AWTBushCluster()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -426,88 +424,79 @@ void AWTBushCluster::ManageProcessedCharacters()
 void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
 {
     if (bIsRevealing) return;
-
     bIsRevealing = true;
 
-    // 기존 타이머 전부 취소
-    GetWorldTimerManager().ClearTimer(ProcessedCharactersManageHandle);
-    GetWorldTimerManager().ClearTimer(RevealTimerHandle);
-
-    // 1) 현재 BaseFadeOpacity인 셀만 골라 백업
-    TArray<int32> ToRevealCells;
-    for (int32 Idx = 0; Idx < InstanceOpacities.Num(); ++Idx)
-    {
-        if (FMath::IsNearlyEqual(InstanceOpacities[Idx], BaseFadeOpacity, KINDA_SMALL_NUMBER))
-        {
-            SavedOpacities.Add(Idx, InstanceOpacities[Idx]);
-            ToRevealCells.Add(Idx);
-        }
-    }
-
-    if (ToRevealCells.Num() == 0)
+    // (1) 공격자 위치의 셀 인덱스 계산
+    int32 CX, CY;
+    if (!ComputeCellIndex(Attacker->GetActorLocation(), CX, CY))
     {
         bIsRevealing = false;
         return;
     }
 
-    // 2) 셀 완전 노출
-    for (int32 Idx : ToRevealCells)
+    // (2) 3×3 블록 인덱스 수집 + 기존 opacity 백업
+    TArray<int32> ToRevealCells;
+    for (int32 y = FMath::Max(0, CY - 1); y <= FMath::Min(CountY - 1, CY + 1); ++y)
     {
-        InstanceOpacities[Idx] = DefaultOpacity;
+        for (int32 x = FMath::Max(0, CX - 1); x <= FMath::Min(CountX - 1, CX + 1); ++x)
+        {
+            int32 Idx = y * CountX + x;
+            SavedOpacities.Add(Idx, InstanceOpacities[Idx]);
+            ToRevealCells.Add(Idx);
+        }
     }
+
+    // (3) 관리 타이머 중지
+    GetWorldTimerManager().ClearTimer(ProcessedCharactersManageHandle);
+    GetWorldTimerManager().ClearTimer(RevealTimerHandle);
+
+    // (4) 셀 완전 노출
+    for (int32 Idx : ToRevealCells)
+        InstanceOpacities[Idx] = DefaultOpacity;
     RefreshInstanceColors();
 
-    // 3) 공격자 + 영역 내 아군 리빌 (메쉬 + UI)
+    // (5) 공격자 + 영역 내 아군 리빌
     TArray<AWTCharacterBase*> ToRevealChars;
     ToRevealChars.AddUnique(Attacker);
     for (auto& Weak : OverlappingCharacters)
-    {
         if (auto* C = Weak.Get())
             if (C->GetTeam() == Attacker->GetTeam())
                 ToRevealChars.AddUnique(C);
-    }
     for (auto* C : ToRevealChars)
     {
         C->SetActorHiddenInGame(false);
         C->SetOverlayBarVisibility(ESlateVisibility::Visible);
     }
 
-    // 4) Duration 뒤 복원 타이머 등록
+    // (6) Duration 뒤 복원
     FTimerDelegate TimerDel = FTimerDelegate::CreateLambda(
-        [this, Cells = ToRevealCells, Chars = ToRevealChars]()
+        [this, ToRevealCells, ToRevealChars]()
         {
-            // a) 셀 opacity 복원
-            for (int32 Idx : Cells)
-            {
+            // 복원: 셀
+            for (int32 Idx : ToRevealCells)
                 if (SavedOpacities.Contains(Idx))
                     InstanceOpacities[Idx] = SavedOpacities[Idx];
-            }
             SavedOpacities.Empty();
             RefreshInstanceColors();
 
-            // b) 캐릭터 다시 숨김 + UI 숨기기
+            // 복원: 캐릭터
             uint8 LocalTeam = 0;
             if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
                 LocalTeam = Cast<IWTPlayerStateInterface>(PC->PlayerState)->GetTeam();
-
-            for (auto* C : Chars)
-            {
+            for (auto* C : ToRevealChars)
                 if (C && C->GetTeam() != LocalTeam)
                 {
                     C->SetActorHiddenInGame(true);
                     C->SetOverlayBarVisibility(ESlateVisibility::Hidden);
                 }
-            }
 
-            bIsRevealing = false; // 플래스 초기화
-
-            // 관리 타이머 재시작
+            // 타이머 재시작
+            bIsRevealing = false;
             GetWorldTimerManager().SetTimer(
                 ProcessedCharactersManageHandle,
                 this, &AWTBushCluster::ManageProcessedCharacters,
                 0.1f, true
             );
-        }
-    );
-    GetWorldTimerManager().SetTimer(RevealTimerHandle, TimerDel, Duration, /*bLoop=*/false);
+        });
+    GetWorldTimerManager().SetTimer(RevealTimerHandle, TimerDel, Duration, false);
 }
