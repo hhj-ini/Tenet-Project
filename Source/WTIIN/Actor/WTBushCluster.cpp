@@ -473,13 +473,7 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
     FTimerDelegate TimerDel = FTimerDelegate::CreateLambda(
         [this, ToRevealCells, ToRevealChars]()
         {
-            // a) 셀 opacity 복원
-            for (int32 Idx : ToRevealCells)
-                InstanceOpacities[Idx] = SavedOpacities[Idx];
-            SavedOpacities.Empty();
-            RefreshInstanceColors();
-
-            // b) 캐릭터 다시 숨김 + UI 숨기기
+            // 캐릭터 다시 숨김 + UI 숨기기
             uint8 LocalTeam = 0;
             if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
                 LocalTeam = Cast<IWTPlayerStateInterface>(PC->PlayerState)->GetTeam();
@@ -503,7 +497,13 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
                 }
             }
 
-            // c) 관리 타이머 재시작
+            // 셀 opacity 복원
+            for (int32 Idx : ToRevealCells)
+                InstanceOpacities[Idx] = SavedOpacities[Idx];
+            SavedOpacities.Empty();
+            RefreshInstanceColors();
+
+            // 관리 타이머 재시작
             bIsRevealing = false;
             GetWorldTimerManager().SetTimer(
                 ProcessedCharactersManageHandle,
