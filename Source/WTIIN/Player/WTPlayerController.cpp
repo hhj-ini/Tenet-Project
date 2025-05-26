@@ -24,6 +24,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Game/WTGameMode.h"
 #include "UI/WTSelectCharacter.h"
+#include "UI/WTLoadingBeforeIngame.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -57,7 +58,7 @@ AWTPlayerController::AWTPlayerController()
 		WTSelectCharacterWidgetClass = CharacterSelectorWidgetClassRef.Class;
 	}
 
-	static ConstructorHelpers::FClassFinder<UUserWidget> LoadingWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_LoadingBeforeIngame.WBP_LoadingBeforeIngame_C"));
+	static ConstructorHelpers::FClassFinder<UWTLoadingBeforeIngame> LoadingWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_LoadingBeforeIngame.WBP_LoadingBeforeIngame_C"));
 	if (LoadingWidgetClassRef.Class)
 	{
 		WTLoadingWidgetClass = LoadingWidgetClassRef.Class;
@@ -89,7 +90,7 @@ void AWTPlayerController::BeginPlay()
 
 		MoveButtonWidget = CreateWidget<UWTMoveButtonWidget>(this, MoveButtonClass);
 
-		WTLoadingWidget = CreateWidget<UUserWidget>(this, WTLoadingWidgetClass);
+		WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
 		if (WTLoadingWidget)
 		{
 			WTLoadingWidget->AddToViewport();
@@ -171,6 +172,8 @@ void AWTPlayerController::BeginPlay()
 					WeakThis->OnMoveButtonReleased(InGeometry, InGestureEvent);
 				}
 			});
+
+		GetPlayerState<IWTPlayerStateInterface>();
 	}
 
 	FTimerHandle TimerHandle;
@@ -886,4 +889,3 @@ void AWTPlayerController::OnSelectorRemoved()
 		}
 	}
 }
-

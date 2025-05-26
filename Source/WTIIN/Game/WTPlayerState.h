@@ -28,7 +28,7 @@ public:
 		OnRep_Team();
 	}
 
-	
+// Team Section
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_Team)
 	uint8 Team : 1;

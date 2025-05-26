@@ -62,11 +62,10 @@ private:
 // Loading Widget Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
-	TSubclassOf<class UUserWidget> WTLoadingWidgetClass;
+	TSubclassOf<class UWTLoadingBeforeIngame> WTLoadingWidgetClass;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
-	TObjectPtr<class UUserWidget> WTLoadingWidget;
-
+	TObjectPtr<class UWTLoadingBeforeIngame> WTLoadingWidget;
 
 // Player Input Button Section
 public:
