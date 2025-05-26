@@ -104,13 +104,15 @@ public:
 		{
 			std::cout << "Client[" << nSessionID << "] Request Matching." << std::endl;
 
-			MatchMaker.InsertSessionInPlayerQueue(m_SessionList[nSessionID]);
+			MatchMaker.InsertSessionIntoPlayerQueue(m_SessionList[nSessionID]);
 
 			break;
 		}
 		case MATCH_CANCEL_CS:	// ¸ÅÄª ¿äÃ» Ãë¼Ò
 		{
 			std::cout << "Client[" << nSessionID << "] Cancel Matching." << std::endl;
+
+			MatchMaker.RemoveSessionFromPlayerQueue(m_SessionList[nSessionID]);
 			break;
 		}
 		}
