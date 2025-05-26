@@ -148,8 +148,8 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
             Handle->SetDisabled(false);
 
             FFragmentRestoreData State;
-            State.TargetPosition = Handle->X();
-            State.TargetRotation = Handle->R();
+            State.TargetPosition = Handle->GetX();
+            State.TargetRotation = Handle->GetR();
             InitialStates.Add(State);
         }
     }
@@ -165,8 +165,8 @@ void AWTBreakableBlockActor::CapturePostBreakStates()
             if (!Handles.IsValidIndex(i) || !InitialStates.IsValidIndex(i)) continue;
             if (!Handles[i]) continue;
 
-            InitialStates[i].StartPosition = Handles[i]->X();
-            InitialStates[i].StartRotation = Handles[i]->R();
+            InitialStates[i].StartPosition = Handles[i]->GetX();
+            InitialStates[i].StartRotation = Handles[i]->GetR();
 
             UE_LOG(LogTemp, Warning, TEXT("[CapturePost] Index %d: Disabled = %d, Mass = %.2f, InCluster = %s"),
                 i,
@@ -192,14 +192,9 @@ void AWTBreakableBlockActor::DestroyActor()
 
     BlockBox->DestroyComponent();
 
-    UE_LOG(LogTemp, Warning, TEXT("DestroyActor: BlockBox IsValid=%d, CollisionEnabled=%d, Visible=%d, ID=%d"),
-        IsValid(BlockBox),
-        (int32)(BlockBox ? BlockBox->GetCollisionEnabled() : -1),
-        (BlockBox ? BlockBox->IsVisible() : -1),
-        this->GetUniqueID()
-    );
-
     BlockBox = nullptr;
+
+    if (IsActorInvalid()) return;
 
     HitLocation.Z -= 80.f;
     GeometryCollectionComponent->SetSimulatePhysics(true);
@@ -234,7 +229,7 @@ void AWTBreakableBlockActor::DestroyActor()
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
 
     Status = EBlockStatus::Breaking;
-
+    GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
     CapturePreBreakStates();
 }
 
@@ -448,21 +443,7 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
 
     if (Status == EBlockStatus::Breaking || Status == EBlockStatus::Unbroken)
     {
-        // UE_LOG(LogTemp, Warning, TEXT(">>> OnBroken fired. Breaking has occurred."));
-
         CapturePreBreakStates();
-
-        // BlockBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
-        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
-        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
-        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
-
-        // UE_LOG(LogTemp, Warning, TEXT("GC CollisionEnabled = %d"), (int32)BlockBox->GetCollisionEnabled());
-        // UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL));
-        // UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL));
-
-        GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
     }
 }
 
@@ -489,13 +470,13 @@ void AWTBreakableBlockActor::PrepareRestoreHandles()
             Handle->SetM(ClampedMass);
 
             // 3. 속도 보간 적용
-            const FVector Start = Handle->X();
+            const FVector Start = Handle->GetX();
             const FVector Target = InitialStates[i].TargetPosition;
 
             const FVector Velocity = (Target - Start) / InterpDuration;
             Handle->SetV(Velocity);
 
-            const FQuat StartRot = Handle->R();
+            const FQuat StartRot = Handle->GetR();
             const FQuat TargetRot = InitialStates[i].TargetRotation;
             const FQuat DeltaRot = TargetRot * StartRot.Inverse();
             FVector Axis;
@@ -583,13 +564,8 @@ void AWTBreakableBlockActor::SpawnNewActor()
 
 void AWTBreakableBlockActor::DisableGeometry()
 {
+    Status = EBlockStatus::Broken;
     GeometryCollectionComponent->SetVisibility(false, true);
-    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision); 
-    GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
-    GeometryCollectionComponent->SetGenerateOverlapEvents(false);
-    GeometryCollectionComponent->SetNotifyRigidBodyCollision(false);
-    GeometryCollectionComponent->SetSimulatePhysics(false);
-    SetActorEnableCollision(false);
 
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
@@ -617,7 +593,6 @@ void AWTBreakableBlockActor::ActiveGeometry()
 
     GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Overlap); // 필요한 채널만 선택도 가능
-    GeometryCollectionComponent->SetSimulatePhysics(true);
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
