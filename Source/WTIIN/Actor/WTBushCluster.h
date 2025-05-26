@@ -65,8 +65,47 @@ private:
         UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
     // 페이드 처리
-    void UpdateFadeForCharacter(AWTCharacterBase* Char, bool bFade);
-    void FadeCells(int32 CenterX, int32 CenterY, float NewOpacity);
     bool ComputeCellIndex(const FVector& WorldLocation, int32& OutX, int32& OutY) const;
     void RefreshInstanceColors();
+
+private:
+    UPROPERTY()
+    TArray<TWeakObjectPtr<AWTCharacterBase>> OverlappingCharacters;  // 부분 충돌 캐시
+    UPROPERTY()
+    TSet<TWeakObjectPtr<AWTCharacterBase>> ProcessedCharacters;      // 이미 완전 오버랩 처리된 캐시
+
+    FTimerHandle ProcessedCharactersManageHandle; // 완전 충돌 검사 타이머
+
+    static constexpr float DefaultOpacity = 1.0f;
+    static constexpr float BaseFadeOpacity = 0.3f;
+
+    // 부쉬를 완전 초기화 할지
+    bool bNeedsRefresh = false;
+    // 이전 프레임에 겹친 상태였는지
+    bool bHadOverlap = false;
+
+    void RecalculateOpacities();
+
+private:
+    // 완전 오버랩 여부 검사
+    bool IsCapsuleFullyInside(AWTCharacterBase* Char) const;
+    // 입장·퇴장 처리
+    void ApplyEnter(AWTCharacterBase* Char);
+    void ApplyExit(AWTCharacterBase* Char);
+    // 주기적 검사
+    void ManageProcessedCharacters();
+
+public:
+    // 공격 시 3×3 영역을 1초간 적에게 리빌하고, 같은 영역 내 아군도 함께 리빌 후 재숨김
+    void RevealForAttack(class AWTCharacterBase* Attacker, float Duration);
+
+private:
+    // Reveal 중 덮어쓴 셀들의 원래 opacity 저장
+    TMap<int32, float> SavedOpacities;
+
+    bool bIsRevealing = false; // 내부에서 사용할 Reveal 플래그
+
+    // RevealTimer용 핸들
+    FTimerHandle RevealTimerHandle;
+
 };

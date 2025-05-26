@@ -69,7 +69,7 @@ private:
     void ApplyExit(AWTCharacterBase* Char);
 
     // 아래 RevealBush 함수와 HideCharacter 함수는 MulticastRPC 함수의 내용 로컬화
-    //  bHide 대신 Attacker 파라미터를 받아, 공격자와 내 팀이 다를 때만 투명도를 변경
+    // bHide 대신 Attacker 파라미터를 받아, 공격자와 내 팀이 다를 때만 투명도를 변경
     void RevealBush(AWTCharacterBase* Attacker, float NewOpacity);
     // 상대팀 캐릭터 숨김/보이기용
     void HideCharacter(AWTCharacterBase* Char, bool bHide);
