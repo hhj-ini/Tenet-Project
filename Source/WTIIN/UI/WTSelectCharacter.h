@@ -6,6 +6,8 @@
 #include "Blueprint/UserWidget.h"
 #include "WTSelectCharacter.generated.h"
 
+DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
+
 class UButton;
 class UImage;
 
@@ -134,4 +136,7 @@ private:
 
 	UFUNCTION()
 	void OnCompleteButtonClicked();
+
+public: 
+	FOnCharacterSelectorRemoved	OnSelectorRemovedDelegate;
 };
