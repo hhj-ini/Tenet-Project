@@ -23,6 +23,7 @@
 #include "Game/WTGameInstance.h"
 #include "GameFramework/PlayerState.h"
 #include "Game/WTGameMode.h"
+#include "UI/WTSelectCharacter.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -49,6 +50,12 @@ AWTPlayerController::AWTPlayerController()
 	{
 		MoveButtonClass = MoveButtonWidgetRef.Class;
 	}
+
+	static ConstructorHelpers::FClassFinder<UWTSelectCharacter> CharacterSelectorWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_SelectCharacter.WBP_SelectCharacter_C"));
+	if (CharacterSelectorWidgetClassRef.Class)
+	{
+		WTSelectCharacterWidgetClass = CharacterSelectorWidgetClassRef.Class;
+	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -62,40 +69,20 @@ void AWTPlayerController::BeginPlay()
 
 		// Widget Binding
 		WTTopBarWidget = CreateWidget<UWTTopBar>(this, WTTopBarWidgetClass);
-		if (WTTopBarWidget)
+
+		WTSelectCharacterWidget = CreateWidget<UWTSelectCharacter>(this, WTSelectCharacterWidgetClass);
+		if (WTSelectCharacterWidget)
 		{
-			WTTopBarWidget->AddToViewport();
+			UE_LOG(LogTemp, Log, TEXT("Bind Selector"));
+			WTSelectCharacterWidget->AddToViewport();
+			WTSelectCharacterWidget->OnSelectorRemovedDelegate.BindUObject(this, &AWTPlayerController::OnSelectorRemoved);
 		}
 		
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
-		if (AttackButtonWidget)
-		{
-			AttackButtonWidget->AddToViewport();
-		}
-
+	
 		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
-		if (SkillButtonWidget)
-		{
-			SkillButtonWidget->AddToViewport();
-
-			// HUD 내에 배치된 SkillButtonWidget에서 Cooldown 위젯 참조를 얻어 캐릭터에 전달
-			UWTSkillCooldownWidget* CooldownWidget = SkillButtonWidget->GetSkillCooldownWidget();
-			APawn* PlayerPawn = GetPawn();
-			if (PlayerPawn)
-			{
-				AWTCharacterBase* PlayCharacter = Cast<AWTCharacterBase>(PlayerPawn);
-				if (PlayCharacter && CooldownWidget)
-				{
-					PlayCharacter->SetSkillCooldownWidget(CooldownWidget);
-				}
-			}
-		}
 
 		MoveButtonWidget = CreateWidget<UWTMoveButtonWidget>(this, MoveButtonClass);
-		if (MoveButtonWidget)
-		{
-			MoveButtonWidget->AddToViewport();
-		}
 
 		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
@@ -850,6 +837,42 @@ void AWTPlayerController::SetTopBarImage()
 	{
 		WTTopBarWidget->SetCharacterImage();
 		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
+	}
+}
+
+void AWTPlayerController::OnSelectorRemoved()
+{
+	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->AddToViewport();
+	}
+
+	if (AttackButtonWidget)
+	{
+		AttackButtonWidget->AddToViewport();
+	}
+
+	if (MoveButtonWidget)
+	{
+		MoveButtonWidget->AddToViewport();
+	}
+
+	if (SkillButtonWidget)
+	{
+		SkillButtonWidget->AddToViewport();
+
+		// HUD 내에 배치된 SkillButtonWidget에서 Cooldown 위젯 참조를 얻어 캐릭터에 전달
+		UWTSkillCooldownWidget* CooldownWidget = SkillButtonWidget->GetSkillCooldownWidget();
+		APawn* PlayerPawn = GetPawn();
+		if (PlayerPawn)
+		{
+			AWTCharacterBase* PlayCharacter = Cast<AWTCharacterBase>(PlayerPawn);
+			if (PlayCharacter && CooldownWidget)
+			{
+				PlayCharacter->SetSkillCooldownWidget(CooldownWidget);
+			}
+		}
 	}
 }
 

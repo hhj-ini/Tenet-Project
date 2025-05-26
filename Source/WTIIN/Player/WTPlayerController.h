@@ -47,6 +47,18 @@ public:
 
 	virtual void SetTopBarImage() override;
 
+
+// Character Selector Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTSelectCharacter> WTSelectCharacterWidgetClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTSelectCharacter> WTSelectCharacterWidget;
+
+private:
+	void OnSelectorRemoved();
+
 // Player Input Button Section
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
