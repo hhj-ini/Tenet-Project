@@ -18,13 +18,6 @@ class WTIIN_API AWTRicoSkillProjectile : public AWTProjectileLinear, public IWTR
 public:
 	AWTRicoSkillProjectile();
 
-	virtual void BeginPlay() override;
-
-private:
-	FVector PreviousLocation;
-	void RestoreBlock();
-	FTimerHandle RestoreHandle;
-
 protected:
 	UFUNCTION()
 	void OnHitRico(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);

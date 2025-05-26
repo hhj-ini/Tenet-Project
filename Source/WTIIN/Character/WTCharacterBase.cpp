@@ -23,6 +23,7 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/GameStateBase.h"
 #include "Actor/WTBush.h"
+#include "Actor/WTBreakableBlockActor.h"
 
 #include "EngineUtils.h"	// Ranged - for 사용
 #include "WTIIN.h"			// 로그
@@ -1444,6 +1445,11 @@ void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitRe
 		UE_LOG(LogTemp, Log, TEXT("Dist : %f"), FVector::Dist(HitLocation, ActorBoxCenter));
 		if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance + 10.0f))	// 허용 범위에서 10cm 추가. 
 		{
+			if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(HitActor))
+			{
+				Block->SetHitLocation(HitResult.ImpactPoint);
+			}
+
 			// 최종 확인 후 데미지를 전달하는 함수
 			AttackHitConfirm(HitActor);
 		}

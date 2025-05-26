@@ -11,6 +11,7 @@
 #include "Interface/WTRestoreBlockInterface.h"
 #include "Character/WTCharacterBase.h"
 #include "Components/BoxComponent.h"
+#include "Game/WTPlayerState.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -75,6 +76,11 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
     OverlapBox->SetGenerateOverlapEvents(true);
+
+    if (GeometryCollectionComponent)
+    {
+        RootComponent->SetCanEverAffectNavigation(false);
+    }
 }
 
 void AWTBreakableBlockActor::BeginPlay()
@@ -177,28 +183,23 @@ void AWTBreakableBlockActor::DestroyActor()
 
     UE_LOG(LogTemp, Warning, TEXT("DestroyActor"));
 
-    TArray<AActor*> OverlappedActors;
-    const float Radius = 50.f;
-
-    UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBreakableBlockActor::StaticClass(), OverlappedActors);
-
-    for (AActor* Actor : OverlappedActors)
-    {
-        if (Actor != this && FVector::Dist(Actor->GetActorLocation(), GetActorLocation()) <= Radius)
-        {
-            AWTBreakableBlockActor* OtherBlock = Cast<AWTBreakableBlockActor>(Actor);
-            if (OtherBlock)
-            {
-                OtherBlock->Destroy();
-                UE_LOG(LogTemp, Warning, TEXT("Nearby Block Destroyed: %s"), *OtherBlock->GetName());
-            }
-        }
-    }
-
     BlockBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
+    BlockBox->SetGenerateOverlapEvents(false);
+
+    BlockBox->MarkRenderStateDirty();
+    BlockBox->MarkRenderTransformDirty();
+
     BlockBox->DestroyComponent();
-    BlockBox->UnregisterComponent();
+
+    UE_LOG(LogTemp, Warning, TEXT("DestroyActor: BlockBox IsValid=%d, CollisionEnabled=%d, Visible=%d, ID=%d"),
+        IsValid(BlockBox),
+        (int32)(BlockBox ? BlockBox->GetCollisionEnabled() : -1),
+        (BlockBox ? BlockBox->IsVisible() : -1),
+        this->GetUniqueID()
+    );
+
+    BlockBox = nullptr;
 
     HitLocation.Z -= 80.f;
     GeometryCollectionComponent->SetSimulatePhysics(true);
@@ -210,6 +211,21 @@ void AWTBreakableBlockActor::DestroyActor()
     RadialFalloff->Radius = 200.f;
     RadialFalloff->Position = GetActorLocation();
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_ExternalClusterStrain, nullptr, RadialFalloff);
+
+    float Magnitude;
+    if (bDescentSkill)
+    {
+        if (bDescentTeam == bDestroyedTeamFlag)
+        {
+            // 디센트와 파괴자가 같은 팀이면 빠르게
+            Magnitude = 300.f;
+        }
+        else
+        {
+            // 디센트와 파괴자가 다른 팀이면 느리게
+            Magnitude = 200.f;
+        }
+    }
 
     // 날리는 Field
     URadialVector* ExplosionField = NewObject<URadialVector>();
@@ -227,6 +243,7 @@ void AWTBreakableBlockActor::StartRestore()
 {
     if (Status != EBlockStatus::Broken) return;
     UE_LOG(LogTemp, Warning, TEXT(">>> StartRestore"));
+
 
     PrepareRestoreHandles();
 
@@ -313,7 +330,10 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
 
     // 얼리 리턴 조건
     if (OtherComp->GetCollisionObjectType() == ECC_WorldStatic) return;
-    if (IsActorInvalid()) return;
+    if (IsActorInvalid())
+    {
+        UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox - Invalid Request"));
+    }
     if (OtherActor == this || !OtherActor) return;
     if (CurrentTime - BeginTime < 0.5f) return;
     if (OtherActor->IsA(AWTBreakableBlockActor::StaticClass())) return;
@@ -328,30 +348,58 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
 
     HitLocation = Hit.Location;
     UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox"));
-
-    // 캐릭터 충돌 처리
-    if (AWTCharacterBase* OtherCharacter = Cast<AWTCharacterBase>(OtherActor))
+    if (GeometryCollectionComponent)
     {
-        // 만약에 OtherCharacter가 넉백중이면
-        if (OtherCharacter->IsKnockback())
-        {
-            OtherCharacter->SetKnockback(false);
-            ReserveDestroy();
-        }
-        else if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
-        {
-            // 슬리가 스킬 사용중이라면
-            if (Interface->GetSkillType() == EWTSkillType::SleySkill)
-            {
-                ReserveDestroy();
-            }
-        }
-        else return;
+        const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
+        UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
+            *GetName(),
+            GetUniqueID(),
+            *Bounds.GetBox().ToString(),
+            GeometryCollectionComponent->GetNumElements(FName("Transform"))
+        );
     }
-
-    // 파괴 카운트 누적 처리
+    
     if (Status == EBlockStatus::Unbroken)
     {
+        // 캐릭터 충돌 처리
+        if (AWTCharacterBase* OtherCharacter = Cast<AWTCharacterBase>(OtherActor))
+        {
+            // 만약에 OtherCharacter가 넉백중이면
+            if (OtherCharacter->IsKnockback())
+            {
+                OtherCharacter->SetKnockback(false);
+                ReserveDestroy();
+                // 넉백중인 캐릭터의 팀 정보 얻어서 반대 팀 저장
+                if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
+                {
+                    bDestroyedTeamFlag = ~State->GetTeam();
+                    UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
+                }
+                return;
+            }
+
+            if (IWTRestoreBlockInterface* Interface = Cast<IWTRestoreBlockInterface>(OtherActor))
+            {
+                // 슬리가 스킬 사용중이라면
+                if (Interface && Interface->GetSkillType() == EWTSkillType::SleySkill)  
+                {
+                    ReserveDestroy();
+                    // 슬리의 팀 정보 저장
+                    if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
+                    {
+                        bDestroyedTeamFlag = State->GetTeam();
+                        UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
+                    }
+                }
+                return;
+            }
+            else
+            {
+                return;
+            }
+        }
+
+        // 파괴 카운트 누적 처리
         if (OtherActor->IsA(AWTBreakableBlockActor::StaticClass())) return;
         HitCount += 1;
 
@@ -361,6 +409,18 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         if (HitCount > 2)
         {
             ReserveDestroy();
+            // Projectile이면 Owner의 팀 정보 저장
+            if (AWTProjectile* Projectile = Cast<AWTProjectile>(OtherActor))
+            {
+                if (AWTCharacterBase* CharacterBase = Cast<AWTCharacterBase>(Projectile->GetOwner()))
+                {
+                    if (AWTPlayerState* State = Cast<AWTPlayerState>(CharacterBase->GetPlayerState()))
+                    {
+                        bDestroyedTeamFlag = State->GetTeam();
+                        UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
+                    }
+                }
+            }
         }
         ChangeMaterial();
     }
@@ -388,19 +448,19 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
 
     if (Status == EBlockStatus::Breaking || Status == EBlockStatus::Unbroken)
     {
-        UE_LOG(LogTemp, Warning, TEXT(">>> OnBroken fired. Breaking has occurred."));
+        // UE_LOG(LogTemp, Warning, TEXT(">>> OnBroken fired. Breaking has occurred."));
 
         CapturePreBreakStates();
 
-        BlockBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-        BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
-        BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
-        BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
-        BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
+        // BlockBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
+        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
+        // BlockBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
 
-        UE_LOG(LogTemp, Warning, TEXT("GC CollisionEnabled = %d"), (int32)BlockBox->GetCollisionEnabled());
-        UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL));
-        UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL));
+        // UE_LOG(LogTemp, Warning, TEXT("GC CollisionEnabled = %d"), (int32)BlockBox->GetCollisionEnabled());
+        // UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL));
+        // UE_LOG(LogTemp, Warning, TEXT("GC Response to Projectile = %d"), (int32)BlockBox->GetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL));
 
         GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
     }
@@ -463,16 +523,21 @@ bool AWTBreakableBlockActor::IsBroken()
     return false;
 }
 
-void AWTBreakableBlockActor::RequestRestore()
-{
-    StartRestore();
-}
-
 void AWTBreakableBlockActor::SetFrozenStatus(bool IsFrozen)
 {
     bIsFrozen = IsFrozen;
 
     UE_LOG(LogTemp, Log, TEXT("[WTBreakableBlock] %s → Frozen: %s"), *GetName(), IsFrozen ? TEXT("true") : TEXT("false"));
+}
+
+void AWTBreakableBlockActor::SetSpeedStatus(bool IsSpeedChanged)
+{
+    bDescentSkill = IsSpeedChanged;
+}
+
+void AWTBreakableBlockActor::SetDescentTeam(bool Team)
+{
+    bDescentTeam = Team;
 }
 
 void AWTBreakableBlockActor::DestroyGeometry()
@@ -603,4 +668,26 @@ void AWTBreakableBlockActor::ChangeStatusBroken()
 {
     Status = EBlockStatus::Broken;
     DisableGeometry();
-}  
+}
+
+float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+    UE_LOG(LogTemp, Warning, TEXT("TakeDamage"));
+    if (Status == EBlockStatus::Unbroken)
+    {
+        HitCount += 1;
+
+        if (HitCount > 2)
+        {
+            ReserveDestroy();
+            if (AWTPlayerState* State = Cast<AWTPlayerState>(EventInstigator->PlayerState))
+            {
+                bDestroyedTeamFlag = State->GetTeam();
+                UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
+            }
+
+            ChangeMaterial();
+        }
+    }
+    return Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+}

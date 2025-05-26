@@ -73,7 +73,11 @@ AWTCharacterSley::AWTCharacterSley()
 
 EWTSkillType AWTCharacterSley::GetSkillType()
 {
-    if (bIsDashing) return EWTSkillType::SleySkill;
+    if (bIsDashing)
+    {
+        return EWTSkillType::SleySkill;
+    }
+
     return EWTSkillType::None;
 }
 
