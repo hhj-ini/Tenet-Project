@@ -56,6 +56,12 @@ AWTPlayerController::AWTPlayerController()
 	{
 		WTSelectCharacterWidgetClass = CharacterSelectorWidgetClassRef.Class;
 	}
+
+	static ConstructorHelpers::FClassFinder<UUserWidget> LoadingWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_LoadingBeforeIngame.WBP_LoadingBeforeIngame_C"));
+	if (LoadingWidgetClassRef.Class)
+	{
+		WTLoadingWidgetClass = LoadingWidgetClassRef.Class;
+	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -73,7 +79,6 @@ void AWTPlayerController::BeginPlay()
 		WTSelectCharacterWidget = CreateWidget<UWTSelectCharacter>(this, WTSelectCharacterWidgetClass);
 		if (WTSelectCharacterWidget)
 		{
-			UE_LOG(LogTemp, Log, TEXT("Bind Selector"));
 			WTSelectCharacterWidget->AddToViewport();
 			WTSelectCharacterWidget->OnSelectorRemovedDelegate.BindUObject(this, &AWTPlayerController::OnSelectorRemoved);
 		}
@@ -83,6 +88,12 @@ void AWTPlayerController::BeginPlay()
 		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
 
 		MoveButtonWidget = CreateWidget<UWTMoveButtonWidget>(this, MoveButtonClass);
+
+		WTLoadingWidget = CreateWidget<UUserWidget>(this, WTLoadingWidgetClass);
+		if (WTLoadingWidget)
+		{
+			WTLoadingWidget->AddToViewport();
+		}
 
 		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)

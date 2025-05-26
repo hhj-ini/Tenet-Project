@@ -59,6 +59,15 @@ protected:
 private:
 	void OnSelectorRemoved();
 
+// Loading Widget Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UUserWidget> WTLoadingWidgetClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UUserWidget> WTLoadingWidget;
+
+
 // Player Input Button Section
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
