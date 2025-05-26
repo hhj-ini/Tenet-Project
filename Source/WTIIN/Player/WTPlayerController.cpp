@@ -852,6 +852,15 @@ void AWTPlayerController::SetTopBarImage()
 		WTTopBarWidget->SetCharacterImage();
 		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
 	}
+
+	FTimerHandle LoadingHandle;
+	GetWorldTimerManager().SetTimer(LoadingHandle, FTimerDelegate::CreateLambda([this] {
+		if (WTLoadingWidget)
+		{
+			WTLoadingWidget->WidgetEnd();
+		}
+		}), 2.0f, false);
+	
 }
 
 void AWTPlayerController::OnSelectorRemoved()
