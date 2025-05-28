@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ï»¿// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "CharacterPlayable/WTCharacterForce.h"
@@ -8,21 +8,21 @@
 
 AWTCharacterForce::AWTCharacterForce()
 {
-    // ½ºÄÌ·¹Å» ¸Å½¬
+    // ìŠ¤ì¼ˆë ˆíƒˆ ë§¤ì‰¬
     static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Force/SM_Force.SM_Force'"));
     if (CharacterMeshRef.Object)
     {
         GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
     }
 
-    // ¾Ö´Ï¸ŞÀÌ¼Ç ºí·çÇÁ¸°Æ®
+    // ì• ë‹ˆë©”ì´ì…˜ ë¸”ë£¨í”„ë¦°íŠ¸
     static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Force/ABP_Force.ABP_Force_C"));
     if (AnimInstanceClassRef.Class)
     {
         GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
     }
 
-    // ¾Ö´Ô ¸ùÅ¸ÁÖ
+    // ì• ë‹˜ ëª½íƒ€ì£¼
     static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Force/AM_ForceAttack.AM_ForceAttack'"));
     if (AttackMontageRef.Object)
     {
@@ -40,24 +40,28 @@ AWTCharacterForce::AWTCharacterForce()
     {
         SkillActionMontage = SkillMontageRef.Object;
 
-        // »õ ¾Ö´Ï¸ŞÀÌ¼Ç ±æÀÌ·Î SkillTime ¾÷µ¥ÀÌÆ® (¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ½Ã°£ÀÌ GetPlayLength()·Î ¹İÈ¯µÊ)
+        // ìƒˆ ì• ë‹ˆë©”ì´ì…˜ ê¸¸ì´ë¡œ SkillTime ì—…ë°ì´íŠ¸ (ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ì‹œê°„ì´ GetPlayLength()ë¡œ ë°˜í™˜ë¨)
         SkillTime = SkillActionMontage->GetPlayLength();
     }
 
-    // Ä³¸¯ÅÍ ½ºÅİ ÁöÁ¤
+    // ìºë¦­í„° ìŠ¤í…Ÿ ì§€ì •
     SelectedCharacter = FName("Force");
 
-    // ½ºÅ³ ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ¼³Á¤
+    // ìŠ¤í‚¬ ì• ë‹˜ ë…¸í‹°íŒŒì´ ì„¤ì •
     SkillAnimNotifyTime = 0.932f;
 
-    // Åõ»çÃ¼ ¼³Á¤
-    ProjectileClass = AWTProjectileForce::StaticClass(); // ¹ß»ç ¹æ½ÄÀ» Á÷Á¢ ¼±ÅÃÇÏµµ·Ï 
+    // íˆ¬ì‚¬ì²´ ì„¤ì •
+    ProjectileClass = AWTProjectileForce::StaticClass(); // ë°œì‚¬ ë°©ì‹ì„ ì§ì ‘ ì„ íƒí•˜ë„ë¡ 
 
-    // Æ÷Å» ÃÊ±âÈ­
+    // í¬íƒˆ ì´ˆê¸°í™”
     PortalA = nullptr;
     PortalB = nullptr;
 
     bCanTeleport = true;
+
+    // ìŠ¤í‚¬ ì¸ë””ì¼€ì´í„° ì„¤ì •
+    bUsePortalIndicator = true;
+    bUseSkillJoystick = true;
 }
 
 void AWTCharacterForce::DeployPortal(FVector SpawnLocation)
@@ -82,14 +86,14 @@ void AWTCharacterForce::DeployPortal(FVector SpawnLocation)
         if (PortalB)
         {
             PortalB->OnDestroyed.AddDynamic(this, &AWTCharacterForce::OnPortalDestroyed);
-            // ¼­·Î Æä¾î¸µ ¼³Á¤
+            // ì„œë¡œ í˜ì–´ë§ ì„¤ì •
             PortalA->PairedPortal = PortalB;
             PortalB->PairedPortal = PortalA;
         }
     }
     else
     {
-        // µÎ Æ÷Å»ÀÌ ¸ğµÎ Á¸ÀçÇÏ´Â °æ¿ì Á¦°Å ÈÄ Àç»ı¼º
+        // ë‘ í¬íƒˆì´ ëª¨ë‘ ì¡´ì¬í•˜ëŠ” ê²½ìš° ì œê±° í›„ ì¬ìƒì„±
         if (PortalA)
         {
             PortalA->Destroy();
@@ -100,7 +104,7 @@ void AWTCharacterForce::DeployPortal(FVector SpawnLocation)
             PortalB->Destroy();
             PortalB = nullptr;
         }
-        // »õ·Î Ã¹ ¹øÂ° Æ÷Å» »ı¼º
+        // ìƒˆë¡œ ì²« ë²ˆì§¸ í¬íƒˆ ìƒì„±
         PortalA = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, FRotator::ZeroRotator, SpawnParams);
         if (PortalA)
         {
@@ -111,11 +115,11 @@ void AWTCharacterForce::DeployPortal(FVector SpawnLocation)
 
 void AWTCharacterForce::OnPortalDestroyed(AActor* DestroyedActor)
 {
-    // DestroyedActor°¡ PortalA¶ó¸é PortalA Æ÷ÀÎÅÍ¸¦ nullptr·Î ¼³Á¤
+    // DestroyedActorê°€ PortalAë¼ë©´ PortalA í¬ì¸í„°ë¥¼ nullptrë¡œ ì„¤ì •
     if (DestroyedActor == PortalA)
     {
         PortalA = nullptr;
-        // µÎ ¹øÂ° Æ÷Å»ÀÌ ¾ÆÁ÷ ¼³Ä¡µÇÁö ¾Ê¾Ò´Ù¸é, Ã¹ ¹øÂ° Æ÷Å»ÀÌ ÆÄ±«µÈ ½ÃÁ¡ÀÌ¹Ç·Î ¿¡³ÊÁö 10 È¸º¹
+        // ë‘ ë²ˆì§¸ í¬íƒˆì´ ì•„ì§ ì„¤ì¹˜ë˜ì§€ ì•Šì•˜ë‹¤ë©´, ì²« ë²ˆì§¸ í¬íƒˆì´ íŒŒê´´ëœ ì‹œì ì´ë¯€ë¡œ ì—ë„ˆì§€ 10 íšŒë³µ
         if (!PortalB)
         {
             if (Stat)
@@ -126,14 +130,14 @@ void AWTCharacterForce::OnPortalDestroyed(AActor* DestroyedActor)
             }
         }
     }
-    // DestroyedActor°¡ PortalB¶ó¸é PortalB Æ÷ÀÎÅÍ¸¦ nullptr·Î ¼³Á¤
+    // DestroyedActorê°€ PortalBë¼ë©´ PortalB í¬ì¸í„°ë¥¼ nullptrë¡œ ì„¤ì •
     else if (DestroyedActor == PortalB)
     {
         PortalB = nullptr;
     }
 
-    // ¸¸¾à Æ÷Å» Áß ÇÏ³ª°¡ ÆÄ±«µÇ¾úÀ» ¶§ (¿¹¸¦ µé¾î, ÇÇÇØ¸¦ 4È¸ ÀÔ¾î ÆÄ±«µÈ °æ¿ì)
-    // ³²¾ÆÀÖ´Â Æ÷Å»µµ ÇÔ²² ÆÄ±«ÇÏ¿© ¾çÂÊ Æ÷Å»ÀÌ ¸ğµÎ Á¦°ÅµÇµµ·Ï Ã³¸®
+    // ë§Œì•½ í¬íƒˆ ì¤‘ í•˜ë‚˜ê°€ íŒŒê´´ë˜ì—ˆì„ ë•Œ (ì˜ˆë¥¼ ë“¤ì–´, í”¼í•´ë¥¼ 4íšŒ ì…ì–´ íŒŒê´´ëœ ê²½ìš°)
+    // ë‚¨ì•„ìˆëŠ” í¬íƒˆë„ í•¨ê»˜ íŒŒê´´í•˜ì—¬ ì–‘ìª½ í¬íƒˆì´ ëª¨ë‘ ì œê±°ë˜ë„ë¡ ì²˜ë¦¬
     if (!PortalA || !PortalB)
     {
         if (PortalA)
@@ -153,7 +157,7 @@ void AWTCharacterForce::ExecuteSkill()
 {
     if (HasAuthority())
     {
-        FVector SpawnLocation = GetActorLocation() + (GetActorForwardVector() * 100.0f); // Ä³¸¯ÅÍ°¡ ¹Ù¶óº¸´Â ¹æÇâ 1m ¾Õ¿¡ ¾×ÅÍ ¼³Ä¡
-        DeployPortal(SpawnLocation);    // ¼­¹ö¿¡¼­¸¸ ÇØ´ç ¾×ÅÍ »ı¼º ÈÄ, bReplicates ¿É¼Ç true ·Î ¼³Á¤µÊ. 
+        FVector SpawnLocation = GetActorLocation() + (GetActorForwardVector() * 100.0f); // ìºë¦­í„°ê°€ ë°”ë¼ë³´ëŠ” ë°©í–¥ 1m ì•ì— ì•¡í„° ì„¤ì¹˜
+        DeployPortal(SpawnLocation);    // ì„œë²„ì—ì„œë§Œ í•´ë‹¹ ì•¡í„° ìƒì„± í›„, bReplicates ì˜µì…˜ true ë¡œ ì„¤ì •ë¨. 
     }
 }

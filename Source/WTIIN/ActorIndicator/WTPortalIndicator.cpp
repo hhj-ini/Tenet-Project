@@ -96,19 +96,7 @@ void AWTPortalIndicator::UpdateColor()
 
 void AWTPortalIndicator::UpdateLocation(const FVector& DesiredLocation)
 {
-    FVector TraceStart = DesiredLocation + FVector(0.f, 0.f, 100.f);
-    FVector TraceEnd = DesiredLocation - FVector(0.f, 0.f, 1000.f);
-    FHitResult Hit;
-    FCollisionQueryParams Params;
-    Params.AddIgnoredActor(this);
-    if (GetWorld()->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, Params))
-    {
-        SetActorLocation(Hit.Location);
-    }
-    else
-    {
-        FVector Flat = DesiredLocation;
-        Flat.Z = 0.f;
-        SetActorLocation(Flat);
-    }
+    FVector Clamped = DesiredLocation;
+    Clamped.Z = 1.f;                // Z는 항상 1로 고정
+    SetActorLocation(Clamped);
 }

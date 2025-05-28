@@ -49,6 +49,9 @@ public:
     void OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
         UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
+    // 오버랩이 없으면 설치 가능
+    bool IsPlacementValid() const { return !bIsOverlapping; }
+
 private:
     bool bIsOverlapping;
     void UpdateColor();

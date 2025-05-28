@@ -543,6 +543,21 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 		}
 	}
 
+	if (WTCharacter->IsUsingSkillJoystick() && WTCharacter->IsUsingPortalIndicator())
+	{
+		FVector SpawnLoc = WTCharacter->GetActorLocation();
+		SpawnLoc.Z = 1.f;   // Z 고정
+
+		FActorSpawnParameters Params;
+		Params.Owner = GetPawn();
+		CurrentPortalIndicator = GetWorld()->SpawnActor<AWTPortalIndicator>(
+			AWTPortalIndicator::StaticClass(),
+			SpawnLoc, FRotator::ZeroRotator,
+			Params
+		);
+		return;
+	}
+
 	// 3. 드래그 방식만 사용할 때
 	if (WTCharacter->IsUsingSkillJoystick() && !WTCharacter->IsUsingSkillIndicator())
 	{
@@ -617,6 +632,21 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 		// 9) 인디케이터 이동
 		CurrentSkillIndicator->SetIndicatorLocation(NewWorldLoc);
 	}
+
+	if (CurrentPortalIndicator)
+	{
+		FVector WorldDirection = FVector(-DragDelta.Y, DragDelta.X, 0.f);
+		WorldDirection.Normalize();
+
+		constexpr float MaxPortalDist = 100.f;  // 1m = 100cm
+		FVector PawnLoc = GetPawn()->GetActorLocation();
+		PawnLoc.Z = 1.f;
+
+		float RatioPortal = FMath::Min(1.f, DragDelta.Size() / MaxScreenRadius);
+		FVector NewLoc = PawnLoc + WorldDirection * (RatioPortal * MaxPortalDist);
+
+		CurrentPortalIndicator->UpdateLocation(NewLoc);
+	}
 }
 
 void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
@@ -682,6 +712,24 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			FRotator Cur = PlayerCharacter->GetActorRotation();
 			ServerRPCSetCachedSkillRemote(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
 		}
+	}
+	else if(PlayerCharacter->IsUsingPortalIndicator())
+	{
+		bool bOk = CurrentPortalIndicator->IsPlacementValid();
+
+		FVector FinalLoc = CurrentPortalIndicator->GetActorLocation();
+		CurrentPortalIndicator->Destroy();
+		CurrentPortalIndicator = nullptr;
+
+		if (bOk)
+		{
+			// 서버에 위치 동기화 후 스킬 실행
+			CachedSkillRemote = FinalLoc;
+			ServerRPCSetCachedSkillRemote(FinalLoc);
+			PlayerCharacter->Skill();
+		}
+		// 실패 시 그냥 취소
+		return;
 	}
 		// 공통 로직
 		PlayerCharacter->Skill();
