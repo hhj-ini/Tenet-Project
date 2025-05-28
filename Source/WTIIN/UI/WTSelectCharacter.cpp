@@ -97,16 +97,6 @@ void UWTSelectCharacter::NativeConstruct()
 	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &UWTSelectCharacter::UpdateTimerText, 1.f, true);
 }
 
-void UWTSelectCharacter::BindPlayerStateDelegate(APlayerState* InPlayerState)
-{
-	UE_LOG(LogTemp, Log, TEXT("Widget Binding Before"));
-	AWTPlayerState* WTPS = Cast<AWTPlayerState>(InPlayerState);
-	if (WTPS)
-	{
-		WTPS->OnCharacterChanged.BindUObject(this, &UWTSelectCharacter::SetButtonState);
-		UE_LOG(LogTemp, Log, TEXT("Widget Binding Success"));
-	}
-}
 
 void UWTSelectCharacter::EnableAllButtons()
 {
@@ -287,40 +277,58 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 	RemoveFromParent();
 }
 
-void UWTSelectCharacter::SetButtonState(const ECharacterType& InCharacterType)
+void UWTSelectCharacter::SetButtonState()
 {
 	UE_LOG(LogTemp, Log, TEXT("SetButtonState"));
-	switch (InCharacterType)
+	AGameStateBase* GM = GetWorld()->GetGameState();
+	AWTPlayerState* MyWTPS = Cast<AWTPlayerState>(GetOwningPlayerState());
+
+	EnableAllButtons();
+	for (APlayerState* PS : GM->PlayerArray)
 	{
-	case ECharacterType::Descent:
-		DescentButton->SetIsEnabled(false);
-		break;
-	
-	case ECharacterType::Rico:
-		RicoButton->SetIsEnabled(false);
-		break;
-	
-	case ECharacterType::Mad:
-		MadButton->SetIsEnabled(false);
-		break;
-	
-	case ECharacterType::Sley:
-		SleyButton->SetIsEnabled(false);
-		break;
-	
-	case ECharacterType::Sig:
-		SigButton->SetIsEnabled(false);
-		break;
-	
-	case ECharacterType::Tabi:
-		TabiButton->SetIsEnabled(false);
-		break;
-	
-	case ECharacterType::Force:
-		ForceButton->SetIsEnabled(false);
-		break;
-	
-	default:
-		break;
+		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PS);
+		if (!WTPS)
+		{
+			return;
+		}
+		
+		bool bSameTeam = (WTPS->GetTeam() == MyWTPS->GetTeam());
+		if (bSameTeam && WTPS != MyWTPS)
+		{
+			switch (WTPS->Character)
+			{
+			case ECharacterType::Descent:
+				DescentButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Rico:
+				RicoButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Mad:
+				MadButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Sley:
+				SleyButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Sig:
+				SigButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Tabi:
+				TabiButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Force:
+				ForceButton->SetIsEnabled(false);
+				break;
+
+			default:
+				break;
+			}
+		}
 	}
+
 }

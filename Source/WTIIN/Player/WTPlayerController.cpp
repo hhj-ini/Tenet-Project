@@ -925,10 +925,10 @@ void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCha
 	ServerRPCCharacterChangeRequest(InCharacterType);
 }
 
-void AWTPlayerController::SetCharacterSelectButton(const ECharacterType& InCharacterType)
+void AWTPlayerController::SetCharacterSelectButton()
 {
 	// 다른 캐릭터가 위젯에서 캐릭터 변경시에
-	WTSelectCharacterWidget->SetButtonState(InCharacterType);
+	WTSelectCharacterWidget->SetButtonState();
 }
 
 void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)

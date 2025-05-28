@@ -57,7 +57,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTSelectCharacter> WTSelectCharacterWidget;
 
-	virtual void SetCharacterSelectButton(const ECharacterType& InCharacterType) override;
+	virtual void SetCharacterSelectButton() override;
 
 private:
 	UFUNCTION()

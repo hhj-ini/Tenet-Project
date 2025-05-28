@@ -133,7 +133,7 @@ private:
 // Server Sync
 public:
 	UFUNCTION()
-	void SetButtonState(const ECharacterType& InCharacterType);
+	void SetButtonState();
 
 // Delegate Section
 public: 

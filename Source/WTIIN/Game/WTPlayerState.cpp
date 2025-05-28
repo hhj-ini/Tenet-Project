@@ -49,19 +49,12 @@ void AWTPlayerState::SetupWithTeamInfo()
 
 void AWTPlayerState::OnRep_CharacterType()
 {
-	//if (OnCharacterChanged.IsBound())
-	//{
-	//	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Is Bound"), Log_GetFuncName);
-
-	//	OnCharacterChanged.Execute(Character);
-	//}
-
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
 		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
 		if (WTController && PlayerController->IsLocalController())
 		{
-			WTController->SetCharacterSelectButton(Character);
+			WTController->SetCharacterSelectButton();
 			return;
 		}
 	}
