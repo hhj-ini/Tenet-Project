@@ -6,23 +6,50 @@
 #include "GameFramework/Actor.h"
 #include "WTPortalIndicator.generated.h"
 
+class UStaticMeshComponent;
+class UBoxComponent;
+class UMaterialInstanceDynamic;
+
 UCLASS()
 class WTIIN_API AWTPortalIndicator : public AActor
 {
-	GENERATED_BODY()
-	
-public:	
-	// Sets default values for this actor's properties
-	AWTPortalIndicator();
+    GENERATED_BODY()
+
+public:
+    AWTPortalIndicator();
 
 protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
+    virtual void BeginPlay() override;
 
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+public:
+    virtual void Tick(float DeltaTime) override;
 
-	
-	
+    // Mesh for the portal indicator (translucent)
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
+    UStaticMeshComponent* MeshComp;
+
+    // Overlap box to detect invalid placement
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
+    UBoxComponent* OverlapComp;
+
+    // Dynamic material to change color parameter
+    UPROPERTY()
+    UMaterialInstanceDynamic* DynMaterial;
+
+    // Update world position (projects to ground)
+    void UpdateLocation(const FVector& DesiredLocation);
+
+    // Overlap callbacks
+    UFUNCTION()
+    void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+        UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+        bool bFromSweep, const FHitResult& SweepResult);
+
+    UFUNCTION()
+    void OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+        UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+
+private:
+    bool bIsOverlapping;
+    void UpdateColor();
 };
