@@ -902,6 +902,23 @@ void AWTPlayerController::OnSelectorRemoved()
 }
 
 void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)
-{
+{	// 여기서 작업하면 됨
 	UE_LOG(LogTemp, Log, TEXT("%s"), Log_GetFuncName);
+	
+	ServerRPCCharacterChangeRequest(InCharacterType);
+}
+
+void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)
+{
+	AWTGameMode* WTGM = GetWorld()->GetAuthGameMode<AWTGameMode>();
+	if (!WTGM)
+	{
+		return;
+	}
+	
+	if (WTGM->CanChangeCharacter(this, InCharacterType))
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s - Possible"), Log_GetFuncName);
+	}
+	
 }

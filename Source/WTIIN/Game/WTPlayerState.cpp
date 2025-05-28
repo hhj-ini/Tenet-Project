@@ -43,3 +43,8 @@ void AWTPlayerState::SetupWithTeamInfo()
 		}
 	}
 }
+
+void AWTPlayerState::OnRep_Character()
+{
+
+}

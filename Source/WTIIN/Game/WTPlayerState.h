@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerStateInterface.h"
+#include "WTEnum.h"
 #include "WTPlayerState.generated.h"
 
 /**
@@ -36,4 +37,12 @@ private:
 	UFUNCTION()
 	void OnRep_Team();
 	void SetupWithTeamInfo();
+
+// Character Section
+public:
+	UPROPERTY(ReplicatedUsing = OnRep_Character)
+	ECharacterType Character = ECharacterType::None;
+
+	UFUNCTION()
+	void OnRep_Character();
 };

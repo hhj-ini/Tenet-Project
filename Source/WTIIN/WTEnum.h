@@ -20,5 +20,6 @@ enum class ECharacterType : uint8
 	Sley,
 	Sig,
 	Tabi,
-	Force
+	Force,
+	None
 };

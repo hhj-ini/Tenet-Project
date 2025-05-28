@@ -269,3 +269,31 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 		}
 	}
 }
+
+bool AWTGameMode::CanChangeCharacter(const AController* InController, const ECharacterType& InCharacterType)
+{
+	AWTPlayerState* InWTPS = InController->GetPlayerState<AWTPlayerState>();
+	if (!InWTPS)
+	{
+		return false;
+	}
+
+	for (APlayerState* PS : GameState->PlayerArray)
+	{ 
+		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PS);
+		if (!WTPS || WTPS == InWTPS)
+		{
+			continue;
+		}
+
+		bool bSameTeam = (WTPS->GetTeam() == InWTPS->GetTeam());	// 같은 팀 여부 확인
+		bool bSameCharacter = (WTPS->Character == InCharacterType);	// 같은 캐릭터 여부 확인. 같은 팀 내 캐릭터 중복 미허용.
+
+		if (bSameTeam && bSameCharacter)
+		{	// 같은 팀 / 같은 캐릭터라면 캐릭터 변경 불가함.
+			return false;
+		}
+	}
+	
+	return true;
+}
