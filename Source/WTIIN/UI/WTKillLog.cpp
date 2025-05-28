@@ -3,6 +3,18 @@
 
 #include "UI/WTKillLog.h"
 
+void UWTKillLog::NativeConstruct()
+{
+}
 
+void UWTKillLog::SetKillCharacterImage()
+{
+}
 
+void UWTKillLog::SetKilledCharacterImage()
+{
+}
 
+void UWTKillLog::LoadCharacterImage(ECharacterType Type)
+{
+}
