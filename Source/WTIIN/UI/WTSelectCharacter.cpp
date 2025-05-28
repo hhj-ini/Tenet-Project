@@ -5,6 +5,8 @@
 #include "Components/Button.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "Game/WTPlayerState.h"
+#include "GameFramework/GameStateBase.h"
 
 void UWTSelectCharacter::NativeConstruct()
 {
@@ -94,6 +96,7 @@ void UWTSelectCharacter::NativeConstruct()
 
 	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &UWTSelectCharacter::UpdateTimerText, 1.f, true);
 }
+
 
 void UWTSelectCharacter::EnableAllButtons()
 {
@@ -191,6 +194,10 @@ void UWTSelectCharacter::OnDescentButtonClicked()
 	SelectedCharacter = ECharacterType::Descent;
 	EnableAllButtons();
 	DescentButton->SetIsEnabled(false);
+	if (OnCharacterChangedDelegate.IsBound())
+	{
+		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
 }
 
 void UWTSelectCharacter::OnRicoButtonClicked()
@@ -198,6 +205,10 @@ void UWTSelectCharacter::OnRicoButtonClicked()
 	SelectedCharacter = ECharacterType::Rico;
 	EnableAllButtons();
 	RicoButton->SetIsEnabled(false);
+	if (OnCharacterChangedDelegate.IsBound())
+	{
+		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
 }
 
 void UWTSelectCharacter::OnMadButtonClicked()
@@ -205,6 +216,10 @@ void UWTSelectCharacter::OnMadButtonClicked()
 	SelectedCharacter = ECharacterType::Mad;
 	EnableAllButtons();
 	MadButton->SetIsEnabled(false);
+	if (OnCharacterChangedDelegate.IsBound())
+	{
+		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
 }
 
 void UWTSelectCharacter::OnSleyButtonClicked()
@@ -212,6 +227,10 @@ void UWTSelectCharacter::OnSleyButtonClicked()
 	SelectedCharacter = ECharacterType::Sley;
 	EnableAllButtons();
 	SleyButton->SetIsEnabled(false);
+	if (OnCharacterChangedDelegate.IsBound())
+	{
+		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
 }
 
 void UWTSelectCharacter::OnSigButtonClicked()
@@ -219,6 +238,10 @@ void UWTSelectCharacter::OnSigButtonClicked()
 	SelectedCharacter = ECharacterType::Sig;
 	EnableAllButtons();
 	SigButton->SetIsEnabled(false);
+	if (OnCharacterChangedDelegate.IsBound())
+	{
+		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
 }
 
 void UWTSelectCharacter::OnTabiButtonClicked()
@@ -226,6 +249,10 @@ void UWTSelectCharacter::OnTabiButtonClicked()
 	SelectedCharacter = ECharacterType::Tabi;
 	EnableAllButtons();
 	TabiButton->SetIsEnabled(false);
+	if (OnCharacterChangedDelegate.IsBound())
+	{
+		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
 }
 
 void UWTSelectCharacter::OnForceButtonClicked()
@@ -233,6 +260,10 @@ void UWTSelectCharacter::OnForceButtonClicked()
 	SelectedCharacter = ECharacterType::Force;
 	EnableAllButtons();
 	ForceButton->SetIsEnabled(false);
+	if (OnCharacterChangedDelegate.IsBound())
+	{
+		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
 }
 
 void UWTSelectCharacter::OnCompleteButtonClicked()
@@ -244,4 +275,60 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 		OnSelectorRemovedDelegate.Execute();
 	}
 	RemoveFromParent();
+}
+
+void UWTSelectCharacter::SetButtonState()
+{
+	UE_LOG(LogTemp, Log, TEXT("SetButtonState"));
+	AGameStateBase* GM = GetWorld()->GetGameState();
+	AWTPlayerState* MyWTPS = Cast<AWTPlayerState>(GetOwningPlayerState());
+
+	EnableAllButtons();
+	for (APlayerState* PS : GM->PlayerArray)
+	{
+		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PS);
+		if (!WTPS)
+		{
+			return;
+		}
+		
+		bool bSameTeam = (WTPS->GetTeam() == MyWTPS->GetTeam());
+		if (bSameTeam && WTPS != MyWTPS)
+		{
+			switch (WTPS->Character)
+			{
+			case ECharacterType::Descent:
+				DescentButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Rico:
+				RicoButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Mad:
+				MadButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Sley:
+				SleyButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Sig:
+				SigButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Tabi:
+				TabiButton->SetIsEnabled(false);
+				break;
+
+			case ECharacterType::Force:
+				ForceButton->SetIsEnabled(false);
+				break;
+
+			default:
+				break;
+			}
+		}
+	}
+
 }

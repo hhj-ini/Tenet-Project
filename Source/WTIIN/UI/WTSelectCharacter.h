@@ -4,27 +4,17 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "WTEnum.h"
 #include "WTSelectCharacter.generated.h"
 
-DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
 
 class UButton;
 class UImage;
 
-UENUM(BlueprintType)
-enum class ECharacterType : uint8
-{
-	EnemyNotSelected,
-	EnemySelected,
-	AllyNotSelected,
-	Descent,
-	Rico,
-	Mad,
-	Sley,
-	Sig,
-	Tabi,
-	Force
-};
+
+
+DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
+DECLARE_DELEGATE_OneParam(FOnSelectedCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
 
 /**
  * 
@@ -36,9 +26,12 @@ class WTIIN_API UWTSelectCharacter : public UUserWidget
 	
 public:
 	ECharacterType GetSelectedCharacter() const { return SelectedCharacter; }
-
+	// 캐릭터 변경 감지를 위한 델리게이트 바인딩 함수.
+	void BindPlayerStateDelegate(class APlayerState* InWTPlayerState);
 protected:
 	virtual void NativeConstruct() override;
+
+
 
 private:
 	// 선택 시간
@@ -137,6 +130,13 @@ private:
 	UFUNCTION()
 	void OnCompleteButtonClicked();
 
+// Server Sync
+public:
+	UFUNCTION()
+	void SetButtonState();
+
+// Delegate Section
 public: 
-	FOnCharacterSelectorRemoved	OnSelectorRemovedDelegate;
+	FOnCharacterSelectorRemoved	OnSelectorRemovedDelegate;		// 현재 위젯이 사라질 때 execute
+	FOnSelectedCharacterChanged OnCharacterChangedDelegate;		// 선택한 캐릭터가 변경될 시에 execute
 };

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
+#include "WTEnum.h"
 #include "WTPlayerControllerInterface.generated.h"
 
 // This class does not need to be modified.
@@ -29,4 +30,5 @@ public:
 	virtual void SetTopBarImage() = 0;
 	virtual void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore) = 0;
 	virtual FVector GetFinalAttackIndicatorLocation() const = 0;
+	virtual void SetCharacterSelectButton() = 0;
 };

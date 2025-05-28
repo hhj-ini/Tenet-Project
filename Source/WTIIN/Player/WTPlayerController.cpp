@@ -24,6 +24,8 @@
 #include "GameFramework/PlayerState.h"
 #include "Game/WTGameMode.h"
 #include "UI/WTSelectCharacter.h"
+#include "UI/WTLoadingBeforeIngame.h"
+#include "WTEnum.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -56,6 +58,12 @@ AWTPlayerController::AWTPlayerController()
 	{
 		WTSelectCharacterWidgetClass = CharacterSelectorWidgetClassRef.Class;
 	}
+
+	static ConstructorHelpers::FClassFinder<UWTLoadingBeforeIngame> LoadingWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_LoadingBeforeIngame.WBP_LoadingBeforeIngame_C"));
+	if (LoadingWidgetClassRef.Class)
+	{
+		WTLoadingWidgetClass = LoadingWidgetClassRef.Class;
+	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -73,9 +81,24 @@ void AWTPlayerController::BeginPlay()
 		WTSelectCharacterWidget = CreateWidget<UWTSelectCharacter>(this, WTSelectCharacterWidgetClass);
 		if (WTSelectCharacterWidget)
 		{
-			UE_LOG(LogTemp, Log, TEXT("Bind Selector"));
 			WTSelectCharacterWidget->AddToViewport();
 			WTSelectCharacterWidget->OnSelectorRemovedDelegate.BindUObject(this, &AWTPlayerController::OnSelectorRemoved);
+			WTSelectCharacterWidget->OnCharacterChangedDelegate.BindUObject(this, &AWTPlayerController::OnSelectedCharacterChanged);
+
+
+			// 바인딩하는 함수 호출
+			// 모든 PlayerState의 델리게이트를 위젯 내부 함수에 바인딩
+			AGameStateBase* GS = GetWorld()->GetGameState();
+			if (GS)
+			{
+				for (APlayerState* PS : GS->PlayerArray)
+				{
+					UE_LOG(LogWTOrderCheck, Log, TEXT("PS binding"));
+					WTSelectCharacterWidget->BindPlayerStateDelegate(PS);
+
+				}
+			}
+
 		}
 		
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
@@ -83,6 +106,12 @@ void AWTPlayerController::BeginPlay()
 		SkillButtonWidget = CreateWidget<UWTSkillButtonWidget>(this, SkillButtonClass);
 
 		MoveButtonWidget = CreateWidget<UWTMoveButtonWidget>(this, MoveButtonClass);
+
+		WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
+		if (WTLoadingWidget)
+		{
+			WTLoadingWidget->AddToViewport();
+		}
 
 		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
@@ -160,6 +189,8 @@ void AWTPlayerController::BeginPlay()
 					WeakThis->OnMoveButtonReleased(InGeometry, InGestureEvent);
 				}
 			});
+
+		GetPlayerState<IWTPlayerStateInterface>();
 	}
 
 	FTimerHandle TimerHandle;
@@ -189,6 +220,8 @@ void AWTPlayerController::BeginPlay()
 		// 팀 전환 (T키)
 		InputComponent->BindKey(EKeys::T, IE_Pressed, this, &AWTPlayerController::OnToggleTeam);
 	}
+	
+	
 }
 
 void AWTPlayerController::OnPossess(APawn* aPawn)
@@ -838,6 +871,15 @@ void AWTPlayerController::SetTopBarImage()
 		WTTopBarWidget->SetCharacterImage();
 		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
 	}
+
+	FTimerHandle LoadingHandle;
+	GetWorldTimerManager().SetTimer(LoadingHandle, FTimerDelegate::CreateLambda([this] {
+		if (WTLoadingWidget)
+		{
+			WTLoadingWidget->WidgetEnd();
+		}
+		}), 2.0f, false);
+	
 }
 
 void AWTPlayerController::OnSelectorRemoved()
@@ -876,3 +918,29 @@ void AWTPlayerController::OnSelectorRemoved()
 	}
 }
 
+void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)
+{	// 여기서 작업하면 됨
+	UE_LOG(LogTemp, Log, TEXT("%s"), Log_GetFuncName);
+	
+	ServerRPCCharacterChangeRequest(InCharacterType);
+}
+
+void AWTPlayerController::SetCharacterSelectButton()
+{
+	// 다른 캐릭터가 위젯에서 캐릭터 변경시에
+	WTSelectCharacterWidget->SetButtonState();
+}
+
+void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)
+{
+	AWTGameMode* WTGM = GetWorld()->GetAuthGameMode<AWTGameMode>();
+	if (!WTGM)
+	{
+		return;
+	}
+	
+	if (WTGM->TryChangeCharacter(this, InCharacterType))
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s - Possible"), Log_GetFuncName);
+	}
+}

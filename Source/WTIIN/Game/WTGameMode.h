@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "Interface/WTGameInterface.h"
+#include "WTEnum.h"
 #include "WTGameMode.generated.h"
 
 /**
@@ -22,6 +23,8 @@ public:
 	virtual FTransform GetPlayerStartTransform(uint8 Team) const override;
 
 	void RestartPlayer(AController* NewPlayer);
+
+	bool TryChangeCharacter(const AController* InController, const ECharacterType& InCharacterType);
 
 protected:
 	virtual void PostInitializeComponents() override;
