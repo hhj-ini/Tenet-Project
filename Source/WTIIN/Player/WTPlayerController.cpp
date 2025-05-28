@@ -25,6 +25,7 @@
 #include "Game/WTGameMode.h"
 #include "UI/WTSelectCharacter.h"
 #include "UI/WTLoadingBeforeIngame.h"
+#include "WTEnum.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -82,6 +83,7 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTSelectCharacterWidget->AddToViewport();
 			WTSelectCharacterWidget->OnSelectorRemovedDelegate.BindUObject(this, &AWTPlayerController::OnSelectorRemoved);
+			WTSelectCharacterWidget->OnCharacterChangedDelegate.BindUObject(this, &AWTPlayerController::OnSelectedCharacterChanged);
 		}
 		
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
@@ -897,4 +899,9 @@ void AWTPlayerController::OnSelectorRemoved()
 			}
 		}
 	}
+}
+
+void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)
+{
+	UE_LOG(LogTemp, Log, TEXT("%s"), Log_GetFuncName);
 }

@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "ActorIndicator/WTTargetIndicator.h"
 #include "Interface/WTPlayerControllerInterface.h"
+#include "WTEnum.h"
 #include "WTPlayerController.generated.h"
 
 /**
@@ -57,7 +58,11 @@ protected:
 	TObjectPtr<class UWTSelectCharacter> WTSelectCharacterWidget;
 
 private:
+	UFUNCTION()
 	void OnSelectorRemoved();
+
+	UFUNCTION()
+	void OnSelectedCharacterChanged(const ECharacterType& InCharacterType);
 
 // Loading Widget Section
 protected:
@@ -66,6 +71,7 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTLoadingBeforeIngame> WTLoadingWidget;
+
 
 // Player Input Button Section
 public:
