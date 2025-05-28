@@ -270,9 +270,9 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 	}
 }
 
-bool AWTGameMode::CanChangeCharacter(const AController* InController, const ECharacterType& InCharacterType)
+bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECharacterType& InCharacterType)
 {
-	AWTPlayerState* InWTPS = InController->GetPlayerState<AWTPlayerState>();
+	AWTPlayerState* InWTPS = Cast<AWTPlayerState>(InController->GetPlayerState<APlayerState>());
 	if (!InWTPS)
 	{
 		return false;
@@ -295,5 +295,6 @@ bool AWTGameMode::CanChangeCharacter(const AController* InController, const ECha
 		}
 	}
 	
+	InWTPS->Character = InCharacterType;
 	return true;
 }

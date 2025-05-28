@@ -5,6 +5,8 @@
 #include "Components/Button.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "Game/WTPlayerState.h"
+#include "GameFramework/GameStateBase.h"
 
 void UWTSelectCharacter::NativeConstruct()
 {
@@ -93,6 +95,17 @@ void UWTSelectCharacter::NativeConstruct()
 	UpdateTimerText();
 
 	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &UWTSelectCharacter::UpdateTimerText, 1.f, true);
+}
+
+void UWTSelectCharacter::BindPlayerStateDelegate(APlayerState* InPlayerState)
+{
+	UE_LOG(LogTemp, Log, TEXT("Widget Binding Before"));
+	AWTPlayerState* WTPS = Cast<AWTPlayerState>(InPlayerState);
+	if (WTPS)
+	{
+		WTPS->OnCharacterChanged.BindUObject(this, &UWTSelectCharacter::SetButtonState);
+		UE_LOG(LogTemp, Log, TEXT("Widget Binding Success"));
+	}
 }
 
 void UWTSelectCharacter::EnableAllButtons()
@@ -272,4 +285,42 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 		OnSelectorRemovedDelegate.Execute();
 	}
 	RemoveFromParent();
+}
+
+void UWTSelectCharacter::SetButtonState(const ECharacterType& InCharacterType)
+{
+	UE_LOG(LogTemp, Log, TEXT("SetButtonState"));
+	switch (InCharacterType)
+	{
+	case ECharacterType::Descent:
+		DescentButton->SetIsEnabled(false);
+		break;
+	
+	case ECharacterType::Rico:
+		RicoButton->SetIsEnabled(false);
+		break;
+	
+	case ECharacterType::Mad:
+		MadButton->SetIsEnabled(false);
+		break;
+	
+	case ECharacterType::Sley:
+		SleyButton->SetIsEnabled(false);
+		break;
+	
+	case ECharacterType::Sig:
+		SigButton->SetIsEnabled(false);
+		break;
+	
+	case ECharacterType::Tabi:
+		TabiButton->SetIsEnabled(false);
+		break;
+	
+	case ECharacterType::Force:
+		ForceButton->SetIsEnabled(false);
+		break;
+	
+	default:
+		break;
+	}
 }

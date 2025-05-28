@@ -8,6 +8,8 @@
 #include "WTEnum.h"
 #include "WTPlayerState.generated.h"
 
+DECLARE_DELEGATE_OneParam(FOnPlayerCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
+
 /**
  * 
  */
@@ -40,9 +42,11 @@ private:
 
 // Character Section
 public:
-	UPROPERTY(ReplicatedUsing = OnRep_Character)
-	ECharacterType Character = ECharacterType::None;
+	UPROPERTY(ReplicatedUsing = OnRep_CharacterType)
+	ECharacterType Character;
 
 	UFUNCTION()
-	void OnRep_Character();
+	void OnRep_CharacterType();
+
+	FOnPlayerCharacterChanged OnCharacterChanged;
 };

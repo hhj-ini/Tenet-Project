@@ -24,7 +24,7 @@ public:
 
 	void RestartPlayer(AController* NewPlayer);
 
-	bool CanChangeCharacter(const AController* InController, const ECharacterType& InCharacterType);
+	bool TryChangeCharacter(const AController* InController, const ECharacterType& InCharacterType);
 
 protected:
 	virtual void PostInitializeComponents() override;

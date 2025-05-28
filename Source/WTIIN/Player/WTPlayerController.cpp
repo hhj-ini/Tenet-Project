@@ -84,6 +84,21 @@ void AWTPlayerController::BeginPlay()
 			WTSelectCharacterWidget->AddToViewport();
 			WTSelectCharacterWidget->OnSelectorRemovedDelegate.BindUObject(this, &AWTPlayerController::OnSelectorRemoved);
 			WTSelectCharacterWidget->OnCharacterChangedDelegate.BindUObject(this, &AWTPlayerController::OnSelectedCharacterChanged);
+
+
+			// 바인딩하는 함수 호출
+			// 모든 PlayerState의 델리게이트를 위젯 내부 함수에 바인딩
+			AGameStateBase* GS = GetWorld()->GetGameState();
+			if (GS)
+			{
+				for (APlayerState* PS : GS->PlayerArray)
+				{
+					UE_LOG(LogWTOrderCheck, Log, TEXT("PS binding"));
+					WTSelectCharacterWidget->BindPlayerStateDelegate(PS);
+
+				}
+			}
+
 		}
 		
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
@@ -205,6 +220,8 @@ void AWTPlayerController::BeginPlay()
 		// 팀 전환 (T키)
 		InputComponent->BindKey(EKeys::T, IE_Pressed, this, &AWTPlayerController::OnToggleTeam);
 	}
+	
+	
 }
 
 void AWTPlayerController::OnPossess(APawn* aPawn)
@@ -908,6 +925,12 @@ void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCha
 	ServerRPCCharacterChangeRequest(InCharacterType);
 }
 
+void AWTPlayerController::SetCharacterSelectButton(const ECharacterType& InCharacterType)
+{
+	// 다른 캐릭터가 위젯에서 캐릭터 변경시에
+	WTSelectCharacterWidget->SetButtonState(InCharacterType);
+}
+
 void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)
 {
 	AWTGameMode* WTGM = GetWorld()->GetAuthGameMode<AWTGameMode>();
@@ -916,9 +939,8 @@ void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const E
 		return;
 	}
 	
-	if (WTGM->CanChangeCharacter(this, InCharacterType))
+	if (WTGM->TryChangeCharacter(this, InCharacterType))
 	{
 		UE_LOG(LogTemp, Log, TEXT("%s - Possible"), Log_GetFuncName);
 	}
-	
 }
