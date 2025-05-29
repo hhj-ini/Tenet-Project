@@ -26,8 +26,7 @@ class WTIIN_API UWTSelectCharacter : public UUserWidget
 	
 public:
 	ECharacterType GetSelectedCharacter() const { return SelectedCharacter; }
-	// 캐릭터 변경 감지를 위한 델리게이트 바인딩 함수.
-	void BindPlayerStateDelegate(class APlayerState* InWTPlayerState);
+
 protected:
 	virtual void NativeConstruct() override;
 

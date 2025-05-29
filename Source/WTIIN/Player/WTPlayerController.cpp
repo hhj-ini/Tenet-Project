@@ -84,21 +84,6 @@ void AWTPlayerController::BeginPlay()
 			WTSelectCharacterWidget->AddToViewport();
 			WTSelectCharacterWidget->OnSelectorRemovedDelegate.BindUObject(this, &AWTPlayerController::OnSelectorRemoved);
 			WTSelectCharacterWidget->OnCharacterChangedDelegate.BindUObject(this, &AWTPlayerController::OnSelectedCharacterChanged);
-
-
-			// 바인딩하는 함수 호출
-			// 모든 PlayerState의 델리게이트를 위젯 내부 함수에 바인딩
-			AGameStateBase* GS = GetWorld()->GetGameState();
-			if (GS)
-			{
-				for (APlayerState* PS : GS->PlayerArray)
-				{
-					UE_LOG(LogWTOrderCheck, Log, TEXT("PS binding"));
-					WTSelectCharacterWidget->BindPlayerStateDelegate(PS);
-
-				}
-			}
-
 		}
 		
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
