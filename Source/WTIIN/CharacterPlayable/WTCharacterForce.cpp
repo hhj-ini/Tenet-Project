@@ -3,6 +3,8 @@
 
 #include "CharacterPlayable/WTCharacterForce.h"
 #include "ActorProjectile/WTProjectileForce.h"
+#include "Interface/WTPlayerControllerInterface.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
 
@@ -72,9 +74,16 @@ void AWTCharacterForce::DeployPortal(FVector SpawnLocation)
     FActorSpawnParameters SpawnParams;
     SpawnParams.Owner = this;
 
+    FRotator LookAtRot = UKismetMathLibrary::FindLookAtRotation(
+        GetActorLocation(),  // 캐릭터 월드 위치
+        SpawnLocation       // 인디케이터가 정한 위치
+    );
+
+    FRotator SpawnRotation(0.0f, LookAtRot.Yaw, 0.0f);
+
     if (!PortalA)
     {
-        PortalA = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, GetActorRotation(), SpawnParams);
+        PortalA = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
         if (PortalA)
         {
             PortalA->OnDestroyed.AddDynamic(this, &AWTCharacterForce::OnPortalDestroyed);
@@ -82,7 +91,7 @@ void AWTCharacterForce::DeployPortal(FVector SpawnLocation)
     }
     else if (!PortalB)
     {
-        PortalB = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, GetActorRotation(), SpawnParams);
+        PortalB = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
         if (PortalB)
         {
             PortalB->OnDestroyed.AddDynamic(this, &AWTCharacterForce::OnPortalDestroyed);
@@ -105,7 +114,7 @@ void AWTCharacterForce::DeployPortal(FVector SpawnLocation)
             PortalB = nullptr;
         }
         // 새로 첫 번째 포탈 생성
-        PortalA = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, FRotator::ZeroRotator, SpawnParams);
+        PortalA = World->SpawnActor<AWTForcePortal>(AWTForcePortal::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
         if (PortalA)
         {
             PortalA->OnDestroyed.AddDynamic(this, &AWTCharacterForce::OnPortalDestroyed);
@@ -157,7 +166,11 @@ void AWTCharacterForce::ExecuteSkill()
 {
     if (HasAuthority())
     {
-        FVector SpawnLocation = GetActorLocation() + (GetActorForwardVector() * 100.0f); // 캐릭터가 바라보는 방향 1m 앞에 액터 설치
-        DeployPortal(SpawnLocation);    // 서버에서만 해당 액터 생성 후, bReplicates 옵션 true 로 설정됨. 
+        if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
+        {
+            FVector CachedLoc = WTPC->GetCachedSkillRemote();
+            CachedLoc.Z = 80.0f;
+            DeployPortal(CachedLoc);   
+        }
     }
 }

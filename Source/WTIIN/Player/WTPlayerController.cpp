@@ -700,6 +700,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			// 서버에 위치 동기화 후 스킬 실행
 			CachedSkillRemote = FinalLoc;
 			ServerRPCSetCachedSkillRemote(FinalLoc);
+
 			PlayerCharacter->Skill();
 		}
 
@@ -723,7 +724,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 
 			// 로컬 회전 & 서버 동기화
 			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));		// pitch, yaw, roll 순
-			ServerRPCSetCachedSkillRemote(FVector(0, 0, Deg));					// x, y, z 순 ( pitch, roll, yaw
+			ServerRPCSetCachedSkillRemote(FVector(0, 0, Deg));					// x, y, z 순 ( pitch, roll, yaw )
 
 			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
 		}
