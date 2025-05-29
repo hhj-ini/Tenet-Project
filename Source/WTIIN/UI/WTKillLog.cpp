@@ -2,7 +2,48 @@
 
 
 #include "UI/WTKillLog.h"
+#include "Animation/WidgetAnimation.h"
 #include "Components/Image.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
+
+void UWTKillLog::NativeConstruct()
+{
+	// 애니메이션 끝났을 때 이벤트 바인딩
+	if (FadeOut)
+	{
+		FWidgetAnimationDynamicEvent FadeOutFinishedEvent;
+		FadeOutFinishedEvent.BindDynamic(this, &UWTKillLog::OnKillLogFadeOutFinished);
+
+		BindToAnimationFinished(FadeOut, FadeOutFinishedEvent);
+	}
+
+	if (MoveToSlot1)
+	{
+		FWidgetAnimationDynamicEvent MoveFinishedEvent2;
+		MoveFinishedEvent2.BindDynamic(this, &UWTKillLog::OnKillLogMoveFinished);
+
+		BindToAnimationFinished(MoveToSlot1, MoveFinishedEvent2);
+	}
+
+	if (MoveToSlot2)
+	{
+		FWidgetAnimationDynamicEvent MoveFinishedEvent3;
+		MoveFinishedEvent3.BindDynamic(this, &UWTKillLog::OnKillLogMoveFinished);
+
+		BindToAnimationFinished(MoveToSlot2, MoveFinishedEvent3);
+	}
+
+	// 생성되자마자 Fade-in 애니메이션 실행
+	if (FadeIn && RootPanel)
+	{
+		// RootPanel->SetRenderTranslation(FVector2D(0.f, 50.f));
+		PlayAnimation(FadeIn);
+	}
+	
+	// 2초 후 제거 타이머
+	GetWorld()->GetTimerManager().SetTimer(RemoveTimerHandle, this, &UWTKillLog::PlayFadeOutAnimation, 2.f, false);
+}
 
 void UWTKillLog::SetKillTeam(bool Team)
 {
@@ -40,6 +81,11 @@ void UWTKillLog::SetKilledCharacterImage(ECharacterType Character)
 	if (!KilledCharacter) return;
 
 	KilledCharacter->SetBrushFromTexture(LoadCharacterImage(Character));
+}
+
+void UWTKillLog::PlayFadeOutAnimation()
+{
+	PlayAnimation(FadeOut);
 }
 
 UTexture2D* UWTKillLog::LoadCharacterImage(ECharacterType Character)
@@ -81,4 +127,33 @@ UTexture2D* UWTKillLog::LoadCharacterImage(ECharacterType Character)
 	}
 
 	return nullptr;
+}
+
+void UWTKillLog::MoveOneSlot()
+{
+	GetWorld()->GetTimerManager().ClearTimer(RemoveTimerHandle);
+
+	if (CurrentSlot == 0)
+	{
+		PlayAnimation(MoveToSlot1);
+	}
+	else if (CurrentSlot == 1)
+	{
+		PlayAnimation(MoveToSlot2);
+	}
+	else
+	{
+		PlayAnimation(FadeOut);
+	}
+	++CurrentSlot;
+}
+
+void UWTKillLog::OnKillLogFadeOutFinished()
+{
+	this->RemoveFromParent();
+}
+
+void UWTKillLog::OnKillLogMoveFinished()
+{
+	GetWorld()->GetTimerManager().SetTimer(RemoveTimerHandle, this, &UWTKillLog::PlayFadeOutAnimation, 2.f, false);
 }
