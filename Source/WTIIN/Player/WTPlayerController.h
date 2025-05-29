@@ -7,6 +7,7 @@
 #include "ActorIndicator/WTTargetIndicator.h"
 #include "ActorIndicator/WTPortalIndicator.h"
 #include "Interface/WTPlayerControllerInterface.h"
+#include "WTEnum.h"
 #include "WTPlayerController.generated.h"
 
 /**
@@ -57,8 +58,26 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTSelectCharacter> WTSelectCharacterWidget;
 
+	virtual void SetCharacterSelectButton() override;
+
 private:
+	UFUNCTION()
 	void OnSelectorRemoved();
+
+	UFUNCTION()
+	void OnSelectedCharacterChanged(const ECharacterType& InCharacterType);
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCCharacterChangeRequest(const ECharacterType& InCharacterType);
+
+// Loading Widget Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTLoadingBeforeIngame> WTLoadingWidgetClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTLoadingBeforeIngame> WTLoadingWidget;
+
 
 // Player Input Button Section
 public:

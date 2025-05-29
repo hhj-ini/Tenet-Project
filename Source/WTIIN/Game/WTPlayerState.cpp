@@ -11,6 +11,7 @@
 AWTPlayerState::AWTPlayerState()
 {
 	Team = false;	// 일단 red 팀으로 지정
+	Character = ECharacterType::None;
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 }
 
@@ -19,6 +20,7 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTPlayerState, Team);
+	DOREPLIFETIME(AWTPlayerState, Character);
 }
 
 void AWTPlayerState::OnRep_Team()
@@ -40,6 +42,20 @@ void AWTPlayerState::SetupWithTeamInfo()
 		if (WTController && PlayerController->IsLocalController())
 		{
 			WTController->SetTopBarImage();
+			return;
+		}
+	}
+}
+
+void AWTPlayerState::OnRep_CharacterType()
+{
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
+		if (WTController && PlayerController->IsLocalController())
+		{
+			WTController->SetCharacterSelectButton();
+			return;
 		}
 	}
 }

@@ -5,7 +5,10 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerStateInterface.h"
+#include "WTEnum.h"
 #include "WTPlayerState.generated.h"
+
+DECLARE_DELEGATE_OneParam(FOnPlayerCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
 
 /**
  * 
@@ -28,7 +31,7 @@ public:
 		OnRep_Team();
 	}
 
-	
+// Team Section
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_Team)
 	uint8 Team : 1;
@@ -36,4 +39,14 @@ private:
 	UFUNCTION()
 	void OnRep_Team();
 	void SetupWithTeamInfo();
+
+// Character Section
+public:
+	UPROPERTY(ReplicatedUsing = OnRep_CharacterType)
+	ECharacterType Character;
+
+	UFUNCTION()
+	void OnRep_CharacterType();
+
+	FOnPlayerCharacterChanged OnCharacterChanged;
 };
