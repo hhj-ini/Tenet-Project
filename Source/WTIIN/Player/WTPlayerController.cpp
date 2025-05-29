@@ -685,6 +685,27 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		CurrentSkillIndicator->Destroy();
 		CurrentSkillIndicator = nullptr;
 	}
+	else if (PlayerCharacter->IsUsingPortalIndicator())
+	{
+		bool bOk = CurrentPortalIndicator->IsPlacementValid();
+
+		FVector FinalLoc = CurrentPortalIndicator->GetActorLocation();
+
+		// 인디케이터 삭제
+		CurrentPortalIndicator->Destroy();
+		CurrentPortalIndicator = nullptr;
+
+		if (bOk)
+		{
+			// 서버에 위치 동기화 후 스킬 실행
+			CachedSkillRemote = FinalLoc;
+			ServerRPCSetCachedSkillRemote(FinalLoc);
+			PlayerCharacter->Skill();
+		}
+
+		// 실패 시 그냥 취소
+		return;
+	}
 	else if(PlayerCharacter->IsUsingSkillJoystick()) // 드래그 방식만 처리 (Rico, Sley)
 	{
 		// 1) 화면 Δ 계산
@@ -712,24 +733,6 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			FRotator Cur = PlayerCharacter->GetActorRotation();
 			ServerRPCSetCachedSkillRemote(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
 		}
-	}
-	else if(PlayerCharacter->IsUsingPortalIndicator())
-	{
-		bool bOk = CurrentPortalIndicator->IsPlacementValid();
-
-		FVector FinalLoc = CurrentPortalIndicator->GetActorLocation();
-		CurrentPortalIndicator->Destroy();
-		CurrentPortalIndicator = nullptr;
-
-		if (bOk)
-		{
-			// 서버에 위치 동기화 후 스킬 실행
-			CachedSkillRemote = FinalLoc;
-			ServerRPCSetCachedSkillRemote(FinalLoc);
-			PlayerCharacter->Skill();
-		}
-		// 실패 시 그냥 취소
-		return;
 	}
 		// 공통 로직
 		PlayerCharacter->Skill();

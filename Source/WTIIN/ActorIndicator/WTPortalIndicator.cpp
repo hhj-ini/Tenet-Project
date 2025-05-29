@@ -90,7 +90,7 @@ void AWTPortalIndicator::UpdateColor()
     if (DynMaterial)
     {
         FLinearColor Color = bIsOverlapping ? FLinearColor::Red : FLinearColor::Green;
-        DynMaterial->SetVectorParameterValue(TEXT("IndicatorColor"), Color);
+        DynMaterial->SetVectorParameterValue(TEXT("BaseColor"), Color);
     }
 }
 
