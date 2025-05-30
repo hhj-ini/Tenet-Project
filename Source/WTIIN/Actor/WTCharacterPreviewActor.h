@@ -36,7 +36,7 @@ private:
 	class USceneCaptureComponent2D* SceneCapture;
 
 public:
-	UPROPERTY(EditAnywhere, Category = "Preview")
+	UPROPERTY(VisibleAnywhere, Category = "Preview")
 	UTextureRenderTarget2D* RenderTarget;
 	
 	UFUNCTION()

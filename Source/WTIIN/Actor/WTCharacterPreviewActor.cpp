@@ -3,6 +3,7 @@
 
 #include "Actor/WTCharacterPreviewActor.h"
 #include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
 
 // Sets default values
 AWTCharacterPreviewActor::AWTCharacterPreviewActor()
@@ -15,6 +16,7 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	SkeletalMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Skeletal Mesh"));
 	SkeletalMesh->SetupAttachment(SceneRoot);
+	SkeletalMesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	SkeletalMesh->SetRelativeLocation(FVector::ZeroVector);
 	SkeletalMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 
@@ -24,10 +26,16 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	CameraPosition->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
 
 	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture"));
-	SceneCapture->SetupAttachment(SceneRoot);
+	SceneCapture->SetupAttachment(CameraPosition);
 	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->bCaptureOnMovement = false;
+
+	ConstructorHelpers::FObjectFinder<UTextureRenderTarget2D> RenderTargetAsset(TEXT("/Game/WTIIN/UI/Resource/RenderTexture/RT_CharacterTexture.RT_CharacterTexture"));
+	if (RenderTargetAsset.Succeeded())
+	{
+		SceneCapture->TextureTarget = RenderTargetAsset.Object;
+	}
 
 	// 디버깅용
 	SetPreviewCharacter(ECharacterType::Descent);
@@ -53,7 +61,24 @@ void AWTCharacterPreviewActor::SetPreviewCharacter(ECharacterType Character)
 	case ECharacterType::Descent:
 		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Descent/SM_Descent.SM_Descent"));
 		break;
-
+	case ECharacterType::Rico:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Rico/SM_Rico.SM_Rico"));
+		break;
+	case ECharacterType::Mad:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Mad/SM_Mad.SM_Mad"));
+		break;
+	case ECharacterType::Sley:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Sley/SM_Sley.SM_Sley"));
+		break;
+	case ECharacterType::Sig:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Sig/SM_Sig.SM_Sig"));
+		break;
+	case ECharacterType::Tabi:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Tabi/SM_Tabi.SM_Tabi"));
+		break;
+	case ECharacterType::Force:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Force/SM_Force.SM_Force"));
+		break;
 	default:
 		break;
 	}
