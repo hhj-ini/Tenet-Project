@@ -22,7 +22,7 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	CameraPosition = CreateDefaultSubobject<USceneComponent>(TEXT("Camera Position"));
 	CameraPosition->SetupAttachment(SceneRoot);
-	CameraPosition->SetRelativeLocation(FVector(100.f, 0.f, 100.f));
+	CameraPosition->SetRelativeLocation(FVector(300.f, 0.f, 100.f));
 	CameraPosition->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
 
 	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture"));
