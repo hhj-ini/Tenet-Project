@@ -4,6 +4,7 @@
 #include "Actor/WTCharacterPreviewActor.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/TextureRenderTarget2D.h"
+#include "Animation/AnimSequence.h"
 
 // Sets default values
 AWTCharacterPreviewActor::AWTCharacterPreviewActor()
@@ -18,7 +19,7 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	SkeletalMesh->SetupAttachment(SceneRoot);
 	SkeletalMesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	SkeletalMesh->SetRelativeLocation(FVector::ZeroVector);
-	SkeletalMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	SkeletalMesh->SetAnimationMode(EAnimationMode::AnimationCustomMode);
 
 	CameraPosition = CreateDefaultSubobject<USceneComponent>(TEXT("Camera Position"));
 	CameraPosition->SetupAttachment(SceneRoot);
@@ -41,17 +42,14 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	// 디버깅용
 	SetPreviewCharacter(ECharacterType::Descent);
+	SetBattleResult(true);
 }
 
 // Called when the game starts or when spawned
 void AWTCharacterPreviewActor::BeginPlay()
 {
 	Super::BeginPlay();
-	
-	if (RenderTarget)
-	{
-		SceneCapture->TextureTarget = RenderTarget;
-	}
+
 	if (SceneCapture)
 	{
 		SceneCapture->ShowOnlyActors.Add(this);
@@ -65,39 +63,61 @@ void AWTCharacterPreviewActor::BeginPlay()
 
 void AWTCharacterPreviewActor::SetPreviewCharacter(ECharacterType Character)
 {
-	USkeletalMesh* TargetMesh = nullptr;
+	MyCharacterType = Character;
 
+	FString CharacterName;
 	switch (Character)
 	{
-	case ECharacterType::Descent:
-		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Descent/SM_Descent.SM_Descent"));
-		break;
-	case ECharacterType::Rico:
-		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Rico/SM_Rico.SM_Rico"));
-		break;
-	case ECharacterType::Mad:
-		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Mad/SM_Mad.SM_Mad"));
-		break;
-	case ECharacterType::Sley:
-		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Sley/SM_Sley.SM_Sley"));
-		break;
-	case ECharacterType::Sig:
-		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Sig/SM_Sig.SM_Sig"));
-		break;
-	case ECharacterType::Tabi:
-		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Tabi/SM_Tabi.SM_Tabi"));
-		break;
-	case ECharacterType::Force:
-		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Force/SM_Force.SM_Force"));
-		break;
-	default:
-		break;
+	case ECharacterType::Descent: CharacterName = TEXT("Descent"); break;
+	case ECharacterType::Rico:    CharacterName = TEXT("Rico");    break;
+	case ECharacterType::Mad:     CharacterName = TEXT("Mad");     break;
+	case ECharacterType::Sley:    CharacterName = TEXT("Sley");    break;
+	case ECharacterType::Sig:     CharacterName = TEXT("Sig");     break;
+	case ECharacterType::Tabi:    CharacterName = TEXT("Tabi");    break;
+	case ECharacterType::Force:   CharacterName = TEXT("Force");   break;
+	default: return;
 	}
+
+	const FString AssetPath = FString::Printf(TEXT("/Game/WTIIN/Model/%s/SM_%s.SM_%s"), *CharacterName, *CharacterName, *CharacterName);
+	USkeletalMesh* TargetMesh = LoadObject<USkeletalMesh>(nullptr, *AssetPath);
 
 	if (TargetMesh)
 	{
 		SkeletalMesh->SetSkeletalMesh(TargetMesh);
 	}
+}
+
+void AWTCharacterPreviewActor::SetBattleResult(bool Result)
+{
+	// 배경이랑 배너 색상 정하기
+
+	// 애니메이션 로드하기
+	FString CharacterName;
+	switch (MyCharacterType)
+	{
+	case ECharacterType::Descent: CharacterName = TEXT("Descent"); break;
+	case ECharacterType::Rico:    CharacterName = TEXT("Rico");    break;
+	case ECharacterType::Mad:     CharacterName = TEXT("Mad");     break;
+	case ECharacterType::Sley:    CharacterName = TEXT("Sley");    break;
+	case ECharacterType::Sig:     CharacterName = TEXT("Sig");     break;
+	case ECharacterType::Tabi:    CharacterName = TEXT("Tabi");    break;
+	case ECharacterType::Force:   CharacterName = TEXT("Force");   break;
+	default: return;
+	}
+
+	const FString ResultName = Result ? TEXT("Win") : TEXT("Defeat");
+	const FString AssetPath = FString::Printf(
+		TEXT("/Game/WTIIN/Animation/%s/%s%s.%s%s"),
+		*CharacterName, *CharacterName, *ResultName, *CharacterName, *ResultName
+	);
+
+	UAnimSequence* ResultAnim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
+	if (ResultAnim)
+	{
+		AnimationToPlay = ResultAnim;
+		SkeletalMesh->PlayAnimation(ResultAnim, false);
+	}
+
 }
 
 // Called every frame

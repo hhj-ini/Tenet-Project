@@ -18,6 +18,15 @@ public:
 
 	virtual void Tick(float DeltaTime) override;
 
+	UFUNCTION()
+	void SetPreviewCharacter(ECharacterType Character);
+
+	// True - Win / False - Defeat
+	UFUNCTION()
+	void SetBattleResult(bool Result);
+
+	ECharacterType MyCharacterType;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -32,14 +41,11 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	USceneComponent* CameraPosition;
 
-
-public:
-	UPROPERTY(VisibleAnywhere, Category = "Preview")
-	UTextureRenderTarget2D* RenderTarget;
-	
 	UPROPERTY(VisibleAnywhere)
 	class USceneCaptureComponent2D* SceneCapture;
 
-	UFUNCTION()
-	void SetPreviewCharacter(ECharacterType Character);
+private:
+	// Animation Section
+	UPROPERTY()
+	UAnimSequence* AnimationToPlay;
 };
