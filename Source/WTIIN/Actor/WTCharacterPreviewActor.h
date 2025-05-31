@@ -18,14 +18,15 @@ public:
 
 	virtual void Tick(float DeltaTime) override;
 
+public:
+	ECharacterType MyCharacterType;
+
 	UFUNCTION()
 	void SetPreviewCharacter(ECharacterType Character);
 
 	// True - Win / False - Defeat
-	UFUNCTION()
+	UFUNCTION(BlueprintCallable)
 	void SetBattleResult(bool Result);
-
-	ECharacterType MyCharacterType;
 
 protected:
 	// Called when the game starts or when spawned

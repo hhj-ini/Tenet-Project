@@ -42,7 +42,6 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	// 디버깅용
 	SetPreviewCharacter(ECharacterType::Descent);
-	SetBattleResult(true);
 }
 
 // Called when the game starts or when spawned
@@ -56,7 +55,6 @@ void AWTCharacterPreviewActor::BeginPlay()
 		if (SceneCapture->TextureTarget)
 		{
 			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
-			UE_LOG(LogTemp, Warning, TEXT("SceneCapture ClearColor Set"));
 		}
 	}
 }
@@ -89,7 +87,7 @@ void AWTCharacterPreviewActor::SetPreviewCharacter(ECharacterType Character)
 
 void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 {
-	// 배경이랑 배너 색상 정하기
+	UE_LOG(LogTemp, Warning, TEXT("SetBattleResult"));
 
 	// 애니메이션 로드하기
 	FString CharacterName;
@@ -116,8 +114,12 @@ void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 	{
 		AnimationToPlay = ResultAnim;
 		SkeletalMesh->PlayAnimation(ResultAnim, false);
+		UE_LOG(LogTemp, Warning, TEXT("Load Animation Successed"));
 	}
-
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Load Animation Failed"));
+	}
 }
 
 // Called every frame
