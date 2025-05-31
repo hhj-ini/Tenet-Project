@@ -1,0 +1,98 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Actor/WTCharacterPreviewActor.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+
+// Sets default values
+AWTCharacterPreviewActor::AWTCharacterPreviewActor()
+{
+ 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+	SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Scene Root"));
+	RootComponent = SceneRoot;
+
+	SkeletalMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Skeletal Mesh"));
+	SkeletalMesh->SetupAttachment(SceneRoot);
+	SkeletalMesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+	SkeletalMesh->SetRelativeLocation(FVector::ZeroVector);
+	SkeletalMesh->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+
+	CameraPosition = CreateDefaultSubobject<USceneComponent>(TEXT("Camera Position"));
+	CameraPosition->SetupAttachment(SceneRoot);
+	CameraPosition->SetRelativeLocation(FVector(300.f, 0.f, 100.f));
+	CameraPosition->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+
+	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture"));
+	SceneCapture->SetupAttachment(CameraPosition);
+	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+	SceneCapture->bCaptureEveryFrame = true;
+	SceneCapture->bCaptureOnMovement = false;
+
+	ConstructorHelpers::FObjectFinder<UTextureRenderTarget2D> RenderTargetAsset(TEXT("/Game/WTIIN/UI/Resource/RenderTexture/RT_CharacterTexture.RT_CharacterTexture"));
+	if (RenderTargetAsset.Succeeded())
+	{
+		SceneCapture->TextureTarget = RenderTargetAsset.Object;
+	}
+
+	// 디버깅용
+	SetPreviewCharacter(ECharacterType::Descent);
+}
+
+// Called when the game starts or when spawned
+void AWTCharacterPreviewActor::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	if (RenderTarget)
+	{
+		SceneCapture->TextureTarget = RenderTarget;
+	}
+}
+
+void AWTCharacterPreviewActor::SetPreviewCharacter(ECharacterType Character)
+{
+	USkeletalMesh* TargetMesh = nullptr;
+
+	switch (Character)
+	{
+	case ECharacterType::Descent:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Descent/SM_Descent.SM_Descent"));
+		break;
+	case ECharacterType::Rico:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Rico/SM_Rico.SM_Rico"));
+		break;
+	case ECharacterType::Mad:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Mad/SM_Mad.SM_Mad"));
+		break;
+	case ECharacterType::Sley:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Sley/SM_Sley.SM_Sley"));
+		break;
+	case ECharacterType::Sig:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Sig/SM_Sig.SM_Sig"));
+		break;
+	case ECharacterType::Tabi:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Tabi/SM_Tabi.SM_Tabi"));
+		break;
+	case ECharacterType::Force:
+		TargetMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WTIIN/Model/Force/SM_Force.SM_Force"));
+		break;
+	default:
+		break;
+	}
+
+	if (TargetMesh)
+	{
+		SkeletalMesh->SetSkeletalMesh(TargetMesh);
+	}
+}
+
+// Called every frame
+void AWTCharacterPreviewActor::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+}
+
