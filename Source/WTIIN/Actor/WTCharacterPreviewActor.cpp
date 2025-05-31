@@ -22,14 +22,16 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	CameraPosition = CreateDefaultSubobject<USceneComponent>(TEXT("Camera Position"));
 	CameraPosition->SetupAttachment(SceneRoot);
-	CameraPosition->SetRelativeLocation(FVector(300.f, 0.f, 100.f));
+	CameraPosition->SetRelativeLocation(FVector(150.f, 0.f, 100.f));
 	CameraPosition->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
 
 	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture"));
 	SceneCapture->SetupAttachment(CameraPosition);
-	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorHDR;
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->bCaptureOnMovement = false;
+	
+	// SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
 
 	ConstructorHelpers::FObjectFinder<UTextureRenderTarget2D> RenderTargetAsset(TEXT("/Game/WTIIN/UI/Resource/RenderTexture/RT_CharacterTexture.RT_CharacterTexture"));
 	if (RenderTargetAsset.Succeeded())
@@ -49,6 +51,15 @@ void AWTCharacterPreviewActor::BeginPlay()
 	if (RenderTarget)
 	{
 		SceneCapture->TextureTarget = RenderTarget;
+	}
+	if (SceneCapture)
+	{
+		SceneCapture->ShowOnlyActors.Add(this);
+		if (SceneCapture->TextureTarget)
+		{
+			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
+			UE_LOG(LogTemp, Warning, TEXT("SceneCapture ClearColor Set"));
+		}
 	}
 }
 

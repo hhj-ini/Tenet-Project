@@ -32,13 +32,14 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	USceneComponent* CameraPosition;
 
-	UPROPERTY(VisibleAnywhere)
-	class USceneCaptureComponent2D* SceneCapture;
 
 public:
 	UPROPERTY(VisibleAnywhere, Category = "Preview")
 	UTextureRenderTarget2D* RenderTarget;
 	
+	UPROPERTY(VisibleAnywhere)
+	class USceneCaptureComponent2D* SceneCapture;
+
 	UFUNCTION()
 	void SetPreviewCharacter(ECharacterType Character);
 };
