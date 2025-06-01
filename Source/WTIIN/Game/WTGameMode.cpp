@@ -271,13 +271,14 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 }
 
 bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECharacterType& InCharacterType)
-{
+{	// PS 와 GS 의 캐릭터 선택 관련 정보 업데이트 시도
 	AWTPlayerState* InWTPS = Cast<AWTPlayerState>(InController->GetPlayerState<APlayerState>());
 	if (!InWTPS)
 	{
 		return false;
 	}
-
+	
+	// Player State 정보 업데이트 (프로퍼티 리플리케이션)
 	for (APlayerState* PS : GameState->PlayerArray)
 	{ 
 		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PS);
@@ -295,6 +296,44 @@ bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECha
 		}
 	}
 	
+
+	// Game State 정보 업데이트 (RPC 호출 필요)
+	AWTGameState* WTGS = Cast<AWTGameState>(GameState);
+	if (!WTGS)
+	{
+		return false;
+	}
+
+	// 서버의 ButtonState 업데이트
+	if (InWTPS->GetTeam())	// true : Blue
+	{	
+		WTGS->BlueButtonState |= static_cast<uint8>(InCharacterType);
+	}
+	else
+	{	
+		WTGS->RedButtonState |= static_cast<uint8>(InCharacterType);
+	}
+
+	// 팀 별로 나눠서 클라이언트에 전송
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		AWTPlayerController* WTPC = Cast<AWTPlayerController>(PlayerController);
+		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PlayerController->GetPlayerState<APlayerState>());
+		if (!WTPS)
+		{
+			continue;
+		}
+
+		if (InWTPS->GetTeam() == WTPS->GetTeam() && InWTPS->GetTeam())			// GetTeam() = true : blue
+		{
+			WTPC->ClientRPCButtonState(WTGS->BlueButtonState);
+		}
+		else
+		{
+			WTPC->ClientRPCButtonState(WTGS->RedButtonState);
+		}
+
+	}
 	InWTPS->Character = InCharacterType;
 	return true;
 }

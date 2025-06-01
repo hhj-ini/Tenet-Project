@@ -266,6 +266,14 @@ void AWTPlayerController::OnToggleTeam()
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
+void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState)
+{
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+
+	//BlueButtonState = InNewState;
+	SetCharacterSelectButton(InNewState);
+}
+
 void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 {
 	AttackButtonWidget->SetIsEnabled(NewState);
@@ -962,20 +970,21 @@ void AWTPlayerController::OnSelectorRemoved()
 }
 
 void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)
-{	// 여기서 작업하면 됨
-	UE_LOG(LogTemp, Log, TEXT("%s"), Log_GetFuncName);
+{	// 로컬에서 캐릭터 선택 위젯에서 캐릭터 버튼 클릭시에 호출되는 델리게이트 함수.
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	
 	ServerRPCCharacterChangeRequest(InCharacterType);
 }
 
-void AWTPlayerController::SetCharacterSelectButton()
+void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
 {
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	// 다른 캐릭터가 위젯에서 캐릭터 변경시에
-	WTSelectCharacterWidget->SetButtonState();
+	WTSelectCharacterWidget->SetButtonState(InButtonState);
 }
 
 void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)
-{
+{	// 서버에 로컬에서 선택한 캐릭터 정보 전달.
 	AWTGameMode* WTGM = GetWorld()->GetAuthGameMode<AWTGameMode>();
 	if (!WTGM)
 	{

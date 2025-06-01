@@ -132,8 +132,13 @@ private:
 // Server Sync
 public:
 	UFUNCTION()
-	void SetButtonState();
+	void SetButtonState(uint8 InButtonState);
 
+	UFUNCTION()
+	void ChangeButtonState(uint8 InCharacterType);
+
+private:
+	uint8 CurrentButtonState;
 // Delegate Section
 public: 
 	FOnCharacterSelectorRemoved	OnSelectorRemovedDelegate;		// 현재 위젯이 사라질 때 execute

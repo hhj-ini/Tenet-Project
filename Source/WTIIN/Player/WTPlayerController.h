@@ -58,7 +58,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTSelectCharacter> WTSelectCharacterWidget;
 
-	virtual void SetCharacterSelectButton() override;
+	virtual void SetCharacterSelectButton(uint8 InButtonState) override;
 
 private:
 	UFUNCTION()
@@ -205,6 +205,10 @@ protected:
 // Replication Section
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSetCachedSkillRemote(FVector_NetQuantize NewRotation);
+
+public:
+	UFUNCTION(Client, Reliable)
+	void ClientRPCButtonState(uint8 InNewState);
 
 private:
 	UPROPERTY()

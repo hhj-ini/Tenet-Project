@@ -30,5 +30,5 @@ public:
 	virtual void SetTopBarImage() = 0;
 	virtual void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore) = 0;
 	virtual FVector GetFinalAttackIndicatorLocation() const = 0;
-	virtual void SetCharacterSelectButton() = 0;
+	virtual void SetCharacterSelectButton(uint8 InButtonState) = 0;
 };

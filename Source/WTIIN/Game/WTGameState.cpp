@@ -7,6 +7,7 @@
 #include "Interface/WTPlayerControllerInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "EngineUtils.h"
+#include "WTIIN.h"
 
 AWTGameState::AWTGameState()
 {
@@ -26,7 +27,6 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AWTGameState, RemainingTime);
 	DOREPLIFETIME(AWTGameState, TeamScore);
 }
-
 
 float AWTGameState::GetRemainingTime() const
 {
