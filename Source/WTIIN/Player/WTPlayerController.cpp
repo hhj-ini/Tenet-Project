@@ -686,11 +686,10 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		// 드래그로 결정된 위치 가져오기
 		FVector FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
 
-		// 강제로 회전 (클라에서 회전이 동작하지 않아서 일단 추가)
+		// 스킬 생성 위치를 바라보도록 회전 
 		FVector StartLoc = PlayerCharacter->GetActorLocation();
 		FVector TargetLoc = FinalSkillIndicatorLocation;
 		TargetLoc.Z = StartLoc.Z;
-
 		FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
 		PlayerCharacter->SetActorRotation(R);
 
@@ -715,6 +714,13 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 
 		if (bOk)
 		{
+			// 설치된 위치를 바라보도록 회전
+			FVector StartLoc = PlayerCharacter->GetActorLocation();
+			FVector TargetLoc = FinalLoc;
+			TargetLoc.Z = StartLoc.Z;  
+			FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
+			PlayerCharacter->SetActorRotation(R);
+
 			// 서버에 위치 동기화 후 스킬 실행
 			CachedSkillRemote = FinalLoc;
 			ServerRPCSetCachedSkillRemote(FinalLoc);

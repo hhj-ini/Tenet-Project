@@ -23,7 +23,7 @@ AWTPortalIndicator::AWTPortalIndicator()
     OverlapComp->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     OverlapComp->SetCollisionResponseToAllChannels(ECR_Overlap);
     OverlapComp->SetGenerateOverlapEvents(true); 
-    OverlapComp->SetHiddenInGame(false);
+    OverlapComp->SetHiddenInGame(true);
     OverlapComp->OnComponentBeginOverlap.AddDynamic(this, &AWTPortalIndicator::OnOverlapBegin);
     OverlapComp->OnComponentEndOverlap.AddDynamic(this, &AWTPortalIndicator::OnOverlapEnd);
 
@@ -36,6 +36,7 @@ AWTPortalIndicator::AWTPortalIndicator()
     if (MeshAsset.Succeeded())
     {
         MeshComp->SetStaticMesh(MeshAsset.Object);
+        MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
     }
 
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> MatAsset(
@@ -65,6 +66,19 @@ void AWTPortalIndicator::BeginPlay()
 void AWTPortalIndicator::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+
+    AActor* OwnerActor = GetOwner();
+    if (OwnerActor)
+    {
+        // 인디케이터와 플레이어의 Z 위치를 일치시켜야 평면 상에서만 회전
+        FVector PlayerLoc = OwnerActor->GetActorLocation();
+        FVector IndicatorLoc = GetActorLocation();
+        PlayerLoc.Z = IndicatorLoc.Z;
+
+        // 바라보는 회전 계산
+        FRotator LookAtRot = (PlayerLoc - IndicatorLoc).Rotation();
+        SetActorRotation(LookAtRot);
+    }
 }
 
 void AWTPortalIndicator::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,

@@ -24,7 +24,7 @@ AWTForcePortal::AWTForcePortal()
 	const FVector BoxExtent = FVector(25.f, 25.f, 80.f);
 	BoxComponent->SetBoxExtent(BoxExtent);
 	BoxComponent->SetRelativeLocation(FVector(0.f, 0.f, BoxExtent.Z));
-	BoxComponent->SetHiddenInGame(false); // 디버그용으로 보이게 하려면 false로 설정
+	BoxComponent->SetHiddenInGame(true); // 디버그용으로 보이게 하려면 false로 설정
 
 	// Mesh 컴포넌트 생성 및 BoxComponent에 부착
 	MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
