@@ -48,16 +48,15 @@ private:
 
 // Character Select Button Remote Section
 public:
-	UPROPERTY(ReplicatedUsing = OnRep_RedButtonState)
+	UPROPERTY()
 	uint8 RedButtonState;
 
-	UPROPERTY(ReplicatedUsing = OnRep_BlueButtonState)
+	UPROPERTY()
 	uint8 BlueButtonState;
 
-private:
-	UFUNCTION()
-	void OnRep_RedButtonState();
+	UFUNCTION(Client, Reliable)
+	void ClientRPCRedButtonState(uint8 InNewState);
 
-	UFUNCTION()
-	void OnRep_BlueButtonState();
+	UFUNCTION(Client, Reliable)
+	void ClientRPCBlueButtonState(uint8 InNewState);
 };

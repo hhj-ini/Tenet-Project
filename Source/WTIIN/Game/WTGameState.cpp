@@ -26,10 +26,7 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 
 	DOREPLIFETIME(AWTGameState, RemainingTime);
 	DOREPLIFETIME(AWTGameState, TeamScore);
-	DOREPLIFETIME(AWTGameState, RedButtonState);
-	DOREPLIFETIME(AWTGameState, BlueButtonState);
 }
-
 
 float AWTGameState::GetRemainingTime() const
 {
@@ -48,12 +45,12 @@ void AWTGameState::OnRep_TeamScore()
 	}
 }
 
-void AWTGameState::OnRep_RedButtonState()
-{
+void AWTGameState::ClientRPCRedButtonState_Implementation(uint8 InNewState)
+{	// 레드팀 플레이어에게만 정보 전달
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 }
 
-void AWTGameState::OnRep_BlueButtonState()
-{
+void AWTGameState::ClientRPCBlueButtonState_Implementation(uint8 InNewState)
+{	// 블루팀 플레이어에게만 정보 전달
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 }
