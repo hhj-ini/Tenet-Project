@@ -49,13 +49,13 @@ void AWTPlayerState::SetupWithTeamInfo()
 
 void AWTPlayerState::OnRep_CharacterType()
 {
-	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
-	{
-		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
-		if (WTController && PlayerController->IsLocalController())
-		{
-			WTController->SetCharacterSelectButton();
-			return;
-		}
-	}
+	//for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	//{
+	//	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
+	//	if (WTController && PlayerController->IsLocalController())
+	//	{
+	//		WTController->SetCharacterSelectButton();
+	//		return;
+	//	}
+	//}
 }

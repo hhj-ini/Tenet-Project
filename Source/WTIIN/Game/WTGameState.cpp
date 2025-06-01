@@ -44,13 +44,3 @@ void AWTGameState::OnRep_TeamScore()
 		}
 	}
 }
-
-void AWTGameState::ClientRPCRedButtonState_Implementation(uint8 InNewState)
-{	// 레드팀 플레이어에게만 정보 전달
-	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-}
-
-void AWTGameState::ClientRPCBlueButtonState_Implementation(uint8 InNewState)
-{	// 블루팀 플레이어에게만 정보 전달
-	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-}

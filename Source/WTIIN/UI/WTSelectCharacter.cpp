@@ -7,6 +7,7 @@
 #include "Components/TextBlock.h"
 #include "Game/WTPlayerState.h"
 #include "GameFramework/GameStateBase.h"
+#include "WTIIN.h"
 
 void UWTSelectCharacter::NativeConstruct()
 {
@@ -90,6 +91,8 @@ void UWTSelectCharacter::NativeConstruct()
 	EnemyCharacter1->SetBrushFromTexture(EnemyNotSelectedTexture);
 	EnemyCharacter2->SetBrushFromTexture(EnemyNotSelectedTexture);
 	EnemyCharacter3->SetBrushFromTexture(EnemyNotSelectedTexture);
+
+	CurrentButtonState = 0;
 
 	// 타이머 업데이트
 	UpdateTimerText();
@@ -277,58 +280,72 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 	RemoveFromParent();
 }
 
-void UWTSelectCharacter::SetButtonState()
+void UWTSelectCharacter::SetButtonState(uint8 InButtonState)
 {
-	UE_LOG(LogTemp, Log, TEXT("SetButtonState"));
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d"), Log_GetFuncName, InButtonState);
+
+
 	AGameStateBase* GM = GetWorld()->GetGameState();
 	AWTPlayerState* MyWTPS = Cast<AWTPlayerState>(GetOwningPlayerState());
 
-	EnableAllButtons();
-	for (APlayerState* PS : GM->PlayerArray)
+	uint8 PrevCurrDiff = CurrentButtonState ^ InButtonState;
+	
+	for (uint8 i = 0; i < 7; ++i)
+	{	
+		if (PrevCurrDiff & (1 << i))
+		{
+			ChangeButtonState(PrevCurrDiff & (1 << i));
+		}
+	}
+	
+	CurrentButtonState = InButtonState;
+}
+
+void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
+{
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d"), Log_GetFuncName, InCharacterType);
+	ECharacterType ChangeButton = static_cast<ECharacterType>(InCharacterType);
+	bool CurrState;
+
+	switch (ChangeButton)
 	{
-		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PS);
-		if (!WTPS)
-		{
-			return;
-		}
-		
-		bool bSameTeam = (WTPS->GetTeam() == MyWTPS->GetTeam());
-		if (bSameTeam && WTPS != MyWTPS)
-		{
-			switch (WTPS->Character)
-			{
-			case ECharacterType::Descent:
-				DescentButton->SetIsEnabled(false);
-				break;
+	case ECharacterType::Descent:
+		CurrState = DescentButton->GetIsEnabled();
+		DescentButton->SetIsEnabled(!CurrState);
+		break;
 
-			case ECharacterType::Rico:
-				RicoButton->SetIsEnabled(false);
-				break;
+	case ECharacterType::Rico:
+		CurrState = RicoButton->GetIsEnabled();
+		RicoButton->SetIsEnabled(!CurrState);
+		break;
 
-			case ECharacterType::Mad:
-				MadButton->SetIsEnabled(false);
-				break;
+	case ECharacterType::Mad:
+		CurrState = MadButton->GetIsEnabled();
+		MadButton->SetIsEnabled(!CurrState);
+		break;
 
-			case ECharacterType::Sley:
-				SleyButton->SetIsEnabled(false);
-				break;
+	case ECharacterType::Sley:
+		CurrState = SleyButton->GetIsEnabled();
+		SleyButton->SetIsEnabled(!CurrState);
+		break;
 
-			case ECharacterType::Sig:
-				SigButton->SetIsEnabled(false);
-				break;
+	case ECharacterType::Sig:
+		CurrState = SigButton->GetIsEnabled();
+		SigButton->SetIsEnabled(!CurrState);
+		break;
 
-			case ECharacterType::Tabi:
-				TabiButton->SetIsEnabled(false);
-				break;
+	case ECharacterType::Tabi:
+		CurrState = TabiButton->GetIsEnabled();
+		TabiButton->SetIsEnabled(!CurrState);
+		break;
 
-			case ECharacterType::Force:
-				ForceButton->SetIsEnabled(false);
-				break;
+	case ECharacterType::Force:
+		CurrState = ForceButton->GetIsEnabled();
+		ForceButton->SetIsEnabled(!CurrState);
+		break;
 
-			default:
-				break;
-			}
-		}
+	default:
+		break;
 	}
 
 }

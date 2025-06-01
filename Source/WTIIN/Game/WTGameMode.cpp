@@ -317,22 +317,22 @@ bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECha
 	// 팀 별로 나눠서 클라이언트에 전송
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
+		AWTPlayerController* WTPC = Cast<AWTPlayerController>(PlayerController);
 		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PlayerController->GetPlayerState<APlayerState>());
 		if (!WTPS)
 		{
 			continue;
 		}
 
-		AWTGameState* LocalWTGS = Cast<AWTGameState>(WTPS->GetWorld()->GetGameState());
-
 		if (InWTPS->GetTeam() == WTPS->GetTeam() && InWTPS->GetTeam())			// GetTeam() = true : blue
 		{
-			LocalWTGS->ClientRPCBlueButtonState(WTGS->BlueButtonState);
+			WTPC->ClientRPCButtonState(WTGS->BlueButtonState);
 		}
-		else if (InWTPS->GetTeam() == WTPS->GetTeam() && !InWTPS->GetTeam())	// GetTeam() = false : red
+		else
 		{
-			LocalWTGS->ClientRPCRedButtonState(WTGS->RedButtonState);
+			WTPC->ClientRPCButtonState(WTGS->RedButtonState);
 		}
+
 	}
 	InWTPS->Character = InCharacterType;
 	return true;

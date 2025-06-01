@@ -53,10 +53,4 @@ public:
 
 	UPROPERTY()
 	uint8 BlueButtonState;
-
-	UFUNCTION(Client, Reliable)
-	void ClientRPCRedButtonState(uint8 InNewState);
-
-	UFUNCTION(Client, Reliable)
-	void ClientRPCBlueButtonState(uint8 InNewState);
 };
