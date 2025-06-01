@@ -7,6 +7,7 @@
 #include "Interface/WTPlayerControllerInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "EngineUtils.h"
+#include "WTIIN.h"
 
 AWTGameState::AWTGameState()
 {
@@ -25,6 +26,8 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 
 	DOREPLIFETIME(AWTGameState, RemainingTime);
 	DOREPLIFETIME(AWTGameState, TeamScore);
+	DOREPLIFETIME(AWTGameState, RedButtonState);
+	DOREPLIFETIME(AWTGameState, BlueButtonState);
 }
 
 
@@ -43,4 +46,14 @@ void AWTGameState::OnRep_TeamScore()
 			WTController->UpdateTeamScore(TeamScore[0], TeamScore[1]);
 		}
 	}
+}
+
+void AWTGameState::OnRep_RedButtonState()
+{
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+}
+
+void AWTGameState::OnRep_BlueButtonState()
+{
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 }

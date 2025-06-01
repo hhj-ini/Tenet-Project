@@ -904,7 +904,7 @@ void AWTPlayerController::OnSelectorRemoved()
 }
 
 void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)
-{	// 여기서 작업하면 됨
+{	// 로컬에서 캐릭터 선택 위젯에서 캐릭터 버튼 클릭시에 호출되는 델리게이트 함수.
 	UE_LOG(LogTemp, Log, TEXT("%s"), Log_GetFuncName);
 	
 	ServerRPCCharacterChangeRequest(InCharacterType);
@@ -917,7 +917,7 @@ void AWTPlayerController::SetCharacterSelectButton()
 }
 
 void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)
-{
+{	// 서버에 로컬에서 선택한 캐릭터 정보 전달.
 	AWTGameMode* WTGM = GetWorld()->GetAuthGameMode<AWTGameMode>();
 	if (!WTGM)
 	{

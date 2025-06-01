@@ -271,7 +271,7 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 }
 
 bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECharacterType& InCharacterType)
-{
+{	// PS 와 GS 의 캐릭터 선택 관련 정보 업데이트 시도
 	AWTPlayerState* InWTPS = Cast<AWTPlayerState>(InController->GetPlayerState<APlayerState>());
 	if (!InWTPS)
 	{
@@ -294,7 +294,22 @@ bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECha
 			return false;
 		}
 	}
-	
+
+	AWTGameState* WTGS = Cast<AWTGameState>(GameState);
+	if (!WTGS)
+	{
+		return false;
+	}
+
+	if (InWTPS->GetTeam())	// true : Blue
+	{
+		WTGS->BlueButtonState |= static_cast<uint8>(InCharacterType);
+	}
+	else
+	{
+		WTGS->RedButtonState |= static_cast<uint8>(InCharacterType);
+	}
+
 	InWTPS->Character = InCharacterType;
 	return true;
 }

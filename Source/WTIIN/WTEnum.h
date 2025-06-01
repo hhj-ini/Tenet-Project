@@ -11,15 +11,15 @@
 UENUM(BlueprintType)
 enum class ECharacterType : uint8
 {
+	Descent = 0,
+	Rico = 2,
+	Mad = 4,
+	Sley = 8,
+	Sig = 16,
+	Tabi = 32,
+	Force = 64,
+	None,
 	EnemyNotSelected,
 	EnemySelected,
-	AllyNotSelected,
-	Descent,
-	Rico,
-	Mad,
-	Sley,
-	Sig,
-	Tabi,
-	Force,
-	None
+	AllyNotSelected
 };
