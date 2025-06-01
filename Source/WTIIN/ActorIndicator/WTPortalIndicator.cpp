@@ -17,10 +17,13 @@ AWTPortalIndicator::AWTPortalIndicator()
 
     OverlapComp = CreateDefaultSubobject<UBoxComponent>(TEXT("OverlapComp"));
     OverlapComp->SetupAttachment(RootComponent);
-    OverlapComp->SetBoxExtent(FVector(25.f, 25.f, 50.f));
+    const FVector BoxExtent = FVector(25.f, 25.f, 80.f);
+    OverlapComp->SetBoxExtent(BoxExtent);
+    OverlapComp->SetRelativeLocation(FVector(0.f, 0.f, BoxExtent.Z));
     OverlapComp->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     OverlapComp->SetCollisionResponseToAllChannels(ECR_Overlap);
-    OverlapComp->SetGenerateOverlapEvents(true);
+    OverlapComp->SetGenerateOverlapEvents(true); 
+    OverlapComp->SetHiddenInGame(false);
     OverlapComp->OnComponentBeginOverlap.AddDynamic(this, &AWTPortalIndicator::OnOverlapBegin);
     OverlapComp->OnComponentEndOverlap.AddDynamic(this, &AWTPortalIndicator::OnOverlapEnd);
 
@@ -41,8 +44,8 @@ AWTPortalIndicator::AWTPortalIndicator()
     {
         MeshComp->SetMaterial(0, MatAsset.Object);
     }
-
-    bIsOverlapping = false;
+    
+    OverlapCount = 0;
 }
 
 void AWTPortalIndicator::BeginPlay()
@@ -70,7 +73,7 @@ void AWTPortalIndicator::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AAc
 {
     if (OtherActor && OtherActor != this)
     {
-        bIsOverlapping = true;
+        ++OverlapCount;
         UpdateColor();
     }
 }
@@ -80,16 +83,24 @@ void AWTPortalIndicator::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActo
 {
     if (OtherActor && OtherActor != this)
     {
-        bIsOverlapping = false;
+        --OverlapCount;
+        if (OverlapCount < 0) OverlapCount = 0;  // 안전 장치
         UpdateColor();
     }
+}
+
+bool AWTPortalIndicator::IsPlacementValid() const
+{
+    // OverlapCount가 0 이면 겹친 액터가 없는 상태이므로, 설치 가능
+    return (OverlapCount == 0);
 }
 
 void AWTPortalIndicator::UpdateColor()
 {
     if (DynMaterial)
     {
-        FLinearColor Color = bIsOverlapping ? FLinearColor::Red : FLinearColor::Green;
+        const bool bHasOverlap = (OverlapCount > 0);
+        FLinearColor Color = bHasOverlap ? FLinearColor::Red : FLinearColor::Green;
         DynMaterial->SetVectorParameterValue(TEXT("BaseColor"), Color);
     }
 }

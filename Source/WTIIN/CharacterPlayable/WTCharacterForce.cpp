@@ -169,7 +169,7 @@ void AWTCharacterForce::ExecuteSkill()
         if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
         {
             FVector CachedLoc = WTPC->GetCachedSkillRemote();
-            CachedLoc.Z = 80.0f;
+            CachedLoc.Z = 1.0f;
             DeployPortal(CachedLoc);   
         }
     }
