@@ -307,12 +307,12 @@ bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECha
 	// 서버의 ButtonState 업데이트
 	if (InWTPS->GetTeam())	// true : Blue
 	{	
-		WTGS->BlueButtonState &= !static_cast<uint8>(InWTPS->Character);
+		WTGS->BlueButtonState &= ~(static_cast<uint8>(InWTPS->Character));
 		WTGS->BlueButtonState |= static_cast<uint8>(InCharacterType);
 	}
 	else
 	{	
-		WTGS->RedButtonState &= !static_cast<uint8>(InWTPS->Character);
+		WTGS->RedButtonState &= ~(static_cast<uint8>(InWTPS->Character));
 		WTGS->RedButtonState |= static_cast<uint8>(InCharacterType);
 	}
 

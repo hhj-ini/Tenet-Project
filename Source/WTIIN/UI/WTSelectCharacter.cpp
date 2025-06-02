@@ -195,8 +195,6 @@ void UWTSelectCharacter::UpdateTimerText()
 void UWTSelectCharacter::OnDescentButtonClicked()
 {
 	SelectedCharacter = ECharacterType::Descent;
-	EnableAllButtons();
-	DescentButton->SetIsEnabled(false);
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
@@ -206,8 +204,6 @@ void UWTSelectCharacter::OnDescentButtonClicked()
 void UWTSelectCharacter::OnRicoButtonClicked()
 {
 	SelectedCharacter = ECharacterType::Rico;
-	EnableAllButtons();
-	RicoButton->SetIsEnabled(false);
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
@@ -217,8 +213,6 @@ void UWTSelectCharacter::OnRicoButtonClicked()
 void UWTSelectCharacter::OnMadButtonClicked()
 {
 	SelectedCharacter = ECharacterType::Mad;
-	EnableAllButtons();
-	MadButton->SetIsEnabled(false);
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
@@ -228,8 +222,6 @@ void UWTSelectCharacter::OnMadButtonClicked()
 void UWTSelectCharacter::OnSleyButtonClicked()
 {
 	SelectedCharacter = ECharacterType::Sley;
-	EnableAllButtons();
-	SleyButton->SetIsEnabled(false);
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
@@ -239,8 +231,6 @@ void UWTSelectCharacter::OnSleyButtonClicked()
 void UWTSelectCharacter::OnSigButtonClicked()
 {
 	SelectedCharacter = ECharacterType::Sig;
-	EnableAllButtons();
-	SigButton->SetIsEnabled(false);
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
@@ -250,8 +240,6 @@ void UWTSelectCharacter::OnSigButtonClicked()
 void UWTSelectCharacter::OnTabiButtonClicked()
 {
 	SelectedCharacter = ECharacterType::Tabi;
-	EnableAllButtons();
-	TabiButton->SetIsEnabled(false);
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
@@ -261,8 +249,6 @@ void UWTSelectCharacter::OnTabiButtonClicked()
 void UWTSelectCharacter::OnForceButtonClicked()
 {
 	SelectedCharacter = ECharacterType::Force;
-	EnableAllButtons();
-	ForceButton->SetIsEnabled(false);
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
