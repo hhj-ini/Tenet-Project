@@ -16,10 +16,14 @@ AWTForcePortal::AWTForcePortal()
 {
 	PrimaryActorTick.bCanEverTick = false;
 
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+
 	// BoxComponent를 생성하고 루트 컴포넌트로 설정
 	BoxComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxComponent"));
-	RootComponent = BoxComponent;
-	BoxComponent->SetBoxExtent(FVector(25.f, 25.f, 80.f)); // 필요에 따라 크기를 조정
+	BoxComponent->SetupAttachment(RootComponent);
+	const FVector BoxExtent = FVector(25.f, 25.f, 80.f);
+	BoxComponent->SetBoxExtent(BoxExtent);
+	BoxComponent->SetRelativeLocation(FVector(0.f, 0.f, BoxExtent.Z));
 	BoxComponent->SetHiddenInGame(true); // 디버그용으로 보이게 하려면 false로 설정
 
 	// Mesh 컴포넌트 생성 및 BoxComponent에 부착
@@ -32,7 +36,6 @@ AWTForcePortal::AWTForcePortal()
 	if (MeshAsset.Succeeded())
 	{
 		MeshComp->SetStaticMesh(MeshAsset.Object);
-		MeshComp->SetRelativeLocation(FVector(0.f, 0.f, -80.f));
 		MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
 	}
 

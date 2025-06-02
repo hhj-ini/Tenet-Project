@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "ActorIndicator/WTTargetIndicator.h"
+#include "ActorIndicator/WTPortalIndicator.h"
 #include "Interface/WTPlayerControllerInterface.h"
 #include "WTEnum.h"
 #include "WTPlayerController.generated.h"
@@ -160,6 +161,10 @@ public:
 // Skill Range Indicator Section
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
 	TObjectPtr<class AWTSkillRangeIndicator> CurrentSkillIndicator;
+
+// Portal Indicator Section
+	UPROPERTY()
+	TObjectPtr < class AWTPortalIndicator> CurrentPortalIndicator;
 
 // Attack Indicator Sectoin
 public:

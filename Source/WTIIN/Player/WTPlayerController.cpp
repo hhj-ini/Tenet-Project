@@ -569,6 +569,21 @@ void AWTPlayerController::OnSkillButtonPressed(const FGeometry& MyGeometry, cons
 		}
 	}
 
+	if (WTCharacter->IsUsingSkillJoystick() && WTCharacter->IsUsingPortalIndicator())
+	{
+		FVector SpawnLoc = WTCharacter->GetActorLocation();
+		SpawnLoc.Z = 1.f;   // Z 고정
+
+		FActorSpawnParameters Params;
+		Params.Owner = GetPawn();
+		CurrentPortalIndicator = GetWorld()->SpawnActor<AWTPortalIndicator>(
+			AWTPortalIndicator::StaticClass(),
+			SpawnLoc, FRotator::ZeroRotator,
+			Params
+		);
+		return;
+	}
+
 	// 3. 드래그 방식만 사용할 때
 	if (WTCharacter->IsUsingSkillJoystick() && !WTCharacter->IsUsingSkillIndicator())
 	{
@@ -643,6 +658,21 @@ void AWTPlayerController::OnSkillButtonDragged(const FGeometry& MyGeometry, cons
 		// 9) 인디케이터 이동
 		CurrentSkillIndicator->SetIndicatorLocation(NewWorldLoc);
 	}
+
+	if (CurrentPortalIndicator)
+	{
+		FVector WorldDirection = FVector(-DragDelta.Y, DragDelta.X, 0.f);
+		WorldDirection.Normalize();
+
+		constexpr float MaxPortalDist = 100.f;  // 1m = 100cm
+		FVector PawnLoc = GetPawn()->GetActorLocation();
+		PawnLoc.Z = 1.f;
+
+		float RatioPortal = FMath::Min(1.f, DragDelta.Size() / MaxScreenRadius);
+		FVector NewLoc = PawnLoc + WorldDirection * (RatioPortal * MaxPortalDist);
+
+		CurrentPortalIndicator->UpdateLocation(NewLoc);
+	}
 }
 
 void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
@@ -664,11 +694,10 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		// 드래그로 결정된 위치 가져오기
 		FVector FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
 
-		// 강제로 회전 (클라에서 회전이 동작하지 않아서 일단 추가)
+		// 스킬 생성 위치를 바라보도록 회전 
 		FVector StartLoc = PlayerCharacter->GetActorLocation();
 		FVector TargetLoc = FinalSkillIndicatorLocation;
 		TargetLoc.Z = StartLoc.Z;
-
 		FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
 		PlayerCharacter->SetActorRotation(R);
 
@@ -680,6 +709,35 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		// 인디케이터 제거
 		CurrentSkillIndicator->Destroy();
 		CurrentSkillIndicator = nullptr;
+	}
+	else if (PlayerCharacter->IsUsingPortalIndicator())
+	{
+		bool bOk = CurrentPortalIndicator->IsPlacementValid();
+
+		FVector FinalLoc = CurrentPortalIndicator->GetActorLocation();
+
+		// 인디케이터 삭제
+		CurrentPortalIndicator->Destroy();
+		CurrentPortalIndicator = nullptr;
+
+		if (bOk)
+		{
+			// 설치된 위치를 바라보도록 회전
+			FVector StartLoc = PlayerCharacter->GetActorLocation();
+			FVector TargetLoc = FinalLoc;
+			TargetLoc.Z = StartLoc.Z;  
+			FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
+			PlayerCharacter->SetActorRotation(R);
+
+			// 서버에 위치 동기화 후 스킬 실행
+			CachedSkillRemote = FinalLoc;
+			ServerRPCSetCachedSkillRemote(FinalLoc);
+
+			PlayerCharacter->Skill();
+		}
+
+		// 실패 시 그냥 취소
+		return;
 	}
 	else if(PlayerCharacter->IsUsingSkillJoystick()) // 드래그 방식만 처리 (Rico, Sley)
 	{
@@ -698,7 +756,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 
 			// 로컬 회전 & 서버 동기화
 			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));		// pitch, yaw, roll 순
-			ServerRPCSetCachedSkillRemote(FVector(0, 0, Deg));					// x, y, z 순 ( pitch, roll, yaw
+			ServerRPCSetCachedSkillRemote(FVector(0, 0, Deg));					// x, y, z 순 ( pitch, roll, yaw )
 
 			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
 		}
