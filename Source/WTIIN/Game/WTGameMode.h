@@ -27,7 +27,6 @@ public:
 	bool TryChangeCharacter(const AController* InController, const ECharacterType& InCharacterType);
 
 protected:
-	virtual void PostInitializeComponents() override;
 	void BeginPlay();
 	virtual void GameTimerUpdate() override;
 
@@ -36,6 +35,10 @@ protected:
 	UClass* GetDefaultPawnClassForController(AController* Controller);
 
 	FTimerHandle InGameTimerHandle;
+
+	void SelectTimerUpdate();
+
+	FTimerHandle SelecTimerHandle;
 
 private:
 	TArray<TObjectPtr<class AWTPlayerStart>> RedTeamStartArray;

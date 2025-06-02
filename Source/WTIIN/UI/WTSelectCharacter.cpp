@@ -94,9 +94,6 @@ void UWTSelectCharacter::NativeConstruct()
 
 	CurrentButtonState = 0;
 
-	// 타이머 업데이트
-	UpdateTimerText();
-
 	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &UWTSelectCharacter::UpdateTimerText, 1.f, true);
 }
 

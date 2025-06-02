@@ -66,13 +66,6 @@ AWTGameMode::AWTGameMode()
 	CharacterCount = 0;
 }
 
-void AWTGameMode::PostInitializeComponents()
-{
-	Super::PostInitializeComponents();
-
-	GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::GameTimerUpdate, 1.0f, true);
-}
-
 void AWTGameMode::BeginPlay()
 {
 	Super::BeginPlay();
@@ -91,13 +84,16 @@ void AWTGameMode::BeginPlay()
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("[GameMode] Registered %d valid breakable block actors."), FoundActors.Num());
+
+	GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::GameTimerUpdate, 1.0f, true);
+	GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
 }
 
 void AWTGameMode::GameTimerUpdate()
 {
 	AWTGameState* const WTGameState = Cast<AWTGameState>(GameState);
 
-	if (WTGameState && WTGameState->GetRemainingTime() > 0)
+	if (WTGameState && WTGameState->RemainingTime > 0)
 	{
 		WTGameState->RemainingTime -= 1.0f;
 
@@ -157,6 +153,22 @@ UClass* AWTGameMode::GetDefaultPawnClassForController(AController* Controller)
 	}
 
 	return Chosen;
+}
+
+void AWTGameMode::SelectTimerUpdate()
+{
+	AWTGameState* const WTGameState = Cast<AWTGameState>(GameState);
+
+	if (WTGameState && WTGameState->SelectCharacterRemainingTime > 0)
+	{
+		WTGameState->SelectCharacterRemainingTime -= 1.0f;
+
+		if (WTGameState->SelectCharacterRemainingTime <= 0.0f)
+		{
+			GetWorldTimerManager().ClearTimer(SelecTimerHandle);
+			WTGameState->SelectCharacterRemainingTime = 0.0f;
+		}
+	}
 }
 
 void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter)

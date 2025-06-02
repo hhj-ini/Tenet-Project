@@ -29,15 +29,14 @@ public:
 	UPROPERTY(Replicated)
 	float RemainingTime = 210.0f;
 
-public:
-	float GetRemainingTime() const;
+	UPROPERTY(ReplicatedUsing = OnRep_SelectCharacterRemainingTime)
+	float SelectCharacterRemainingTime = 10.0f;
 
-protected:
-	void StartTimer();
-	void UpdateTimer();
-	void StopTimer();
+private:
+	UFUNCTION()
+	void OnRep_SelectCharacterRemainingTime();
 
-	// Team Score Section
+// Team Score Section
 public:
 	UPROPERTY(ReplicatedUsing = OnRep_TeamScore)
 	TArray<uint8> TeamScore;	// Team, Score

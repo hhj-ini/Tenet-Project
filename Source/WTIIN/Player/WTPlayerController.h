@@ -60,6 +60,9 @@ protected:
 
 	virtual void SetCharacterSelectButton(uint8 InButtonState) override;
 
+public:
+	virtual void UpdateSelectCharacterRemainingTime(float InNewTime) override;
+
 private:
 	UFUNCTION()
 	void OnSelectorRemoved();

@@ -26,11 +26,20 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 
 	DOREPLIFETIME(AWTGameState, RemainingTime);
 	DOREPLIFETIME(AWTGameState, TeamScore);
+	DOREPLIFETIME(AWTGameState, SelectCharacterRemainingTime);
 }
 
-float AWTGameState::GetRemainingTime() const
+void AWTGameState::OnRep_SelectCharacterRemainingTime()
 {
-	return RemainingTime;
+	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	{
+		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
+		if (WTController && PlayerController->IsLocalController())
+		{
+			WTController->UpdateSelectCharacterRemainingTime(SelectCharacterRemainingTime);
+		}
+	}
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %f"), Log_GetFuncName, SelectCharacterRemainingTime);
 }
 
 void AWTGameState::OnRep_TeamScore()

@@ -877,7 +877,7 @@ void AWTPlayerController::RefreshTimer()
 {
 	AWTGameState* GameState = Cast<AWTGameState>(GetWorld()->GetGameState());
 	
-	float NewTime = GameState->GetRemainingTime();
+	float NewTime = GameState->RemainingTime;
 
 	ChangeTimerText(NewTime);
 }
@@ -981,6 +981,11 @@ void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	// 다른 캐릭터가 위젯에서 캐릭터 변경시에
 	WTSelectCharacterWidget->SetButtonState(InButtonState);
+}
+
+void AWTPlayerController::UpdateSelectCharacterRemainingTime(float InNewTime)
+{
+
 }
 
 void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)
