@@ -49,8 +49,8 @@ private:
 	void ChangeEmemyCharacterImage(int Index);
 
 	void SelectRandomCharacter();
-
-	void UpdateTimerText();
+public:
+	void UpdateTimerText(float InNewTime);
 
 private:
 

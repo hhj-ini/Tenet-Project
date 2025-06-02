@@ -985,7 +985,10 @@ void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
 
 void AWTPlayerController::UpdateSelectCharacterRemainingTime(float InNewTime)
 {
-
+	if (WTSelectCharacterWidget)
+	{
+		WTSelectCharacterWidget->UpdateTimerText(InNewTime);
+	}
 }
 
 void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)

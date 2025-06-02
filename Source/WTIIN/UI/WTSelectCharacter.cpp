@@ -93,8 +93,6 @@ void UWTSelectCharacter::NativeConstruct()
 	EnemyCharacter3->SetBrushFromTexture(EnemyNotSelectedTexture);
 
 	CurrentButtonState = 0;
-
-	GetWorld()->GetTimerManager().SetTimer(TimerHandle, this, &UWTSelectCharacter::UpdateTimerText, 1.f, true);
 }
 
 
@@ -168,25 +166,23 @@ void UWTSelectCharacter::SelectRandomCharacter()
 	SelectedCharacter = SelectableCharacters[Index];
 }
 
-void UWTSelectCharacter::UpdateTimerText()
+void UWTSelectCharacter::UpdateTimerText(float InNewTime)
 {
-	if (RemainingTime <= 0.f)
+	if (InNewTime <= 0.f)
 	{
-		GetWorld()->GetTimerManager().ClearTimer(TimerHandle);
 		TimerText->SetText(FText::FromString(TEXT("00:00")));
-		if (SelectedCharacter == ECharacterType::AllyNotSelected)
+		if (SelectedCharacter == ECharacterType::None)
 		{
 			SelectRandomCharacter();
 		}
 		return;
 	}
 
-	int32 Seconds = FMath::Clamp(FMath::FloorToInt(RemainingTime), 0, 59);
+	int32 Seconds = FMath::Clamp(FMath::FloorToInt(InNewTime), 0, 59);
 	FString TimerString = FString::Printf(TEXT("00:%02d"), Seconds);
 	TimerText->SetText(FText::FromString(TimerString));
 
-	RemainingTime -= 1.f;
-	UE_LOG(LogTemp, Warning, TEXT("RemainingTime: %.2f"), RemainingTime);
+	UE_LOG(LogTemp, Warning, TEXT("RemainingTime: %.2f"), InNewTime);
 }
 
 void UWTSelectCharacter::OnDescentButtonClicked()
@@ -267,8 +263,7 @@ void UWTSelectCharacter::SetButtonState(uint8 InButtonState)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d"), Log_GetFuncName, InButtonState);
 
-
-	AGameStateBase* GM = GetWorld()->GetGameState();
+	AGameStateBase* GS = GetWorld()->GetGameState();
 	AWTPlayerState* MyWTPS = Cast<AWTPlayerState>(GetOwningPlayerState());
 
 	uint8 PrevCurrDiff = CurrentButtonState ^ InButtonState;
