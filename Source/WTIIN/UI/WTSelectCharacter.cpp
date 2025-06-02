@@ -93,6 +93,7 @@ void UWTSelectCharacter::NativeConstruct()
 	EnemyCharacter3->SetBrushFromTexture(EnemyNotSelectedTexture);
 
 	CurrentButtonState = 0;
+	SelectedCharacter = ECharacterType::None;
 }
 
 
@@ -151,30 +152,35 @@ void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
 
 void UWTSelectCharacter::SelectRandomCharacter()
 {
-	TArray<ECharacterType> SelectableCharacters = {
-		ECharacterType::Descent,
-		ECharacterType::Rico,
-		ECharacterType::Mad,
-		ECharacterType::Sley,
-		ECharacterType::Sig,
-		ECharacterType::Tabi,
-		ECharacterType::Force
-	};
-
+	TArray<ECharacterType> SelectableCharacters{};
+	
+	// 중복 방지 처리
+	UE_LOG(LogWTNetwork, Log, TEXT("================SelectRandomCharacter================"));
+	for (uint8 i = 0; i < 7; ++i)
+	{
+		if (!(CurrentButtonState & (1 << i)))
+		{
+			ECharacterType Type = static_cast<ECharacterType>(1 << i);
+			SelectableCharacters.Add(Type);
+			UE_LOG(LogWTNetwork, Log, TEXT("%d"), Type);
+		}
+	}
+	UE_LOG(LogWTNetwork, Log, TEXT("================SelectRandomCharacter================"));
+	
 	int32 Index = FMath::RandRange(0, SelectableCharacters.Num() - 1);
-	// 중복 방지 처리 필요
 	SelectedCharacter = SelectableCharacters[Index];
 }
 
 void UWTSelectCharacter::UpdateTimerText(float InNewTime)
 {
-	if (InNewTime <= 0.f)
+	if (InNewTime <= 0.1f)
 	{
 		TimerText->SetText(FText::FromString(TEXT("00:00")));
-		if (SelectedCharacter == ECharacterType::None)
-		{
-			SelectRandomCharacter();
-		}
+		//if (SelectedCharacter == ECharacterType::None)
+		//{
+		//	SelectRandomCharacter();
+		//}
+		OnCompleteButtonClicked();
 		return;
 	}
 
@@ -250,7 +256,7 @@ void UWTSelectCharacter::OnForceButtonClicked()
 
 void UWTSelectCharacter::OnCompleteButtonClicked()
 {
-	if (SelectedCharacter == ECharacterType::AllyNotSelected) return;
+	//if (SelectedCharacter == ECharacterType::None) return;
 	this->SetVisibility(ESlateVisibility::HitTestInvisible);
 	if (OnSelectorRemovedDelegate.IsBound())
 	{	// 델리게이트 호출로 Controller 에 selector 를 알림. 

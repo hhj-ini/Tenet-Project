@@ -86,7 +86,7 @@ void AWTGameMode::BeginPlay()
 	UE_LOG(LogTemp, Log, TEXT("[GameMode] Registered %d valid breakable block actors."), FoundActors.Num());
 
 	GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::GameTimerUpdate, 1.0f, true);
-	GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
+	GetWorldTimerManager().SetTimer(SelectTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
 }
 
 void AWTGameMode::GameTimerUpdate()
@@ -158,16 +158,80 @@ UClass* AWTGameMode::GetDefaultPawnClassForController(AController* Controller)
 void AWTGameMode::SelectTimerUpdate()
 {
 	AWTGameState* const WTGameState = Cast<AWTGameState>(GameState);
+	if (!WTGameState)
+	{
+		return;
+	}
 
-	if (WTGameState && WTGameState->SelectCharacterRemainingTime > 0)
+	if (WTGameState->SelectCharacterRemainingTime > 0)
 	{
 		WTGameState->SelectCharacterRemainingTime -= 1.0f;
+	}
 
-		if (WTGameState->SelectCharacterRemainingTime <= 0.0f)
+	if (WTGameState->SelectCharacterRemainingTime <= 0.0f)
+	{
+		GetWorldTimerManager().ClearTimer(SelectTimerHandle);
+		WTGameState->SelectCharacterRemainingTime = 0.0f;
+
+		SelectRandomCharacter();
+	}
+}
+
+void AWTGameMode::SelectRandomCharacter()
+{
+	// 캐릭터를 선택하지 않은 플레이어들 랜덤 선택 처리
+	AWTGameState* const WTGameState = Cast<AWTGameState>(GameState);
+
+	UE_LOG(LogWTNetwork, Log, TEXT("================RedSelectRandomCharacter================"));
+	TArray<ECharacterType> RedSelectableCharacters{};
+	for (uint8 i = 0; i < 7; ++i)
+	{
+		if (!(WTGameState->RedButtonState & (1 << i)))
 		{
-			GetWorldTimerManager().ClearTimer(SelecTimerHandle);
-			WTGameState->SelectCharacterRemainingTime = 0.0f;
+			ECharacterType Type = static_cast<ECharacterType>(1 << i);
+			RedSelectableCharacters.Add(Type);
+			UE_LOG(LogWTNetwork, Log, TEXT("%d"), Type);
 		}
+	}
+	UE_LOG(LogWTNetwork, Log, TEXT("================RedSelectRandomCharacter================"));
+	
+	UE_LOG(LogWTNetwork, Log, TEXT("================BlueSelectRandomCharacter================"));
+	TArray<ECharacterType> BlueSelectableCharacters{};
+	for (uint8 i = 0; i < 7; ++i)
+	{
+		if (!(WTGameState->BlueButtonState & (1 << i)))
+		{
+			ECharacterType Type = static_cast<ECharacterType>(1 << i);
+			BlueSelectableCharacters.Add(Type);
+			UE_LOG(LogWTNetwork, Log, TEXT("%d"), Type);
+		}
+	}
+	UE_LOG(LogWTNetwork, Log, TEXT("================BlueSelectRandomCharacter================"));
+
+	uint8 RedIndex = FMath::RandRange(0, RedSelectableCharacters.Num() - 1);
+	uint8 BlueIndex = FMath::RandRange(0, BlueSelectableCharacters.Num() - 1);
+
+	for (APlayerState* PS : WTGameState->PlayerArray)
+	{
+		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PS);
+
+		if (WTPS->Character == ECharacterType::None)
+		{
+			if (WTPS->GetTeam())	
+			{
+				WTPS->Character = BlueSelectableCharacters[BlueIndex];
+				BlueSelectableCharacters.RemoveAt(BlueIndex);
+				BlueIndex = FMath::RandRange(0, BlueSelectableCharacters.Num() - 1);
+			}
+			else
+			{
+				WTPS->Character = RedSelectableCharacters[RedIndex];
+				RedSelectableCharacters.RemoveAt(RedIndex);
+				RedIndex = FMath::RandRange(0, RedSelectableCharacters.Num() - 1);
+			}
+		}
+
+		UE_LOG(LogWTNetwork, Log, TEXT("Character - %d"), WTPS->Character);
 	}
 }
 

@@ -39,7 +39,6 @@ void AWTGameState::OnRep_SelectCharacterRemainingTime()
 			WTController->UpdateSelectCharacterRemainingTime(SelectCharacterRemainingTime);
 		}
 	}
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %f"), Log_GetFuncName, SelectCharacterRemainingTime);
 }
 
 void AWTGameState::OnRep_TeamScore()

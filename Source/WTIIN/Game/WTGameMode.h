@@ -38,7 +38,9 @@ protected:
 
 	void SelectTimerUpdate();
 
-	FTimerHandle SelecTimerHandle;
+	FTimerHandle SelectTimerHandle;
+private:
+	void SelectRandomCharacter();
 
 private:
 	TArray<TObjectPtr<class AWTPlayerStart>> RedTeamStartArray;
