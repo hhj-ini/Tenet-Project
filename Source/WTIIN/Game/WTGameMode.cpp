@@ -85,7 +85,6 @@ void AWTGameMode::BeginPlay()
 
 	UE_LOG(LogTemp, Log, TEXT("[GameMode] Registered %d valid breakable block actors."), FoundActors.Num());
 
-	GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::GameTimerUpdate, 1.0f, true);
 	GetWorldTimerManager().SetTimer(SelectTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
 }
 
@@ -174,6 +173,13 @@ void AWTGameMode::SelectTimerUpdate()
 		WTGameState->SelectCharacterRemainingTime = 0.0f;
 
 		SelectRandomCharacter();
+
+		FTimerHandle StartTimerHandle;
+
+		GetWorldTimerManager().SetTimer(StartTimerHandle, FTimerDelegate::CreateLambda([this]
+			{	// 3초 뒤에 게임 시작
+				GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::GameTimerUpdate, 1.0f, true);
+			}), 3.0f, false);
 	}
 }
 
