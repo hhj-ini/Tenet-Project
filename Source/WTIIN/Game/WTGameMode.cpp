@@ -34,6 +34,7 @@
 
 #include "WTIIN.h"
 
+// 순서 수정 금지
 TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
 	AWTCharacterDescent::StaticClass(),// 1번
 	AWTCharacterRico::StaticClass(),   // 2번
@@ -245,7 +246,6 @@ void AWTGameMode::SelectRandomCharacter()
 
 			AWTPlayerController* WTPC = Cast<AWTPlayerController>(WTPS->GetPlayerController());
 		}
-
 		UE_LOG(LogWTNetwork, Log, TEXT("Character - %d"), WTPS->Character);
 	}
 }

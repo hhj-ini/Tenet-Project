@@ -25,19 +25,19 @@ void UWTSelectCharacter::NativeConstruct()
 	UTexture2D* EnemyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemyNotSelected.C_EnemyNotSelected"));
 	if (EnemyNotSelectedTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::EnemyNotSelected, EnemyNotSelectedTexture);
+		SelectStatePortraitMap.Add(ECharSelectType::EnemyNotSelected, EnemyNotSelectedTexture);
 	}
 
 	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemyNotSelected.C_EnemyNotSelected"));
 	if (EnemySelectedTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::EnemySelected, EnemySelectedTexture);
+		SelectStatePortraitMap.Add(ECharSelectType::EnemySelected, EnemySelectedTexture);
 	}
 
 	UTexture2D* AllyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_NotSelected.C_NotSelected"));
 	if (AllyNotSelectedTexture)
 	{
-		CharacterPortraitMap.Add(ECharacterType::AllyNotSelected, AllyNotSelectedTexture);
+		SelectStatePortraitMap.Add(ECharSelectType::AllyNotSelected, AllyNotSelectedTexture);
 	}
 
 	// 캐릭터 초상화 Load
@@ -132,7 +132,7 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
 {
 	// 상대 팀이 선택 확정했을 경우 이미지 변경
-	UTexture2D** SelectEnemy = CharacterPortraitMap.Find(ECharacterType::EnemySelected);
+	UTexture2D** SelectEnemy = SelectStatePortraitMap.Find(ECharSelectType::EnemySelected);
 	if (!SelectEnemy || !(*SelectEnemy)) return;
 
 	UImage* TargetImage = nullptr;
@@ -150,37 +150,17 @@ void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
 	}
 }
 
-void UWTSelectCharacter::SelectRandomCharacter()
-{
-	TArray<ECharacterType> SelectableCharacters{};
-	
-	// 중복 방지 처리
-	UE_LOG(LogWTNetwork, Log, TEXT("================SelectRandomCharacter================"));
-	for (uint8 i = 0; i < 7; ++i)
-	{
-		if (!(CurrentButtonState & (1 << i)))
-		{
-			ECharacterType Type = static_cast<ECharacterType>(1 << i);
-			SelectableCharacters.Add(Type);
-			UE_LOG(LogWTNetwork, Log, TEXT("%d"), Type);
-		}
-	}
-	UE_LOG(LogWTNetwork, Log, TEXT("================SelectRandomCharacter================"));
-	
-	int32 Index = FMath::RandRange(0, SelectableCharacters.Num() - 1);
-	SelectedCharacter = SelectableCharacters[Index];
-}
-
 void UWTSelectCharacter::UpdateTimerText(float InNewTime)
 {
 	if (InNewTime <= 0.1f)
 	{
 		TimerText->SetText(FText::FromString(TEXT("00:00")));
-		//if (SelectedCharacter == ECharacterType::None)
-		//{
-		//	SelectRandomCharacter();
-		//}
-		OnCompleteButtonClicked();
+		this->SetVisibility(ESlateVisibility::HitTestInvisible);
+		if (OnSelectorRemovedDelegate.IsBound())
+		{	// 델리게이트 호출로 Controller 에 selector 를 알림. 
+			OnSelectorRemovedDelegate.Execute();
+		}
+		RemoveFromParent();
 		return;
 	}
 
@@ -256,7 +236,7 @@ void UWTSelectCharacter::OnForceButtonClicked()
 
 void UWTSelectCharacter::OnCompleteButtonClicked()
 {
-	//if (SelectedCharacter == ECharacterType::None) return;
+	if (SelectedCharacter == ECharacterType::None) return;
 	this->SetVisibility(ESlateVisibility::HitTestInvisible);
 	if (OnSelectorRemovedDelegate.IsBound())
 	{	// 델리게이트 호출로 Controller 에 selector 를 알림. 

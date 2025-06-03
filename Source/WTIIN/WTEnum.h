@@ -18,7 +18,12 @@ enum class ECharacterType : uint8
 	Sley = 8,
 	Sig = 16,
 	Tabi = 32,
-	Force = 64,
+	Force = 64
+};
+
+UENUM(BlueprintType)
+enum class ECharSelectType : uint8
+{
 	EnemyNotSelected,
 	EnemySelected,
 	AllyNotSelected

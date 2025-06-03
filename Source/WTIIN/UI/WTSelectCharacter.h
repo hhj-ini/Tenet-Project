@@ -33,12 +33,9 @@ protected:
 
 
 private:
-	// 선택 시간
-	float RemainingTime = 10.f;
-	
+	TMap<ECharSelectType, UTexture2D*> SelectStatePortraitMap;
 	TMap<ECharacterType, UTexture2D*> CharacterPortraitMap;
-	ECharacterType SelectedCharacter = ECharacterType::AllyNotSelected;
-	FTimerHandle TimerHandle;
+	ECharacterType SelectedCharacter;
 
 private:
 	void EnableAllButtons();
@@ -47,8 +44,6 @@ private:
 	void ChangeAllyCharacterImage(int Index, ECharacterType Character);
 	// 적팀 초상화 선택완료 상태로 변경 (인덱스 1, 2, 3)
 	void ChangeEmemyCharacterImage(int Index);
-
-	void SelectRandomCharacter();
 public:
 	void UpdateTimerText(float InNewTime);
 
