@@ -75,6 +75,7 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     OverlapBox->SetCollisionResponseToAllChannels(ECR_Ignore);
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
+    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTPORTALINDICATORCHANNEL, ECR_Overlap);
     OverlapBox->SetGenerateOverlapEvents(true);
 
     if (GeometryCollectionComponent)
@@ -445,6 +446,7 @@ void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
     {
         CapturePreBreakStates();
     }
+    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTPORTALINDICATORCHANNEL, ECR_Ignore);
 }
 
 void AWTBreakableBlockActor::PrepareRestoreHandles()
