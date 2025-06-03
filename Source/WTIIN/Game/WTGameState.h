@@ -30,7 +30,7 @@ public:
 	float RemainingTime = 210.0f;
 
 	UPROPERTY(ReplicatedUsing = OnRep_SelectCharacterRemainingTime)
-	float SelectCharacterRemainingTime = 30.0f;
+	float SelectCharacterRemainingTime = 15.0f;
 
 private:
 	UFUNCTION()

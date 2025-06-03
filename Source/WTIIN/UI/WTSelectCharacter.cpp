@@ -138,9 +138,9 @@ void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
 	UImage* TargetImage = nullptr;
 	switch (Index)
 	{
-	case 1: TargetImage = AllyCharacter1; break;
-	case 2: TargetImage = AllyCharacter2; break;
-	case 3: TargetImage = AllyCharacter3; break;
+	case 1: TargetImage = EnemyCharacter1; break;
+	case 2: TargetImage = EnemyCharacter2; break;
+	case 3: TargetImage = EnemyCharacter3; break;
 	default: return;
 	}
 

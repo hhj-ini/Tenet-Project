@@ -418,10 +418,10 @@ uint8 AWTCharacterBase::GetTeam()
 	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
 	if (WTPS)
 	{
-		UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
+		//UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
 		return WTPS->GetTeam();
 	}
-	UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
+	//UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
 	return 0;	// 디버깅 용으로 일단 false 를 return 하도록 함.
 	// NonPlayer 는 PlayerState 존재하지 않음.
 }
