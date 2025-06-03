@@ -2,6 +2,7 @@
 
 
 #include "ActorIndicator/FootIndicatorComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Character/WTCharacterBase.h"
 #include "GameFramework/Character.h"
 #include "Components/CapsuleComponent.h"
@@ -27,16 +28,31 @@ UFootIndicatorComponent::UFootIndicatorComponent()
         IndicatorMesh->SetStaticMesh(PlaneMeshObj.Object);
     }
 
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> MatInst(
-        TEXT("/Game/WTIIN/MaterialLibrary/MI_FootIndicator.MI_FootIndicator")
-    );
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> MatInst(TEXT("/Game/WTIIN/MaterialLibrary/MI_FootIndicator.MI_FootIndicator"));
     if (MatInst.Succeeded())
     {
-        IndicatorMesh->SetMaterial(0, MatInst.Object);
+        IndicatorMaterial = MatInst.Object;
+        IndicatorMesh->SetMaterial(0, IndicatorMaterial);
     }
 
     SetUsingAbsoluteRotation(true);
     IndicatorMesh->SetUsingAbsoluteRotation(false);
+}
+
+void UFootIndicatorComponent::UpdateColor(const FLinearColor& NewColor)
+{
+    if (!IndicatorMaterial || !IndicatorMesh) return;
+
+    if (!DynamicMatInst)
+    {
+        DynamicMatInst = UMaterialInstanceDynamic::Create(IndicatorMaterial, this);
+    }
+
+    if (DynamicMatInst)
+    {
+        DynamicMatInst->SetVectorParameterValue(FName("FootRingColor"), NewColor);
+        IndicatorMesh->SetMaterial(0, DynamicMatInst);
+    }
 }
 
 void UFootIndicatorComponent::BeginPlay()

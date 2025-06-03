@@ -34,6 +34,8 @@ void AWTPlayerState::SetupWithTeamInfo()
 	if (WTCharacter)
 	{
 		WTCharacter->SetTeamCollisionPreset();
+
+		WTCharacter->UpdateIndicatorColors();
 	}
 
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))

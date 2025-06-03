@@ -15,12 +15,15 @@ class WTIIN_API ULookDirectionIndicatorComponent : public USceneComponent
 public:	
 	ULookDirectionIndicatorComponent();
 
+    UFUNCTION()
+    void UpdateColor(const FLinearColor& NewColor);
+
 protected:
     virtual void OnRegister() override;
     virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-public:
+private:
     /** Mesh showing the look direction */
     UPROPERTY(EditDefaultsOnly, Category = "Indicator")
     UStaticMeshComponent* DirectionMesh;
@@ -31,5 +34,8 @@ public:
 
     UPROPERTY(EditDefaultsOnly, Category = "Indicator")
     float HeightOffset;
+
+    UPROPERTY()
+    UMaterialInstanceDynamic* DynamicMatInst = nullptr;
 	
 };
