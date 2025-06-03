@@ -8,7 +8,6 @@
 #include "WTEnum.h"
 #include "WTPlayerState.generated.h"
 
-DECLARE_DELEGATE_OneParam(FOnPlayerCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
 
 /**
  * 
@@ -23,20 +22,28 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
 	
-	virtual uint8 GetTeam() const override{ return Team; }
+
+// Info Section
+public:
+	virtual uint8 GetTeam() const override { return Team; }
 	virtual void SetTeam(uint8 NewTeam) override
-	{ 
+	{
 		Team = NewTeam;
 
 		OnRep_Team();
 	}
 	virtual void SetCharacterConfirmedFlag() override;
 	virtual ECharacterType GetCharacterType() override;
+	virtual void SetPlayerIndex(uint8 InNewIndex) override;
+	virtual uint8 GetPlayerIndex() override;
 
 // Team Section
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_Team)
 	uint8 Team : 1;
+
+	UPROPERTY(Replicated)
+	uint8 PlayerIndex;	
 
 	UFUNCTION()
 	void OnRep_Team();
@@ -50,11 +57,10 @@ public:
 	UFUNCTION()
 	void OnRep_CharacterType();
 
+private:
 	UPROPERTY(ReplicatedUsing = OnRep_CharacterConfirmedFlag)
 	uint8 CharacterConfirmedFlag : 1;
 
 	UFUNCTION()
 	void OnRep_CharacterConfirmedFlag();
-
-	FOnPlayerCharacterChanged OnCharacterChanged;
 };

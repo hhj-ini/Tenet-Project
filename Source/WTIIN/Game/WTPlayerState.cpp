@@ -21,6 +21,7 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTPlayerState, Team);
+	DOREPLIFETIME(AWTPlayerState, PlayerIndex);
 	DOREPLIFETIME(AWTPlayerState, Character);
 	DOREPLIFETIME(AWTPlayerState, CharacterConfirmedFlag);
 }
@@ -33,6 +34,16 @@ void AWTPlayerState::SetCharacterConfirmedFlag()
 ECharacterType AWTPlayerState::GetCharacterType()
 {
 	return Character;
+}
+
+void AWTPlayerState::SetPlayerIndex(uint8 InNewIndex)
+{
+	PlayerIndex = InNewIndex;
+}
+
+uint8 AWTPlayerState::GetPlayerIndex()
+{
+	return PlayerIndex;
 }
 
 void AWTPlayerState::OnRep_Team()

@@ -25,6 +25,8 @@ class WTIIN_API IWTPlayerStateInterface
 public:
 	virtual uint8 GetTeam() const = 0;
 	virtual void SetTeam(uint8 NewTeam) = 0;
+	virtual void SetPlayerIndex(uint8 InNewIndex) = 0;
+	virtual uint8 GetPlayerIndex() = 0;
 	virtual void SetCharacterConfirmedFlag() = 0;
 	virtual ECharacterType GetCharacterType() = 0;
 };

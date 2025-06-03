@@ -115,11 +115,11 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 	if (!FoundPortrait || !(*FoundPortrait)) return;
 
 	UImage* TargetImage = nullptr;
-	switch (Index)
+	switch (Index % 3)
 	{
-	case 1: TargetImage = AllyCharacter1; break;
-	case 2: TargetImage = AllyCharacter2; break;
-	case 3: TargetImage = AllyCharacter3; break;
+	case 0: TargetImage = AllyCharacter1; break;
+	case 1: TargetImage = AllyCharacter2; break;
+	case 2: TargetImage = AllyCharacter3; break;
 	default: return;
 	}
 
@@ -136,11 +136,11 @@ void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
 	if (!SelectEnemy || !(*SelectEnemy)) return;
 
 	UImage* TargetImage = nullptr;
-	switch (Index)
+	switch (Index % 3)
 	{
-	case 1: TargetImage = EnemyCharacter1; break;
-	case 2: TargetImage = EnemyCharacter2; break;
-	case 3: TargetImage = EnemyCharacter3; break;
+	case 0: TargetImage = EnemyCharacter1; break;
+	case 1: TargetImage = EnemyCharacter2; break;
+	case 2: TargetImage = EnemyCharacter3; break;
 	default: return;
 	}
 

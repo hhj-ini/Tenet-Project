@@ -115,7 +115,7 @@ void AWTGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewP
 	if (WTPS)
 	{
 		WTPS->SetTeam(static_cast<bool>(CharacterCount / 3));
-		
+		WTPS->SetPlayerIndex(CharacterCount);
 	}
 
 	AWTPlayerController* WTPC = Cast<AWTPlayerController>(NewPlayer);

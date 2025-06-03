@@ -283,6 +283,26 @@ void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
+void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
+{
+	// RPC
+	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
+
+	// 업데이트된 값 저장 (검증 가능)
+	DesiredCharacterIndex = FMath::Clamp(NewCharacterIndex, 1, 7);
+
+	// 디버깅용이기 때문에 단순화함.
+	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
+	{
+		APlayerState* NewState = GetPawn()->GetPlayerState<APlayerState>();
+
+		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
+		WTPlayerState->SetTeam(NewTeam);
+
+		GM->RestartPlayer(this);
+	}
+}
+
 //========================================================================================================================
 // Attack Button Logic
 //========================================================================================================================
@@ -972,11 +992,11 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 		IWTPlayerStateInterface* InWTPS = Cast<IWTPlayerStateInterface>(InChangedConfirmFlagPlayerState);
 		if (WTPS->GetTeam() == InWTPS->GetTeam())
 		{	// 같은 팀일 경우
-			WTSelectCharacterWidget->ChangeAllyCharacterImage(1, InWTPS->GetCharacterType());
+			WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
 		}
 		else
 		{	// 다른팀일 경우
-			WTSelectCharacterWidget->ChangeEmemyCharacterImage(1);
+			WTSelectCharacterWidget->ChangeEmemyCharacterImage(InWTPS->GetPlayerIndex());
 		}
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
