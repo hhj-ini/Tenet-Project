@@ -140,12 +140,30 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
 {
     InitialStates.Empty();
 
+    //if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
+    //{
+    //    const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
+    //    for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
+    //    {
+    //        if (!Handle) continue;
+    //        Handle->SetDisabled(false);
+
+    //        FFragmentRestoreData State;
+    //        State.TargetPosition = Handle->GetX();
+    //        State.TargetRotation = Handle->GetR();
+    //        InitialStates.Add(State);
+    //    }
+    //}
+
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
-        const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
-        for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
+        const int32 NumParticles = Proxy->GetNumTransforms();
+        for (int32 i = 0; i < NumParticles; ++i)
         {
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
+
             if (!Handle) continue;
+
             Handle->SetDisabled(false);
 
             FFragmentRestoreData State;
@@ -160,20 +178,15 @@ void AWTBreakableBlockActor::CapturePostBreakStates()
 {
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
-        const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
-        for (int32 i = 0; i < Handles.Num(); ++i)
+        const int32 NumParticles = Proxy->GetNumTransforms();
+        for (int32 i = 0; i < NumParticles; ++i)
         {
-            if (!Handles.IsValidIndex(i) || !InitialStates.IsValidIndex(i)) continue;
-            if (!Handles[i]) continue;
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
 
-            InitialStates[i].StartPosition = Handles[i]->GetX();
-            InitialStates[i].StartRotation = Handles[i]->GetR();
+            if (!Handle) continue;
 
-            UE_LOG(LogTemp, Warning, TEXT("[CapturePost] Index %d: Disabled = %d, Mass = %.2f, InCluster = %s"),
-                i,
-                Handles[i]->Disabled() ? 1 : 0,
-                Handles[i]->M(),
-                Handles[i]->InternalCluster() ? TEXT("True") : TEXT("False"));
+            InitialStates[i].StartPosition = Handle->GetX();
+            InitialStates[i].StartRotation = Handle->GetR();
         }
     }
 }
@@ -234,12 +247,10 @@ void AWTBreakableBlockActor::DestroyActor()
     CapturePreBreakStates();
 }
 
-
 void AWTBreakableBlockActor::StartRestore()
 {
     if (Status != EBlockStatus::Broken) return;
     UE_LOG(LogTemp, Warning, TEXT(">>> StartRestore"));
-
 
     PrepareRestoreHandles();
 
@@ -264,13 +275,16 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
         if (!Proxy) return;
 
         float EaseAlpha = FMath::InterpEaseIn(0.f, 1.f, Alpha, 2.5f);
-        const auto& Handles = Proxy->GetParticles();
 
-        for (int32 i = 0; i < Handles.Num(); ++i)
+        const int32 NumParticles = Proxy->GetNumTransforms();
+
+        for (int32 i = 0; i < NumParticles; ++i)
         {
-            if (!Handles.IsValidIndex(i) || !InitialStates.IsValidIndex(i)) continue;
+            if (!InitialStates.IsValidIndex(i)) continue;
 
-            Chaos::FPBDRigidClusteredParticleHandle* Handle = Handles[i];
+            // GetParticle_Internal이 반환하는 타입을 고려하여 static_cast를 사용합니다.
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
+
             if (!Handle) continue;
 
             Handle->SetDisabled(false);
@@ -455,13 +469,14 @@ void AWTBreakableBlockActor::PrepareRestoreHandles()
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
-        const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
+        const int32 NumTransforms = Proxy->GetNumTransforms();
 
         const float InterpDuration = 2.f; // 보간 시간 (RestoreTimer와 일치시킬 것)
 
-        for (int32 i = 0; i < Handles.Num(); ++i)
+        for (int32 i = 0; i < NumTransforms; ++i)
         {
-            Chaos::FPBDRigidClusteredParticleHandle* Handle = Handles[i];
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
+
             if (!Handle || !InitialStates.IsValidIndex(i)) continue;
 
             // 1. 비활성화 해제
@@ -486,7 +501,7 @@ void AWTBreakableBlockActor::PrepareRestoreHandles()
             DeltaRot.ToAxisAndAngle(Axis, Angle);
             FVector AngularVelocity = Axis * (Angle / InterpDuration);
 
-            Handle->SetW(AngularVelocity);  // 각속도 설정
+            Handle->SetW(AngularVelocity); // 각속도 설정
         }
     }
 }
@@ -529,9 +544,10 @@ void AWTBreakableBlockActor::DestroyGeometry()
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
-        const auto& Handles = Proxy->GetParticles();
-        for (auto* Handle : Handles)
+        const int32 NumTransforms = Proxy->GetNumTransforms();
+        for (int32 i = 0; i < NumTransforms; ++i)
         {
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
             if (Handle)
             {
                 Handle->SetDisabled(true);
@@ -574,10 +590,12 @@ void AWTBreakableBlockActor::DisableGeometry()
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
-        const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
+        const int32 NumParticles = Proxy->GetNumTransforms();
 
-        for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
+        for (int32 i = 0; i < NumParticles; ++i)
         {
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
+
             if (!Handle) continue;
 
             Handle->SetDisabled(true);
@@ -598,10 +616,12 @@ void AWTBreakableBlockActor::ActiveGeometry()
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
-        const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
+        const int32 NumParticles = Proxy->GetNumTransforms();
 
-        for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
+        for (int32 i = 0; i < NumParticles; ++i)
         {
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
+
             if (!Handle) continue;
 
             Handle->SetDisabled(false);
