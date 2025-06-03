@@ -61,10 +61,11 @@ private:
 	// 파괴 직후 조각들을 캡처한 정보
 	TArray<FFragmentRestoreData> InitialStates;
 
-	// Overlap 감지용 Collision Component
+	// Block 감지용 Collision Component
 	UPROPERTY()
 	class UBoxComponent* BlockBox;
 
+	// Overlap 감지용 Collision Component
 	UPROPERTY()
 	class UBoxComponent* OverlapBox;
 
@@ -136,6 +137,9 @@ private:
 
 	// 근접공격 감지용
 	float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+
+	// 포탈이 있다면 파괴
+	void DestroyPortal();
 
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
