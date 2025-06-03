@@ -27,6 +27,8 @@ AWTPortalIndicator::AWTPortalIndicator()
     OverlapComp->OnComponentBeginOverlap.AddDynamic(this, &AWTPortalIndicator::OnOverlapBegin);
     OverlapComp->OnComponentEndOverlap.AddDynamic(this, &AWTPortalIndicator::OnOverlapEnd);
 
+    OverlapComp->SetCollisionObjectType(ECC_GameTraceChannel9);
+
     MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComp"));
     MeshComp->SetupAttachment(RootComponent);
     MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);

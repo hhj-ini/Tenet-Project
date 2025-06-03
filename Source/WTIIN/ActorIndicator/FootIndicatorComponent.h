@@ -15,13 +15,21 @@ class WTIIN_API UFootIndicatorComponent : public USceneComponent
 public:	
 	UFootIndicatorComponent();
 
+    UFUNCTION()
+    void UpdateColor(const FLinearColor& NewColor);
+
+    UFUNCTION(BlueprintCallable, Category = "Indicator")
+    void SetIndicatorVisibility(bool isVisible);
 protected:
 	virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-public:
+private:
     UPROPERTY(EditDefaultsOnly, Category = "Indicator")
     UStaticMeshComponent* IndicatorMesh;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Indicator")
+    UMaterialInterface* IndicatorMaterial;
 
     UPROPERTY(EditDefaultsOnly, Category = "Indicator")
     float HeightOffset;
@@ -29,9 +37,8 @@ public:
     UPROPERTY(EditAnywhere, Category = "Rotation")
     float RotationSpeed = 7.0f;
 
-    UFUNCTION(BlueprintCallable, Category = "Indicator")
-    void SetIndicatorVisibility(bool isVisible);
-
-private:
     float CurrentYaw = 0.f;
+
+    UPROPERTY()
+    UMaterialInstanceDynamic* DynamicMatInst = nullptr;
 };

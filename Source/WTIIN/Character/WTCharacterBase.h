@@ -73,6 +73,7 @@ public:
 	void ResetKnockbackFlag() { bIsKnockback = false; }
 
 	uint8 GetTeam();
+	uint8 AWTCharacterBase::GetLocalPlayerTeam() const;
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
@@ -323,6 +324,10 @@ private:
 	void DisableController();
 
 // Indicator Component Section
+public:
+	UFUNCTION()
+	void UpdateIndicatorColors();
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
 	UFootIndicatorComponent* FootIndicator;
