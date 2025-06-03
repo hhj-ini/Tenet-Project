@@ -1,0 +1,52 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "WTEnum.h"
+#include "GameFramework/Actor.h"
+#include "WTCharacterPreviewActor.generated.h"
+
+
+UCLASS()
+class WTIIN_API AWTCharacterPreviewActor : public AActor
+{
+	GENERATED_BODY()
+	
+public:	
+	AWTCharacterPreviewActor();
+
+	virtual void Tick(float DeltaTime) override;
+
+public:
+	ECharacterType MyCharacterType;
+
+	UFUNCTION()
+	void SetPreviewCharacter(ECharacterType Character);
+
+	// True - Win / False - Defeat
+	UFUNCTION(BlueprintCallable)
+	void SetBattleResult(bool Result);
+
+protected:
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
+
+private:
+	UPROPERTY()
+	USceneComponent* SceneRoot;
+
+	UPROPERTY(VisibleAnywhere)
+	USkeletalMeshComponent* SkeletalMesh;
+
+	UPROPERTY(VisibleAnywhere)
+	USceneComponent* CameraPosition;
+
+	UPROPERTY(VisibleAnywhere)
+	class USceneCaptureComponent2D* SceneCapture;
+
+private:
+	// Animation Section
+	UPROPERTY()
+	UAnimSequence* AnimationToPlay;
+};
