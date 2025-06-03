@@ -31,14 +31,15 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorHDR;
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->bCaptureOnMovement = false;
+	SceneCapture->ShowOnlyActors.Add(this);
 	
-	// SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
-
 	ConstructorHelpers::FObjectFinder<UTextureRenderTarget2D> RenderTargetAsset(TEXT("/Game/WTIIN/UI/Resource/RenderTexture/RT_CharacterTexture.RT_CharacterTexture"));
 	if (RenderTargetAsset.Succeeded())
 	{
 		SceneCapture->TextureTarget = RenderTargetAsset.Object;
 	}
+
+	MappingRenderTexture();
 
 	// 디버깅용
 	SetPreviewCharacter(ECharacterType::Descent);
@@ -120,6 +121,32 @@ void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Load Animation Failed"));
 	}
+}
+
+void AWTCharacterPreviewActor::MappingRenderTexture()
+{
+	const FString MyName = GetName();
+	FString Path;
+	
+	if (MyName.Contains(TEXT("Ally")))
+	{
+		if (MyName.Contains("1")) Path = "/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally1.RT_Ally1";
+		else if (MyName.Contains("2")) Path = "/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally2.RT_Ally2";
+		else if (MyName.Contains("3")) Path = "/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally3.RT_Ally3";
+	}
+	else if (MyName.Contains(TEXT("Enemy")))
+	{
+		if (MyName.Contains("1")) Path = "/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy1.RT_Enemy1";
+		else if (MyName.Contains("2")) Path = "/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2";
+		else if (MyName.Contains("3")) Path = "/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3";
+	}
+
+	UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, *Path);
+	if (RT && SceneCapture)
+	{
+		SceneCapture->TextureTarget = RT;
+	}
+	UE_LOG(LogTemp, Log, TEXT("%s : Assigned RenderTarget %s"), *GetName(), RT ? *RT->GetName() : TEXT("nullptr"));
 }
 
 // Called every frame
