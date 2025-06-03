@@ -238,11 +238,10 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 {
 	if (SelectedCharacter == ECharacterType::None) return;
 	this->SetVisibility(ESlateVisibility::HitTestInvisible);
-	if (OnSelectorRemovedDelegate.IsBound())
-	{	// 델리게이트 호출로 Controller 에 selector 를 알림. 
-		OnSelectorRemovedDelegate.Execute();
+	if (OnCharacterConfirmedDelegate.IsBound())
+	{
+		OnCharacterConfirmedDelegate.Execute();
 	}
-	RemoveFromParent();
 }
 
 void UWTSelectCharacter::SetButtonState(uint8 InButtonState)

@@ -15,6 +15,7 @@ class UImage;
 
 DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
 DECLARE_DELEGATE_OneParam(FOnSelectedCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
+DECLARE_DELEGATE(FOnCharacterConfirmed);
 
 /**
  * 
@@ -138,4 +139,5 @@ private:
 public: 
 	FOnCharacterSelectorRemoved	OnSelectorRemovedDelegate;		// 현재 위젯이 사라질 때 execute
 	FOnSelectedCharacterChanged OnCharacterChangedDelegate;		// 선택한 캐릭터가 변경될 시에 execute
+	FOnCharacterConfirmed OnCharacterConfirmedDelegate;			// 캐릭터 선택 후 완료버튼 누를 시에 execute
 };

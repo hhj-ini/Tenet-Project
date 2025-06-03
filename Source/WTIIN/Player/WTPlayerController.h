@@ -73,6 +73,9 @@ private:
 	UFUNCTION(Server, Reliable)
 	void ServerRPCCharacterChangeRequest(const ECharacterType& InCharacterType);
 
+	UFUNCTION()
+	void OnCharacterConfirmed();
+
 // Loading Widget Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)

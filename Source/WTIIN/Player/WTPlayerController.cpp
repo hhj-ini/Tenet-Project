@@ -84,6 +84,7 @@ void AWTPlayerController::BeginPlay()
 			WTSelectCharacterWidget->AddToViewport();
 			WTSelectCharacterWidget->OnSelectorRemovedDelegate.BindUObject(this, &AWTPlayerController::OnSelectorRemoved);
 			WTSelectCharacterWidget->OnCharacterChangedDelegate.BindUObject(this, &AWTPlayerController::OnSelectedCharacterChanged);
+			WTSelectCharacterWidget->OnCharacterConfirmedDelegate.BindUObject(this, &AWTPlayerController::OnCharacterConfirmed);
 		}
 		
 		AttackButtonWidget = CreateWidget<UWTAttackButton>(this, AttackButtonClass);
@@ -967,6 +968,11 @@ void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCha
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	
 	ServerRPCCharacterChangeRequest(InCharacterType);
+}
+
+void AWTPlayerController::OnCharacterConfirmed()
+{	// 캐릭터 선택 후, 완료버튼 눌러서 캐릭터 확정하기.
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 }
 
 void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
