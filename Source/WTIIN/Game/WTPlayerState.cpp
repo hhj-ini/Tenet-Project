@@ -26,6 +26,31 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 void AWTPlayerState::OnRep_Team()
 {
 	SetupWithTeamInfo();
+
+	// 소유 Pawn이 있으면, 그 Pawn 캐릭터에 색상 갱신을 요청
+	if (APawn* P = GetPawn())
+	{
+		if (AWTCharacterBase* WTChar = Cast<AWTCharacterBase>(P))
+		{
+			// 팀 복제 직후, 약간의 딜레이를 주어 캐릭터에서 UpdateIndicatorColors()를 호출
+			FTimerHandle DelayHandle;
+			WTChar->GetWorldTimerManager().SetTimer(DelayHandle, [WTChar]()
+				{
+					WTChar->UpdateIndicatorColors();
+				}, 0.1f, false);
+		}
+	}
+
+	// 강제로 모든 캐릭터 색상 갱신” 요청
+	for (TActorIterator<AWTCharacterBase> It(GetWorld()); It; ++It)
+	{
+		AWTCharacterBase* OtherChar = *It;
+		if (OtherChar)
+		{
+			// 각 캐릭터마다 바로 UpdateIndicatorColors() 호출
+			OtherChar->UpdateIndicatorColors();
+		}
+	}
 }
 
 void AWTPlayerState::SetupWithTeamInfo()
@@ -34,8 +59,6 @@ void AWTPlayerState::SetupWithTeamInfo()
 	if (WTCharacter)
 	{
 		WTCharacter->SetTeamCollisionPreset();
-
-		WTCharacter->UpdateIndicatorColors();
 	}
 
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))

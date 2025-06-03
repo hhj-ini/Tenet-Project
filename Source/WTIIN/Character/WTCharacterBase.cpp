@@ -280,7 +280,11 @@ void AWTCharacterBase::OnRep_PlayerState()
 		}
 	}
 
-	UpdateIndicatorColors();
+	FTimerHandle TimerHandle;
+	GetWorldTimerManager().SetTimer(TimerHandle, [this]()
+		{
+			UpdateIndicatorColors();
+		}, 0.1f, false);
 }
 
 void AWTCharacterBase::Destroyed()
@@ -432,27 +436,18 @@ uint8 AWTCharacterBase::GetTeam()
 
 uint8 AWTCharacterBase::GetLocalPlayerTeam() const
 {
-
-	// (A) 이 Pawn이 로컬 컨트롤러 소유라면 → 자기 PlayerState
-	if (IsLocallyControlled())
+	// 내 로컬 컨트롤러 = GetWorld()->GetFirstPlayerController()
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (PC && PC->IsLocalController())
 	{
-		if (IWTPlayerStateInterface* PS = Cast<IWTPlayerStateInterface>(GetPlayerState()))
-			return PS->GetTeam();
-	}
-
-	// (B) 월드의 모든 Pawn을 스캔하여, IsLocallyControlled() == true 인 Pawn을 찾는다.
-	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
-	{
-		APawn* Pawn = *It;
-		if (Pawn->IsLocallyControlled())
+		if (IWTPlayerStateInterface* PS = Cast<IWTPlayerStateInterface>(PC->PlayerState))
 		{
-			if (IWTPlayerStateInterface* PS2 = Cast<IWTPlayerStateInterface>(Pawn->GetPlayerState()))
-				return PS2->GetTeam();
+			return PS->GetTeam();
 		}
 	}
 
-	// (C) 그래도 못 찾으면 0 반환
-	return 0;
+	// 준비되지 않았으면 알 수 없는 값(255)을 반환
+	return 255;
 }
 
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
@@ -1343,6 +1338,12 @@ void AWTCharacterBase::UpdateIndicatorColors()
 	uint8 OwnerTeam = WTPlayerState->GetTeam();
 	uint8 LocalTeam = GetLocalPlayerTeam();  // 로컬 Pawn 전용 함수 사용
 
+	if (LocalTeam == 255)
+	{
+		// 아직 로컬 플레이어의 팀이 제대로 복제되지 않은 상태이므로, 갱신 보류
+		return;
+	}
+
 	FLinearColor ChosenColor = FLinearColor::White;
 	if (OwnerTeam == LocalTeam)
 	{
@@ -1361,15 +1362,8 @@ void AWTCharacterBase::UpdateIndicatorColors()
 	}
 
 	// indicator 업데이트
-	if (FootIndicator)
-	{
-		FootIndicator->UpdateColor(ChosenColor);
-	}
-
-	if (LookIndicator)
-	{
-		LookIndicator->UpdateColor(ChosenColor);
-	}
+	if (FootIndicator)   FootIndicator->UpdateColor(ChosenColor);
+	if (LookIndicator)   LookIndicator->UpdateColor(ChosenColor);
 }
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()
