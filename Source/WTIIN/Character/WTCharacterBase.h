@@ -73,7 +73,7 @@ public:
 	void ResetKnockbackFlag() { bIsKnockback = false; }
 
 	uint8 GetTeam();
-	uint8 AWTCharacterBase::GetLocalPlayerTeam() const;
+	uint8 GetLocalPlayerTeam() const;
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);

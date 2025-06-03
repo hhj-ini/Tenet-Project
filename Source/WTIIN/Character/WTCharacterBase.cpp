@@ -432,28 +432,26 @@ uint8 AWTCharacterBase::GetTeam()
 
 uint8 AWTCharacterBase::GetLocalPlayerTeam() const
 {
-	// 만약 이 캐릭터(Pawn)가 로컬 플레이어라면 자기 자신의 PlayerState에서 팀을 가져오고
+
+	// (A) 이 Pawn이 로컬 컨트롤러 소유라면 → 자기 PlayerState
 	if (IsLocallyControlled())
 	{
 		if (IWTPlayerStateInterface* PS = Cast<IWTPlayerStateInterface>(GetPlayerState()))
-		{
 			return PS->GetTeam();
-		}
 	}
 
-	// 로컬이 아니라면, GetWorld()->GetFirstPlayerController()->GetPawn() 같은 방식으로
-	// (정말 “첫번째 로컬PC”가 맞는지 확인 후) 거기서 팀을 가져오도록...
-	if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+	// (B) 월드의 모든 Pawn을 스캔하여, IsLocallyControlled() == true 인 Pawn을 찾는다.
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
 	{
-		if (APawn* LocalPawn = PC->GetPawn())
+		APawn* Pawn = *It;
+		if (Pawn->IsLocallyControlled())
 		{
-			if (IWTPlayerStateInterface* PS2 = Cast<IWTPlayerStateInterface>(LocalPawn->GetPlayerState()))
-			{
+			if (IWTPlayerStateInterface* PS2 = Cast<IWTPlayerStateInterface>(Pawn->GetPlayerState()))
 				return PS2->GetTeam();
-			}
 		}
 	}
 
+	// (C) 그래도 못 찾으면 0 반환
 	return 0;
 }
 
@@ -1338,41 +1336,23 @@ void AWTCharacterBase::DisableController()
 
 void AWTCharacterBase::UpdateIndicatorColors()
 {
-	// 1) 캐릭터의 PlayerState에서 팀 정보를 꺼냄.
+	// 내 캐릭터의 PlayerState에서 팀 정보를 꺼냄.
 	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
 	if (!WTPlayerState) return;
 
 	uint8 OwnerTeam = WTPlayerState->GetTeam();
+	uint8 LocalTeam = GetLocalPlayerTeam();  // 로컬 Pawn 전용 함수 사용
 
-	// 2) 로컬 플레이어 Pawn (Client라면 Index=0) 의 팀
-	uint8 LocalTeam = 0;
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (PC)
-	{
-		if (AWTCharacterBase* LocalChar = Cast<AWTCharacterBase>(PC->GetPawn()))
-		{
-			IWTPlayerStateInterface* LocalPS = Cast<IWTPlayerStateInterface>(LocalChar->GetPlayerState());
-			if (LocalPS)
-			{
-				LocalTeam = LocalPS->GetTeam();
-			}
-		}
-	}
-
-	UE_LOG(LogTemp, Warning, TEXT("[UpdateIndicatorColors] Owner=%s OwnerTeam=%d, LocalTeam=%d"),
-		*GetName(), OwnerTeam, LocalTeam);
-
-	// 3) 색상 결정
 	FLinearColor ChosenColor = FLinearColor::White;
-	if (IsLocallyControlled())
+	if (OwnerTeam == LocalTeam)
 	{
-		// 소유자(내 캐릭터) → 초록
-		ChosenColor = FLinearColor(0.f, 1.f, 0.f);
-	}
-	else if (OwnerTeam == LocalTeam)
-	{
-		// 같은 팀원 → 파랑
-		ChosenColor = FLinearColor(0.f, 0.f, 1.f);
+		// 같은 팀
+		if (IsLocallyControlled())
+			// 소유자(내 캐릭터) → 초록
+			ChosenColor = FLinearColor(0.f, 1.f, 0.f);
+		else
+			// 같은 팀원 → 파랑
+			ChosenColor = FLinearColor(0.f, 0.f, 1.f);
 	}
 	else
 	{
@@ -1380,13 +1360,12 @@ void AWTCharacterBase::UpdateIndicatorColors()
 		ChosenColor = FLinearColor(1.f, 0.f, 0.f);
 	}
 
-	// 4) FootIndicator 업데이트
+	// indicator 업데이트
 	if (FootIndicator)
 	{
 		FootIndicator->UpdateColor(ChosenColor);
 	}
 
-	// 5) LookIndicator 업데이트
 	if (LookIndicator)
 	{
 		LookIndicator->UpdateColor(ChosenColor);
