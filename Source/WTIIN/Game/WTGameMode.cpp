@@ -35,13 +35,13 @@
 #include "WTIIN.h"
 
 TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
-	AWTCharacterSig::StaticClass(),   // 1번
-	AWTCharacterSley::StaticClass(),   // 2번
-	AWTCharacterTabi::StaticClass(),   // 3번
-	AWTCharacterRico::StaticClass(),   // 4번
-	AWTCharacterDescent::StaticClass(),// 5번
-	AWTCharacterForce::StaticClass(),  // 6번
-	AWTCharacterMad::StaticClass()     // 7번
+	AWTCharacterDescent::StaticClass(),// 1번
+	AWTCharacterRico::StaticClass(),   // 2번
+	AWTCharacterMad::StaticClass(),    // 3번
+	AWTCharacterSley::StaticClass(),   // 4번
+	AWTCharacterSig::StaticClass(),    // 5번
+	AWTCharacterTabi::StaticClass(),   // 6번	
+	AWTCharacterForce::StaticClass(),  // 7번
 };
 
 
@@ -180,6 +180,13 @@ void AWTGameMode::SelectTimerUpdate()
 			{	// 3초 뒤에 게임 시작
 				GetWorldTimerManager().SetTimer(InGameTimerHandle, this, &AWTGameMode::GameTimerUpdate, 1.0f, true);
 			}), 3.0f, false);
+
+		// 선택한 캐릭터 동기화
+
+		for (APlayerState* PS : WTGameState->PlayerArray)
+		{
+			SetPlayerSelectedCharacter(PS->GetPlayerController());
+		}
 	}
 }
 
@@ -235,6 +242,8 @@ void AWTGameMode::SelectRandomCharacter()
 				RedSelectableCharacters.RemoveAt(RedIndex);
 				RedIndex = FMath::RandRange(0, RedSelectableCharacters.Num() - 1);
 			}
+
+			AWTPlayerController* WTPC = Cast<AWTPlayerController>(WTPS->GetPlayerController());
 		}
 
 		UE_LOG(LogWTNetwork, Log, TEXT("Character - %d"), WTPS->Character);
@@ -420,4 +429,47 @@ bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECha
 	}
 	InWTPS->Character = InCharacterType;
 	return true;
+}
+
+void AWTGameMode::SetPlayerSelectedCharacter(AController* NewPlayer)
+{
+	if (NewPlayer)
+	{
+		APawn* OldPawn = NewPlayer->GetPawn();
+		// 기존 Pawn이 있다면 제거합니다. 
+		if (OldPawn)
+		{
+			OldPawn->Destroy();
+		}
+
+		APlayerController* PC = Cast<APlayerController>(NewPlayer);
+		AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->GetPlayerState<APlayerState>());
+		uint8 Type = static_cast<uint8>(WTPS->Character);
+		TSubclassOf<APawn> PawnClassToSpawn = DefaultPawnClass;
+		for (uint8 i = 0; i < 7; ++i)
+		{
+			if (Type & (1 << i))
+			{
+				// 선택된 캐릭터 인덱스에 해당하는 Pawn 클래스를 선택
+				PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(i) ? AvailableCharacterClasses[i] : DefaultPawnClass;
+			}
+		}
+
+		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
+
+		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<APlayerState>());
+		uint8 NewTeam = WTPlayerState->GetTeam();
+		FTransform SpawnTransform = GetPlayerStartTransform(NewTeam);	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
+		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
+		if (NewPawn)
+		{
+			NewPlayer->Possess(NewPawn);
+		}
+
+		// 새로운 Pawn을 상속받은 이후에 기존 Pawn 제거.
+		if (OldPawn)
+		{
+			OldPawn->Destroy();
+		}
+	}
 }

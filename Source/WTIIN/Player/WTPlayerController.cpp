@@ -309,13 +309,6 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 	}
 }
 
-void AWTPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-
-	DOREPLIFETIME(AWTPlayerController, DesiredCharacterIndex);
-}
-
 //========================================================================================================================
 // Attack Button Logic
 //========================================================================================================================

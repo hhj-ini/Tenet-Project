@@ -175,10 +175,10 @@ public:
 
 // Character Selection & Team Selection Section
 public:
-	UPROPERTY(Replicated)
+	UPROPERTY()
 	int32 DesiredCharacterIndex;  // 1 ~ 7
 
-	UPROPERTY(Replicated)
+	UPROPERTY()
 	uint8 DesiredTeam;            // 예: 0 (Red), 1 (Blue)
 
 protected:

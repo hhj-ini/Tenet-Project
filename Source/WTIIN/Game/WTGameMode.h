@@ -26,6 +26,8 @@ public:
 
 	bool TryChangeCharacter(const AController* InController, const ECharacterType& InCharacterType);
 
+	void SetPlayerSelectedCharacter(AController* NewPlayer);
+
 protected:
 	void BeginPlay();
 	virtual void GameTimerUpdate() override;
