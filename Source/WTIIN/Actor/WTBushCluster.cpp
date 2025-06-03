@@ -252,40 +252,85 @@ void AWTBushCluster::RecalculateOpacities()
 {
     if (bIsRevealing) return;
 
-    // 1) 로컬 플레이어(뷰어)의 팀 정보 가져오기
+    // 1) 시청자 팀 구하기
     uint8 bViewerTeam = 0;
     if (auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
-    {
         if (auto* VPSI = Cast<IWTPlayerStateInterface>(PC->PlayerState))
             bViewerTeam = VPSI->GetTeam();
-    }
 
-    // 2) 모든 인스턴스를 불투명 상태로 초기화
+    // 2) 모든 인스턴스를 기본 불투명도로 복원
     for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
         InstanceOpacities[i] = DefaultOpacity;
 
-    // 3) 중첩된 캐릭터 중, 아군에 대해서만 3×3 블록을 BaseFadeOpacity로 반투명 처리
+    // 3) 오버랩 중인 각 캐릭터에 대해 처리
+    FVector BoxExt = ClusterVolume->GetScaledBoxExtent();
+    FVector MeshSize = BushInstances->GetStaticMesh()->GetBounds().BoxExtent * 2.0f;
+
     for (auto& WeakPtr : OverlappingCharacters)
     {
         if (AWTCharacterBase* Char = WeakPtr.Get())
         {
+            // 같은 팀이 아니면 스킵
             if (Char->GetTeam() != bViewerTeam)
-                continue;   // 적팀은 무시
+                continue;
 
             int32 cx, cy;
+            // 월드 공간 위치 → (cx, cy) 셀 인덱스
             if (!ComputeCellIndex(Char->GetActorLocation(), cx, cy))
                 continue;
 
-            for (int32 y = FMath::Max(0, cy - 1); y <= FMath::Min(CountY - 1, cy + 1); ++y)
-                for (int32 x = FMath::Max(0, cx - 1); x <= FMath::Min(CountX - 1, cx + 1); ++x)
+            // (A) 완전히 내부에 있으면 3×3 블록 반투명
+            if (IsCapsuleFullyInside(Char))
+            {
+                for (int dx = -1; dx <= 1; ++dx)
                 {
-                    int32 idx = y * CountX + x;
+                    for (int dy = -1; dy <= 1; ++dy)
+                    {
+                        int32 nx = FMath::Clamp(cx + dx, 0, CountX - 1);
+                        int32 ny = FMath::Clamp(cy + dy, 0, CountY - 1);
+                        int32 idx = ny * CountX + nx;
+                        InstanceOpacities[idx] = FMath::Min(InstanceOpacities[idx], BaseFadeOpacity);
+                    }
+                }
+            }
+            // (B) 부분 오버랩(테두리 부쉬)일 땐 그 셀과 인접한 테두리 셀만 반투명
+            else
+            {
+                FIntPoint Center(cx, cy);
+                TArray<FIntPoint> CellsToFade;
+                CellsToFade.Add(Center);
+
+                static const FIntPoint Offsets[4] = {
+                    { 1,  0},
+                    {-1,  0},
+                    { 0,  1},
+                    { 0, -1}
+                };
+
+                auto IsBoundary = [&](int x, int y) {
+                    return x == 0 || x == CountX - 1 || y == 0 || y == CountY - 1;
+                    };
+
+                for (auto& off : Offsets)
+                {
+                    int32 nx = cx + off.X;
+                    int32 ny = cy + off.Y;
+                    if (nx < 0 || nx >= CountX || ny < 0 || ny >= CountY)
+                        continue;
+                    if (IsBoundary(nx, ny))
+                        CellsToFade.Add(FIntPoint(nx, ny));
+                }
+
+                for (auto& Pt : CellsToFade)
+                {
+                    int32 idx = Pt.Y * CountX + Pt.X;
                     InstanceOpacities[idx] = FMath::Min(InstanceOpacities[idx], BaseFadeOpacity);
                 }
+            }
         }
     }
 
-    // 4) 머티리얼에 반영
+    // 4) 인스턴스 머티리얼 업데이트
     RefreshInstanceColors();
 }
 

@@ -45,4 +45,12 @@ public:
 private:
 	UFUNCTION()
 	void OnRep_TeamScore();
+
+// Character Select Button Remote Section
+public:
+	UPROPERTY()
+	uint8 RedButtonState;
+
+	UPROPERTY()
+	uint8 BlueButtonState;
 };

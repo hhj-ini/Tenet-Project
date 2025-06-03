@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "ActorIndicator/WTTargetIndicator.h"
+#include "ActorIndicator/WTPortalIndicator.h"
 #include "Interface/WTPlayerControllerInterface.h"
 #include "WTEnum.h"
 #include "WTPlayerController.generated.h"
@@ -57,7 +58,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTSelectCharacter> WTSelectCharacterWidget;
 
-	virtual void SetCharacterSelectButton() override;
+	virtual void SetCharacterSelectButton(uint8 InButtonState) override;
 
 private:
 	UFUNCTION()
@@ -161,6 +162,10 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
 	TObjectPtr<class AWTSkillRangeIndicator> CurrentSkillIndicator;
 
+// Portal Indicator Section
+	UPROPERTY()
+	TObjectPtr < class AWTPortalIndicator> CurrentPortalIndicator;
+
 // Attack Indicator Sectoin
 public:
 	FORCEINLINE virtual FVector GetFinalAttackIndicatorLocation() const override { return FinalAttackIndicatorLocation; }
@@ -200,6 +205,10 @@ protected:
 // Replication Section
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSetCachedSkillRemote(FVector_NetQuantize NewRotation);
+
+public:
+	UFUNCTION(Client, Reliable)
+	void ClientRPCButtonState(uint8 InNewState);
 
 private:
 	UPROPERTY()

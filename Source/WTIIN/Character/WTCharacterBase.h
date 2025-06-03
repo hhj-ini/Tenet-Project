@@ -63,6 +63,9 @@ public:
 
 	// 스킬 버튼 드래그 방식 사용
 	bool IsUsingSkillJoystick() { return bUseSkillJoystick; }
+	
+	// 포탈 인디케이터 사용
+	bool IsUsingPortalIndicator() { return bUsePortalIndicator; }
 
 	// 넉백중인지 전달
 	bool IsKnockback() { return bIsKnockback; }
@@ -168,6 +171,7 @@ protected:
 
 	bool bUseSkillIndicator = false; // 스킬 인디케이터 사용여부
 	bool bUseSkillJoystick = false; // 스킬 드래그 방식 사용여부
+	bool bUsePortalIndicator = false;
 
 	uint8 bIsKnockback : 1;
 
