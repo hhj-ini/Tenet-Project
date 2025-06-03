@@ -63,6 +63,8 @@ protected:
 public:
 	virtual void UpdateSelectCharacterRemainingTime(float InNewTime) override;
 
+	virtual void UpdateSelectCharacterConfirmedImage(APlayerState* InChangedConfirmFlagPlayerState) override;
+
 private:
 	UFUNCTION()
 	void OnSelectorRemoved();
@@ -211,6 +213,9 @@ protected:
 // Replication Section
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSetCachedSkillRemote(FVector_NetQuantize NewRotation);
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCCharacterConfirmed();
 
 public:
 	UFUNCTION(Client, Reliable)

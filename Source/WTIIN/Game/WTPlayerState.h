@@ -30,6 +30,8 @@ public:
 
 		OnRep_Team();
 	}
+	virtual void SetCharacterConfirmedFlag() override;
+	virtual ECharacterType GetCharacterType() override;
 
 // Team Section
 private:
@@ -47,6 +49,12 @@ public:
 
 	UFUNCTION()
 	void OnRep_CharacterType();
+
+	UPROPERTY(ReplicatedUsing = OnRep_CharacterConfirmedFlag)
+	uint8 CharacterConfirmedFlag : 1;
+
+	UFUNCTION()
+	void OnRep_CharacterConfirmedFlag();
 
 	FOnPlayerCharacterChanged OnCharacterChanged;
 };

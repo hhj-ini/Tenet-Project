@@ -32,4 +32,5 @@ public:
 	virtual FVector GetFinalAttackIndicatorLocation() const = 0;
 	virtual void SetCharacterSelectButton(uint8 InButtonState) = 0;
 	virtual void UpdateSelectCharacterRemainingTime(float InNewTime) = 0;
+	virtual void UpdateSelectCharacterConfirmedImage(APlayerState* InPlayerState) = 0;
 };

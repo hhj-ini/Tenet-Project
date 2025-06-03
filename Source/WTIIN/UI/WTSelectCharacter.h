@@ -40,12 +40,11 @@ private:
 
 private:
 	void EnableAllButtons();
-
+public:
 	// 팀 초상화 이미지 바꾸기 (인덱스 1, 2, 3)
 	void ChangeAllyCharacterImage(int Index, ECharacterType Character);
 	// 적팀 초상화 선택완료 상태로 변경 (인덱스 1, 2, 3)
 	void ChangeEmemyCharacterImage(int Index);
-public:
 	void UpdateTimerText(float InNewTime);
 
 private:

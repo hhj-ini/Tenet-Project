@@ -267,13 +267,6 @@ void AWTPlayerController::OnToggleTeam()
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
-void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState)
-{
-	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-
-	//BlueButtonState = InNewState;
-	SetCharacterSelectButton(InNewState);
-}
 
 void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 {
@@ -288,26 +281,6 @@ void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 {
 	MoveButtonWidget->SetIsEnabled(NewState);
-}
-
-void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
-{
-	// RPC
-	UE_LOG(LogTemp, Warning, TEXT("ServerChangeSelection called with NewCharacterIndex: %d, NewTeam: %d"), NewCharacterIndex, NewTeam);
-
-	// 업데이트된 값 저장 (검증 가능)
-	DesiredCharacterIndex = FMath::Clamp(NewCharacterIndex, 1, 7);
-
-	// 디버깅용이기 때문에 단순화함.
-	if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
-	{
-		APlayerState* NewState = GetPawn()->GetPlayerState<APlayerState>();
-
-		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewState);
-		WTPlayerState->SetTeam(NewTeam);
-
-		GM->RestartPlayer(this);
-	}
 }
 
 //========================================================================================================================
@@ -973,6 +946,7 @@ void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCha
 void AWTPlayerController::OnCharacterConfirmed()
 {	// 캐릭터 선택 후, 완료버튼 눌러서 캐릭터 확정하기.
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+	ServerRPCCharacterConfirmed();
 }
 
 void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
@@ -990,6 +964,24 @@ void AWTPlayerController::UpdateSelectCharacterRemainingTime(float InNewTime)
 	}
 }
 
+void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InChangedConfirmFlagPlayerState)
+{
+	if (WTSelectCharacterWidget)
+	{
+		IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+		IWTPlayerStateInterface* InWTPS = Cast<IWTPlayerStateInterface>(InChangedConfirmFlagPlayerState);
+		if (WTPS->GetTeam() == InWTPS->GetTeam())
+		{	// 같은 팀일 경우
+			WTSelectCharacterWidget->ChangeAllyCharacterImage(1, InWTPS->GetCharacterType());
+		}
+		else
+		{	// 다른팀일 경우
+			WTSelectCharacterWidget->ChangeEmemyCharacterImage(1);
+		}
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+	}
+}
+
 void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const ECharacterType& InCharacterType)
 {	// 서버에 로컬에서 선택한 캐릭터 정보 전달.
 	AWTGameMode* WTGM = GetWorld()->GetAuthGameMode<AWTGameMode>();
@@ -1002,4 +994,21 @@ void AWTPlayerController::ServerRPCCharacterChangeRequest_Implementation(const E
 	{
 		UE_LOG(LogTemp, Log, TEXT("%s - Possible"), Log_GetFuncName);
 	}
+}
+
+void AWTPlayerController::ServerRPCCharacterConfirmed_Implementation()
+{
+	IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	if (WTPS)
+	{
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+		WTPS->SetCharacterConfirmedFlag();
+	}
+}
+
+void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState)
+{
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+
+	SetCharacterSelectButton(InNewState);
 }
