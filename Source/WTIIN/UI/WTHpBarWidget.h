@@ -24,6 +24,9 @@ public:
 	FORCEINLINE void SetMaxHp(float NewMaxHp) { MaxHp = NewMaxHp; }
 	void UpdateHpBar(float NewCurrentHp);
 
+	UFUNCTION(BlueprintCallable, Category = "HPBar")
+	void SetBarColor(const FLinearColor& NewColor);
+
 protected:
 	UPROPERTY()
 	TObjectPtr<class UProgressBar> HpProgressBar;

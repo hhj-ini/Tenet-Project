@@ -27,8 +27,18 @@ void UWTHpBarWidget::NativeConstruct()
 void UWTHpBarWidget::UpdateHpBar(float NewCurrentHp) // Hp 새로 세팅
 {
 	ensure(MaxHp > 0.0f);
+
 	if (HpProgressBar)
 	{
 		HpProgressBar->SetPercent(NewCurrentHp / MaxHp);
+	}
+}
+
+void UWTHpBarWidget::SetBarColor(const FLinearColor& NewColor)
+{
+	if (HpProgressBar)
+	{
+		// ProgressBar의 채우기 색상을 NewColor로 설정
+		HpProgressBar->SetFillColorAndOpacity(NewColor);
 	}
 }

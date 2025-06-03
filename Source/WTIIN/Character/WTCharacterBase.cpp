@@ -1361,9 +1361,11 @@ void AWTCharacterBase::UpdateIndicatorColors()
 		ChosenColor = FLinearColor(1.f, 0.f, 0.f);
 	}
 
-	// indicator 업데이트
+	// UI 업데이트
 	if (FootIndicator)   FootIndicator->UpdateColor(ChosenColor);
 	if (LookIndicator)   LookIndicator->UpdateColor(ChosenColor);
+	if (OverlayBar && OverlayBar->HpBar) OverlayBar->HpBar->SetBarColor(ChosenColor);
+	
 }
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()
