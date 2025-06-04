@@ -82,6 +82,7 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
     OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTPORTALINDICATORCHANNEL, ECR_Overlap);
+    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTACTION, ECR_Overlap);
     OverlapBox->SetGenerateOverlapEvents(true);
 
     if (GeometryCollectionComponent)
@@ -318,8 +319,10 @@ void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp,
         {
             if (LastAttacker)
             {
-                bool AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
-                bool MyTeam = OtherCharacter->GetPlayerState<AWTPlayerState>()->GetTeam();
+                uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
+                uint8 MyTeam = OtherCharacter->GetPlayerState<AWTPlayerState>()->GetTeam();
+                
+                if (!AttackerTeam || !MyTeam) return;
 
                 if (AttackerTeam != MyTeam)
                 {
@@ -677,17 +680,13 @@ float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const&
     if (Status == EBlockStatus::Unbroken)
     {
         HitCount += 1;
+        ChangeMaterial();
+
+        LastAttacker = EventInstigator;
 
         if (HitCount > 2)
         {
             ReserveDestroy();
-            if (AWTPlayerState* State = Cast<AWTPlayerState>(EventInstigator->PlayerState))
-            {
-                bDestroyedTeamFlag = State->GetTeam();
-                UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
-            }
-
-            ChangeMaterial();
         }
     }
     return Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
