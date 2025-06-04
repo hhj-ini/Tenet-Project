@@ -161,4 +161,8 @@ private:
 
 	// 타격 위치
 	FVector HitLocation;
+
+private:
+	// 데미지 가하는 대상 처리하기 위한 플레이어 컨트롤러
+	AController* LastAttacker;
 };

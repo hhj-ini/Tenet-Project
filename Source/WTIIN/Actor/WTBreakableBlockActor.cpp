@@ -13,11 +13,16 @@
 #include "Components/BoxComponent.h"
 #include "Game/WTPlayerState.h"
 #include "WTForcePortal.h"
+#include "WTIIN.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
 AWTBreakableBlockActor::AWTBreakableBlockActor()
 {
+    bReplicates = true;
+    SetReplicateMovement(true);
+    SetReplicates(true);
+
     PrimaryActorTick.bCanEverTick = true;
 
     static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Chaos/GC_WTBlock.GC_WTBlock"));
@@ -310,12 +315,13 @@ void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp,
 
         if (OtherActor->IsA(ACharacter::StaticClass()))
         {
-            if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
-            {
-                UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
-                StatComp->ApplyDamage(FragmentDamage);
-                return;
-            }
+            //if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
+            //{
+            //    StatComp->ApplyDamage(FragmentDamage);
+            //    return;
+            //}
+            UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
+            UGameplayStatics::ApplyDamage(OtherActor, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
         }
     }
 }
@@ -398,6 +404,12 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         // 파괴 카운트 누적 처리
         if (OtherActor->IsA(AWTBreakableBlockActor::StaticClass())) return;
         HitCount += 1;
+
+        ACharacter* AttackChar = Cast<ACharacter>(OtherActor->GetOwner());
+        if (AttackChar)
+        {
+            LastAttacker = AttackChar->GetController();
+        }
 
         const FString ValidText = AWTBreakableBlockActor::IsActorInvalid() ? TEXT("True") : TEXT("False");
         UE_LOG(LogTemp, Warning, TEXT("[OnHit] This: %s | IsInvalid: %s"), *GetName(), *ValidText);
