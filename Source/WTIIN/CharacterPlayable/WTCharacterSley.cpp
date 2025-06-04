@@ -98,14 +98,14 @@ void AWTCharacterSley::ApplySlowDebuffToTarget(AWTCharacterBase* Target, float S
     if (UCharacterMovementComponent* MoveComp = Target->GetCharacterMovement())
     {
         // 현재 이동 속도를 저장
-        float OriginalSpeed = MoveComp->MaxWalkSpeed;
+        float OriginalSpeed = Target->Stat->GetBaseStat().MovementSpeed;	// 이 방법으로 수정
         // 슬로우 비율만큼 감소시킨 속도로 설정 (예: 10% 감소면 0.9배)
         float NewSpeed = OriginalSpeed * (1.0f - SlowPercentage);
         MoveComp->MaxWalkSpeed = NewSpeed;
-
+        GetWorldTimerManager().ClearTimer(SlowTimerHandle);
         // Duration 후에 원래 속도로 복구하는 타이머 설정
-        FTimerHandle TimerHandle;
-        Target->GetWorld()->GetTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda([Target, OriginalSpeed]()
+        
+        Target->GetWorld()->GetTimerManager().SetTimer(SlowTimerHandle, FTimerDelegate::CreateLambda([Target, OriginalSpeed]()
             {
                 if (UCharacterMovementComponent* MoveCompInner = Target->GetCharacterMovement())
                 {

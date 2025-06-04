@@ -274,9 +274,11 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Character")
 	FName SelectedCharacter;
 
+public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UWTCharacterStatComponent> Stat;
 
+protected:
 	void ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWTCharacterBaseStat& ModifierStat);
 
 // Rewind Section
@@ -334,6 +336,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
 	ULookDirectionIndicatorComponent* LookIndicator;
+
+// Slow Debuf manage Section
+public:
+	FTimerHandle SlowTimerHandle;
 
 //========================================================================================================================
 // Replecation Section
