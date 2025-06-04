@@ -313,15 +313,20 @@ void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp,
     {
         if (!OtherActor || !OtherComp) return;
 
-        if (OtherActor->IsA(ACharacter::StaticClass()))
+        ACharacter* OtherCharacter = Cast<ACharacter>(OtherActor);
+        if (OtherCharacter)
         {
-            //if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
-            //{
-            //    StatComp->ApplyDamage(FragmentDamage);
-            //    return;
-            //}
-            UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
-            UGameplayStatics::ApplyDamage(OtherActor, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
+            if (LastAttacker)
+            {
+                bool AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
+                bool MyTeam = OtherCharacter->GetPlayerState<AWTPlayerState>()->GetTeam();
+
+                if (AttackerTeam != MyTeam)
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
+                    UGameplayStatics::ApplyDamage(OtherActor, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
+                }
+            }
         }
     }
 }
@@ -581,7 +586,7 @@ void AWTBreakableBlockActor::SpawnNewActor()
 void AWTBreakableBlockActor::DisableGeometry()
 {
     Status = EBlockStatus::Broken;
-    GeometryCollectionComponent->SetVisibility(false, true);
+    // GeometryCollectionComponent->SetVisibility(false, true);
 
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
@@ -606,7 +611,7 @@ void AWTBreakableBlockActor::ActiveGeometry()
 {
     if (!GeometryCollectionComponent) return;
 
-    GeometryCollectionComponent->SetVisibility(true, true);
+    // GeometryCollectionComponent->SetVisibility(true, true);
     // GeometryCollectionComponent->SetSimulatePhysics(false);
 
     GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
