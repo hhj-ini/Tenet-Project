@@ -14,12 +14,10 @@ class WTIIN_API UWTLoadingBeforeIngame : public UUserWidget
 {
 	GENERATED_BODY()
 	
-	
 public:
 	UFUNCTION(BlueprintCallable)
 	void WidgetEnd();
 
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* FadeOut;
-	
 };
