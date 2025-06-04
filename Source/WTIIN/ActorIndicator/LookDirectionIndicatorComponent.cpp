@@ -3,6 +3,8 @@
 
 #include "ActorIndicator/LookDirectionIndicatorComponent.h"
 #include "GameFramework/Character.h"
+#include "Kismet/GameplayStatics.h"
+#include "Character/WTCharacterBase.h"
 #include "Components/CapsuleComponent.h"
 
 
@@ -25,12 +27,28 @@ ULookDirectionIndicatorComponent::ULookDirectionIndicatorComponent()
         DirectionMesh->SetStaticMesh(TriangleMeshObj.Object);
     }
 
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> MatInst(
-        TEXT("/Game/WTIIN/MaterialLibrary/MI_ArrowIndicator.MI_ArrowIndicator")
-    );
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> MatInst(TEXT("/Game/WTIIN/MaterialLibrary/MI_ArrowIndicator.MI_ArrowIndicator"));
     if (MatInst.Succeeded())
     {
-        DirectionMesh->SetMaterial(0, MatInst.Object);
+        IndicatorMaterial = MatInst.Object;
+        DirectionMesh->SetMaterial(0, IndicatorMaterial);
+    }
+}
+
+void ULookDirectionIndicatorComponent::UpdateColor(const FLinearColor& NewColor)
+{
+    if (!IndicatorMaterial || !DirectionMesh) return;
+
+    if (!DynamicMatInst)
+    {
+        // 다이내믹 머티리얼 인스턴스를 처음 생성
+        DynamicMatInst = UMaterialInstanceDynamic::Create(IndicatorMaterial, this);
+    }
+
+    if (DynamicMatInst)
+    {
+        DynamicMatInst->SetVectorParameterValue(FName("ArrowColor"), NewColor);
+        DirectionMesh->SetMaterial(0, DynamicMatInst);
     }
 }
 
@@ -46,10 +64,12 @@ void ULookDirectionIndicatorComponent::OnRegister()
 void ULookDirectionIndicatorComponent::BeginPlay()
 {
     Super::BeginPlay();
+
     if (DirectionMesh && IndicatorMaterial)
     {
         DirectionMesh->SetMaterial(0, IndicatorMaterial);
     }
+
     DirectionMesh->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
 }
 

@@ -250,6 +250,8 @@ void AWTCharacterBase::BeginPlay()
 			SetupCharacterWidget(OverlayBar->EnergyBar);
 		}
 	}
+
+	UpdateIndicatorColors();
 }
 
 void AWTCharacterBase::PossessedBy(AController* NewController)
@@ -277,6 +279,12 @@ void AWTCharacterBase::OnRep_PlayerState()
 			WTController->SetTopBarImage();
 		}
 	}
+
+	FTimerHandle TimerHandle;
+	GetWorldTimerManager().SetTimer(TimerHandle, [this]()
+		{
+			UpdateIndicatorColors();
+		}, 0.1f, false);
 }
 
 void AWTCharacterBase::Destroyed()
@@ -424,6 +432,22 @@ uint8 AWTCharacterBase::GetTeam()
 	//UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
 	return 0;	// 디버깅 용으로 일단 false 를 return 하도록 함.
 	// NonPlayer 는 PlayerState 존재하지 않음.
+}
+
+uint8 AWTCharacterBase::GetLocalPlayerTeam() const
+{
+	// 내 로컬 컨트롤러 = GetWorld()->GetFirstPlayerController()
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (PC && PC->IsLocalController())
+	{
+		if (IWTPlayerStateInterface* PS = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+		{
+			return PS->GetTeam();
+		}
+	}
+
+	// 준비되지 않았으면 알 수 없는 값(255)을 반환
+	return 255;
 }
 
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
@@ -1303,6 +1327,45 @@ void AWTCharacterBase::DisableController()
 				}), 3.0f, false); // RewindTime
 		}
 	}
+}
+
+void AWTCharacterBase::UpdateIndicatorColors()
+{
+	// 내 캐릭터의 PlayerState에서 팀 정보를 꺼냄.
+	IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(GetPlayerState());
+	if (!WTPlayerState) return;
+
+	uint8 OwnerTeam = WTPlayerState->GetTeam();
+	uint8 LocalTeam = GetLocalPlayerTeam();  // 로컬 Pawn 전용 함수 사용
+
+	if (LocalTeam == 255)
+	{
+		// 아직 로컬 플레이어의 팀이 제대로 복제되지 않은 상태이므로, 갱신 보류
+		return;
+	}
+
+	FLinearColor ChosenColor = FLinearColor::White;
+	if (OwnerTeam == LocalTeam)
+	{
+		// 같은 팀
+		if (IsLocallyControlled())
+			// 소유자(내 캐릭터) → 초록
+			ChosenColor = FLinearColor(0.f, 1.f, 0.f);
+		else
+			// 같은 팀원 → 파랑
+			ChosenColor = FLinearColor(0.f, 0.f, 1.f);
+	}
+	else
+	{
+		// 적팀 → 빨강
+		ChosenColor = FLinearColor(1.f, 0.f, 0.f);
+	}
+
+	// UI 업데이트
+	if (FootIndicator)   FootIndicator->UpdateColor(ChosenColor);
+	if (LookIndicator)   LookIndicator->UpdateColor(ChosenColor);
+	if (OverlayBar && OverlayBar->HpBar) OverlayBar->HpBar->SetBarColor(ChosenColor);
+	
 }
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()

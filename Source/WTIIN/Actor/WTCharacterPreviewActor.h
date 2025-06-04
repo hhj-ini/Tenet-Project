@@ -28,6 +28,11 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetBattleResult(bool Result);
 
+	void MappingRenderTexture();
+
+	UPROPERTY(VisibleAnywhere)
+	class USceneCaptureComponent2D* SceneCapture;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -42,8 +47,6 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	USceneComponent* CameraPosition;
 
-	UPROPERTY(VisibleAnywhere)
-	class USceneCaptureComponent2D* SceneCapture;
 
 private:
 	// Animation Section
