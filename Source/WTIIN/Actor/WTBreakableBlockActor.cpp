@@ -12,6 +12,7 @@
 #include "Character/WTCharacterBase.h"
 #include "Components/BoxComponent.h"
 #include "Game/WTPlayerState.h"
+#include "WTForcePortal.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -140,21 +141,6 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
 {
     InitialStates.Empty();
 
-    //if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
-    //{
-    //    const TArray<Chaos::FPBDRigidClusteredParticleHandle*>& Handles = Proxy->GetParticles();
-    //    for (Chaos::FPBDRigidClusteredParticleHandle* Handle : Handles)
-    //    {
-    //        if (!Handle) continue;
-    //        Handle->SetDisabled(false);
-
-    //        FFragmentRestoreData State;
-    //        State.TargetPosition = Handle->GetX();
-    //        State.TargetRotation = Handle->GetR();
-    //        InitialStates.Add(State);
-    //    }
-    //}
-
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
         const int32 NumParticles = Proxy->GetNumTransforms();
@@ -282,7 +268,6 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
         {
             if (!InitialStates.IsValidIndex(i)) continue;
 
-            // GetParticle_Internal이 반환하는 타입을 고려하여 static_cast를 사용합니다.
             Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
 
             if (!Handle) continue;
@@ -306,6 +291,7 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
         DestroyGeometry();
         SpawnNewActor();
 
+        DestroyPortal();
         UE_LOG(LogTemp, Warning, TEXT("Restore Complete"));
         Destroy();
     }
@@ -628,6 +614,7 @@ void AWTBreakableBlockActor::ActiveGeometry()
             Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Dynamic);
         }
     }
+    OverlapBox->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Overlap);
 
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
@@ -687,4 +674,32 @@ float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const&
         }
     }
     return Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+}
+
+void AWTBreakableBlockActor::DestroyPortal()
+{
+    if (!OverlapBox) return;
+
+    TArray<AActor*> FoundActors;
+    OverlapBox->GetOverlappingActors(FoundActors, AWTForcePortal::StaticClass());
+
+    if (FoundActors.Num() > 0)
+    {
+        for (AActor* Actor : FoundActors)
+        {
+            if (!Actor) continue;
+            UE_LOG(LogTemp, Warning, TEXT("  - Overlapping Actor: %s (Class: %s)"), *Actor->GetName(), *Actor->GetClass()->GetName());
+
+            AWTForcePortal* Portal = Cast<AWTForcePortal>(Actor);
+            if (Portal)
+            {
+                Portal->Destroy();
+                UE_LOG(LogTemp, Warning, TEXT("Portal Destroyed"));
+            }
+        }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("  - Overlapping Actor: None"));
+    }
 }

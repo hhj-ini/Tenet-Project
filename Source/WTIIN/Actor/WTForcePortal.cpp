@@ -71,6 +71,7 @@ void AWTForcePortal::BeginPlay()
 			}
 		}
 	}
+	BoxComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLOCKCHANNEL, ECR_Overlap);
 
 	// 오버랩 이벤트 바인딩
 	BoxComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
