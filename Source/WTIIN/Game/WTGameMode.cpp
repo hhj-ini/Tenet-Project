@@ -263,6 +263,16 @@ void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* Dea
 		const uint8 KillerTeam = KillerState->GetTeam();
 		WTGameState->TeamScore[KillerTeam]++;
 	}
+
+	APlayerState* KillerPS = KillerController->GetPlayerState<APlayerState>();
+	APlayerState* DeadPS = DeadController->GetPlayerState<APlayerState>();
+	if (KillerPS && DeadPS)
+	{
+		for (AWTPlayerController* WTPC : TActorRange<AWTPlayerController>(GetWorld()))
+		{
+			WTPC->ClientRPCKillLogUpdate(KillerPS, DeadPS);
+		}
+	}
 }
 
 void AWTGameMode::StartPlay()

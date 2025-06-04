@@ -297,7 +297,7 @@ void AWTCharacterBase::Destroyed()
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 		if (LocalPC)
 		{
-			OverlayBar->RemoveFromViewport();
+			OverlayBar->RemoveFromParent();
 		}
 	}
 }

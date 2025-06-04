@@ -34,15 +34,7 @@ void UWTKillLog::NativeConstruct()
 		BindToAnimationFinished(MoveToSlot2, MoveFinishedEvent3);
 	}
 
-	// 생성되자마자 Fade-in 애니메이션 실행
-	if (FadeIn && RootPanel)
-	{
-		// RootPanel->SetRenderTranslation(FVector2D(0.f, 50.f));
-		PlayAnimation(FadeIn);
-	}
-	
-	// 2초 후 제거 타이머
-	GetWorld()->GetTimerManager().SetTimer(RemoveTimerHandle, this, &UWTKillLog::PlayFadeOutAnimation, 2.f, false);
+	this->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UWTKillLog::SetKillTeam(bool Team)
@@ -81,6 +73,20 @@ void UWTKillLog::SetKilledCharacterImage(ECharacterType Character)
 	if (!KilledCharacter) return;
 
 	KilledCharacter->SetBrushFromTexture(LoadCharacterImage(Character));
+}
+
+void UWTKillLog::AddKillLog()
+{
+	this->SetVisibility(ESlateVisibility::Visible);
+	// 생성되자마자 Fade-in 애니메이션 실행
+	if (FadeIn && RootPanel)
+	{
+		// RootPanel->SetRenderTranslation(FVector2D(0.f, 50.f));
+		PlayAnimation(FadeIn);
+	}
+
+	// 2초 후 제거 타이머
+	GetWorld()->GetTimerManager().SetTimer(RemoveTimerHandle, this, &UWTKillLog::PlayFadeOutAnimation, 2.f, false);
 }
 
 void UWTKillLog::PlayFadeOutAnimation()
@@ -150,7 +156,8 @@ void UWTKillLog::MoveOneSlot()
 
 void UWTKillLog::OnKillLogFadeOutFinished()
 {
-	this->RemoveFromParent();
+	//this->RemoveFromParent();
+	SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void UWTKillLog::OnKillLogMoveFinished()

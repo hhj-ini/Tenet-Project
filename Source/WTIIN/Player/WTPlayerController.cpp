@@ -26,6 +26,7 @@
 #include "UI/WTSelectCharacter.h"
 #include "UI/WTLoadingBeforeIngame.h"
 #include "WTEnum.h"
+#include "UI/WTKillLog.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -64,6 +65,12 @@ AWTPlayerController::AWTPlayerController()
 	{
 		WTLoadingWidgetClass = LoadingWidgetClassRef.Class;
 	}
+
+	static ConstructorHelpers::FClassFinder<UWTKillLog> KillLogWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_KillLog.WBP_KillLog_C"));
+	if (KillLogWidgetClassRef.Class)
+	{
+		WTKillLogWidgetClass = KillLogWidgetClassRef.Class;
+	}
 }
 
 void AWTPlayerController::BeginPlay()
@@ -98,6 +105,8 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTLoadingWidget->AddToViewport();
 		}
+
+		WTKillLogWidget = CreateWidget<UWTKillLog>(this, WTKillLogWidgetClass);
 
 		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
@@ -175,8 +184,6 @@ void AWTPlayerController::BeginPlay()
 					WeakThis->OnMoveButtonReleased(InGeometry, InGestureEvent);
 				}
 			});
-
-		GetPlayerState<IWTPlayerStateInterface>();
 	}
 
 	FTimerHandle TimerHandle;
@@ -954,6 +961,11 @@ void AWTPlayerController::OnSelectorRemoved()
 			}
 		}
 	}
+
+	if (WTKillLogWidget)
+	{
+		WTKillLogWidget->AddToViewport();
+	}
 }
 
 void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)
@@ -1031,4 +1043,23 @@ void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState)
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 
 	SetCharacterSelectButton(InNewState);
+}
+
+//========================================================================================================================
+// Killog Section
+//========================================================================================================================
+
+void AWTPlayerController::ClientRPCKillLogUpdate_Implementation(APlayerState* InkillerPlayerState, APlayerState* InDeadPlayerState)
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	IWTPlayerStateInterface* KillerWTPS = Cast<IWTPlayerStateInterface>(InkillerPlayerState);
+	IWTPlayerStateInterface* DeadWTPS = Cast<IWTPlayerStateInterface>(InDeadPlayerState);
+
+	if (WTKillLogWidget)
+	{
+		WTKillLogWidget->SetKillTeam(static_cast<bool>(KillerWTPS->GetTeam()));
+		WTKillLogWidget->SetKillCharacterImage(KillerWTPS->GetCharacterType());
+		WTKillLogWidget->SetKilledCharacterImage(DeadWTPS->GetCharacterType());
+		WTKillLogWidget->AddKillLog();
+	}
 }

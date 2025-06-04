@@ -231,4 +231,16 @@ public:
 	virtual void SetAttackWidgetInput(bool NewState);
 	virtual void SetSkillWidgetInput(bool NewState);
 	virtual void SetMoveWidgetInput(bool NewState);
+
+// KillLog Widget Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTKillLog> WTKillLogWidgetClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTKillLog> WTKillLogWidget;
+
+public:
+	UFUNCTION(Client, Reliable)
+	void ClientRPCKillLogUpdate(APlayerState* InkillerPlayerState, APlayerState* InDeadPlayerState);
 };

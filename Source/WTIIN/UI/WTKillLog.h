@@ -20,6 +20,7 @@ class WTIIN_API UWTKillLog : public UUserWidget
 private:
 	virtual void NativeConstruct() override;
 
+public:
 	// 블루팀이 킬하면 파란색 배경, 레드팀이 킬하면 붉은색 배경
 	// True가 블루, false가 레드 
 	void SetKillTeam(bool Team);
@@ -30,6 +31,8 @@ private:
 	// 킬 당한 캐릭터 이미지 변경
 	void SetKilledCharacterImage(ECharacterType Character);
 
+	void AddKillLog();
+private:
 	void PlayFadeOutAnimation();
 
 	UTexture2D* LoadCharacterImage(ECharacterType Character);

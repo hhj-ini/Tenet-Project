@@ -31,7 +31,7 @@ void AWTPlayerState::SetCharacterConfirmedFlag()
 	CharacterConfirmedFlag = true;
 }
 
-ECharacterType AWTPlayerState::GetCharacterType()
+ECharacterType AWTPlayerState::GetCharacterType() const 
 {
 	return Character;
 }
@@ -41,7 +41,7 @@ void AWTPlayerState::SetPlayerIndex(uint8 InNewIndex)
 	PlayerIndex = InNewIndex;
 }
 
-uint8 AWTPlayerState::GetPlayerIndex()
+uint8 AWTPlayerState::GetPlayerIndex() const
 {
 	return PlayerIndex;
 }

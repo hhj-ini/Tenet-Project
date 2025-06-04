@@ -33,9 +33,9 @@ public:
 		OnRep_Team();
 	}
 	virtual void SetCharacterConfirmedFlag() override;
-	virtual ECharacterType GetCharacterType() override;
+	virtual ECharacterType GetCharacterType() const override;
 	virtual void SetPlayerIndex(uint8 InNewIndex) override;
-	virtual uint8 GetPlayerIndex() override;
+	virtual uint8 GetPlayerIndex() const override;
 
 // Team Section
 private:
