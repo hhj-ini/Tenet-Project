@@ -240,6 +240,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTKillLog> WTKillLogWidget;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TArray<TObjectPtr<class UWTKillLog>> WTKillLogWidgetArray;
+
 public:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCKillLogUpdate(APlayerState* InkillerPlayerState, APlayerState* InDeadPlayerState);

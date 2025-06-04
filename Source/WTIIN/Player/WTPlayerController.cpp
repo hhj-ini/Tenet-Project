@@ -71,6 +71,8 @@ AWTPlayerController::AWTPlayerController()
 	{
 		WTKillLogWidgetClass = KillLogWidgetClassRef.Class;
 	}
+
+	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
 }
 
 void AWTPlayerController::BeginPlay()
@@ -106,6 +108,15 @@ void AWTPlayerController::BeginPlay()
 			WTLoadingWidget->AddToViewport();
 		}
 
+		for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
+		{
+			UWTKillLog* KillLogWidget = CreateWidget<UWTKillLog>(this, WTKillLogWidgetClass);
+			if (KillLogWidget)
+			{
+				WTKillLogWidgetArray[i] = KillLogWidget;
+				UE_LOG(LogWTNetwork, Log, TEXT("Killlog Binding"));
+			}
+		}
 		WTKillLogWidget = CreateWidget<UWTKillLog>(this, WTKillLogWidgetClass);
 
 		// 공격 버튼 바인딩
@@ -929,6 +940,10 @@ void AWTPlayerController::SetTopBarImage()
 
 void AWTPlayerController::OnSelectorRemoved()
 {
+	if (!IsLocalController())
+	{
+		return;
+	}
 	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
 	if (WTTopBarWidget)
 	{
@@ -965,6 +980,20 @@ void AWTPlayerController::OnSelectorRemoved()
 	if (WTKillLogWidget)
 	{
 		WTKillLogWidget->AddToViewport();
+	}
+
+	for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
+	{
+		if (WTKillLogWidgetArray[i] == nullptr)
+		{
+			UE_LOG(LogWTNetwork, Log, TEXT("KillLogWidget is Nullptr"));
+			continue;
+		}
+
+		if (WTKillLogWidgetArray[i])
+		{
+			WTKillLogWidgetArray[i]->AddToViewport();
+		}
 	}
 }
 
@@ -1055,11 +1084,44 @@ void AWTPlayerController::ClientRPCKillLogUpdate_Implementation(APlayerState* In
 	IWTPlayerStateInterface* KillerWTPS = Cast<IWTPlayerStateInterface>(InkillerPlayerState);
 	IWTPlayerStateInterface* DeadWTPS = Cast<IWTPlayerStateInterface>(InDeadPlayerState);
 
-	if (WTKillLogWidget)
+
+	for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
 	{
-		WTKillLogWidget->SetKillTeam(static_cast<bool>(KillerWTPS->GetTeam()));
-		WTKillLogWidget->SetKillCharacterImage(KillerWTPS->GetCharacterType());
-		WTKillLogWidget->SetKilledCharacterImage(DeadWTPS->GetCharacterType());
-		WTKillLogWidget->AddKillLog();
+		if (!WTKillLogWidgetArray[i])
+		{
+			UE_LOG(LogWTNetwork, Log, TEXT("Array Num : %d Is Null"), i);
+			return;
+		}
+
+		if (WTKillLogWidgetArray[i]->bIsPlaying)
+		{
+			WTKillLogWidgetArray[i]->MoveOneSlot();
+		}
 	}
+
+	for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
+	{
+		if (!WTKillLogWidgetArray[i])
+		{
+			UE_LOG(LogWTNetwork, Log, TEXT("Array Num : %d Is Null"), i);
+			return;
+		}
+
+		if (!WTKillLogWidgetArray[i]->bIsPlaying)
+		{
+			WTKillLogWidgetArray[i]->SetKillTeam(static_cast<bool>(KillerWTPS->GetTeam()));
+			WTKillLogWidgetArray[i]->SetKillCharacterImage(KillerWTPS->GetCharacterType());
+			WTKillLogWidgetArray[i]->SetKilledCharacterImage(DeadWTPS->GetCharacterType());
+			WTKillLogWidgetArray[i]->AddKillLog();
+			break;
+		}
+	}
+
+	//if (WTKillLogWidget)
+	//{
+	//	WTKillLogWidget->SetKillTeam(static_cast<bool>(KillerWTPS->GetTeam()));
+	//	WTKillLogWidget->SetKillCharacterImage(KillerWTPS->GetCharacterType());
+	//	WTKillLogWidget->SetKilledCharacterImage(DeadWTPS->GetCharacterType());
+	//	WTKillLogWidget->AddKillLog();
+	//}
 }

@@ -32,14 +32,14 @@ public:
 	void SetKilledCharacterImage(ECharacterType Character);
 
 	void AddKillLog();
-private:
-	void PlayFadeOutAnimation();
-
-	UTexture2D* LoadCharacterImage(ECharacterType Character);
 
 	// 위로 한 칸 이동
 	UFUNCTION(BlueprintCallable)
 	void MoveOneSlot();
+private:
+	void PlayFadeOutAnimation();
+
+	UTexture2D* LoadCharacterImage(ECharacterType Character);
 
 	UFUNCTION()
 	void OnKillLogFadeOutFinished();
@@ -52,6 +52,9 @@ private:
 
 	uint8 CurrentSlot = 0;
 	float CreatedTime = 0.f;
+
+public:	
+	uint8 bIsPlaying : 1 = false;	// 재생중임을 나타내는 flag
 
 private:
 	UPROPERTY(meta = (BindWidget))
