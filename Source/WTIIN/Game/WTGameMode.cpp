@@ -356,7 +356,7 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 
 		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<APlayerState>());
 		uint8 NewTeam = WTPlayerState->GetTeam();
-		FTransform SpawnTransform = GetPlayerStartTransform(NewTeam); // 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
+		FTransform SpawnTransform = GetPlayerStartTransform(NewTeam); // 제대로 된 Transform을 받아오는지 확인필요.
 
 		// 오류 방지 로직
 		// PawnClassToSpawn이 유효한지 체크

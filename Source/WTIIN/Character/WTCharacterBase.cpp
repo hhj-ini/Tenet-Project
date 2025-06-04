@@ -346,6 +346,35 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 	GetCharacterMovement()->MaxWalkSpeed = MovementSpeed;
 }
 
+uint8 AWTCharacterBase::GetTeam()
+{
+	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+	if (WTPS)
+	{
+		//UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
+		return WTPS->GetTeam();
+	}
+	//UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
+	return 0;	// 디버깅 용으로 일단 false 를 return 하도록 함.
+	// NonPlayer 는 PlayerState 존재하지 않음.
+}
+
+uint8 AWTCharacterBase::GetLocalPlayerTeam() const
+{
+	// 내 로컬 컨트롤러 = GetWorld()->GetFirstPlayerController()
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (PC && PC->IsLocalController())
+	{
+		if (IWTPlayerStateInterface* PS = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+		{
+			return PS->GetTeam();
+		}
+	}
+
+	// 준비되지 않았으면 알 수 없는 값(255)을 반환
+	return 255;
+}
+
 //========================================================================================================================
 // Default Attack Section / 공통 공격 로직 
 //========================================================================================================================
@@ -385,20 +414,6 @@ void AWTCharacterBase::Attack()
 	
 	if (HasAuthority())
 	{
-		// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
-		//TArray<AActor*> BushActors;
-		//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
-		//for (AActor* Actor : BushActors)
-		//{
-		//	if (AWTBush* Bush = Cast<AWTBush>(Actor))
-		//	{
-		//		if (Bush->IsCharacterOverlapping(this))
-		//		{
-		//			//Bush->RevealForAttack(this, /*Duration=*/1.0f);
-		//		}
-		//	}
-		//}
-
 		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -419,35 +434,6 @@ void AWTCharacterBase::Attack()
 		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
 	}
 
-}
-
-uint8 AWTCharacterBase::GetTeam()
-{
-	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
-	if (WTPS)
-	{
-		//UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
-		return WTPS->GetTeam();
-	}
-	//UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
-	return 0;	// 디버깅 용으로 일단 false 를 return 하도록 함.
-	// NonPlayer 는 PlayerState 존재하지 않음.
-}
-
-uint8 AWTCharacterBase::GetLocalPlayerTeam() const
-{
-	// 내 로컬 컨트롤러 = GetWorld()->GetFirstPlayerController()
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (PC && PC->IsLocalController())
-	{
-		if (IWTPlayerStateInterface* PS = Cast<IWTPlayerStateInterface>(PC->PlayerState))
-		{
-			return PS->GetTeam();
-		}
-	}
-
-	// 준비되지 않았으면 알 수 없는 값(255)을 반환
-	return 255;
 }
 
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
@@ -1028,17 +1014,9 @@ void AWTCharacterBase::SetDead()
 
 		// 충돌
 		SetActorEnableCollision(false);
-		GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
+		GetCharacterMovement()->GravityScale = 0.0f; // 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
 
 		// UI 숨김
-		//if (HpBar)
-		//{
-		//	HpBar->SetHiddenInGame(true);
-		//}
-		//if (EnergyBar)
-		//{
-		//	EnergyBar->SetHiddenInGame(true);
-		//}
 		if (OverlayBar)
 		{
 			OverlayBar->SetVisibility(ESlateVisibility::Hidden);
