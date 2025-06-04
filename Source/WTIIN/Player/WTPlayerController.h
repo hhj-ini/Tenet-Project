@@ -238,9 +238,6 @@ protected:
 	TSubclassOf<class UWTKillLog> WTKillLogWidgetClass;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
-	TObjectPtr<class UWTKillLog> WTKillLogWidget;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TArray<TObjectPtr<class UWTKillLog>> WTKillLogWidgetArray;
 
 public:

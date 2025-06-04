@@ -147,7 +147,7 @@ void UWTKillLog::MoveOneSlot()
 	{
 		PlayAnimation(MoveToSlot2);
 	}
-	else
+	else if (CurrentSlot == 2)
 	{
 		PlayAnimation(FadeOut);
 	}
@@ -155,17 +155,13 @@ void UWTKillLog::MoveOneSlot()
 }
 
 void UWTKillLog::OnKillLogFadeOutFinished()
-{
-	//this->RemoveFromParent();
+{	// fade out 이후 호출
 	SetVisibility(ESlateVisibility::Collapsed);
 	bIsPlaying = false;
 	CurrentSlot = 0;
 }
 
 void UWTKillLog::OnKillLogMoveFinished()
-{
+{	// move slot 이후 호출
 	GetWorld()->GetTimerManager().SetTimer(RemoveTimerHandle, this, &UWTKillLog::PlayFadeOutAnimation, 2.f, false);
-	SetVisibility(ESlateVisibility::Collapsed);
-	bIsPlaying = false;
-	CurrentSlot = 0;
 }
