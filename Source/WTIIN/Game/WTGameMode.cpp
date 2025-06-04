@@ -356,12 +356,34 @@ void AWTGameMode::RestartPlayer(AController* NewPlayer)
 
 		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<APlayerState>());
 		uint8 NewTeam = WTPlayerState->GetTeam();
-		FTransform SpawnTransform = GetPlayerStartTransform(NewTeam);	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
-		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
-		if (NewPawn)
+		FTransform SpawnTransform = GetPlayerStartTransform(NewTeam); // 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
+
+		// 오류 방지 로직
+		// PawnClassToSpawn이 유효한지 체크
+		if (!PawnClassToSpawn)
 		{
-			NewPlayer->Possess(NewPawn);
+			UE_LOG(LogTemp, Error, TEXT("[WTGameMode] RestartPlayer: PawnClassToSpawn이 null입니다. DefaultPawnClass=%s"),
+				DefaultPawnClass ? *DefaultPawnClass->GetName() : TEXT("None"));
+			return; // 바로 리턴하거나, 적절한 예외 처리를 한다
 		}
+
+		// 실제로 APawn을 상속했는지 체크
+		if (!PawnClassToSpawn->IsChildOf(APawn::StaticClass()))
+		{
+			UE_LOG(LogTemp, Error, TEXT("[WTGameMode] RestartPlayer: PawnClassToSpawn이 APawn 계열이 아닙니다! 클래스=%s"),
+				*PawnClassToSpawn->GetName());
+			return; // 혹은 fallback 로직을 넣어서 DefaultPawnClass로 재시도 가능
+		}
+
+		// 안전하게 SpawnActor<APawn> 호출
+		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
+		if (!NewPawn)
+		{
+			UE_LOG(LogTemp, Error, TEXT("[WTGameMode] SpawnActor 실패 (NewPawn=null). 클래스=%s"),
+				*PawnClassToSpawn->GetName());
+			return;
+		}
+		NewPlayer->Possess(NewPawn);
 
 		// 새로운 Pawn을 상속받은 이후에 기존 Pawn 제거.
 		if (OldPawn)
