@@ -15,6 +15,7 @@
 #include "Interface/WTPlayerControllerInterface.h"
 #include "Actor/WTBreakableBlockActor.h"
 #include "Physics/WTCollision.h"
+#include "Interface/WTInteractableByAttack.h"
 
 AWTCharacterSley::AWTCharacterSley()
 {
@@ -147,6 +148,15 @@ void AWTCharacterSley::AttackHitCheck()
 
     bool bAttackHitPawn = false; // 이번 공격에서 Pawn에 데미지를 적용했는지 여부
 
+    UE_LOG(LogTemp, Warning, TEXT("Total hits detected by SweepMultiByChannel: %d"), HitResults.Num());
+    for (const FHitResult& Hit : HitResults)
+    {
+        if (Hit.GetActor())
+        {
+            UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: %s (Class: %s)"), *Hit.GetActor()->GetName(), *Hit.GetActor()->GetClass()->GetName());
+        }
+    }
+
     // 각 Hit 결과에 대해 부채꼴 영역(수평: InnerRadius ~ AttackRadius, 지정 각도 내, 수직: ±HalfHeight)에 있으면 데미지 및 슬로우 효과 적용
     for (auto& Hit : HitResults)
     {
@@ -184,6 +194,7 @@ void AWTCharacterSley::AttackHitCheck()
                 bAttackHitPawn = true;
                 if (WTHitActor)
                 {   // 피격당한 액터가 캐릭터일 때
+                    UE_LOG(LogTemp, Warning, TEXT("Character"));
                     if (WTHitActor->GetTeam() != this->GetTeam())
                     {
                         ServerRPCSleyAttackHit(Hit, HitCheckTime);
@@ -191,11 +202,25 @@ void AWTCharacterSley::AttackHitCheck()
                 }
                 else if (OwnerActor)
                 {   // 피격당한 액터가 캐릭터가 아닐 때, 액터의 오너의 팀정보 검사.
+                    UE_LOG(LogTemp, Warning, TEXT("NonCharacter"));
+
                     if (OwnerActor->GetTeam() != this->GetTeam())
                     {
                         ServerRPCAttackHit(Hit, HitCheckTime);
                     }
                 }
+                else
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("Actor"));
+
+                    // 피격당한 액터가 공격 상호작용 가능한 액터일 때
+                    IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(Hit.GetActor());
+                    if (Interface && Interface->GetInteractableActorType() == AWTBreakableBlockActor::StaticClass())
+                    {
+                        ServerRPCSleyAttackHit(Hit, HitCheckTime);
+                    }
+                }
+                
             }
         }
     }
