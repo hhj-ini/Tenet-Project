@@ -307,6 +307,10 @@ public:
 			OverlayBar->SetVisibility(InVisibility);
 	}
 
+	protected:
+		// OverlayBar가 이미 한 번 켜졌는지 체크
+		bool bOverlayShown = false;
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<class UWidgetComponent> OverlayWidgetComponent;

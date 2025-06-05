@@ -22,6 +22,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/GameStateBase.h"
+#include "Game/WTGameState.h"
 #include "Actor/WTBush.h"
 
 #include "Actor/WTBreakableBlockActor.h"
@@ -209,9 +210,58 @@ void AWTCharacterBase::PostInitializeComponents()
 #endif
 }
 
+void AWTCharacterBase::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (IsNetMode(NM_Client) && OverlayBarClass)
+	{
+		// GetController() 대신 항상 로컬 PC를 가져옴
+		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+		if (LocalPC)
+		{
+			OverlayBar = CreateWidget<UOverlayBarWidget>(LocalPC, OverlayBarClass);
+			OverlayBar->AddToViewport(/*ZOrder=*/ 100);
+
+			SetupCharacterWidget(OverlayBar->HpBar);
+			SetupCharacterWidget(OverlayBar->EnergyBar);
+		}
+
+		// 2) 처음에는 무조건 숨김 상태로 세팅
+		if (OverlayBar)
+		{
+			OverlayBar->SetVisibility(ESlateVisibility::Hidden);
+			bOverlayShown = false;
+		}
+
+		// 3) GameState의 SelectCharacterRemainingTime 값을 읽어서
+		AWTGameState* GS = GetWorld()->GetGameState<AWTGameState>();
+		if (GS && GS->SelectCharacterRemainingTime <= 0.0f)
+		{
+			// 이미 시간이 0 이하라면 즉시 Visible로 바꾼다
+			OverlayBar->SetVisibility(ESlateVisibility::Visible);
+			bOverlayShown = true;
+		}
+	}
+
+	UpdateIndicatorColors();
+}
+
+
 void AWTCharacterBase::Tick(float DeltaTime)
 {
 	if (!OverlayBar) return;
+
+	// SelectCharacterRemainingTime이 0이 된 순간에만 한 번 켜도록 체크
+	if (!bOverlayShown)
+	{
+		AWTGameState* GS = GetWorld()->GetGameState<AWTGameState>();
+		if (GS && GS->SelectCharacterRemainingTime <= 0.0f)
+		{
+			OverlayBar->SetVisibility(ESlateVisibility::Visible);
+			bOverlayShown = true;
+		}
+	}
 
 	 // 1) 캐릭터 월드 위치
 	FVector CharWorld = GetActorLocation();
@@ -231,27 +281,6 @@ void AWTCharacterBase::Tick(float DeltaTime)
 
 	// 5) 뷰포트에 위치 적용
 	OverlayBar->SetPositionInViewport(ScreenPos, /*bRemoveDPIScale=*/ true);
-}
-
-void AWTCharacterBase::BeginPlay()
-{
-	Super::BeginPlay(); 
-
-	if (IsNetMode(NM_Client) && OverlayBarClass)
-	{
-		// GetController() 대신 항상 로컬 PC를 가져옴
-		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-		if (LocalPC)
-		{
-			OverlayBar = CreateWidget<UOverlayBarWidget>(LocalPC, OverlayBarClass);
-			OverlayBar->AddToViewport(/*ZOrder=*/ 100);
-
-			SetupCharacterWidget(OverlayBar->HpBar);
-			SetupCharacterWidget(OverlayBar->EnergyBar);
-		}
-	}
-
-	UpdateIndicatorColors();
 }
 
 void AWTCharacterBase::PossessedBy(AController* NewController)
