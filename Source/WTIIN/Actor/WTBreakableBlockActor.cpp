@@ -75,12 +75,7 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 
     OverlapBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Overlap Box Collision Component"));
     OverlapBox->SetupAttachment(RootComponent);
-    OverlapBox->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
-    OverlapBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-    OverlapBox->SetCollisionResponseToAllChannels(ECR_Ignore);
-    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
-    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
-    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTACTION, ECR_Overlap);
+    OverlapBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOROVERLAP);
     OverlapBox->SetGenerateOverlapEvents(true);
 }
 
@@ -98,11 +93,7 @@ void AWTBreakableBlockActor::BeginPlay()
         GeometryCollectionComponent->SetNotifyRigidBodyCollision(true);
 
         // 충돌 프로필 설정
-        GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-        GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
-        GeometryCollectionComponent->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
-        GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Overlap);
-        GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Overlap);
+        GeometryCollectionComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTORGEOMETRY);
         GeometryCollectionComponent->SetGenerateOverlapEvents(true);
 
         // 이벤트 바인드
