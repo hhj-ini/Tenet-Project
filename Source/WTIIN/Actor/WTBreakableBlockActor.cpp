@@ -76,6 +76,11 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     OverlapBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Overlap Box Collision Component"));
     OverlapBox->SetupAttachment(RootComponent);
     OverlapBox->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
+    OverlapBox->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    OverlapBox->SetCollisionResponseToAllChannels(ECR_Ignore);
+    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTREDPROJECTILECHANNEL, ECR_Overlap);
+    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTBLUEPROJECTILECHANNEL, ECR_Overlap);
+    OverlapBox->SetCollisionResponseToChannel(CCHANNEL_WTACTION, ECR_Overlap);
     OverlapBox->SetGenerateOverlapEvents(true);
 }
 
