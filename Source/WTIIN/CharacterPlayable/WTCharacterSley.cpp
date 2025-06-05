@@ -14,6 +14,7 @@
 #include "Character/WTCharacterBase.h"
 #include "Interface/WTPlayerControllerInterface.h"
 #include "Actor/WTBreakableBlockActor.h"
+#include "Physics/WTCollision.h"
 
 AWTCharacterSley::AWTCharacterSley()
 {
@@ -139,7 +140,7 @@ void AWTCharacterSley::AttackHitCheck()
         MyLocation,
         MyLocation, // 시작과 끝이 동일하여 정적 오버랩 검사처럼 사용
         FQuat::Identity,
-        ECC_Pawn,    // Pawn 충돌 채널 (필요시 수정)
+        CCHANNEL_WTACTION,   
         FCollisionShape::MakeSphere(AttackRadius),
         QueryParams
     );
