@@ -33,8 +33,6 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	SceneCapture->bCaptureOnMovement = false;
 	SceneCapture->ShowOnlyActors.Add(this);
 
-	MappingRenderTexture();
-
 	// 디버깅용
 	SetPreviewCharacter(ECharacterType::Descent);
 }
@@ -43,6 +41,8 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 void AWTCharacterPreviewActor::BeginPlay()
 {
 	Super::BeginPlay();
+
+	MappingRenderTexture();
 
 	if (SceneCapture)
 	{
@@ -68,15 +68,24 @@ void AWTCharacterPreviewActor::SetPreviewCharacter(ECharacterType Character)
 	case ECharacterType::Sig:     CharacterName = TEXT("Sig");     break;
 	case ECharacterType::Tabi:    CharacterName = TEXT("Tabi");    break;
 	case ECharacterType::Force:   CharacterName = TEXT("Force");   break;
-	default: return;
+	default:
+		UE_LOG(LogTemp, Warning, TEXT("SetPreviewCharacter: Unknown ECharacterType %d"), static_cast<uint8>(Character));
+		return;
 	}
 
 	const FString AssetPath = FString::Printf(TEXT("/Game/WTIIN/Model/%s/SM_%s.SM_%s"), *CharacterName, *CharacterName, *CharacterName);
+	UE_LOG(LogTemp, Log, TEXT("SetPreviewCharacter: Type = %s, AssetPath = %s"), *CharacterName, *AssetPath);
+
 	USkeletalMesh* TargetMesh = LoadObject<USkeletalMesh>(nullptr, *AssetPath);
 
 	if (TargetMesh)
 	{
 		SkeletalMesh->SetSkeletalMesh(TargetMesh);
+		UE_LOG(LogTemp, Log, TEXT("SetPreviewCharacter: Mesh successfully loaded and applied for %s"), *CharacterName);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("SetPreviewCharacter: Failed to load mesh at path: %s"), *AssetPath);
 	}
 }
 
@@ -119,28 +128,43 @@ void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 
 void AWTCharacterPreviewActor::MappingRenderTexture()
 {
-	const FString MyName = GetName();
-	FString Path;
-	
-	if (MyName.Contains(TEXT("Ally")))
+	if (!SceneCapture) return;
+
+	if (SceneCapture->TextureTarget) SceneCapture->TextureTarget = nullptr;
+
+	const int32 TextureSize = 1024;
+	UTextureRenderTarget2D* NewRenderTarget = NewObject<UTextureRenderTarget2D>(this, TEXT("DynamicRenderTarget"), RF_Transient);
+	if (NewRenderTarget)
 	{
-		if (MyName.Contains("1")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally1.RT_Ally1");
-		else if (MyName.Contains("2")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally2.RT_Ally2");
-		else if (MyName.Contains("3")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally3.RT_Ally3");
+		NewRenderTarget->RenderTargetFormat = RTF_RGBA8;
+		NewRenderTarget->InitAutoFormat(TextureSize, TextureSize);
+		NewRenderTarget->ClearColor = FLinearColor::Transparent;
+		NewRenderTarget->UpdateResourceImmediate(true);
+
+		SceneCapture->TextureTarget = NewRenderTarget;
+		UE_LOG(LogTemp, Log, TEXT("%s : Created and assigned new dynamic RenderTarget"), *GetName());
 	}
-	else if (MyName.Contains(TEXT("Enemy")))
+	else
 	{
-		if (MyName.Contains("1")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy1.RT_Enemy1");
-		else if (MyName.Contains("2")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2");
-		else if (MyName.Contains("3")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3");
+		UE_LOG(LogTemp, Error, TEXT("%s : Failed to create dynamic RenderTarget"), *GetName());
 	}
 
-	UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, *Path);
-	if (RT && SceneCapture)
-	{
-		SceneCapture->TextureTarget = RT;
-	}
-	UE_LOG(LogTemp, Log, TEXT("%s : Assigned RenderTarget %s"), *GetName(), RT ? *RT->GetName() : TEXT("nullptr"));
+	//const FString MyName = GetName();
+	//FString Path;
+	//
+	//if (MyName.Contains("0")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally1.RT_Ally1");
+	//else if (MyName.Contains("1")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally2.RT_Ally2");
+	//else if (MyName.Contains("2")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally3.RT_Ally3");
+	//else if (MyName.Contains("3")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy1.RT_Enemy1");
+	//else if (MyName.Contains("4")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2");
+	//else if (MyName.Contains("5")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3");
+
+	//UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, *Path);
+	//if (RT && SceneCapture)
+	//{
+	//	SceneCapture->TextureTarget = RT;
+	//}
+	//UE_LOG(LogTemp, Log, TEXT("%s : Assigned RenderTarget %s"), *GetName(), RT ? *RT->GetName() : TEXT("nullptr"));
 }
 
 // Called every frame

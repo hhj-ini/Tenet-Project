@@ -9,6 +9,7 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Kismet/GameplayStatics.h"
 #include "WTEnum.h"
+DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
 
 void UWTBattleResult::NativeConstruct()
 {
@@ -44,6 +45,7 @@ void UWTBattleResult::SetCharacterArray()
 
 	TArray<AActor*> FoundActors;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTCharacterPreviewActor::StaticClass(), FoundActors);
+	UE_LOG(LogWTBattleResult, Log, TEXT("AWTCharacterPreviewActor 검색됨: %d개"), FoundActors.Num());
 
 	for (AActor* Actor : FoundActors)
 	{
@@ -51,29 +53,85 @@ void UWTBattleResult::SetCharacterArray()
 		if (!PreviewActor) continue;
 
 		const FString ActorName = PreviewActor->GetName();
-		if (ActorName.Contains(TEXT("Ally")))
+
+		for (int32 Index = 0; Index < 6; ++Index)
 		{
-			for (int32 i = 0; i < 3; ++i)
+			const FString Suffix = FString::Printf(TEXT("%d"), Index);
+			if (ActorName.EndsWith(Suffix))
 			{
-				FString IndexStr = FString::FromInt(i + 1);
-				if (ActorName.Contains(IndexStr))
+				if (Index < 3)
 				{
-					AllyCharacterArray[i].Value = PreviewActor;
-					PreviewActor->SetPreviewCharacter(AllyCharacterArray[i].Key);
+					AllyCharacterArray[Index].Value = PreviewActor;
+					PreviewActor->SetPreviewCharacter(AllyCharacterArray[Index].Key);
+					UE_LOG(LogWTBattleResult, Log, TEXT("AllyCharacterArray[%d] ← %s"), Index, *ActorName);
 				}
+				else
+				{
+					int32 EnemyIndex = Index - 3;
+					EnemyCharacterArray[EnemyIndex].Value = PreviewActor;
+					PreviewActor->SetPreviewCharacter(EnemyCharacterArray[EnemyIndex].Key);
+					UE_LOG(LogWTBattleResult, Log, TEXT("EnemyCharacterArray[%d] ← %s"), EnemyIndex, *ActorName);
+				}
+				break;
 			}
 		}
-		if (ActorName.Contains(TEXT("Enemy")))
+	}
+
+	// AllyCharacterArray 출력
+	for (int32 i = 0; i < AllyCharacterArray.Num(); ++i)
+	{
+		if (AllyCharacterArray[i].Value)
 		{
-			for (int32 i = 0; i < 3; ++i)
-			{
-				FString IndexStr = FString::FromInt(i + 1);
-				if (ActorName.Contains(IndexStr))
-				{
-					EnemyCharacterArray[i].Value = PreviewActor;
-					PreviewActor->SetPreviewCharacter(EnemyCharacterArray[i].Key);
-				}
-			}
+			UE_LOG(LogWTBattleResult, Log,
+				TEXT("AllyCharacterArray[%d]: Type = %d, Actor = %s"),
+				i,
+				static_cast<uint8>(AllyCharacterArray[i].Key),
+				*AllyCharacterArray[i].Value->GetName());
+		}
+		else
+		{
+			UE_LOG(LogWTBattleResult, Warning,
+				TEXT("AllyCharacterArray[%d]: Type = %d, Actor = nullptr"),
+				i,
+				static_cast<uint8>(AllyCharacterArray[i].Key));
+		}
+	}
+
+	// EnemyCharacterArray 출력
+	for (int32 i = 0; i < EnemyCharacterArray.Num(); ++i)
+	{
+		if (EnemyCharacterArray[i].Value)
+		{
+			UE_LOG(LogWTBattleResult, Log,
+				TEXT("EnemyCharacterArray[%d]: Type = %d, Actor = %s"),
+				i,
+				static_cast<uint8>(EnemyCharacterArray[i].Key),
+				*EnemyCharacterArray[i].Value->GetName());
+		}
+		else
+		{
+			UE_LOG(LogWTBattleResult, Warning,
+				TEXT("EnemyCharacterArray[%d]: Type = %d, Actor = nullptr"),
+				i,
+				static_cast<uint8>(EnemyCharacterArray[i].Key));
+		}
+	}
+
+	for (int32 i = 0; i < AllyCharacterArray.Num(); ++i)
+	{
+		if (AllyCharacterArray[i].Value)
+		{
+			UTextureRenderTarget2D* Target = AllyCharacterArray[i].Value->SceneCapture->TextureTarget;
+			UE_LOG(LogWTBattleResult, Warning, TEXT("Ally[%d] RenderTarget: %p"), i, Target);
+		}
+	}
+
+	for (int32 i = 0; i < EnemyCharacterArray.Num(); ++i)
+	{
+		if (EnemyCharacterArray[i].Value)
+		{
+			UTextureRenderTarget2D* Target = EnemyCharacterArray[i].Value->SceneCapture->TextureTarget;
+			UE_LOG(LogWTBattleResult, Warning, TEXT("Enemy[%d] RenderTarget: %p"), i, Target);
 		}
 	}
 

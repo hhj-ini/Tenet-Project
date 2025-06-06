@@ -25,6 +25,7 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     SetReplicates(true);
 
     PrimaryActorTick.bCanEverTick = true;
+    RootComponent->SetCanEverAffectNavigation(false);
 
     static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Chaos/GC_WTBlock.GC_WTBlock"));
     if (GCAsset.Succeeded())
@@ -110,7 +111,6 @@ void AWTBreakableBlockActor::BeginPlay()
         OverlapBox->SetWorldLocation(Bounds.Origin);
         OverlapBox->SetBoxExtent(Bounds.BoxExtent);
 
-        RootComponent->SetCanEverAffectNavigation(false);
     }
     BeginTime = GetWorld()->GetTimeSeconds();
 }
