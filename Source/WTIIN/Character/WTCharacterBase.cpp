@@ -491,6 +491,19 @@ void AWTCharacterBase::AttackHitCheck()
 			);
 			
 			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
+
+			if (OutHitResult.GetActor())
+			{
+				AActor* HitActor = OutHitResult.GetActor();
+				UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: %s (Class: %s)"),
+					*HitActor->GetName(),
+					*HitActor->GetClass()->GetName());
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("    No valid Hit Actor."));
+			}
+
 			// Action channel은 팀별로 나누지 않기 때문에 맞은 대상의 팀을 검사해서 반영.
 			if (HitDetected)
 			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기

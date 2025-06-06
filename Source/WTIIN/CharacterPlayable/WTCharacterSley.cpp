@@ -148,12 +148,18 @@ void AWTCharacterSley::AttackHitCheck()
 
     bool bAttackHitPawn = false; // 이번 공격에서 Pawn에 데미지를 적용했는지 여부
 
+    
     UE_LOG(LogTemp, Warning, TEXT("Total hits detected by SweepMultiByChannel: %d"), HitResults.Num());
+    UE_LOG(LogTemp, Warning, TEXT("bHit: %s"), bHit ? TEXT("true") : TEXT("false"));
     for (const FHitResult& Hit : HitResults)
     {
         if (Hit.GetActor())
         {
             UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: %s (Class: %s)"), *Hit.GetActor()->GetName(), *Hit.GetActor()->GetClass()->GetName());
+        }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: nullptr"));
         }
     }
 
