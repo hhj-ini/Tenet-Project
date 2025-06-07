@@ -24,8 +24,14 @@ public:
 private:
 	UFUNCTION()
 	void OnNextButtonClicked();
+	
+	UFUNCTION()
+	void OnReplayButtonClicked();
 
 	void SetCharacterArray();
+
+	// True - Win / False - Defeat
+	void SetBattleResult(bool Result);
 
 	void MappingMaterialToImage();
 
@@ -35,6 +41,9 @@ private:
 private:
 	UPROPERTY(meta = (BindWidget))
 	UButton* NextButton;
+
+	UPROPERTY(meta = (BindWidget))
+	UButton* ReplayButton;
 	
 	UPROPERTY(meta = (BindWidget))
 	UImage* ImageBackground;
@@ -44,6 +53,9 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	UImage* ImageResultText;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* ImageScoreboard;
 
 private:
 	UPROPERTY(meta = (BindWidget))
@@ -66,4 +78,8 @@ private:
 
 	UPROPERTY()
 	UMaterialInterface* BaseMaterial;
+
+private:
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* ToNext;
 };

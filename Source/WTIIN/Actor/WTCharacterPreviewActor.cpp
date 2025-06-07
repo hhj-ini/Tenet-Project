@@ -39,15 +39,11 @@ void AWTCharacterPreviewActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// MappingRenderTexture();
-
-	if (SceneCapture)
+	if (SceneCapture && SceneCapture->TextureTarget)
 	{
 		// SceneCapture->ShowOnlyActors.Add(this);
-		if (SceneCapture->TextureTarget)
-		{
-			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
-		}
+		SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
+		SceneCapture->TextureTarget = RenderTarget;
 	}
 }
 
@@ -84,8 +80,6 @@ void AWTCharacterPreviewActor::SetPreviewCharacter(ECharacterType Character)
 	{
 		UE_LOG(LogTemp, Error, TEXT("SetPreviewCharacter: Failed to load mesh at path: %s"), *AssetPath);
 	}
-
-	MappingRenderTexture();
 }
 
 void AWTCharacterPreviewActor::SetBattleResult(bool Result)
@@ -112,64 +106,19 @@ void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 		*CharacterName, *CharacterName, *ResultName, *CharacterName, *ResultName
 	);
 
+	UE_LOG(LogTemp, Log, TEXT("캐릭터이름: %s, 결과: %s"), *CharacterName, *ResultName);
+
 	UAnimSequence* ResultAnim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
 	if (ResultAnim)
 	{
 		AnimationToPlay = ResultAnim;
-		SkeletalMesh->PlayAnimation(ResultAnim, false);
+		SkeletalMesh->PlayAnimation(ResultAnim, true);
 		UE_LOG(LogTemp, Warning, TEXT("Load Animation Successed"));
 	}
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Load Animation Failed"));
 	}
-}
-
-void AWTCharacterPreviewActor::MappingRenderTexture()
-{
-	//if (!SceneCapture) return;
-
-	//if (SceneCapture->TextureTarget) SceneCapture->TextureTarget = nullptr;
-
-	//const int32 TextureSize = 1024;
-	//UTextureRenderTarget2D* NewRenderTarget = NewObject<UTextureRenderTarget2D>(this, TEXT("DynamicRenderTarget"), RF_Transient);
-	//if (NewRenderTarget)
-	//{
-	//	NewRenderTarget->RenderTargetFormat = RTF_RGBA8;
-	//	NewRenderTarget->InitAutoFormat(TextureSize, TextureSize);
-	//	NewRenderTarget->ClearColor = FLinearColor::Transparent;
-	//	NewRenderTarget->UpdateResourceImmediate(true);
-
-	//	SceneCapture->TextureTarget = NewRenderTarget;
-	//	UE_LOG(LogTemp, Log, TEXT("%s : Created and assigned new dynamic RenderTarget"), *GetName());
-	//}
-	//else
-	//{
-	//	UE_LOG(LogTemp, Error, TEXT("%s : Failed to create dynamic RenderTarget"), *GetName());
-	//}
-
-	const FString MyName = GetName();
-	FString Path;
-	
-	if (MyName.Contains("0")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally1.RT_Ally1");
-	else if (MyName.Contains("1")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally2.RT_Ally2");
-	else if (MyName.Contains("2")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally3.RT_Ally3");
-	else if (MyName.Contains("3")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy1.RT_Enemy1");
-	else if (MyName.Contains("4")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2");
-	else if (MyName.Contains("5")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3");
-
-	UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, *Path);
-	if (RT && SceneCapture)
-	{
-		SceneCapture->TextureTarget = RT;
-	}
-	UE_LOG(LogTemp, Log, TEXT("%s : Assigned RenderTarget %s"), *GetName(), RT ? *RT->GetName() : TEXT("nullptr"));
-
-	UE_LOG(LogTemp, Log, TEXT("[%s] SceneCapture TextureTarget: %s"),
-		*GetName(),
-		SceneCapture && SceneCapture->TextureTarget
-		? *SceneCapture->TextureTarget->GetName()
-		: TEXT("nullptr"));
 }
 
 // Called every frame
