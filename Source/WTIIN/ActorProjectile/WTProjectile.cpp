@@ -140,22 +140,21 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
             *OtherActor->GetName(),
             (int32)OtherComp->GetCollisionObjectType());
 
+        APawn* ProjectileOwner = Cast<APawn>(MyOwner);
+        AController* CauserController = ProjectileOwner->GetController();
+
         // 포탈에 충돌한 경우
         if (AWTForcePortal* Portal = Cast<AWTForcePortal>(OtherActor))
         {
-            FDamageEvent DamageEvent;
             // MyOwner가 있을 경우에만 InstigatorController를 가져옵니다.
             AController* InstigatorController = MyOwner ? MyOwner->GetInstigatorController() : nullptr;
             UE_LOG(LogTemp, Warning, TEXT("Projectile hit a portal: %s"), *Portal->GetName());
-            Portal->TakeDamage(ProjDamage, DamageEvent, InstigatorController, this);
+            UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
         }
         // 적 캐릭터 등 다른 대상에 충돌한 경우
         else if (UWTCharacterStatComponent* StatComp = OtherActor->FindComponentByClass<UWTCharacterStatComponent>())
         {
             UE_LOG(LogTemp, Warning, TEXT("Projectile hit an actor with StatComp: %s"), *OtherActor->GetName());
-
-            APawn* ProjectileOwner = Cast<APawn>(MyOwner);
-            AController* CauserController = ProjectileOwner->GetController();
             UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
         }
 
