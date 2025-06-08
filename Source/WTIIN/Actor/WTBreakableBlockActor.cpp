@@ -364,18 +364,18 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         }
     }
 
-    HitLocation = Hit.Location;
-    UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox"));
-    if (GeometryCollectionComponent)
-    {
-        const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
-        UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
-            *GetName(),
-            GetUniqueID(),
-            *Bounds.GetBox().ToString(),
-            GeometryCollectionComponent->GetNumElements(FName("Transform"))
-        );
-    }
+    //HitLocation = Hit.Location;
+    //UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox"));
+    //if (GeometryCollectionComponent)
+    //{
+    //    const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
+    //    UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
+    //        *GetName(),
+    //        GetUniqueID(),
+    //        *Bounds.GetBox().ToString(),
+    //        GeometryCollectionComponent->GetNumElements(FName("Transform"))
+    //    );
+    //}
     
     if (Status == EBlockStatus::Unbroken)
     {
@@ -423,12 +423,6 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         {
             LastAttacker = AttackChar->GetController();
         }
-
-        // 파괴 카운트 누적 처리
-        //HitCount += 1;
-        //if (HitCount > 2) ReserveDestroy();
-
-        //ChangeMaterial();
     }
 }
 

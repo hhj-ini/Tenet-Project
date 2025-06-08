@@ -8,11 +8,11 @@
 #include "Interface/WTProjectileInterface.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Components/SphereComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 #include "Interface/WTPlayerStateInterface.h"
 #include "GameFramework/PlayerState.h"
 #include "GameFramework/Character.h"
+#include "Interface/WTInteractableByAttack.h"
 
 AWTProjectile::AWTProjectile()
 {
@@ -156,6 +156,12 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
         {
             UE_LOG(LogTemp, Warning, TEXT("Projectile hit an actor with StatComp: %s"), *OtherActor->GetName());
             UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
+        }
+        else if (IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(OtherActor))
+        {
+            //UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
+            FVector AttackDir = (OtherActor->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+            UGameplayStatics::ApplyPointDamage(OtherActor, ProjDamage, AttackDir, Hit, CauserController, this, UDamageType::StaticClass());
         }
 
         UE_LOG(LogTemp, Warning, TEXT("Projectile is being destroyed after OnHit"));
