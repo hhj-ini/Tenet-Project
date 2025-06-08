@@ -201,7 +201,7 @@ protected:
 protected:
 	virtual void Attack();
 
-	void AttackHitConfirm(AActor* HitActor);
+	void AttackHitConfirm(AActor* HitActor, FHitResult const& HitResult);
  
 // Attack Button Indicator Section
 public:

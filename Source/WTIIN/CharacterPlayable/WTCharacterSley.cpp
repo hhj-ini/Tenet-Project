@@ -381,7 +381,7 @@ void AWTCharacterSley::ServerRPCSleyAttackHit_Implementation(const FHitResult& H
         if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance + 10.0f))
         {
             // 최종 확인 후 데미지를 전달하는 함수
-            AttackHitConfirm(HitActor);
+            AttackHitConfirm(HitActor, HitResult);
 
             if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(HitActor))
             {

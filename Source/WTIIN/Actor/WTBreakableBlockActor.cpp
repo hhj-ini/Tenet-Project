@@ -16,6 +16,7 @@
 #include "WTForcePortal.h"
 #include "WTIIN.h"
 #include "Net/UnrealNetwork.h"
+#include "Engine/DamageEvents.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -86,6 +87,7 @@ void AWTBreakableBlockActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AWTBreakableBlockActor, HitCount);
+    DOREPLIFETIME(AWTBreakableBlockActor, HitLocation);
 }
 
 void AWTBreakableBlockActor::BeginPlay()
@@ -207,7 +209,7 @@ void AWTBreakableBlockActor::DestroyActor()
     }
 
     if (IsActorInvalid()) return;
-
+    UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitLocation.X, HitLocation.Y);
     HitLocation.Z -= 80.f;
     GeometryCollectionComponent->SetSimulatePhysics(true);
     GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -661,13 +663,26 @@ void AWTBreakableBlockActor::ChangeStatusBroken()
 float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
     UE_LOG(LogWTOrderCheck, Warning, TEXT("%s"), Log_GetFuncName);
-
+    
     if (Status == EBlockStatus::Unbroken)
     {
-        if (HasAuthority())
+        if (HasAuthority() && DamageEvent.IsOfType(FPointDamageEvent::ClassID))
         {
             UE_LOG(LogWTOrderCheck, Warning, TEXT("%s - UnBroken / HasAuthority()"), Log_GetFuncName);
+            const FPointDamageEvent* PointDamage = static_cast<const FPointDamageEvent*>(&DamageEvent);
+            HitLocation = PointDamage->HitInfo.ImpactPoint;
+            if (GeometryCollectionComponent)
+            {
+                const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
+                UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
+                    *GetName(),
+                    GetUniqueID(),
+                    *Bounds.GetBox().ToString(),
+                    GeometryCollectionComponent->GetNumElements(FName("Transform"))
+                );
+            }
             HitCount += 1;
+
             ForceNetUpdate();
         }
 

@@ -168,7 +168,8 @@ private:
 	void OnBroken(const FChaosBreakEvent& BreakEvent);
 
 	// 타격 위치
-	FVector HitLocation;
+	UPROPERTY(Replicated)
+	FVector_NetQuantize HitLocation;
 
 private:
 	// 데미지 가하는 대상 처리하기 위한 플레이어 컨트롤러

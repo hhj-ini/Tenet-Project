@@ -450,11 +450,13 @@ uint8 AWTCharacterBase::GetLocalPlayerTeam() const
 	return 255;
 }
 
-void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+void AWTCharacterBase::AttackHitConfirm(AActor* HitActor, FHitResult const& HitResult)
 {	
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
-	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
+	FVector AttackDir = (HitActor->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitResult.ImpactPoint.X, HitResult.ImpactPoint.Y);
+	UGameplayStatics::ApplyPointDamage(HitActor, AttackDamage, AttackDir, HitResult, GetController(), this, UDamageType::StaticClass());
 }
 
 void AWTCharacterBase::AttackHitCheck()
@@ -1544,7 +1546,7 @@ void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitRe
 			}
 
 			// 최종 확인 후 데미지를 전달하는 함수
-			AttackHitConfirm(HitActor);
+			AttackHitConfirm(HitActor, HitResult);
 		}
 		else
 		{
