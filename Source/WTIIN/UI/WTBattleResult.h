@@ -9,9 +9,12 @@
 
 class UButton;
 class UImage;
+class UTextBlock;
+class AWTCharacterPreviewActor;
 
-/**
- * 
+/*
+* README
+ SetBattleResult()를 호출하기 전에 꼭 SetCharacterArray()를 먼저 호출하고 사용해주세요 !
  */
 UCLASS()
 class WTIIN_API UWTBattleResult : public UUserWidget
@@ -20,23 +23,41 @@ class WTIIN_API UWTBattleResult : public UUserWidget
 
 public:
 	virtual void NativeConstruct() override;
-	
-private:
-	UFUNCTION()
-	void OnNextButtonClicked();
-	
-	UFUNCTION()
-	void OnReplayButtonClicked();
 
 	void SetCharacterArray();
 
 	// True - Win / False - Defeat
 	void SetBattleResult(bool Result);
 
+	void SetTextKill(int32 Value);
+	void SetTextDeath(int32 Value);
+	void SetTextAssist(int32 Value);
+	void SetTextHeal(int32 Value);
+
+private:
+	UFUNCTION()
+	void OnNextButtonClicked();
+
+	UFUNCTION()
+	void OnReplayButtonClicked();
+
+	TArray<ECharacterType> AllyCharacterType;
+	TArray<ECharacterType> EnemyCharacterType;
+
+	TArray<AWTCharacterPreviewActor*> AllyCharacterActors;
+	TArray<AWTCharacterPreviewActor*> EnemyCharacterActors;
+
+	TArray<UImage*> AllyCharacterImages;
+	TArray<UImage*> EnemyCharacterImages;
+
+	TArray<FString> AllyRTPaths;
+	TArray<FString> EnemyRTPaths;
+
+	void SpawnPreviewActor();
+
 	void MappingMaterialToImage();
 
-	TArray <TPair<ECharacterType, class AWTCharacterPreviewActor*>> AllyCharacterArray;
-	TArray <TPair<ECharacterType, class AWTCharacterPreviewActor*>> EnemyCharacterArray;
+	uint8 bIsNextPage : 1;
 
 private:
 	UPROPERTY(meta = (BindWidget))
@@ -56,6 +77,18 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	UImage* ImageScoreboard;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* TextKill;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* TextDeath;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* TextAssist;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* TextHeal;
 
 private:
 	UPROPERTY(meta = (BindWidget))
