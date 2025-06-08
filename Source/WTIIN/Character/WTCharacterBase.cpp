@@ -510,6 +510,7 @@ void AWTCharacterBase::AttackHitCheck()
 			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
 				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(OutHitResult.GetActor());
 				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(OutHitResult.GetActor()->GetOwner());
+				IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(OutHitResult.GetActor());
 				if (WTHitActor)
 				{
 					if (WTHitActor->GetTeam() != this->GetTeam())
@@ -524,6 +525,16 @@ void AWTCharacterBase::AttackHitCheck()
 					{
 						ServerRPCAttackHit(OutHitResult, HitCheckTime);
 						UE_LOG(LogTemp, Log, TEXT("hit"));
+					}
+				}
+				else if (Interface)
+				{
+					UE_LOG(LogTemp, Warning, TEXT("Actor"));
+
+					// 피격당한 액터가 공격 상호작용 가능한 액터일 때
+					if (Interface && Interface->GetInteractableActorType() == AWTBreakableBlockActor::StaticClass())
+					{
+						ServerRPCAttackHit(OutHitResult, HitCheckTime);
 					}
 				}
 			}
