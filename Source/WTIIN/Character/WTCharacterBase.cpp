@@ -455,7 +455,6 @@ void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
 	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
-	
 }
 
 void AWTCharacterBase::AttackHitCheck()

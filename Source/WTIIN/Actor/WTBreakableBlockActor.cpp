@@ -15,6 +15,7 @@
 #include "Interface/WTRestoreBlockInterface.h"
 #include "WTForcePortal.h"
 #include "WTIIN.h"
+#include "Net/UnrealNetwork.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -22,7 +23,6 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 {
     bReplicates = true;
     SetReplicateMovement(true);
-    SetReplicates(true);
 
     PrimaryActorTick.bCanEverTick = true;
     RootComponent->SetCanEverAffectNavigation(false);
@@ -78,6 +78,14 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     OverlapBox->SetupAttachment(RootComponent);
     OverlapBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOROVERLAP);
     OverlapBox->SetGenerateOverlapEvents(true);
+
+    HitCount = 0;
+}
+
+void AWTBreakableBlockActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AWTBreakableBlockActor, HitCount);
 }
 
 void AWTBreakableBlockActor::BeginPlay()
@@ -111,6 +119,10 @@ void AWTBreakableBlockActor::BeginPlay()
         OverlapBox->SetWorldLocation(Bounds.Origin);
         OverlapBox->SetBoxExtent(Bounds.BoxExtent);
 
+        if (HasAuthority() && OverlapBox && BlockBox)
+        {
+            UE_LOG(LogWTNetwork, Log, TEXT("HasAuthority && Geometry valid"));
+        }
     }
     BeginTime = GetWorld()->GetTimeSeconds();
 }
@@ -123,6 +135,15 @@ void AWTBreakableBlockActor::Tick(float DeltaTime)
     {
         UpdateRestore(DeltaTime);
     }
+}
+
+void AWTBreakableBlockActor::OnRep_HitCount()
+{
+    UE_LOG(LogWTNetwork, Log, TEXT("%s - HitCount : %d"), Log_GetFuncName, HitCount);
+    // 파괴 카운트 누적 처리
+    if (HitCount > 2) ReserveDestroy();
+
+    ChangeMaterial();
 }
 
 void AWTBreakableBlockActor::CapturePreBreakStates()
@@ -170,17 +191,20 @@ void AWTBreakableBlockActor::DestroyActor()
     if (!GeometryCollectionComponent || Status != EBlockStatus::PendingBreak) return;
 
     UE_LOG(LogTemp, Warning, TEXT("DestroyActor"));
+    
+    if (BlockBox)
+    {
+        BlockBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
+        BlockBox->SetGenerateOverlapEvents(false);
 
-    BlockBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
-    BlockBox->SetGenerateOverlapEvents(false);
+        BlockBox->MarkRenderStateDirty();
+        BlockBox->MarkRenderTransformDirty();
 
-    BlockBox->MarkRenderStateDirty();
-    BlockBox->MarkRenderTransformDirty();
+        BlockBox->DestroyComponent();
 
-    BlockBox->DestroyComponent();
-
-    BlockBox = nullptr;
+        BlockBox = nullptr;
+    }
 
     if (IsActorInvalid()) return;
 
@@ -399,10 +423,10 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         }
 
         // 파괴 카운트 누적 처리
-        HitCount += 1;
-        if (HitCount > 2) ReserveDestroy();
+        //HitCount += 1;
+        //if (HitCount > 2) ReserveDestroy();
 
-        ChangeMaterial();
+        //ChangeMaterial();
     }
 }
 
@@ -636,18 +660,18 @@ void AWTBreakableBlockActor::ChangeStatusBroken()
 
 float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-    UE_LOG(LogTemp, Warning, TEXT("TakeDamage"));
+    UE_LOG(LogWTOrderCheck, Warning, TEXT("%s"), Log_GetFuncName);
+
     if (Status == EBlockStatus::Unbroken)
     {
-        HitCount += 1;
-        ChangeMaterial();
+        if (HasAuthority())
+        {
+            UE_LOG(LogWTOrderCheck, Warning, TEXT("%s - UnBroken / HasAuthority()"), Log_GetFuncName);
+            HitCount += 1;
+            ForceNetUpdate();
+        }
 
         LastAttacker = EventInstigator;
-
-        if (HitCount > 2)
-        {
-            ReserveDestroy();
-        }
     }
     return Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 }
