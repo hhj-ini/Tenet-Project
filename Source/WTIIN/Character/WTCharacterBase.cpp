@@ -470,18 +470,17 @@ void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
 	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
-	
 }
 
 void AWTCharacterBase::AttackHitCheck()
 {
 	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
-		// 디폴트 근접 공격 로직
+		// 디폴트 근접 공격 로직 (타비)
 		if (!HasAuthority()) // 클라이언트에서 1차적으로 충돌 검사
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-			FHitResult OutHitResult;
+			TArray<FHitResult> HitResults;
 			FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
 			// 가상 함수를 사용해 공격 시작 위치 계산
@@ -495,8 +494,8 @@ void AWTCharacterBase::AttackHitCheck()
 			FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
 			FQuat Rotation = GetActorRotation().Quaternion();
 
-			bool HitDetected = GetWorld()->SweepSingleByChannel(
-				OutHitResult,
+			bool HitDetected = GetWorld()->SweepMultiByChannel(
+				HitResults,
 				BoxCenter,
 				BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
 				Rotation,
@@ -507,44 +506,41 @@ void AWTCharacterBase::AttackHitCheck()
 			
 			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 
-			if (OutHitResult.GetActor())
-			{
-				AActor* HitActor = OutHitResult.GetActor();
-				UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: %s (Class: %s)"),
-					*HitActor->GetName(),
-					*HitActor->GetClass()->GetName());
-			}
-			else
-			{
-				UE_LOG(LogTemp, Warning, TEXT("    No valid Hit Actor."));
-			}
+			TSet<AActor*> AlreadyProcessed;
 
 			// Action channel은 팀별로 나누지 않기 때문에 맞은 대상의 팀을 검사해서 반영.
-			if (HitDetected)
-			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
-				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(OutHitResult.GetActor());
-				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(OutHitResult.GetActor()->GetOwner());
-				if (WTHitActor)
+			for (const FHitResult& Hit : HitResults)
+			{
+				AActor* HitActor = Hit.GetActor();
+				if (!HitActor || AlreadyProcessed.Contains(HitActor))
+					continue;
+
+				AlreadyProcessed.Add(HitActor);
+
+				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(HitActor);
+				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(HitActor ? HitActor->GetOwner() : nullptr);
+
+				if (WTHitActor && WTHitActor->GetTeam() != this->GetTeam())
 				{
-					if (WTHitActor->GetTeam() != this->GetTeam())
-					{
-						ServerRPCAttackHit(OutHitResult, HitCheckTime);
-						UE_LOG(LogTemp, Log, TEXT("hit"));
-					}
+					ServerRPCAttackHit(Hit, HitCheckTime);
+					UE_LOG(LogTemp, Log, TEXT("Hit: %s"), *HitActor->GetName());
 				}
-				else if (OwnerActor)
+				else if (OwnerActor && OwnerActor->GetTeam() != this->GetTeam())
 				{
-					if (OwnerActor->GetTeam() != this->GetTeam())
-					{
-						ServerRPCAttackHit(OutHitResult, HitCheckTime);
-						UE_LOG(LogTemp, Log, TEXT("hit"));
-					}
+					ServerRPCAttackHit(Hit, HitCheckTime);
+					UE_LOG(LogTemp, Log, TEXT("Hit (Owner): %s"), *OwnerActor->GetName());
 				}
 			}
 
 #if ENABLE_DRAW_DEBUG
-			FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
-			DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
+			for (const FHitResult& Hit : HitResults)
+			{
+				DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, FColor::Green, false, 2.0f);
+			}
+			if (!HitDetected)
+			{
+				DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, FColor::Red, false, 2.0f);
+			}
 #endif
 		}
 	}
