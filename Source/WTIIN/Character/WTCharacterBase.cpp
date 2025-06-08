@@ -467,9 +467,21 @@ void AWTCharacterBase::Attack()
 
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
 {	
+	if (!HitActor) return;
+
+	AWTCharacterBase* Victim = Cast<AWTCharacterBase>(HitActor);
+	if (Victim->bIsInvincible) { return; }
+	
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
+
 	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
+
+	if (HasAuthority())
+	{
+		const float HitEnergy = Stat->GetTotalStat().HitEnergy;
+		Stat->SetEnergy(Stat->GetCurrentEnergy() + HitEnergy);
+	}
 }
 
 void AWTCharacterBase::AttackHitCheck()
