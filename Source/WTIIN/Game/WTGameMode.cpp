@@ -122,6 +122,10 @@ void AWTGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewP
 	WTPC->DesiredCharacterIndex = CharacterCount + 1;
 	RestartPlayer(NewPlayer);
 	FTransform StartTransform;
+	if (RedTeamStartArray.IsEmpty() || BlueTeamStartArray.IsEmpty())
+	{
+		return;
+	}
 	if (CharacterCount < 3)	// 초기에 red 팀으로 설정됨
 	{
 		StartTransform = RedTeamStartArray[CharacterCount % 3].Get()->GetTransform();

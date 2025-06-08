@@ -117,7 +117,6 @@ void AWTPlayerController::BeginPlay()
 				UE_LOG(LogWTNetwork, Log, TEXT("Killlog Binding"));
 			}
 		}
-		WTKillLogWidget = CreateWidget<UWTKillLog>(this, WTKillLogWidgetClass);
 
 		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerController>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
@@ -977,11 +976,6 @@ void AWTPlayerController::OnSelectorRemoved()
 		}
 	}
 
-	if (WTKillLogWidget)
-	{
-		WTKillLogWidget->AddToViewport();
-	}
-
 	for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
 	{
 		if (WTKillLogWidgetArray[i] == nullptr)
@@ -1116,12 +1110,4 @@ void AWTPlayerController::ClientRPCKillLogUpdate_Implementation(APlayerState* In
 			break;
 		}
 	}
-
-	//if (WTKillLogWidget)
-	//{
-	//	WTKillLogWidget->SetKillTeam(static_cast<bool>(KillerWTPS->GetTeam()));
-	//	WTKillLogWidget->SetKillCharacterImage(KillerWTPS->GetCharacterType());
-	//	WTKillLogWidget->SetKilledCharacterImage(DeadWTPS->GetCharacterType());
-	//	WTKillLogWidget->AddKillLog();
-	//}
 }

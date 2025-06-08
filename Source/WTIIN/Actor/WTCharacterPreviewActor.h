@@ -28,10 +28,11 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetBattleResult(bool Result);
 
-	void MappingRenderTexture();
-
 	UPROPERTY(VisibleAnywhere)
 	class USceneCaptureComponent2D* SceneCapture;
+
+	UPROPERTY(EditAnywhere)
+	UTextureRenderTarget2D* RenderTarget;
 
 protected:
 	// Called when the game starts or when spawned

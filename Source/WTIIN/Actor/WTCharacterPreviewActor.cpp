@@ -32,11 +32,6 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->bCaptureOnMovement = false;
 	SceneCapture->ShowOnlyActors.Add(this);
-
-	MappingRenderTexture();
-
-	// 디버깅용
-	SetPreviewCharacter(ECharacterType::Descent);
 }
 
 // Called when the game starts or when spawned
@@ -44,13 +39,11 @@ void AWTCharacterPreviewActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (SceneCapture)
+	if (SceneCapture && SceneCapture->TextureTarget)
 	{
-		SceneCapture->ShowOnlyActors.Add(this);
-		if (SceneCapture->TextureTarget)
-		{
-			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
-		}
+		// SceneCapture->ShowOnlyActors.Add(this);
+		SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
+		SceneCapture->TextureTarget = RenderTarget;
 	}
 }
 
@@ -68,15 +61,24 @@ void AWTCharacterPreviewActor::SetPreviewCharacter(ECharacterType Character)
 	case ECharacterType::Sig:     CharacterName = TEXT("Sig");     break;
 	case ECharacterType::Tabi:    CharacterName = TEXT("Tabi");    break;
 	case ECharacterType::Force:   CharacterName = TEXT("Force");   break;
-	default: return;
+	default:
+		UE_LOG(LogTemp, Warning, TEXT("SetPreviewCharacter: Unknown ECharacterType %d"), static_cast<uint8>(Character));
+		return;
 	}
 
 	const FString AssetPath = FString::Printf(TEXT("/Game/WTIIN/Model/%s/SM_%s.SM_%s"), *CharacterName, *CharacterName, *CharacterName);
+	UE_LOG(LogTemp, Log, TEXT("SetPreviewCharacter: Type = %s, AssetPath = %s"), *CharacterName, *AssetPath);
+
 	USkeletalMesh* TargetMesh = LoadObject<USkeletalMesh>(nullptr, *AssetPath);
 
 	if (TargetMesh)
 	{
 		SkeletalMesh->SetSkeletalMesh(TargetMesh);
+		UE_LOG(LogTemp, Log, TEXT("SetPreviewCharacter: Mesh successfully loaded and applied for %s"), *CharacterName);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("SetPreviewCharacter: Failed to load mesh at path: %s"), *AssetPath);
 	}
 }
 
@@ -104,11 +106,13 @@ void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 		*CharacterName, *CharacterName, *ResultName, *CharacterName, *ResultName
 	);
 
+	UE_LOG(LogTemp, Log, TEXT("캐릭터이름: %s, 결과: %s"), *CharacterName, *ResultName);
+
 	UAnimSequence* ResultAnim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
 	if (ResultAnim)
 	{
 		AnimationToPlay = ResultAnim;
-		SkeletalMesh->PlayAnimation(ResultAnim, false);
+		SkeletalMesh->PlayAnimation(ResultAnim, true);
 		UE_LOG(LogTemp, Warning, TEXT("Load Animation Successed"));
 	}
 	else
@@ -117,36 +121,9 @@ void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 	}
 }
 
-void AWTCharacterPreviewActor::MappingRenderTexture()
-{
-	const FString MyName = GetName();
-	FString Path;
-	
-	if (MyName.Contains(TEXT("Ally")))
-	{
-		if (MyName.Contains("1")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally1.RT_Ally1");
-		else if (MyName.Contains("2")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally2.RT_Ally2");
-		else if (MyName.Contains("3")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Ally3.RT_Ally3");
-	}
-	else if (MyName.Contains(TEXT("Enemy")))
-	{
-		if (MyName.Contains("1")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy1.RT_Enemy1");
-		else if (MyName.Contains("2")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2");
-		else if (MyName.Contains("3")) Path = TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3");
-	}
-
-	UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, *Path);
-	if (RT && SceneCapture)
-	{
-		SceneCapture->TextureTarget = RT;
-	}
-	UE_LOG(LogTemp, Log, TEXT("%s : Assigned RenderTarget %s"), *GetName(), RT ? *RT->GetName() : TEXT("nullptr"));
-}
-
 // Called every frame
 void AWTCharacterPreviewActor::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GeometryCollection/GeometryCollectionActor.h"
+#include "Interface/WTInteractableByAttack.h"
 #include "WTBreakableBlockActor.generated.h"
 
 class UGeometryCollection;
@@ -31,7 +32,7 @@ enum class EBlockStatus : uint8
 
 
 UCLASS()
-class WTIIN_API AWTBreakableBlockActor : public AGeometryCollectionActor
+class WTIIN_API AWTBreakableBlockActor : public AGeometryCollectionActor, public IWTInteractableByAttack
 {
 	GENERATED_BODY()
 
@@ -45,6 +46,8 @@ public:
 	void SetSpeedStatus(bool IsSpeedChanged);
 	void SetDescentTeam(bool Team);
 	void SetHitLocation(const FVector& InLocation) { HitLocation = InLocation; }
+
+	virtual UClass* GetInteractableActorType() override { return AWTBreakableBlockActor::StaticClass(); }
 
 protected:
 	virtual void BeginPlay() override;
@@ -161,4 +164,8 @@ private:
 
 	// 타격 위치
 	FVector HitLocation;
+
+private:
+	// 데미지 가하는 대상 처리하기 위한 플레이어 컨트롤러
+	AController* LastAttacker;
 };
