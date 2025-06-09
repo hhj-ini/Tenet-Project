@@ -470,7 +470,11 @@ void AWTCharacterBase::AttackHitConfirm(AActor* HitActor, FHitResult const& HitR
 	if (!HitActor) return;
 
 	AWTCharacterBase* Victim = Cast<AWTCharacterBase>(HitActor);
-	if (Victim->bIsInvincible) { return; }
+	if (Victim)
+	{	// 맞은 대상이 캐릭터가 아닐 수 있음.
+		if (Victim->bIsInvincible) { return; }
+	}
+	
 	
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
