@@ -87,7 +87,7 @@ void AWTCharacterPlayer::BeginPlay()
 
 	SetCharacterControl(CurrentCharacterControlType);
 
-	// Top 모드일 경우 카메라 Detach (회전 보정은 여기서는 따로 하지 않음)
+	// Top 모드일 경우 카메라 Detach 
 	if (CurrentCharacterControlType == ECharacterControlType::Top)
 	{
 		FollowCamera->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
@@ -158,6 +158,31 @@ void AWTCharacterPlayer::SetInvertInput(bool bInvert)
 
 	if (IsLocallyControlled())
 	{
+		if (CurrentCharacterControlType == ECharacterControlType::Top)
+		{
+			if (bInvertInput)
+			{
+				FRotator NewRotation = GetActorRotation();
+				NewRotation.Yaw = 180.f;
+				SetActorRotation(NewRotation);
+				if (Controller)
+				{
+					Controller->SetControlRotation(NewRotation);
+				}
+			}
+			else
+			{
+				FRotator NewRotation = GetActorRotation();
+				NewRotation.Yaw = 0.f;
+				SetActorRotation(NewRotation);
+				if (Controller)
+				{
+					Controller->SetControlRotation(NewRotation);
+				}
+			}
+		}
+		
+		// 컨트롤 타입에 따른 카메라 재설정 
 		SetCharacterControl(CurrentCharacterControlType);
 	}
 }

@@ -29,6 +29,7 @@ public:
 
 	bool IsInvertInputEnabled() const { return bInvertInput; }
 	void SetInvertInput(bool bInvert);
+
 // Character Control Section
 protected:
 	void ChangeCharacterControl();

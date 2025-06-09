@@ -131,6 +131,8 @@ void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
 		if (WTController && PlayerController->IsLocalController())
 		{
+			if (!IsValid(PlayerController)) return;
+
 			WTController->UpdateSelectCharacterConfirmedImage(this);
 			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 			return;
