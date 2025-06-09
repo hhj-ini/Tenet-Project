@@ -150,7 +150,9 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 			
 			APawn* ProjectileOwner = Cast<APawn>(MyOwner);
 			AController* CauserController = ProjectileOwner->GetController();
-			UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
+		
+			FVector AttackDir = (OtherActor->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+			UGameplayStatics::ApplyPointDamage(OtherActor, ProjDamage, AttackDir, Hit, CauserController, this, UDamageType::StaticClass());
 
 			SpawnDamageArea();
 			MulticastRPCSpawnArea();

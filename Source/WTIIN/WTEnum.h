@@ -28,3 +28,11 @@ enum class ECharSelectType : uint8
 	EnemySelected,
 	AllyNotSelected
 };
+
+UENUM(BlueprintType)
+enum class EButtonStatus : uint8
+{
+	None,
+	Selected,
+	Ready
+};

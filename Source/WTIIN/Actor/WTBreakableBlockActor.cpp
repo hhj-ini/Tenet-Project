@@ -15,6 +15,8 @@
 #include "Interface/WTRestoreBlockInterface.h"
 #include "WTForcePortal.h"
 #include "WTIIN.h"
+#include "Net/UnrealNetwork.h"
+#include "Engine/DamageEvents.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -22,7 +24,6 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 {
     bReplicates = true;
     SetReplicateMovement(true);
-    SetReplicates(true);
 
     PrimaryActorTick.bCanEverTick = true;
     RootComponent->SetCanEverAffectNavigation(false);
@@ -78,6 +79,15 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     OverlapBox->SetupAttachment(RootComponent);
     OverlapBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOROVERLAP);
     OverlapBox->SetGenerateOverlapEvents(true);
+
+    HitCount = 0;
+}
+
+void AWTBreakableBlockActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AWTBreakableBlockActor, HitCount);
+    DOREPLIFETIME(AWTBreakableBlockActor, HitLocation);
 }
 
 void AWTBreakableBlockActor::BeginPlay()
@@ -111,6 +121,10 @@ void AWTBreakableBlockActor::BeginPlay()
         OverlapBox->SetWorldLocation(Bounds.Origin);
         OverlapBox->SetBoxExtent(Bounds.BoxExtent);
 
+        if (HasAuthority() && OverlapBox && BlockBox)
+        {
+            UE_LOG(LogWTNetwork, Log, TEXT("HasAuthority && Geometry valid"));
+        }
     }
     BeginTime = GetWorld()->GetTimeSeconds();
 }
@@ -123,6 +137,15 @@ void AWTBreakableBlockActor::Tick(float DeltaTime)
     {
         UpdateRestore(DeltaTime);
     }
+}
+
+void AWTBreakableBlockActor::OnRep_HitCount()
+{
+    UE_LOG(LogWTNetwork, Log, TEXT("%s - HitCount : %d"), Log_GetFuncName, HitCount);
+    // 파괴 카운트 누적 처리
+    if (HitCount > 2) ReserveDestroy();
+
+    ChangeMaterial();
 }
 
 void AWTBreakableBlockActor::CapturePreBreakStates()
@@ -170,20 +193,23 @@ void AWTBreakableBlockActor::DestroyActor()
     if (!GeometryCollectionComponent || Status != EBlockStatus::PendingBreak) return;
 
     UE_LOG(LogTemp, Warning, TEXT("DestroyActor"));
+    
+    if (BlockBox)
+    {
+        BlockBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
+        BlockBox->SetGenerateOverlapEvents(false);
 
-    BlockBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
-    BlockBox->SetGenerateOverlapEvents(false);
+        BlockBox->MarkRenderStateDirty();
+        BlockBox->MarkRenderTransformDirty();
 
-    BlockBox->MarkRenderStateDirty();
-    BlockBox->MarkRenderTransformDirty();
+        BlockBox->DestroyComponent();
 
-    BlockBox->DestroyComponent();
-
-    BlockBox = nullptr;
+        BlockBox = nullptr;
+    }
 
     if (IsActorInvalid()) return;
-
+    UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitLocation.X, HitLocation.Y);
     HitLocation.Z -= 80.f;
     GeometryCollectionComponent->SetSimulatePhysics(true);
     GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -338,18 +364,18 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         }
     }
 
-    HitLocation = Hit.Location;
-    UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox"));
-    if (GeometryCollectionComponent)
-    {
-        const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
-        UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
-            *GetName(),
-            GetUniqueID(),
-            *Bounds.GetBox().ToString(),
-            GeometryCollectionComponent->GetNumElements(FName("Transform"))
-        );
-    }
+    //HitLocation = Hit.Location;
+    //UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox"));
+    //if (GeometryCollectionComponent)
+    //{
+    //    const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
+    //    UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
+    //        *GetName(),
+    //        GetUniqueID(),
+    //        *Bounds.GetBox().ToString(),
+    //        GeometryCollectionComponent->GetNumElements(FName("Transform"))
+    //    );
+    //}
     
     if (Status == EBlockStatus::Unbroken)
     {
@@ -397,12 +423,6 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         {
             LastAttacker = AttackChar->GetController();
         }
-
-        // 파괴 카운트 누적 처리
-        HitCount += 1;
-        if (HitCount > 2) ReserveDestroy();
-
-        ChangeMaterial();
     }
 }
 
@@ -636,18 +656,31 @@ void AWTBreakableBlockActor::ChangeStatusBroken()
 
 float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-    UE_LOG(LogTemp, Warning, TEXT("TakeDamage"));
+    UE_LOG(LogWTOrderCheck, Warning, TEXT("%s"), Log_GetFuncName);
+    
     if (Status == EBlockStatus::Unbroken)
     {
-        HitCount += 1;
-        ChangeMaterial();
+        if (HasAuthority() && DamageEvent.IsOfType(FPointDamageEvent::ClassID))
+        {
+            UE_LOG(LogWTOrderCheck, Warning, TEXT("%s - UnBroken / HasAuthority()"), Log_GetFuncName);
+            const FPointDamageEvent* PointDamage = static_cast<const FPointDamageEvent*>(&DamageEvent);
+            HitLocation = PointDamage->HitInfo.ImpactPoint;
+            if (GeometryCollectionComponent)
+            {
+                const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
+                UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
+                    *GetName(),
+                    GetUniqueID(),
+                    *Bounds.GetBox().ToString(),
+                    GeometryCollectionComponent->GetNumElements(FName("Transform"))
+                );
+            }
+            HitCount += 1;
+
+            ForceNetUpdate();
+        }
 
         LastAttacker = EventInstigator;
-
-        if (HitCount > 2)
-        {
-            ReserveDestroy();
-        }
     }
     return Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 }

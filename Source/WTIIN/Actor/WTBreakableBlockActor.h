@@ -38,6 +38,7 @@ class WTIIN_API AWTBreakableBlockActor : public AGeometryCollectionActor, public
 
 public:
 	AWTBreakableBlockActor();
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	static TSet<TWeakObjectPtr<AWTBreakableBlockActor>> InvalidActors;
 
@@ -93,7 +94,11 @@ private:
 	float BeginTime = 0.f;
 
 	// 타격된 횟수
-	uint8 HitCount = 0;
+	UPROPERTY(ReplicatedUsing = OnRep_HitCount)
+	uint8 HitCount;
+
+	UFUNCTION()
+	void OnRep_HitCount();
 	uint8 DamageCount = 0;
 
 	// 파괴한 팀
@@ -163,7 +168,8 @@ private:
 	void OnBroken(const FChaosBreakEvent& BreakEvent);
 
 	// 타격 위치
-	FVector HitLocation;
+	UPROPERTY(Replicated)
+	FVector_NetQuantize HitLocation;
 
 private:
 	// 데미지 가하는 대상 처리하기 위한 플레이어 컨트롤러

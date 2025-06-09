@@ -7,15 +7,15 @@
 #include "WTEnum.h"
 #include "WTSelectCharacter.generated.h"
 
-
 class UButton;
 class UImage;
-
-
+class Texture2D;
 
 DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
 DECLARE_DELEGATE_OneParam(FOnSelectedCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
 DECLARE_DELEGATE(FOnCharacterConfirmed);
+
+
 
 /**
  * 
@@ -46,9 +46,10 @@ public:
 	// 적팀 초상화 선택완료 상태로 변경 (인덱스 1, 2, 3)
 	void ChangeEmemyCharacterImage(int Index);
 	void UpdateTimerText(float InNewTime);
+	// 버튼 선택 상태 바꾸기
+	void ChangeButtonOverlayImage(ECharacterType Character, EButtonStatus Status);
 
 private:
-
 	// 타이머
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* TimerText;
@@ -74,6 +75,28 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	UButton* ForceButton;
+
+	// Overlay Image (선택 표시)
+	UPROPERTY(meta = (BindWidget))
+	UImage* DescentOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* RicoOverlayImage;
+	
+	UPROPERTY(meta = (BindWidget))
+	UImage* MadOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* SleyOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* SigOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* TabiOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* ForceOverlayImage;
 
 	// 선택 완료 버튼
 	UPROPERTY(meta = (BindWidget))
@@ -123,6 +146,9 @@ private:
 
 	UFUNCTION()
 	void OnCompleteButtonClicked();
+
+	UTexture2D* SelectedOverlayImage;
+	UTexture2D* ReadyOverlayImage;
 
 // Server Sync
 public:

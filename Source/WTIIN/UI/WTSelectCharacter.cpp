@@ -28,7 +28,7 @@ void UWTSelectCharacter::NativeConstruct()
 		SelectStatePortraitMap.Add(ECharSelectType::EnemyNotSelected, EnemyNotSelectedTexture);
 	}
 
-	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemyNotSelected.C_EnemyNotSelected"));
+	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemySelected.C_EnemySelected"));
 	if (EnemySelectedTexture)
 	{
 		SelectStatePortraitMap.Add(ECharSelectType::EnemySelected, EnemySelectedTexture);
@@ -83,6 +83,18 @@ void UWTSelectCharacter::NativeConstruct()
 		CharacterPortraitMap.Add(ECharacterType::Force, ForceTexture);
 	}
 
+	UTexture2D* SelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/SelectedImage.SelectedImage"));
+	if (SelectedTexture)
+	{
+		SelectedOverlayImage = SelectedTexture;
+	}
+
+	UTexture2D* ReadyTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/ReadyImage.ReadyImage"));
+	if (ReadyTexture)
+	{
+		ReadyOverlayImage = ReadyTexture;
+	}	
+
 	// 팀 초상화를 모두 기본으로 변경
 	AllyCharacter1->SetBrushFromTexture(AllyNotSelectedTexture);
 	AllyCharacter2->SetBrushFromTexture(AllyNotSelectedTexture);
@@ -127,6 +139,7 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 	{
 		TargetImage->SetBrushFromTexture(*FoundPortrait);
 	}
+	ChangeButtonOverlayImage(Character, EButtonStatus::Ready);
 }
 
 void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
@@ -169,6 +182,39 @@ void UWTSelectCharacter::UpdateTimerText(float InNewTime)
 	TimerText->SetText(FText::FromString(TimerString));
 
 	UE_LOG(LogTemp, Warning, TEXT("RemainingTime: %.2f"), InNewTime);
+}
+
+void UWTSelectCharacter::ChangeButtonOverlayImage(ECharacterType Character, EButtonStatus Status)
+{
+	UImage* Image;
+
+	switch (Character)
+	{
+	case ECharacterType::Descent:	Image = DescentOverlayImage; break;
+	case ECharacterType::Rico:		Image = RicoOverlayImage; break;
+	case ECharacterType::Mad:		Image = MadOverlayImage; break;
+	case ECharacterType::Sley:		Image = SleyOverlayImage; break;
+	case ECharacterType::Sig:		Image = SigOverlayImage; break;
+	case ECharacterType::Tabi:		Image = TabiOverlayImage; break;
+	case ECharacterType::Force:		Image = ForceOverlayImage; break;
+
+	default: return;
+	}
+
+	if (Status == EButtonStatus::None)
+	{
+		Image->SetVisibility(ESlateVisibility::Hidden);
+	}
+	else if (Status == EButtonStatus::Selected)
+	{
+		Image->SetVisibility(ESlateVisibility::Visible);
+		Image->SetBrushFromTexture(SelectedOverlayImage);
+	}
+	else if (Status == EButtonStatus::Ready)
+	{
+		Image->SetVisibility(ESlateVisibility::Visible);
+		Image->SetBrushFromTexture(ReadyOverlayImage);
+	}
 }
 
 void UWTSelectCharacter::OnDescentButtonClicked()
@@ -308,7 +354,16 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
 		break;
 
 	default:
-		break;
+		return;
 	}
 
+	if (!CurrState)
+	{	
+		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::None);
+	}
+	else
+	{
+		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::Selected);
+	}
+	
 }

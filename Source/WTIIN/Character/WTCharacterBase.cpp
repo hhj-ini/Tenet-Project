@@ -477,17 +477,23 @@ void AWTCharacterBase::Attack()
 
 }
 
-void AWTCharacterBase::AttackHitConfirm(AActor* HitActor)
+void AWTCharacterBase::AttackHitConfirm(AActor* HitActor, FHitResult const& HitResult)
 {	
 	if (!HitActor) return;
 
 	AWTCharacterBase* Victim = Cast<AWTCharacterBase>(HitActor);
-	if (Victim->bIsInvincible) { return; }
+	if (Victim)
+	{	// 맞은 대상이 캐릭터가 아닐 수 있음.
+		if (Victim->bIsInvincible) { return; }
+	}
+	
 	
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
 
-	UGameplayStatics::ApplyDamage(HitActor, AttackDamage, GetController(), this, UDamageType::StaticClass());
+	FVector AttackDir = (HitActor->GetActorLocation() - GetActorLocation()).GetSafeNormal();
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitResult.ImpactPoint.X, HitResult.ImpactPoint.Y);
+	UGameplayStatics::ApplyPointDamage(HitActor, AttackDamage, AttackDir, HitResult, GetController(), this, UDamageType::StaticClass());
 
 	if (HasAuthority())
 	{
@@ -543,6 +549,7 @@ void AWTCharacterBase::AttackHitCheck()
 
 				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(HitActor);
 				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(HitActor ? HitActor->GetOwner() : nullptr);
+				IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(Hit.GetActor());
 
 				if (WTHitActor && WTHitActor->GetTeam() != this->GetTeam())
 				{
@@ -553,6 +560,16 @@ void AWTCharacterBase::AttackHitCheck()
 				{
 					ServerRPCAttackHit(Hit, HitCheckTime);
 					UE_LOG(LogTemp, Log, TEXT("Hit (Owner): %s"), *OwnerActor->GetName());
+				}
+				else if (Interface)
+				{
+					UE_LOG(LogTemp, Warning, TEXT("Actor"));
+
+					// 피격당한 액터가 공격 상호작용 가능한 액터일 때
+					if (Interface && Interface->GetInteractableActorType() == AWTBreakableBlockActor::StaticClass())
+					{
+						ServerRPCAttackHit(Hit, HitCheckTime);
+					}
 				}
 			}
 
@@ -1572,7 +1589,7 @@ void AWTCharacterBase::ServerRPCAttackHit_Implementation(const FHitResult& HitRe
 			}
 
 			// 최종 확인 후 데미지를 전달하는 함수
-			AttackHitConfirm(HitActor);
+			AttackHitConfirm(HitActor, HitResult);
 		}
 		else
 		{

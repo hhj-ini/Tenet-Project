@@ -12,6 +12,7 @@
 #include "GameFramework/GameState.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTRegressionSkillEffect.h"
+#include "Physics/WTCollision.h"
 
 AWTCharacterMad::AWTCharacterMad()
 {
@@ -101,7 +102,7 @@ void AWTCharacterMad::PerformDelayedAttackHitCheck()
         BoxCenter,
         BoxCenter,
         Rotation,
-        ECC_Pawn,
+        CCHANNEL_WTACTION,
         FCollisionShape::MakeBox(BoxHalfExtent),
         Params
     );

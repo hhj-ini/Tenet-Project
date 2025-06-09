@@ -126,7 +126,7 @@ void AWTCharacterSley::AttackHitCheck()
     const float TotalFanAngle = 50.f;        // 전체 부채꼴 각도 (수평)
     const float HalfFanAngle = TotalFanAngle / 2.f;
     const float CosThreshold = FMath::Cos(FMath::DegreesToRadians(HalfFanAngle));
-    const float HalfHeight = 50.f;          // 수직 방향 절반 높이 (예: 위아래 각각 100cm)
+    const float HalfHeight = 100.f;          // 수직 방향 절반 높이 (예: 위아래 각각 100cm)
 
     const FVector MyLocation = GetActorLocation();
     const FVector Forward = GetActorForwardVector();
@@ -148,28 +148,14 @@ void AWTCharacterSley::AttackHitCheck()
 
     bool bAttackHitPawn = false; // 이번 공격에서 Pawn에 데미지를 적용했는지 여부
 
-    
-    UE_LOG(LogTemp, Warning, TEXT("Total hits detected by SweepMultiByChannel: %d"), HitResults.Num());
-    UE_LOG(LogTemp, Warning, TEXT("bHit: %s"), bHit ? TEXT("true") : TEXT("false"));
-    for (const FHitResult& Hit : HitResults)
-    {
-        if (Hit.GetActor())
-        {
-            UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: %s (Class: %s)"), *Hit.GetActor()->GetName(), *Hit.GetActor()->GetClass()->GetName());
-        }
-        else
-        {
-            UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: nullptr"));
-        }
-    }
-
     // 각 Hit 결과에 대해 부채꼴 영역(수평: InnerRadius ~ AttackRadius, 지정 각도 내, 수직: ±HalfHeight)에 있으면 데미지 및 슬로우 효과 적용
-    for (auto& Hit : HitResults)
+    for (const FHitResult& Hit : HitResults)
     {
         AActor* OtherActor = Hit.GetActor();
 
         if (OtherActor)
         {
+            UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: %s (Class: %s)"), *OtherActor->GetName(), *OtherActor->GetClass()->GetName());
             FVector OtherLocation = OtherActor->GetActorLocation();
 
             // 수직 범위 검사: MyLocation.Z를 기준으로 ±HalfHeight 이내인지
@@ -192,9 +178,10 @@ void AWTCharacterSley::AttackHitCheck()
             float Dot = FVector::DotProduct(ForwardXY, ToOtherXYNormalized);
             if (Dot >= CosThreshold)
             {   // 최종 검사 통과. 충돌되었음.
-
+                UE_LOG(LogTemp, Log, TEXT("Sley Attack Hit"));
                 AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(Hit.GetActor());
                 AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(Hit.GetActor()->GetOwner());
+                IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(Hit.GetActor());
                 
                 float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
                 bAttackHitPawn = true;
@@ -215,15 +202,14 @@ void AWTCharacterSley::AttackHitCheck()
                         ServerRPCAttackHit(Hit, HitCheckTime);
                     }
                 }
-                else
+                else if (Interface)
                 {
                     UE_LOG(LogTemp, Warning, TEXT("Actor"));
 
                     // 피격당한 액터가 공격 상호작용 가능한 액터일 때
-                    IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(Hit.GetActor());
                     if (Interface && Interface->GetInteractableActorType() == AWTBreakableBlockActor::StaticClass())
                     {
-                        ServerRPCSleyAttackHit(Hit, HitCheckTime);
+                        ServerRPCAttackHit(Hit, HitCheckTime);
                     }
                 }
                 
@@ -284,6 +270,9 @@ void AWTCharacterSley::AttackHitCheck()
         DrawDebugLine(GetWorld(), OuterRightTop, InnerRightTop, FColor::White, false, 2.f, 0, 2.f);
         DrawDebugLine(GetWorld(), OuterLeftBottom, InnerLeftBottom, FColor::White, false, 2.f, 0, 2.f);
         DrawDebugLine(GetWorld(), OuterRightBottom, InnerRightBottom, FColor::White, false, 2.f, 0, 2.f);
+
+        //FColor SphereColor = bHit ? FColor::Green : FColor::Red;
+        //DrawDebugSphere(GetWorld(), MyLocation, AttackRadius, 12, SphereColor, false, 5.0f);
     }
 #endif
 }
@@ -392,7 +381,7 @@ void AWTCharacterSley::ServerRPCSleyAttackHit_Implementation(const FHitResult& H
         if (FVector::Dist(HitLocation, ActorBoxCenter) <= (AcceptCheckDistance + 10.0f))
         {
             // 최종 확인 후 데미지를 전달하는 함수
-            AttackHitConfirm(HitActor);
+            AttackHitConfirm(HitActor, HitResult);
 
             if (AWTCharacterBase* HitCharacter = Cast<AWTCharacterBase>(HitActor))
             {
