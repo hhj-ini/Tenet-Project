@@ -22,6 +22,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/GameStateBase.h"
+#include "Game/WTGameState.h"
 #include "Actor/WTBush.h"
 
 #include "Actor/WTBreakableBlockActor.h"
@@ -209,9 +210,58 @@ void AWTCharacterBase::PostInitializeComponents()
 #endif
 }
 
+void AWTCharacterBase::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (IsNetMode(NM_Client) && OverlayBarClass)
+	{
+		// GetController() 대신 항상 로컬 PC를 가져옴
+		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+		if (LocalPC)
+		{
+			OverlayBar = CreateWidget<UOverlayBarWidget>(LocalPC, OverlayBarClass);
+			OverlayBar->AddToViewport(/*ZOrder=*/ 100);
+
+			SetupCharacterWidget(OverlayBar->HpBar);
+			SetupCharacterWidget(OverlayBar->EnergyBar);
+		}
+
+		// 2) 처음에는 무조건 숨김 상태로 세팅
+		if (OverlayBar)
+		{
+			OverlayBar->SetVisibility(ESlateVisibility::Hidden);
+			bOverlayShown = false;
+		}
+
+		// 3) GameState의 SelectCharacterRemainingTime 값을 읽어서
+		AWTGameState* GS = GetWorld()->GetGameState<AWTGameState>();
+		if (GS && GS->SelectCharacterRemainingTime <= 0.0f)
+		{
+			// 이미 시간이 0 이하라면 즉시 Visible로 바꾼다
+			OverlayBar->SetVisibility(ESlateVisibility::Visible);
+			bOverlayShown = true;
+		}
+	}
+
+	UpdateIndicatorColors();
+}
+
+
 void AWTCharacterBase::Tick(float DeltaTime)
 {
 	if (!OverlayBar) return;
+
+	// SelectCharacterRemainingTime이 0이 된 순간에만 한 번 켜도록 체크
+	if (!bOverlayShown)
+	{
+		AWTGameState* GS = GetWorld()->GetGameState<AWTGameState>();
+		if (GS && GS->SelectCharacterRemainingTime <= 0.0f)
+		{
+			OverlayBar->SetVisibility(ESlateVisibility::Visible);
+			bOverlayShown = true;
+		}
+	}
 
 	 // 1) 캐릭터 월드 위치
 	FVector CharWorld = GetActorLocation();
@@ -231,27 +281,6 @@ void AWTCharacterBase::Tick(float DeltaTime)
 
 	// 5) 뷰포트에 위치 적용
 	OverlayBar->SetPositionInViewport(ScreenPos, /*bRemoveDPIScale=*/ true);
-}
-
-void AWTCharacterBase::BeginPlay()
-{
-	Super::BeginPlay(); 
-
-	if (IsNetMode(NM_Client) && OverlayBarClass)
-	{
-		// GetController() 대신 항상 로컬 PC를 가져옴
-		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-		if (LocalPC)
-		{
-			OverlayBar = CreateWidget<UOverlayBarWidget>(LocalPC, OverlayBarClass);
-			OverlayBar->AddToViewport(/*ZOrder=*/ 100);
-
-			SetupCharacterWidget(OverlayBar->HpBar);
-			SetupCharacterWidget(OverlayBar->EnergyBar);
-		}
-	}
-
-	UpdateIndicatorColors();
 }
 
 void AWTCharacterBase::PossessedBy(AController* NewController)
@@ -346,6 +375,35 @@ void AWTCharacterBase::ApplyStat(const FWTCharacterBaseStat& BaseStat, const FWT
 	GetCharacterMovement()->MaxWalkSpeed = MovementSpeed;
 }
 
+uint8 AWTCharacterBase::GetTeam()
+{
+	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+	if (WTPS)
+	{
+		//UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
+		return WTPS->GetTeam();
+	}
+	//UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
+	return 0;	// 디버깅 용으로 일단 false 를 return 하도록 함.
+	// NonPlayer 는 PlayerState 존재하지 않음.
+}
+
+uint8 AWTCharacterBase::GetLocalPlayerTeam() const
+{
+	// 내 로컬 컨트롤러 = GetWorld()->GetFirstPlayerController()
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (PC && PC->IsLocalController())
+	{
+		if (IWTPlayerStateInterface* PS = Cast<IWTPlayerStateInterface>(PC->PlayerState))
+		{
+			return PS->GetTeam();
+		}
+	}
+
+	// 준비되지 않았으면 알 수 없는 값(255)을 반환
+	return 255;
+}
+
 //========================================================================================================================
 // Default Attack Section / 공통 공격 로직 
 //========================================================================================================================
@@ -385,20 +443,6 @@ void AWTCharacterBase::Attack()
 	
 	if (HasAuthority())
 	{
-		// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
-		//TArray<AActor*> BushActors;
-		//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
-		//for (AActor* Actor : BushActors)
-		//{
-		//	if (AWTBush* Bush = Cast<AWTBush>(Actor))
-		//	{
-		//		if (Bush->IsCharacterOverlapping(this))
-		//		{
-		//			//Bush->RevealForAttack(this, /*Duration=*/1.0f);
-		//		}
-		//	}
-		//}
-
 		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -421,53 +465,36 @@ void AWTCharacterBase::Attack()
 
 }
 
-uint8 AWTCharacterBase::GetTeam()
-{
-	AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
-	if (WTPS)
-	{
-		//UE_LOG(LogTemp, Log, TEXT("GetTeam Not null"));
-		return WTPS->GetTeam();
-	}
-	//UE_LOG(LogTemp, Log, TEXT("GetTeam null"));
-	return 0;	// 디버깅 용으로 일단 false 를 return 하도록 함.
-	// NonPlayer 는 PlayerState 존재하지 않음.
-}
-
-uint8 AWTCharacterBase::GetLocalPlayerTeam() const
-{
-	// 내 로컬 컨트롤러 = GetWorld()->GetFirstPlayerController()
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (PC && PC->IsLocalController())
-	{
-		if (IWTPlayerStateInterface* PS = Cast<IWTPlayerStateInterface>(PC->PlayerState))
-		{
-			return PS->GetTeam();
-		}
-	}
-
-	// 준비되지 않았으면 알 수 없는 값(255)을 반환
-	return 255;
-}
-
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor, FHitResult const& HitResult)
 {	
+	if (!HitActor) return;
+
+	AWTCharacterBase* Victim = Cast<AWTCharacterBase>(HitActor);
+	if (Victim->bIsInvincible) { return; }
+	
 	const float AttackDamage = Stat->GetTotalStat().AttackDamage;
 	UE_LOG(LogTemp, Log, TEXT("AttackDamage: %f"), AttackDamage);
+
 	FVector AttackDir = (HitActor->GetActorLocation() - GetActorLocation()).GetSafeNormal();
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitResult.ImpactPoint.X, HitResult.ImpactPoint.Y);
 	UGameplayStatics::ApplyPointDamage(HitActor, AttackDamage, AttackDir, HitResult, GetController(), this, UDamageType::StaticClass());
+
+	if (HasAuthority())
+	{
+		const float HitEnergy = Stat->GetTotalStat().HitEnergy;
+		Stat->SetEnergy(Stat->GetCurrentEnergy() + HitEnergy);
+	}
 }
 
 void AWTCharacterBase::AttackHitCheck()
 {
 	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
-		// 디폴트 근접 공격 로직
+		// 디폴트 근접 공격 로직 (타비)
 		if (!HasAuthority()) // 클라이언트에서 1차적으로 충돌 검사
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-			FHitResult OutHitResult;
+			TArray<FHitResult> HitResults;
 			FCollisionQueryParams Params(SCENE_QUERY_STAT(Attack), false, this);
 
 			// 가상 함수를 사용해 공격 시작 위치 계산
@@ -481,8 +508,8 @@ void AWTCharacterBase::AttackHitCheck()
 			FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
 			FQuat Rotation = GetActorRotation().Quaternion();
 
-			bool HitDetected = GetWorld()->SweepSingleByChannel(
-				OutHitResult,
+			bool HitDetected = GetWorld()->SweepMultiByChannel(
+				HitResults,
 				BoxCenter,
 				BoxCenter, // 시작과 끝이 동일하여 고정된 박스 검사 수행
 				Rotation,
@@ -493,39 +520,30 @@ void AWTCharacterBase::AttackHitCheck()
 			
 			float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 
-			if (OutHitResult.GetActor())
-			{
-				AActor* HitActor = OutHitResult.GetActor();
-				UE_LOG(LogTemp, Warning, TEXT("    Hit Actor: %s (Class: %s)"),
-					*HitActor->GetName(),
-					*HitActor->GetClass()->GetName());
-			}
-			else
-			{
-				UE_LOG(LogTemp, Warning, TEXT("    No valid Hit Actor."));
-			}
+			TSet<AActor*> AlreadyProcessed;
 
 			// Action channel은 팀별로 나누지 않기 때문에 맞은 대상의 팀을 검사해서 반영.
-			if (HitDetected)
-			{	// 클라이언트에서 충돌이 감지되면 서버에 신호 보내기
-				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(OutHitResult.GetActor());
-				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(OutHitResult.GetActor()->GetOwner());
-				IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(OutHitResult.GetActor());
-				if (WTHitActor)
+			for (const FHitResult& Hit : HitResults)
+			{
+				AActor* HitActor = Hit.GetActor();
+				if (!HitActor || AlreadyProcessed.Contains(HitActor))
+					continue;
+
+				AlreadyProcessed.Add(HitActor);
+
+				AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(HitActor);
+				AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(HitActor ? HitActor->GetOwner() : nullptr);
+				IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(Hit.GetActor());
+
+				if (WTHitActor && WTHitActor->GetTeam() != this->GetTeam())
 				{
-					if (WTHitActor->GetTeam() != this->GetTeam())
-					{
-						ServerRPCAttackHit(OutHitResult, HitCheckTime);
-						UE_LOG(LogTemp, Log, TEXT("hit"));
-					}
+					ServerRPCAttackHit(Hit, HitCheckTime);
+					UE_LOG(LogTemp, Log, TEXT("Hit: %s"), *HitActor->GetName());
 				}
-				else if (OwnerActor)
+				else if (OwnerActor && OwnerActor->GetTeam() != this->GetTeam())
 				{
-					if (OwnerActor->GetTeam() != this->GetTeam())
-					{
-						ServerRPCAttackHit(OutHitResult, HitCheckTime);
-						UE_LOG(LogTemp, Log, TEXT("hit"));
-					}
+					ServerRPCAttackHit(Hit, HitCheckTime);
+					UE_LOG(LogTemp, Log, TEXT("Hit (Owner): %s"), *OwnerActor->GetName());
 				}
 				else if (Interface)
 				{
@@ -534,14 +552,20 @@ void AWTCharacterBase::AttackHitCheck()
 					// 피격당한 액터가 공격 상호작용 가능한 액터일 때
 					if (Interface && Interface->GetInteractableActorType() == AWTBreakableBlockActor::StaticClass())
 					{
-						ServerRPCAttackHit(OutHitResult, HitCheckTime);
+						ServerRPCAttackHit(Hit, HitCheckTime);
 					}
 				}
 			}
 
 #if ENABLE_DRAW_DEBUG
-			FColor DrawColor = HitDetected ? FColor::Green : FColor::Red;
-			DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, DrawColor, false, 5.0f);
+			for (const FHitResult& Hit : HitResults)
+			{
+				DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, FColor::Green, false, 2.0f);
+			}
+			if (!HitDetected)
+			{
+				DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, Rotation, FColor::Red, false, 2.0f);
+			}
 #endif
 		}
 	}
@@ -1053,17 +1077,9 @@ void AWTCharacterBase::SetDead()
 
 		// 충돌
 		SetActorEnableCollision(false);
-		GetCharacterMovement()->GravityScale = 0.0f;		// 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
+		GetCharacterMovement()->GravityScale = 0.0f; // 멀티 환경에서 땅속으로 꺼지는 문제 방지용. 추후 확인 필요
 
 		// UI 숨김
-		//if (HpBar)
-		//{
-		//	HpBar->SetHiddenInGame(true);
-		//}
-		//if (EnergyBar)
-		//{
-		//	EnergyBar->SetHiddenInGame(true);
-		//}
 		if (OverlayBar)
 		{
 			OverlayBar->SetVisibility(ESlateVisibility::Hidden);
