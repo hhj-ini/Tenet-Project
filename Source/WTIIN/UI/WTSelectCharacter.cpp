@@ -83,6 +83,18 @@ void UWTSelectCharacter::NativeConstruct()
 		CharacterPortraitMap.Add(ECharacterType::Force, ForceTexture);
 	}
 
+	UTexture2D* SelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/SelectedImage.SelectedImage"));
+	if (SelectedTexture)
+	{
+		SelectedOverlayImage = SelectedTexture;
+	}
+
+	UTexture2D* ReadyTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/ReadyImage.ReadyImage"));
+	if (ReadyTexture)
+	{
+		ReadyOverlayImage = ReadyTexture;
+	}	
+
 	// 팀 초상화를 모두 기본으로 변경
 	AllyCharacter1->SetBrushFromTexture(AllyNotSelectedTexture);
 	AllyCharacter2->SetBrushFromTexture(AllyNotSelectedTexture);
@@ -127,6 +139,7 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 	{
 		TargetImage->SetBrushFromTexture(*FoundPortrait);
 	}
+	ChangeButtonOverlayImage(Character, EButtonStatus::Ready);
 }
 
 void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
@@ -341,7 +354,16 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
 		break;
 
 	default:
-		break;
+		return;
 	}
 
+	if (!CurrState)
+	{	
+		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::None);
+	}
+	else
+	{
+		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::Selected);
+	}
+	
 }

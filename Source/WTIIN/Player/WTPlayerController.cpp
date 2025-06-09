@@ -1020,7 +1020,7 @@ void AWTPlayerController::UpdateSelectCharacterRemainingTime(float InNewTime)
 }
 
 void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InChangedConfirmFlagPlayerState)
-{
+{	// 완료버튼 눌렀을 때 캐릭터 선택 버튼 업데이트
 	if (WTSelectCharacterWidget)
 	{
 		IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
