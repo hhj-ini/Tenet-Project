@@ -21,7 +21,6 @@ void UWTSkillButtonWidget::NativeConstruct()
 
 	if (DraggingSkillButton)
 	{
-		DraggingSkillButton->SetVisibility(ESlateVisibility::Hidden);
 		// 초기 노브 위치를 0으로 설정
 		DraggingSkillButton->SetRenderTranslation(FVector2D::ZeroVector);
 	}
@@ -55,10 +54,7 @@ void UWTSkillButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 		{
 			CurrentKnobOffset = FVector2D::ZeroVector;
 			bAnimatingReturn = false;
-			if (DraggingSkillButton) 
-			{
-				DraggingSkillButton->SetVisibility(ESlateVisibility::Hidden);
-			}
+
 			if (SkillGuideImage)
 			{
 				SkillGuideImage->SetVisibility(ESlateVisibility::Hidden);
@@ -85,21 +81,19 @@ FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, c
 {
 	// SkillButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
 	FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
-	FVector2D SkillButtonLocalPosition = SkillButtonImage->GetCachedGeometry().GetAbsolutePosition() +
-		(SkillButtonImage->GetCachedGeometry().GetLocalSize() * 0.5f);
+	FVector2D SkillButtonLocalPosition = SkillButtonBase->GetCachedGeometry().GetAbsolutePosition() +
+		(SkillButtonBase->GetCachedGeometry().GetLocalSize() * 0.5f);
 	// SkillButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
 	JoystickCenter = InGeometry.AbsoluteToLocal(SkillButtonLocalPosition);
 
 	// 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 SkillButtonImage의 영역을 체크)
-	if (SkillButtonImage->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+	if (SkillButtonBase->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
 	{
 		bIsButtonPressed = true;
 		bAnimatingReturn = false;
 
 		if (DraggingSkillButton)
 		{
-			DraggingSkillButton->SetVisibility(ESlateVisibility::Visible);
-			DraggingSkillButton->SetRenderOpacity(0.5f);
 			CurrentKnobOffset = FVector2D::ZeroVector;
 			UpdateKnobPosition(CurrentKnobOffset);
 		}

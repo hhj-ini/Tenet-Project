@@ -27,7 +27,7 @@ protected:
 
 public:
 	UPROPERTY(meta = (BindWidget))
-	UImage* SkillButtonImage;
+	UImage* SkillButtonBase;
 	
 	UPROPERTY(meta = (BindWidget))
 	UImage* DraggingSkillButton;
