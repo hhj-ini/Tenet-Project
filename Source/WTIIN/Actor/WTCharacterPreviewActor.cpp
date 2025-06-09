@@ -28,7 +28,7 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture"));
 	SceneCapture->SetupAttachment(CameraPosition);
-	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorHDR;
+	// SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorHDR;
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->bCaptureOnMovement = false;
 	SceneCapture->ShowOnlyActors.Add(this);
@@ -39,11 +39,13 @@ void AWTCharacterPreviewActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (SceneCapture && SceneCapture->TextureTarget)
+	if (SceneCapture) 
 	{
-		// SceneCapture->ShowOnlyActors.Add(this);
-		SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
-		SceneCapture->TextureTarget = RenderTarget;
+		SceneCapture->ShowOnlyActors.Add(this);
+		if (SceneCapture->TextureTarget)
+		{
+			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
+		}
 	}
 }
 
