@@ -171,6 +171,39 @@ void UWTSelectCharacter::UpdateTimerText(float InNewTime)
 	UE_LOG(LogTemp, Warning, TEXT("RemainingTime: %.2f"), InNewTime);
 }
 
+void UWTSelectCharacter::ChangeButtonOverlayImage(ECharacterType Character, EButtonStatus Status)
+{
+	UImage* Image;
+
+	switch (Character)
+	{
+	case ECharacterType::Descent:	Image = DescentOverlayImage; break;
+	case ECharacterType::Rico:		Image = RicoOverlayImage; break;
+	case ECharacterType::Mad:		Image = MadOverlayImage; break;
+	case ECharacterType::Sley:		Image = SleyOverlayImage; break;
+	case ECharacterType::Sig:		Image = SigOverlayImage; break;
+	case ECharacterType::Tabi:		Image = TabiOverlayImage; break;
+	case ECharacterType::Force:		Image = ForceOverlayImage; break;
+
+	default: return;
+	}
+
+	if (Status == EButtonStatus::None)
+	{
+		Image->SetVisibility(ESlateVisibility::Hidden);
+	}
+	else if (Status == EButtonStatus::Selected)
+	{
+		Image->SetVisibility(ESlateVisibility::Visible);
+		Image->SetBrushFromTexture(SelectedOverlayImage);
+	}
+	else if (Status == EButtonStatus::Ready)
+	{
+		Image->SetVisibility(ESlateVisibility::Visible);
+		Image->SetBrushFromTexture(ReadyOverlayImage);
+	}
+}
+
 void UWTSelectCharacter::OnDescentButtonClicked()
 {
 	SelectedCharacter = ECharacterType::Descent;
