@@ -85,15 +85,6 @@ void AWTCharacterPlayer::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// 플레이어의 초기 Yaw를 통해 입력 보정 여부 결정
-	float CurrentYaw = GetActorRotation().Yaw;
-
-	// 0와 180도의 차이가, 90도보다 크면, 180도 스폰이라고 판단
-	// 팀을 가져와서 bInvertInput을 결정하려고 했으나, 시점이 안맞음.
-	bInvertInput = (FMath::Abs(FMath::FindDeltaAngleDegrees(CurrentYaw, 0.0f)) > 90.0f);
-
-	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-
 	SetCharacterControl(CurrentCharacterControlType);
 
 	// Top 모드일 경우 카메라 Detach (회전 보정은 여기서는 따로 하지 않음)
@@ -157,6 +148,18 @@ void AWTCharacterPlayer::SetupPlayerInputComponent(class UInputComponent* Player
 	EnhancedInputComponent->BindAction(TopMoveAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::TopMove);
 	EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Attack);
 	EnhancedInputComponent->BindAction(SkillAction, ETriggerEvent::Triggered, this, &AWTCharacterPlayer::Skill);
+}
+
+void AWTCharacterPlayer::SetInvertInput(bool bInvert)
+{
+	bInvertInput = bInvert;
+
+	UE_LOG(LogTemp, Log, TEXT("[SetInvertInput] bInvertInput: %s"), bInvert ? TEXT("true") : TEXT("false"));
+
+	if (IsLocallyControlled())
+	{
+		SetCharacterControl(CurrentCharacterControlType);
+	}
 }
 
 void AWTCharacterPlayer::ChangeCharacterControl()
