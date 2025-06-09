@@ -100,7 +100,7 @@ private:
 
 	// 선택 완료 버튼
 	UPROPERTY(meta = (BindWidget))
-	UButton* SleyCompleteButton;
+	UButton* CompleteButton;
 
 	// 아군 팀 초상화
 	UPROPERTY(meta = (BindWidget))
