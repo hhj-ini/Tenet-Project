@@ -28,7 +28,7 @@ void UWTSelectCharacter::NativeConstruct()
 		SelectStatePortraitMap.Add(ECharSelectType::EnemyNotSelected, EnemyNotSelectedTexture);
 	}
 
-	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemyNotSelected.C_EnemyNotSelected"));
+	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemySelected.C_EnemySelected"));
 	if (EnemySelectedTexture)
 	{
 		SelectStatePortraitMap.Add(ECharSelectType::EnemySelected, EnemySelectedTexture);

@@ -75,9 +75,28 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UButton* ForceButton;
 
+	// Overlay Image (선택 표시)
+	UPROPERTY(meta = (BindWidget))
+	UImage* DescentOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* RicoOverlayImage;
+	
+	UPROPERTY(meta = (BindWidget))
+	UImage* MadOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* SigOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* TabiOverlayImage;
+
+	UPROPERTY(meta = (BindWidget))
+	UImage* ForceOverlayImage;
+
 	// 선택 완료 버튼
 	UPROPERTY(meta = (BindWidget))
-	UButton* CompleteButton;
+	UButton* SleyCompleteButton;
 
 	// 아군 팀 초상화
 	UPROPERTY(meta = (BindWidget))
