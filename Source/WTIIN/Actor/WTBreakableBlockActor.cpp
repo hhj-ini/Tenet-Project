@@ -206,6 +206,15 @@ void AWTBreakableBlockActor::DestroyActor()
         BlockBox->DestroyComponent();
 
         BlockBox = nullptr;
+
+        if (HasAuthority())
+        {
+            UE_LOG(LogTemp, Warning, TEXT("DestroyActor - Server"));
+        }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT("DestroyActor - Client"));
+        }
     }
 
     if (IsActorInvalid()) return;
@@ -676,6 +685,8 @@ float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const&
                 );
             }
             HitCount += 1;
+
+            if (HitCount > 2) ReserveDestroy();
 
             ForceNetUpdate();
         }
