@@ -24,7 +24,7 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 {
     bReplicates = true;
     SetReplicateMovement(true);
-
+    
     PrimaryActorTick.bCanEverTick = true;
     RootComponent->SetCanEverAffectNavigation(false);
 
@@ -192,7 +192,7 @@ void AWTBreakableBlockActor::DestroyActor()
 {
     if (!GeometryCollectionComponent || Status != EBlockStatus::PendingBreak) return;
 
-    UE_LOG(LogTemp, Warning, TEXT("DestroyActor"));
+    UE_LOG(LogWTOrderCheck, Warning, TEXT("DestroyActor"));
     
     if (BlockBox)
     {
@@ -217,8 +217,11 @@ void AWTBreakableBlockActor::DestroyActor()
         }
     }
 
-    if (IsActorInvalid()) return;
-    UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitLocation.X, HitLocation.Y);
+    //if (IsActorInvalid()) return;
+    if (HasAuthority())
+    {
+        UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitLocation.X, HitLocation.Y);
+    }
     HitLocation.Z -= 80.f;
     GeometryCollectionComponent->SetSimulatePhysics(true);
     GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
@@ -327,6 +330,10 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
 void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
     UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - Geometry"));
+    if (HasAuthority())
+    {
+        UE_LOG(LogWTNetwork, Log, TEXT("Chaos Overlap - Server"));
+    }
     if (Status == EBlockStatus::Breaking || Status == EBlockStatus::Restoring)
     {
         if (!OtherActor || !OtherComp) return;
@@ -372,19 +379,6 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
             return;
         }
     }
-
-    //HitLocation = Hit.Location;
-    //UE_LOG(LogTemp, Warning, TEXT(">>> OnBoxHit - BlockBox"));
-    //if (GeometryCollectionComponent)
-    //{
-    //    const FBoxSphereBounds Bounds = GeometryCollectionComponent->Bounds;
-    //    UE_LOG(LogTemp, Warning, TEXT("GCComponent BeginPlay - Name: %s, ID: %d, Bounds: %s, NumElems: %d"),
-    //        *GetName(),
-    //        GetUniqueID(),
-    //        *Bounds.GetBox().ToString(),
-    //        GeometryCollectionComponent->GetNumElements(FName("Transform"))
-    //    );
-    //}
     
     if (Status == EBlockStatus::Unbroken)
     {
