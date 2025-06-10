@@ -195,7 +195,7 @@ void AWTBreakableBlockActor::DestroyActor()
 {
     if (!GeometryCollectionComponent || Status != EBlockStatus::PendingBreak) return;
 
-    UE_LOG(LogWTOrderCheck, Warning, TEXT("DestroyActor"));
+    UE_LOG(LogWTOrderCheck, Warning, TEXT("DestroyActor - ID: %d"), GetUniqueID());
     
     if (BlockBox)
     {
@@ -221,10 +221,8 @@ void AWTBreakableBlockActor::DestroyActor()
     }
 
     //if (IsActorInvalid()) return;
-    if (HasAuthority())
-    {
-        UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitLocation.X, HitLocation.Y);
-    }
+    UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitLocation.X, HitLocation.Y);
+    
     HitLocation.Z -= 80.f;
     GeometryCollectionComponent->SetSimulatePhysics(true);
     GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);

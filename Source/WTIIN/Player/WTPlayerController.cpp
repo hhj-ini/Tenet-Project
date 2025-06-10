@@ -933,7 +933,7 @@ void AWTPlayerController::SetTopBarImage()
 		{
 			WTLoadingWidget->WidgetEnd();
 		}
-		}), 2.0f, false);
+		}), 3.0f, false);
 	
 }
 
