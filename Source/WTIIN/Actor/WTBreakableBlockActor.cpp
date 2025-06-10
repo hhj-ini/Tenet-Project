@@ -434,8 +434,11 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
         {
             if (Interface && Interface->GetSkillType() == EWTSkillType::RicoSkill)
             {
-                StartRestore();
-                UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - StartRestore"));
+                if (!HasAuthority())
+                {
+                    StartRestore();
+                    UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - StartRestore"));
+                }
             }
         }
     }
