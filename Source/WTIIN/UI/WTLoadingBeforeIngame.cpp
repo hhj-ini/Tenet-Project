@@ -8,7 +8,7 @@ void UWTLoadingBeforeIngame::WidgetEnd()
 	FTimerHandle EndHandle;
 	GetWorld()->GetTimerManager().SetTimer(EndHandle, FTimerDelegate::CreateLambda([this] {
 		RemoveFromParent();
-		}), 0.5f, false);
+		}), 1.25f, false);
 
 	PlayAnimation(FadeOut);
 }
