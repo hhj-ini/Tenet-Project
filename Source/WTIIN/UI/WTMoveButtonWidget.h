@@ -26,7 +26,7 @@ protected:
 public:
 	// UMG 위젯에 바인딩할 이미지들 (UMG 에서 앵커와 정렬은 중앙(0.5, 0.5)으로 설정할 것)
 	UPROPERTY(meta = (BindWidget))
-	UImage* MoveButtonImage;
+	UImage* MoveButtonBase;
 
 	UPROPERTY(meta = (BindWidget))
 	UImage* DraggingMoveButton;

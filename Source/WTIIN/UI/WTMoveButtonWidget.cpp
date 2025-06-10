@@ -16,7 +16,6 @@ void UWTMoveButtonWidget::NativeConstruct()
 
     if (DraggingMoveButton)
     {
-        DraggingMoveButton->SetVisibility(ESlateVisibility::Hidden);
         // 초기 노브 위치를 0으로 설정
         DraggingMoveButton->SetRenderTranslation(FVector2D::ZeroVector);
     }
@@ -40,10 +39,6 @@ void UWTMoveButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
         {
             CurrentKnobOffset = FVector2D::ZeroVector;
             bAnimatingReturn = false;
-            if (DraggingMoveButton)
-            {
-                DraggingMoveButton->SetVisibility(ESlateVisibility::Hidden);
-            }
             if (MoveGuideImage)
             {
                 MoveGuideImage->SetVisibility(ESlateVisibility::Hidden);
@@ -56,21 +51,19 @@ FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, co
 {
     // MoveButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
     FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
-    FVector2D MovekButtonLocalPosition = MoveButtonImage->GetCachedGeometry().GetAbsolutePosition() +
-        (MoveButtonImage->GetCachedGeometry().GetLocalSize() * 0.5f);
+    FVector2D MovekButtonLocalPosition = MoveButtonBase->GetCachedGeometry().GetAbsolutePosition() +
+        (MoveButtonBase->GetCachedGeometry().GetLocalSize() * 0.5f);
     // MoveButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
     JoystickCenter = InGeometry.AbsoluteToLocal(MovekButtonLocalPosition);
 
     // 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 MoveButtonImage의 영역을 체크)
-    if (MoveButtonImage->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+    if (MoveButtonBase->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
     {
         bIsButtonPressed = true;
         bAnimatingReturn = false;
 
         if (DraggingMoveButton)
         {
-            DraggingMoveButton->SetVisibility(ESlateVisibility::Visible);
-            DraggingMoveButton->SetRenderOpacity(0.5f);
             CurrentKnobOffset = FVector2D::ZeroVector;
             UpdateKnobPosition(CurrentKnobOffset);
         }

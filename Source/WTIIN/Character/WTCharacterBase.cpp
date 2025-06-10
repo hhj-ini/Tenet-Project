@@ -293,8 +293,9 @@ void AWTCharacterBase::PossessedBy(AController* NewController)
 	}
 }
 
+// 클라이언트에서 처음 호출되는, PlayerState 관련 로직
 void AWTCharacterBase::OnRep_PlayerState()
-{	// 클라이언트에서만 호출. 콜리전 프리셋 설정하기 위함. 
+{	
 	Super::OnRep_PlayerState();
 
 	SetTeamCollisionPreset();
@@ -309,11 +310,22 @@ void AWTCharacterBase::OnRep_PlayerState()
 		}
 	}
 
+	// 인디케이터 업데이트
 	FTimerHandle TimerHandle;
 	GetWorldTimerManager().SetTimer(TimerHandle, [this]()
 		{
 			UpdateIndicatorColors();
 		}, 0.1f, false);
+
+	// 카메라 업데이트(초기 Invert 설정)
+	if (IsLocallyControlled())
+	{
+		if (AWTCharacterPlayer* PlayerChar = Cast<AWTCharacterPlayer>(this))
+		{
+			const bool bInvert = PlayerChar->GetTeam() == 0;
+			PlayerChar->SetInvertInput(bInvert);
+		}
+	}
 }
 
 void AWTCharacterBase::Destroyed()

@@ -4,6 +4,7 @@
 #include "Game/WTPlayerState.h"
 #include "Net/UnrealNetwork.h"
 #include "Character/WTCharacterBase.h"
+#include "Character/WTCharacterPlayer.h"
 #include "WTIIN.h"
 #include "EngineUtils.h"
 #include "Interface/WTPlayerControllerInterface.h"
@@ -55,6 +56,20 @@ void AWTPlayerState::OnRep_Team()
 	{
 		if (AWTCharacterBase* WTChar = Cast<AWTCharacterBase>(P))
 		{
+			if (AWTCharacterPlayer* PlayerChar = Cast<AWTCharacterPlayer>(P))
+			{
+				// Possess가 완료되지 않은 경우를 대비해 타이머로 지연 호출
+				FTimerHandle TimerHandle;
+				P->GetWorldTimerManager().SetTimer(TimerHandle, [PlayerChar, Team = Team]()
+					{
+						if (PlayerChar->IsLocallyControlled())
+						{
+							const bool bInvert = (Team == 0);
+							PlayerChar->SetInvertInput(bInvert);
+						}
+					}, 0.1f, false); // 0.2초 후 한 번 실행
+			}
+
 			// 팀 복제 직후, 약간의 딜레이를 주어 캐릭터에서 UpdateIndicatorColors()를 호출
 			FTimerHandle DelayHandle;
 			WTChar->GetWorldTimerManager().SetTimer(DelayHandle, [WTChar]()
@@ -116,6 +131,8 @@ void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
 		if (WTController && PlayerController->IsLocalController())
 		{
+			if (!IsValid(PlayerController)) return;
+
 			WTController->UpdateSelectCharacterConfirmedImage(this);
 			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 			return;

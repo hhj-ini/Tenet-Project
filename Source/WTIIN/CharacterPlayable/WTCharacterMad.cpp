@@ -12,6 +12,7 @@
 #include "GameFramework/GameState.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTRegressionSkillEffect.h"
+#include "Actor/WTBreakableBlockActor.h"
 #include "Physics/WTCollision.h"
 
 AWTCharacterMad::AWTCharacterMad()
@@ -94,11 +95,11 @@ void AWTCharacterMad::PerformDelayedAttackHitCheck()
     FQuat Rotation = CachedAttackRotation.Quaternion();
     FVector BoxHalfExtent = GetMeleeAttackBoxHalfExtent();
 
-    FHitResult HitResult;
+    TArray<FHitResult> HitResults;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(MadAttack), false, this);
 
-    bool bHit = GetWorld()->SweepSingleByChannel(
-        HitResult,
+    bool bHit = GetWorld()->SweepMultiByChannel(
+        HitResults,
         BoxCenter,
         BoxCenter,
         Rotation,
@@ -113,8 +114,36 @@ void AWTCharacterMad::PerformDelayedAttackHitCheck()
     
     float HitCheckTime = GetWorld()->GetGameState()->GetServerWorldTimeSeconds();
 
-    if (bHit)
+    TSet<AActor*> AlreadyProcessed;
+    for (const FHitResult& Hit : HitResults)
     {
-        ServerRPCAttackHit(HitResult, HitCheckTime);
+        AActor* HitActor = Hit.GetActor();
+        if (!HitActor || AlreadyProcessed.Contains(HitActor))
+            continue;
+
+        AlreadyProcessed.Add(HitActor);
+
+        AWTCharacterBase* WTHitActor = Cast<AWTCharacterBase>(HitActor);
+        AWTCharacterBase* OwnerActor = Cast<AWTCharacterBase>(HitActor ? HitActor->GetOwner() : nullptr);
+        IWTInteractableByAttack* Interface = Cast<IWTInteractableByAttack>(Hit.GetActor());
+
+        if (WTHitActor && WTHitActor->GetTeam() != this->GetTeam())
+        {
+            ServerRPCAttackHit(Hit, HitCheckTime);
+        }
+        else if (OwnerActor && OwnerActor->GetTeam() != this->GetTeam())
+        {
+            ServerRPCAttackHit(Hit, HitCheckTime);
+        }
+        else if (Interface)
+        {
+            UE_LOG(LogTemp, Warning, TEXT("Actor"));
+
+            // 피격당한 액터가 공격 상호작용 가능한 액터일 때
+            if (Interface && Interface->GetInteractableActorType() == AWTBreakableBlockActor::StaticClass())
+            {
+                ServerRPCAttackHit(Hit, HitCheckTime);
+            }
+        }
     }
 }

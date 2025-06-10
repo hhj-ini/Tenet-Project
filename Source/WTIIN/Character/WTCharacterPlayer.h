@@ -28,6 +28,8 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 	bool IsInvertInputEnabled() const { return bInvertInput; }
+	void SetInvertInput(bool bInvert);
+
 // Character Control Section
 protected:
 	void ChangeCharacterControl();
