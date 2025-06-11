@@ -287,16 +287,19 @@ void AWTPlayerController::OnToggleTeam()
 
 void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 {
+	if (!AttackButtonWidget) return;
 	AttackButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 {
+	if (!SkillButtonWidget) return;
 	SkillButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 {
+	if (!MoveButtonWidget) return;
 	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
@@ -1025,15 +1028,23 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 	{
 		IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 		IWTPlayerStateInterface* InWTPS = Cast<IWTPlayerStateInterface>(InChangedConfirmFlagPlayerState);
-		if (WTPS->GetTeam() == InWTPS->GetTeam())
-		{	// 같은 팀일 경우
-			WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
+
+		if (WTPS && InWTPS) // null 체크 추가
+		{
+			if (WTPS->GetTeam() == InWTPS->GetTeam())
+			{
+				WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
+			}
+			else
+			{
+				WTSelectCharacterWidget->ChangeEmemyCharacterImage(InWTPS->GetPlayerIndex());
+			}
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		}
 		else
-		{	// 다른팀일 경우
-			WTSelectCharacterWidget->ChangeEmemyCharacterImage(InWTPS->GetPlayerIndex());
+		{
+			UE_LOG(LogTemp, Warning, TEXT("UpdateSelectCharacterConfirmedImage: WTPS or InWTPS is null."));
 		}
-		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
 
