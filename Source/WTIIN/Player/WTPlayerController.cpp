@@ -27,6 +27,7 @@
 #include "UI/WTLoadingBeforeIngame.h"
 #include "WTEnum.h"
 #include "UI/WTKillLog.h"
+#include "UI/WTBattleResult.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -72,6 +73,12 @@ AWTPlayerController::AWTPlayerController()
 		WTKillLogWidgetClass = KillLogWidgetClassRef.Class;
 	}
 
+	static ConstructorHelpers::FClassFinder<UWTBattleResult> WidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_BattleResult.WBP_BattleResult_C"));
+	if (WidgetClassRef.Class)
+	{
+		WTBattleResultWidgetClass = WidgetClassRef.Class;
+	}
+
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
 }
 
@@ -107,6 +114,8 @@ void AWTPlayerController::BeginPlay()
 		{
 			WTLoadingWidget->AddToViewport();
 		}
+
+		WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);
 
 		for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
 		{
