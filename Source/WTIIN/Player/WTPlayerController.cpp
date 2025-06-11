@@ -946,22 +946,22 @@ void AWTPlayerController::OnSelectorRemoved()
 	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
 	if (WTTopBarWidget)
 	{
-		WTTopBarWidget->AddToViewport();
+		WTTopBarWidget->AddToViewport(1);
 	}
 
 	if (AttackButtonWidget)
 	{
-		AttackButtonWidget->AddToViewport();
+		AttackButtonWidget->AddToViewport(1);
 	}
 
 	if (MoveButtonWidget)
 	{
-		MoveButtonWidget->AddToViewport();
+		MoveButtonWidget->AddToViewport(1);
 	}
 
 	if (SkillButtonWidget)
 	{
-		SkillButtonWidget->AddToViewport();
+		SkillButtonWidget->AddToViewport(1);
 
 		// HUD 내에 배치된 SkillButtonWidget에서 Cooldown 위젯 참조를 얻어 캐릭터에 전달
 		UWTSkillCooldownWidget* CooldownWidget = SkillButtonWidget->GetSkillCooldownWidget();
@@ -986,7 +986,7 @@ void AWTPlayerController::OnSelectorRemoved()
 
 		if (WTKillLogWidgetArray[i])
 		{
-			WTKillLogWidgetArray[i]->AddToViewport();
+			WTKillLogWidgetArray[i]->AddToViewport(1);
 		}
 	}
 }
