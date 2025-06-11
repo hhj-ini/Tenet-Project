@@ -111,9 +111,10 @@ void AWTBreakableBlockActor::BeginPlay()
         if (HasAuthority())
         {
             GeometryCollectionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnOverlapBegin);
+            BlockBox->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnBlockBoxHit);
         }
         GeometryCollectionComponent->OnChaosBreakEvent.AddDynamic(this, &AWTBreakableBlockActor::OnBroken);
-        BlockBox->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnBlockBoxHit);
+        
         OverlapBox->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnOverlapBoxOverlapBegin);
 
         // Box Collision - Geometry Collection 사이즈 매핑
@@ -466,10 +467,12 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
             {
                 OtherCharacter->SetKnockback(false);
                 ReserveDestroy();
+                HitCount += 3;
+                HitLocation = Hit.Location;
+                ForceNetUpdate();
                 // 넉백중인 캐릭터의 팀 정보 얻어서 반대 팀 저장
                 if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
                 {
-                    HitCount = 0;
                     bDestroyedTeamFlag = ~State->GetTeam();
                     UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
                 }
@@ -481,8 +484,10 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
                 // 슬리가 스킬 사용중이라면
                 if (Interface && Interface->GetSkillType() == EWTSkillType::SleySkill)  
                 {
-                    HitCount = 0;
+                    HitCount += 3;
+                    HitLocation = Hit.Location;
                     ReserveDestroy();
+                    ForceNetUpdate();
                     // 슬리의 팀 정보 저장
                     if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
                     {
