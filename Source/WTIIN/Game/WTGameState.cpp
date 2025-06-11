@@ -29,6 +29,21 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AWTGameState, SelectCharacterRemainingTime);
 }
 
+void AWTGameState::OnRep_RemainingTime()
+{
+	if (RemainingTime <= 0.f)
+	{
+		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		{
+			IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
+			if (WTController && PlayerController->IsLocalController())
+			{
+				WTController->ShowResultWidget();
+			}
+		}
+	}
+}
+
 void AWTGameState::OnRep_SelectCharacterRemainingTime()
 {
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))

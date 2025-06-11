@@ -309,6 +309,13 @@ void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
+void AWTPlayerController::ShowResultWidget()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	WTBattleResultWidget->AddToViewport();
+	
+}
+
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
 {
 	// RPC

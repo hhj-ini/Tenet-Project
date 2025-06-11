@@ -251,4 +251,7 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTBattleResult> WTBattleResultWidget;
+
+public:
+	virtual void ShowResultWidget() override;
 };
