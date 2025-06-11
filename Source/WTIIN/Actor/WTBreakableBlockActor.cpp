@@ -469,6 +469,7 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
                 // 넉백중인 캐릭터의 팀 정보 얻어서 반대 팀 저장
                 if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
                 {
+                    HitCount = 0;
                     bDestroyedTeamFlag = ~State->GetTeam();
                     UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
                 }
@@ -480,6 +481,7 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
                 // 슬리가 스킬 사용중이라면
                 if (Interface && Interface->GetSkillType() == EWTSkillType::SleySkill)  
                 {
+                    HitCount = 0;
                     ReserveDestroy();
                     // 슬리의 팀 정보 저장
                     if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
