@@ -221,7 +221,7 @@ void AWTCharacterBase::BeginPlay()
 		if (LocalPC)
 		{
 			OverlayBar = CreateWidget<UOverlayBarWidget>(LocalPC, OverlayBarClass);
-			OverlayBar->AddToViewport(/*ZOrder=*/ 100);
+			OverlayBar->AddToViewport(0);
 
 			SetupCharacterWidget(OverlayBar->HpBar);
 			SetupCharacterWidget(OverlayBar->EnergyBar);

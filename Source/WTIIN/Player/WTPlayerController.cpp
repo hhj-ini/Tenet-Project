@@ -294,16 +294,19 @@ void AWTPlayerController::OnToggleTeam()
 
 void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 {
+	if (!AttackButtonWidget) return;
 	AttackButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 {
+	if (!SkillButtonWidget) return;
 	SkillButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 {
+	if (!MoveButtonWidget) return;
 	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
@@ -999,22 +1002,22 @@ void AWTPlayerController::OnSelectorRemoved()
 	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
 	if (WTTopBarWidget)
 	{
-		WTTopBarWidget->AddToViewport();
+		WTTopBarWidget->AddToViewport(1);
 	}
 
 	if (AttackButtonWidget)
 	{
-		AttackButtonWidget->AddToViewport();
+		AttackButtonWidget->AddToViewport(1);
 	}
 
 	if (MoveButtonWidget)
 	{
-		MoveButtonWidget->AddToViewport();
+		MoveButtonWidget->AddToViewport(1);
 	}
 
 	if (SkillButtonWidget)
 	{
-		SkillButtonWidget->AddToViewport();
+		SkillButtonWidget->AddToViewport(1);
 
 		// HUD 내에 배치된 SkillButtonWidget에서 Cooldown 위젯 참조를 얻어 캐릭터에 전달
 		UWTSkillCooldownWidget* CooldownWidget = SkillButtonWidget->GetSkillCooldownWidget();
@@ -1039,7 +1042,7 @@ void AWTPlayerController::OnSelectorRemoved()
 
 		if (WTKillLogWidgetArray[i])
 		{
-			WTKillLogWidgetArray[i]->AddToViewport();
+			WTKillLogWidgetArray[i]->AddToViewport(1);
 		}
 	}
 }
@@ -1082,15 +1085,23 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 	{
 		IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 		IWTPlayerStateInterface* InWTPS = Cast<IWTPlayerStateInterface>(InChangedConfirmFlagPlayerState);
-		if (WTPS->GetTeam() == InWTPS->GetTeam())
-		{	// 같은 팀일 경우
-			WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
+
+		if (WTPS && InWTPS) // null 체크 추가
+		{
+			if (WTPS->GetTeam() == InWTPS->GetTeam())
+			{
+				WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
+			}
+			else
+			{
+				WTSelectCharacterWidget->ChangeEmemyCharacterImage(InWTPS->GetPlayerIndex());
+			}
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		}
 		else
-		{	// 다른팀일 경우
-			WTSelectCharacterWidget->ChangeEmemyCharacterImage(InWTPS->GetPlayerIndex());
+		{
+			UE_LOG(LogTemp, Warning, TEXT("UpdateSelectCharacterConfirmedImage: WTPS or InWTPS is null."));
 		}
-		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
 
