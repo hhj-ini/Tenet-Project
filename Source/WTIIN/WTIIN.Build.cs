@@ -13,11 +13,13 @@ public class WTIIN : ModuleRules
 
         PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Slate", 
 															"SlateCore", "UMG", "NavigationSystem", "AIModule", "GameplayTasks", 
-															"Chaos", "ChaosSolverEngine", "ChaosCore", "GeometryCollectionEngine", "FieldSystemEngine", "Boost"});
+															"Chaos", "ChaosSolverEngine", "ChaosCore", "GeometryCollectionEngine", "FieldSystemEngine", "Boost", "NetCore"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 
         PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "../../Server/LobbyServer/LobbyServer"));
+
+        PublicDefinitions.Add("WITH_CUSTOM_REPLICATION_CONDITIONS=1");
 
         // Uncomment if you are using Slate UI
         // PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

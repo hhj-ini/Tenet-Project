@@ -25,6 +25,18 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(AWTPlayerState, PlayerIndex);
 	DOREPLIFETIME(AWTPlayerState, Character);
 	DOREPLIFETIME(AWTPlayerState, CharacterConfirmedFlag);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, KillCount, COND_Dynamic);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, DeathCount, COND_Dynamic);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, AssistCount, COND_Dynamic);
+}
+
+void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const
+{
+	Super::GetReplicatedCustomConditionState(OutActiveState);
+
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, KillCount, COND_Never);
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, DeathCount, COND_Never);
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, AssistCount, COND_Never);
 }
 
 void AWTPlayerState::SetCharacterConfirmedFlag()
@@ -138,4 +150,27 @@ void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 			return;
 		}
 	}
+}
+
+void AWTPlayerState::SetPlayInfoRepCondition()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, KillCount, COND_OwnerOnly);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, DeathCount, COND_OwnerOnly);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, AssistCount, COND_OwnerOnly);
+}
+
+void AWTPlayerState::OnRep_KillCount()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, KillCount);
+}
+
+void AWTPlayerState::OnRep_DeathCount()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, DeathCount);
+}
+
+void AWTPlayerState::OnRep_AssistCount()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, AssistCount);
 }
