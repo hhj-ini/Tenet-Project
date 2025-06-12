@@ -115,8 +115,6 @@ void AWTPlayerController::BeginPlay()
 			WTLoadingWidget->AddToViewport();
 		}
 
-		WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);
-
 		for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
 		{
 			UWTKillLog* KillLogWidget = CreateWidget<UWTKillLog>(this, WTKillLogWidgetClass);
@@ -312,6 +310,40 @@ void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 void AWTPlayerController::ShowResultWidget()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	if (AttackButtonWidget)
+	{
+		AttackButtonWidget->RemoveFromParent();
+		AttackButtonWidget = nullptr;
+	}
+
+	if (SkillButtonWidget)
+	{
+		SkillButtonWidget->RemoveFromParent();
+		SkillButtonWidget = nullptr;
+	}
+
+	if (MoveButtonWidget)
+	{
+		MoveButtonWidget->RemoveFromParent();
+		MoveButtonWidget = nullptr;
+	}
+
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->RemoveFromParent();
+		WTTopBarWidget = nullptr;
+	}
+
+	for (TObjectPtr<UWTKillLog>& Widget : WTKillLogWidgetArray)
+	{
+		if (Widget)
+		{
+			Widget->RemoveFromParent();
+			Widget = nullptr;
+		}
+	}
+
+	WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);
 	WTBattleResultWidget->AddToViewport();
 	
 }
@@ -959,6 +991,11 @@ void AWTPlayerController::OnSelectorRemoved()
 	{
 		return;
 	}
+
+	if (WTSelectCharacterWidget)
+	{
+		WTSelectCharacterWidget = nullptr;
+	}
 	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
 	if (WTTopBarWidget)
 	{
@@ -1018,6 +1055,10 @@ void AWTPlayerController::OnCharacterConfirmed()
 {	// 캐릭터 선택 후, 완료버튼 눌러서 캐릭터 확정하기.
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	ServerRPCCharacterConfirmed();
+	if (WTLoadingWidget)
+	{
+		WTLoadingWidget = nullptr;
+	}
 }
 
 void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
