@@ -355,10 +355,6 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 		
 		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
 
-		WTBattleResultWidget->SetTextKill(WTPS->KillCount);
-		WTBattleResultWidget->SetTextDeath(WTPS->DeathCount);
-		WTBattleResultWidget->SetTextAssist(WTPS->AssistCount);
-
 		WTBattleResultWidget->AddToViewport();
 	}
 }
