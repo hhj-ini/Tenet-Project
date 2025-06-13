@@ -28,6 +28,7 @@
 #include "WTEnum.h"
 #include "UI/WTKillLog.h"
 #include "UI/WTBattleResult.h"
+#include "Game/WTPlayerState.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -310,7 +311,7 @@ void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
-void AWTPlayerController::ShowResultWidget()
+void AWTPlayerController::ShowResultWidget(bool InResult)
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 	if (AttackButtonWidget)
@@ -347,8 +348,19 @@ void AWTPlayerController::ShowResultWidget()
 	}
 
 	WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);
-	WTBattleResultWidget->AddToViewport();
-	
+	if (WTBattleResultWidget)
+	{
+		//WTBattleResultWidget->SetCharacterArray();
+		//WTBattleResultWidget->SetBattleResult(InResult);
+		
+		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+
+		WTBattleResultWidget->SetTextKill(WTPS->KillCount);
+		WTBattleResultWidget->SetTextDeath(WTPS->DeathCount);
+		WTBattleResultWidget->SetTextAssist(WTPS->AssistCount);
+
+		WTBattleResultWidget->AddToViewport();
+	}
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)

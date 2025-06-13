@@ -9,6 +9,10 @@
 #include "EngineUtils.h"
 #include "Interface/WTPlayerControllerInterface.h"
 
+// 임시
+#include "Player/WTPlayerController.h"
+#include "UI/WTBattleResult.h"
+
 AWTPlayerState::AWTPlayerState()
 {
 	Team = false;	// 일단 red 팀으로 지정
@@ -163,14 +167,53 @@ void AWTPlayerState::SetPlayInfoRepCondition()
 void AWTPlayerState::OnRep_KillCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, KillCount);
+
+	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	{
+		
+		if (PlayerController->IsLocalController())
+		{
+			if (!IsValid(PlayerController)) return;
+
+			PlayerController->WTBattleResultWidget->SetTextKill(KillCount);
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+			return;
+		}
+	}
 }
 
 void AWTPlayerState::OnRep_DeathCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, DeathCount);
+
+	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	{
+
+		if (PlayerController->IsLocalController())
+		{
+			if (!IsValid(PlayerController)) return;
+
+			PlayerController->WTBattleResultWidget->SetTextDeath(DeathCount);
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+			return;
+		}
+	}
 }
 
 void AWTPlayerState::OnRep_AssistCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, AssistCount);
+
+	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	{
+
+		if (PlayerController->IsLocalController())
+		{
+			if (!IsValid(PlayerController)) return;
+
+			PlayerController->WTBattleResultWidget->SetTextAssist(AssistCount);
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+			return;
+		}
+	}
 }

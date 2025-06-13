@@ -78,6 +78,7 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* ImageScoreboard;
 
+public:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* TextKill;
 

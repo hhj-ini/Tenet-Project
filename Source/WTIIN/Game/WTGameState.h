@@ -48,6 +48,8 @@ private:
 	UFUNCTION()
 	void OnRep_TeamScore();
 
+	bool GetGameResult(uint8 InTeam);
+
 // Character Select Button Remote Section
 public:
 	UPROPERTY()
