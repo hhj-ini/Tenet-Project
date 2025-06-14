@@ -46,12 +46,18 @@ public:
 	// 현재 드래그된 노브의 오프셋 반환 (이미 내부에 CurrentKnobOffset에 저장됨)
 	FVector2D GetCurrentKnobOffset() const { return CurrentKnobOffset; }
 
+public:
+	void SetInputEnabled(bool bEnabled);
+	void SetButtonOpacity(float Opacity);
+
 private:
 	// 터치 중 눌림 상태
 	bool bIsButtonPressed = false;
 
 	// 터치 종료 후 중앙 복귀 애니메이션 플래그
 	bool bAnimatingReturn = false;
+
+	bool bInputEnabled = true;
 
 	// 조이스틱의 중심(AttackButtonImage의 중심, 절대 좌표)
 	FVector2D JoystickCenter;
@@ -68,4 +74,8 @@ private:
 public:
 	UFUNCTION(BlueprintCallable, Category = "Skill")
 	class UWTSkillCooldownWidget* GetSkillCooldownWidget() const;
+
+	FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent);
+	FReply NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent);
+	FReply NativeOnMouseButtonUp(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent);
 };

@@ -49,6 +49,9 @@ void UWTMoveButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 
 FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
+    if (!bInputEnabled)
+        return FReply::Unhandled();
+
     // MoveButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
     FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
     FVector2D MovekButtonLocalPosition = MoveButtonBase->GetCachedGeometry().GetAbsolutePosition() +
@@ -81,6 +84,9 @@ FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, co
 
 FReply UWTMoveButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
+    if (!bInputEnabled)
+        return FReply::Unhandled();
+
     if (bIsButtonPressed)
     {
         // 터치 위치를 UWTMoveButton 위젯의 로컬 좌표로 변환
@@ -115,6 +121,9 @@ FReply UWTMoveButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, cons
 
 FReply UWTMoveButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
+    if (!bInputEnabled)
+        return FReply::Unhandled();
+
     if (bIsButtonPressed)
     {
         bIsButtonPressed = false;
@@ -133,4 +142,49 @@ void UWTMoveButtonWidget::UpdateKnobPosition(const FVector2D& Delta)
     {
         DraggingMoveButton->SetRenderTranslation(Delta);
     }
+}
+
+void UWTMoveButtonWidget::SetInputEnabled(bool bEnabled)
+{
+    bInputEnabled = bEnabled;
+
+    SetVisibility(bEnabled ? ESlateVisibility::Visible : ESlateVisibility::HitTestInvisible);
+
+    if (!bEnabled)
+    {
+        bIsButtonPressed = false;
+        bAnimatingReturn = false;
+        CurrentKnobOffset = FVector2D::ZeroVector;
+        UpdateKnobPosition(CurrentKnobOffset);
+    }
+}
+
+void UWTMoveButtonWidget::SetButtonOpacity(float Opacity)
+{
+    if (DraggingMoveButton)
+        DraggingMoveButton->SetRenderOpacity(Opacity);
+}
+
+FReply UWTMoveButtonWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+    if (!bInputEnabled)
+        return FReply::Unhandled();
+
+    return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
+}
+
+FReply UWTMoveButtonWidget::NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+    if (!bInputEnabled)
+        return FReply::Unhandled();
+
+    return Super::NativeOnMouseMove(InGeometry, InMouseEvent);
+}
+
+FReply UWTMoveButtonWidget::NativeOnMouseButtonUp(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+    if (!bInputEnabled)
+        return FReply::Unhandled();
+
+    return Super::NativeOnMouseButtonUp(InGeometry, InMouseEvent);
 }
