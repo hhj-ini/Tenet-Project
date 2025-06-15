@@ -353,7 +353,7 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
 		WTBattleResultWidget->AddToViewport();
 
-		WTBattleResultWidget->SetCharacterArray();
+		WTBattleResultWidget->SetCharacterArray(WTPS->GetTeamCharPairMap());
 		WTBattleResultWidget->SetBattleResult(InResult);
 	}
 }

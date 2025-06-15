@@ -15,7 +15,7 @@
 
 AWTPlayerState::AWTPlayerState()
 {
-	Team = false;	// 일단 red 팀으로 지정
+	Team = 0;	// 일단 red 팀으로 지정
 	Character = ECharacterType::None;
 	CharacterConfirmedFlag = false;
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -137,6 +137,19 @@ void AWTPlayerState::OnRep_CharacterType()
 	//		return;
 	//	}
 	//}
+}
+
+TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()
+{
+	TMultiMap<uint8, ECharacterType> Result;
+
+	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+	{
+		Result.Add(WTPS->Team, WTPS->Character);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, WTPS->Team, WTPS->Character);
+	}
+
+	return Result;
 }
 
 void AWTPlayerState::OnRep_CharacterConfirmedFlag()

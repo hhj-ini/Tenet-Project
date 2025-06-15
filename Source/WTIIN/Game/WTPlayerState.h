@@ -57,6 +57,8 @@ public:
 	UFUNCTION()
 	void OnRep_CharacterType();
 
+	TMultiMap<uint8, ECharacterType> GetTeamCharPairMap();
+
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_CharacterConfirmedFlag)
 	uint8 CharacterConfirmedFlag : 1;

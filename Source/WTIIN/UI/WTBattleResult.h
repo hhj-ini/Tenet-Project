@@ -24,7 +24,7 @@ class WTIIN_API UWTBattleResult : public UUserWidget
 public:
 	virtual void NativeConstruct() override;
 
-	void SetCharacterArray();
+	void SetCharacterArray(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap);
 
 	// True - Win / False - Defeat
 	void SetBattleResult(bool Result);
