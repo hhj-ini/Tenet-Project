@@ -8,6 +8,8 @@
 #include "Net/UnrealNetwork.h"
 #include "EngineUtils.h"
 #include "WTIIN.h"
+#include "Game/WTPlayerState.h"
+
 
 AWTGameState::AWTGameState()
 {
@@ -38,7 +40,10 @@ void AWTGameState::OnRep_RemainingTime()
 			IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
 			if (WTController && PlayerController->IsLocalController())
 			{
-				WTController->ShowResultWidget();
+				uint8 PersonalTeam = PlayerController->GetPlayerState<AWTPlayerState>()->GetTeam();
+				
+				bool PersonalResult = GetGameResult(PersonalTeam);
+				WTController->ShowResultWidget(PersonalResult);
 			}
 		}
 	}
@@ -66,4 +71,10 @@ void AWTGameState::OnRep_TeamScore()
 			WTController->UpdateTeamScore(TeamScore[0], TeamScore[1]);
 		}
 	}
+}
+
+bool AWTGameState::GetGameResult(uint8 InTeam)
+{
+	uint8 EnemyTeam = (~InTeam) & (1);
+	return TeamScore[InTeam] > TeamScore[EnemyTeam];
 }

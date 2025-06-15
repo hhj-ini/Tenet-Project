@@ -39,7 +39,7 @@ void UWTSkillButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 	{
 		if (!PlayerController->GetPawn<AWTCharacterPlayer>()->IsUsingSkillJoystick())
 		{
-			SkillButtonBase->SetVisibility(ESlateVisibility::Collapsed);
+			//SkillButtonBase->SetVisibility(ESlateVisibility::Collapsed);
 			SkillGuideImage->SetVisibility(ESlateVisibility::Collapsed);
 		}
 	}

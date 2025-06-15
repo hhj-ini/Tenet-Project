@@ -249,9 +249,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTBattleResult> WTBattleResultWidgetClass;
 
+public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTBattleResult> WTBattleResultWidget;
 
 public:
-	virtual void ShowResultWidget() override;
+	virtual void ShowResultWidget(bool InResult) override;
 };

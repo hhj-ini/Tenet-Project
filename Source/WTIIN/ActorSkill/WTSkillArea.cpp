@@ -18,6 +18,8 @@
 
 #include "WTIIN.h"	// 로그 확인용
 
+#include "Player/WTPlayerController.h"
+
 AWTSkillArea::AWTSkillArea()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -27,13 +29,11 @@ AWTSkillArea::AWTSkillArea()
 	CollisionComponent->SetCollisionProfileName(CPROFILE_WTSKILLAREA);
 
 	RootComponent = CollisionComponent;
-	if (GetNetMode() == ENetMode::NM_DedicatedServer)
-	{
-		// Collision Component
-		CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
-		CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
-	}
-	else 
+
+	// Collision Component
+	CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
+	CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
+	if (GetNetMode() != ENetMode::NM_DedicatedServer)
 	{
 		// Basic Mesh Setting
 		BaseVisualComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BaseVisualComponent"));
@@ -272,6 +272,23 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("entered the skill area."));
 		}
 	}
+	else
+	{
+		if (ACharacter* CharPlayer = Cast<ACharacter>(OtherActor))
+		{
+			if (AWTPlayerController* PC = Cast<AWTPlayerController>(CharPlayer->GetController()))
+			{
+				if (PC->IsLocalController())
+				{
+					PC->SetAttackWidgetInput(false);
+					PC->SetSkillWidgetInput(false);
+					PC->SetMoveWidgetInput(false);
+
+					return;
+				}
+			}
+		}
+	}
 }
 
 
@@ -302,6 +319,23 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 			GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Yellow,
 				FString::Printf(TEXT("%s left the skill area."), *OtherActor->GetName()));
 			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("left the skill area."));
+		}
+	}
+	else
+	{
+		if (ACharacter* CharPlayer = Cast<ACharacter>(OtherActor))
+		{
+			if (AWTPlayerController* PC = Cast<AWTPlayerController>(CharPlayer->GetController()))
+			{
+				if (PC->IsLocalController())
+				{
+					PC->SetAttackWidgetInput(true);
+					PC->SetSkillWidgetInput(true);
+					PC->SetMoveWidgetInput(true);
+
+					return;
+				}
+			}
 		}
 	}
 }
