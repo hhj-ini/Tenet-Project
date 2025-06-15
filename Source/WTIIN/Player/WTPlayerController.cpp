@@ -292,12 +292,28 @@ void AWTPlayerController::OnToggleTeam()
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
-
 void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 {
-	if (!AttackButtonWidget) return;
+	if (!AttackButtonWidget)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("SetAttackWidgetInput: AttackButtonWidget is nullptr"));
+		return;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("SetAttackWidgetInput: %s"), NewState ? TEXT("Enable") : TEXT("Disable"));
+
+	// 버튼 활성화/비활성화
 	AttackButtonWidget->SetIsEnabled(NewState);
+
+	// 히트테스트만 끄고 시각은 유지하도록
+	ESlateVisibility NewVis = NewState
+		? ESlateVisibility::Visible
+		: ESlateVisibility::HitTestInvisible;  // 화면엔 보이지만 클릭은 무시하도록
+	AttackButtonWidget->SetVisibility(NewVis);
+
+	UE_LOG(LogTemp, Log, TEXT("  -> Visibility is now %s"), *UEnum::GetValueAsString(AttackButtonWidget->GetVisibility()));
 }
+
 
 void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 {
