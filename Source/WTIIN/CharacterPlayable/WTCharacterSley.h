@@ -20,6 +20,8 @@ public:
 
 	virtual EWTSkillType GetSkillType() override;
 
+	bool ShouldApplyLocalSkillRotation() const override { return false; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -45,7 +47,8 @@ protected:
 	// 돌진 중임을 나타내는 플래그
 	bool bIsDashing;
 
-
+	// 돌진 시작 시 고정할 회전값
+	FRotator DashRotation;    
 
 protected:
 	// 돌진 스킬의 거리와 지속 시간을 쉽게 수정할 수 있도록 UPROPERTY로 노출

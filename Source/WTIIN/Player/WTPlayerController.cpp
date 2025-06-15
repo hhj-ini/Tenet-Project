@@ -777,9 +777,15 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 			WorldDir.Normalize();
 			float Deg = FMath::RadiansToDegrees(FMath::Atan2(WorldDir.Y, WorldDir.X));;
 
-			// 로컬 회전 & 서버 동기화
-			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));		// pitch, yaw, roll 순
-			ServerRPCSetCachedSkillRemote(FVector(0, 0, Deg));					// x, y, z 순 ( pitch, roll, yaw )
+			// 로컬 회전 
+			FRotator LocalRot(0.0f, Deg, 0.0f);
+			PlayerCharacter->SetActorRotation(LocalRot);
+			PlayerCharacter->GetController()->SetControlRotation(LocalRot);
+
+			// cache 갱신 & RPC 호출
+			FVector ToCache(0.0f, 0.0f, Deg);
+			CachedSkillRemote = ToCache;
+			ServerRPCSetCachedSkillRemote(ToCache);
 
 			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
 		}

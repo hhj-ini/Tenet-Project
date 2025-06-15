@@ -72,6 +72,7 @@ public:
 	void SetKnockback(bool Status) { bIsKnockback = Status; }
 	void ResetKnockbackFlag() { bIsKnockback = false; }
 
+	// ÆÀ °ü·Ã º¯¼ö
 	uint8 GetTeam();
 	uint8 GetLocalPlayerTeam() const;
 

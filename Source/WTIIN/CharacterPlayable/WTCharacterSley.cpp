@@ -286,9 +286,13 @@ void AWTCharacterSley::ExecuteSkill()
     // 돌진 시작 전에 dashing 플래그 설정
     bIsDashing = true;
 
+    // 돌진 중에는 바라보기 입력을 무시
+    if (APlayerController* PC = Cast<APlayerController>(GetController()))
+    {
+        PC->SetIgnoreLookInput(true);
+    }
+
     GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-    // 현재 진행 방향을 기준으로 돌진
-    FVector DashDirection = GetActorForwardVector();
 
     // 컨트롤러에 동기화된 회전값 사용하기
     if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
@@ -301,12 +305,23 @@ void AWTCharacterSley::ExecuteSkill()
         SetActorRotation(SkillRot);
 
         // 돌진 방향은 이 회전의 Forward 벡터로
-        DashDirection = SkillRot.Vector();
+        DashRotation = SkillRot;
+
+        if (AController* Ctrl = GetController())
+        {
+            Ctrl->SetControlRotation(DashRotation);
+        }
 
         UE_LOG(LogTemp, Warning,
             TEXT("Sley ExecuteSkill - Using CachedSkillRotation from controller: %s"),
             *SkillRot.ToString());
     }
+    else
+    {
+        DashRotation = GetActorRotation();
+    }
+
+    FVector DashDirection = DashRotation.Vector();
 
     // 필요한 속도 = 거리 / 지속시간
     float DashSpeed = DashDistance / DashDuration;
@@ -324,11 +339,24 @@ void AWTCharacterSley::ExecuteSkill()
 
 void AWTCharacterSley::StopDashing()
 {
+    bIsDashing = false;
+
+    // 돌진이 끝나면 바라보기 입력 복구
+    if (APlayerController* PC = Cast<APlayerController>(GetController()))
+    {
+        PC->SetIgnoreLookInput(false);
+    }
+
+    if (AController* Ctrl = GetController())
+    {
+        Ctrl->SetControlRotation(DashRotation);
+    }
+
+    // 움직임 복원
     if (GetCharacterMovement())
     {
         GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
     }
-    bIsDashing = false;
 }
 
 // 돌진 중 충돌 시 호출되는 함수: 다른 플레이어 캐릭터(APawn)와 충돌하면 knockback 효과 적용
