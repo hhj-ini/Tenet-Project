@@ -20,8 +20,6 @@ public:
 
 	virtual EWTSkillType GetSkillType() override;
 
-	bool ShouldApplyLocalSkillRotation() const override { return false; }
-
 protected:
 	virtual void BeginPlay() override;
 
