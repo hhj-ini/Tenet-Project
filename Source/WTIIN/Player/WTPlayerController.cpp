@@ -27,6 +27,8 @@
 #include "UI/WTLoadingBeforeIngame.h"
 #include "WTEnum.h"
 #include "UI/WTKillLog.h"
+#include "UI/WTBattleResult.h"
+#include "Game/WTPlayerState.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -70,6 +72,12 @@ AWTPlayerController::AWTPlayerController()
 	if (KillLogWidgetClassRef.Class)
 	{
 		WTKillLogWidgetClass = KillLogWidgetClassRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTBattleResult> WidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_BattleResult.WBP_BattleResult_C"));
+	if (WidgetClassRef.Class)
+	{
+		WTBattleResultWidgetClass = WidgetClassRef.Class;
 	}
 
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
@@ -317,6 +325,53 @@ void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 {
 	if (!MoveButtonWidget) return;
 	MoveButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerController::ShowResultWidget(bool InResult)
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	if (AttackButtonWidget)
+	{
+		AttackButtonWidget->RemoveFromParent();
+		AttackButtonWidget = nullptr;
+	}
+
+	if (SkillButtonWidget)
+	{
+		SkillButtonWidget->RemoveFromParent();
+		SkillButtonWidget = nullptr;
+	}
+
+	if (MoveButtonWidget)
+	{
+		MoveButtonWidget->RemoveFromParent();
+		MoveButtonWidget = nullptr;
+	}
+
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->RemoveFromParent();
+		WTTopBarWidget = nullptr;
+	}
+
+	for (TObjectPtr<UWTKillLog>& Widget : WTKillLogWidgetArray)
+	{
+		if (Widget)
+		{
+			Widget->RemoveFromParent();
+			Widget = nullptr;
+		}
+	}
+
+	WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);
+	if (WTBattleResultWidget)
+	{
+		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+		WTBattleResultWidget->AddToViewport();
+
+		WTBattleResultWidget->SetCharacterArray(WTPS->GetTeamCharPairMap());
+		WTBattleResultWidget->SetBattleResult(InResult);
+	}
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
@@ -968,6 +1023,11 @@ void AWTPlayerController::OnSelectorRemoved()
 	{
 		return;
 	}
+
+	if (WTSelectCharacterWidget)
+	{
+		WTSelectCharacterWidget = nullptr;
+	}
 	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
 	if (WTTopBarWidget)
 	{
@@ -1027,6 +1087,10 @@ void AWTPlayerController::OnCharacterConfirmed()
 {	// 캐릭터 선택 후, 완료버튼 눌러서 캐릭터 확정하기.
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	ServerRPCCharacterConfirmed();
+	if (WTLoadingWidget)
+	{
+		WTLoadingWidget = nullptr;
+	}
 }
 
 void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)

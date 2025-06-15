@@ -21,7 +21,7 @@ public:
 	AWTPlayerState();
 
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
-	
+	virtual void GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const override;
 
 // Info Section
 public:
@@ -57,10 +57,35 @@ public:
 	UFUNCTION()
 	void OnRep_CharacterType();
 
+	TMultiMap<uint8, ECharacterType> GetTeamCharPairMap();
+
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_CharacterConfirmedFlag)
 	uint8 CharacterConfirmedFlag : 1;
 
 	UFUNCTION()
 	void OnRep_CharacterConfirmedFlag();
+
+// Play Info Section
+public:
+	void SetPlayInfoRepCondition();
+
+	UPROPERTY(ReplicatedUsing = OnRep_KillCount)
+	uint8 KillCount;
+
+	UPROPERTY(ReplicatedUsing = OnRep_DeathCount)
+	uint8 DeathCount;
+
+	UPROPERTY(ReplicatedUsing = OnRep_AssistCount)
+	uint8 AssistCount;
+
+private:
+	UFUNCTION()
+	void OnRep_KillCount();
+
+	UFUNCTION()
+	void OnRep_DeathCount();
+
+	UFUNCTION()
+	void OnRep_AssistCount();
 };

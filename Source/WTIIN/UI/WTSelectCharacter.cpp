@@ -169,11 +169,12 @@ void UWTSelectCharacter::UpdateTimerText(float InNewTime)
 	{
 		TimerText->SetText(FText::FromString(TEXT("00:00")));
 		this->SetVisibility(ESlateVisibility::HitTestInvisible);
+		RemoveFromParent();
 		if (OnSelectorRemovedDelegate.IsBound())
 		{	// 델리게이트 호출로 Controller 에 selector 를 알림. 
 			OnSelectorRemovedDelegate.Execute();
 		}
-		RemoveFromParent();
+		
 		return;
 	}
 

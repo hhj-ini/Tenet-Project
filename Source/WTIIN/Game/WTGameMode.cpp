@@ -98,7 +98,12 @@ void AWTGameMode::GameTimerUpdate()
 		WTGameState->RemainingTime -= 1.0f;
 
 		if (WTGameState->RemainingTime <= 0.0f)
-		{
+		{	// 게임 종료
+			for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+			{
+				WTPS->SetPlayInfoRepCondition();
+			}
+			
 			GetWorldTimerManager().ClearTimer(InGameTimerHandle);
 			WTGameState->RemainingTime = 0.0f;
 		}
@@ -114,7 +119,7 @@ void AWTGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewP
 	IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<AWTPlayerState>());
 	if (WTPS)
 	{
-		WTPS->SetTeam(static_cast<bool>(CharacterCount / 3));
+		WTPS->SetTeam(CharacterCount / 3);
 		WTPS->SetPlayerIndex(CharacterCount);
 	}
 
@@ -268,14 +273,17 @@ void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* Dea
 		WTGameState->TeamScore[KillerTeam]++;
 	}
 
-	APlayerState* KillerPS = KillerController->GetPlayerState<APlayerState>();
-	APlayerState* DeadPS = DeadController->GetPlayerState<APlayerState>();
+	AWTPlayerState* KillerPS = KillerController->GetPlayerState<AWTPlayerState>();
+	AWTPlayerState* DeadPS = DeadController->GetPlayerState<AWTPlayerState>();
 	if (KillerPS && DeadPS)
 	{
 		for (AWTPlayerController* WTPC : TActorRange<AWTPlayerController>(GetWorld()))
 		{
 			WTPC->ClientRPCKillLogUpdate(KillerPS, DeadPS);
 		}
+
+		++KillerPS->KillCount;
+		++DeadPS->DeathCount;
 	}
 }
 

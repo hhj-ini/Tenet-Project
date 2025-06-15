@@ -243,4 +243,16 @@ protected:
 public:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCKillLogUpdate(APlayerState* InkillerPlayerState, APlayerState* InDeadPlayerState);
+
+// Result Widget Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTBattleResult> WTBattleResultWidgetClass;
+
+public:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTBattleResult> WTBattleResultWidget;
+
+public:
+	virtual void ShowResultWidget(bool InResult) override;
 };

@@ -9,9 +9,13 @@
 #include "EngineUtils.h"
 #include "Interface/WTPlayerControllerInterface.h"
 
+// 임시
+#include "Player/WTPlayerController.h"
+#include "UI/WTBattleResult.h"
+
 AWTPlayerState::AWTPlayerState()
 {
-	Team = false;	// 일단 red 팀으로 지정
+	Team = 0;	// 일단 red 팀으로 지정
 	Character = ECharacterType::None;
 	CharacterConfirmedFlag = false;
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -25,6 +29,18 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(AWTPlayerState, PlayerIndex);
 	DOREPLIFETIME(AWTPlayerState, Character);
 	DOREPLIFETIME(AWTPlayerState, CharacterConfirmedFlag);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, KillCount, COND_Dynamic);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, DeathCount, COND_Dynamic);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, AssistCount, COND_Dynamic);
+}
+
+void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const
+{
+	Super::GetReplicatedCustomConditionState(OutActiveState);
+
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, KillCount, COND_Never);
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, DeathCount, COND_Never);
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, AssistCount, COND_Never);
 }
 
 void AWTPlayerState::SetCharacterConfirmedFlag()
@@ -123,6 +139,19 @@ void AWTPlayerState::OnRep_CharacterType()
 	//}
 }
 
+TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()
+{
+	TMultiMap<uint8, ECharacterType> Result;
+
+	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+	{
+		Result.Add(WTPS->Team, WTPS->Character);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, WTPS->Team, WTPS->Character);
+	}
+
+	return Result;
+}
+
 void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -134,6 +163,68 @@ void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 			if (!IsValid(PlayerController)) return;
 
 			WTController->UpdateSelectCharacterConfirmedImage(this);
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+			return;
+		}
+	}
+}
+
+void AWTPlayerState::SetPlayInfoRepCondition()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, KillCount, COND_OwnerOnly);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, DeathCount, COND_OwnerOnly);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, AssistCount, COND_OwnerOnly);
+}
+
+void AWTPlayerState::OnRep_KillCount()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, KillCount);
+
+	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	{
+		
+		if (PlayerController->IsLocalController())
+		{
+			if (!IsValid(PlayerController)) return;
+
+			PlayerController->WTBattleResultWidget->SetTextKill(KillCount);
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+			return;
+		}
+	}
+}
+
+void AWTPlayerState::OnRep_DeathCount()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, DeathCount);
+
+	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	{
+
+		if (PlayerController->IsLocalController())
+		{
+			if (!IsValid(PlayerController)) return;
+
+			PlayerController->WTBattleResultWidget->SetTextDeath(DeathCount);
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+			return;
+		}
+	}
+}
+
+void AWTPlayerState::OnRep_AssistCount()
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, AssistCount);
+
+	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	{
+
+		if (PlayerController->IsLocalController())
+		{
+			if (!IsValid(PlayerController)) return;
+
+			PlayerController->WTBattleResultWidget->SetTextAssist(AssistCount);
 			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 			return;
 		}

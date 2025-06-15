@@ -10,6 +10,8 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Kismet/GameplayStatics.h"
 #include "WTEnum.h"
+#include "WTIIN.h"
+#include "Game/WTPlayerState.h"
 
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
@@ -38,6 +40,8 @@ void UWTBattleResult::NativeConstruct()
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy1.RT_Enemy1"));
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2"));
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3"));
+
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, AllyRTPaths.Num(), EnemyRTPaths.Num());
 }
 
 void UWTBattleResult::OnNextButtonClicked()
@@ -52,11 +56,13 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
 		if (TextAssist) TextAssist->SetVisibility(ESlateVisibility::Visible);
 		if (TextHeal) TextHeal->SetVisibility(ESlateVisibility::Visible);
+		bIsNextPage = true;
 	}
 	else
 	{
 		// 두번째 페이지일때
 		// 작성 필요
+		RemoveFromParent();
 	}
 }
 
@@ -67,16 +73,18 @@ void UWTBattleResult::OnReplayButtonClicked()
 
 void UWTBattleResult::SpawnPreviewActor()
 {
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	AllyCharacterActors.Empty();
 	EnemyCharacterActors.Empty();
 
 	FTransform SpawnTransform;
-	SpawnTransform.SetRotation(FQuat(FRotator(0.f, 180.f, 0.f)));
+	SpawnTransform.SetRotation(FQuat(FRotator(0.f, 0.f, 0.f)));
+	const float LocationOffset = 10000.f;
 
 	const float YOffset = 300.f;
 	for (int i = 0; i < AllyCharacterType.Num(); ++i)
 	{
-		SpawnTransform.SetLocation(FVector(0, i * YOffset, 0));
+		SpawnTransform.SetLocation(FVector(LocationOffset, LocationOffset + i * YOffset, LocationOffset));
 		AWTCharacterPreviewActor* NewActor = GetWorld()->SpawnActor<AWTCharacterPreviewActor>(AWTCharacterPreviewActor::StaticClass(), SpawnTransform);
 		if (NewActor)
 		{
@@ -93,7 +101,7 @@ void UWTBattleResult::SpawnPreviewActor()
 	const float ZOffset = 500.f;
 	for (int i = 0; i < EnemyCharacterType.Num(); ++i)
 	{
-		SpawnTransform.SetLocation(FVector(0, i * YOffset, ZOffset));
+		SpawnTransform.SetLocation(FVector(LocationOffset, LocationOffset + i * YOffset, LocationOffset + ZOffset));
 		AWTCharacterPreviewActor* NewActor = GetWorld()->SpawnActor<AWTCharacterPreviewActor>(AWTCharacterPreviewActor::StaticClass(), SpawnTransform);
 		if (NewActor)
 		{
@@ -110,20 +118,36 @@ void UWTBattleResult::SpawnPreviewActor()
 	MappingMaterialToImage();
 }
 
-void UWTBattleResult::SetCharacterArray()
+void UWTBattleResult::SetCharacterArray(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap)
 {
 	AllyCharacterType.Empty();
 	EnemyCharacterType.Empty();
+	
+	AWTPlayerState* OwningState = GetOwningPlayerState<AWTPlayerState>();
+	uint8 OwningTeam = OwningState->GetTeam();
+	ECharacterType OwningChar = OwningState->Character;
 
-	// 작성 영역
-	AllyCharacterType.Add(ECharacterType::Descent);
-	AllyCharacterType.Add(ECharacterType::Rico);
-	AllyCharacterType.Add(ECharacterType::Mad);
+	UE_LOG(LogWTOrderCheck, Log, TEXT("MyTeam: %d, MyChar: %d"), OwningTeam, OwningChar);
 
-	EnemyCharacterType.Add(ECharacterType::Sley);
-	EnemyCharacterType.Add(ECharacterType::Sig);
-	EnemyCharacterType.Add(ECharacterType::Tabi);
-	//
+	AllyCharacterType.Add(OwningChar);
+
+	for (const TPair<uint8, ECharacterType>& Pair : InCharTeamInfoMap)
+	{
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%d - %d"), Pair.Key, Pair.Value);
+		if (OwningTeam == Pair.Key && OwningChar == Pair.Value)
+		{	// 자기 자신은 이미 add 되어 있음
+			continue;
+		}
+
+		if (OwningTeam == Pair.Key)
+		{	// 로컬 플레이어와 같은 팀이라면 Ally 에 add
+			AllyCharacterType.Add(Pair.Value);
+		}
+		else
+		{	// 로컬 플레이어와 같은 팀이 아니라면 enemy 에 add
+			EnemyCharacterType.Add(Pair.Value);
+		}
+	}
 
 	SpawnPreviewActor();
 }
@@ -256,6 +280,4 @@ void UWTBattleResult::MappingMaterialToImage()
 		EnemyCharacterImages[i]->SetBrushFromMaterial(DynamicMat);
 		UE_LOG(LogWTBattleResult, Log, TEXT("EnemyCharacterImages[%d] 매핑 성공"), i);
 	}
-
-	SetBattleResult(true);
 }

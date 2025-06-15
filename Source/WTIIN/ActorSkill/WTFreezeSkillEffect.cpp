@@ -20,13 +20,6 @@ void UWTFreezeSkillEffect::ApplyEffect_Implementation(AActor* Target)
 			Character->GetCharacterMovement()->DisableMovement();
 			Character->GetCharacterMovement()->StopMovementImmediately();
 		}
-
-		if (AWTPlayerController* PC = Cast<AWTPlayerController>(Character->GetController()))
-		{
-			PC->SetAttackWidgetInput(false);
-			PC->SetSkillWidgetInput(false);
-			PC->SetMoveWidgetInput(false);
-		}
 	}
 	else if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
 	{
@@ -54,13 +47,6 @@ void UWTFreezeSkillEffect::RemoveEffect_Implementation(AActor* Target)
 		{
 			// 기본적으로 MOVE_Walking 모드로 복원합니다.
 			Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
-		}
-
-		if (AWTPlayerController* PC = Cast<AWTPlayerController>(Character->GetController()))
-		{
-			PC->SetAttackWidgetInput(true);
-			PC->SetSkillWidgetInput(true);
-			PC->SetMoveWidgetInput(true);
 		}
 	}
 	else if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
