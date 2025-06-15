@@ -38,6 +38,8 @@ void UWTBattleResult::NativeConstruct()
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy1.RT_Enemy1"));
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2"));
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3"));
+
+	// SetCharacterArray();
 }
 
 void UWTBattleResult::OnNextButtonClicked()
@@ -52,11 +54,13 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
 		if (TextAssist) TextAssist->SetVisibility(ESlateVisibility::Visible);
 		if (TextHeal) TextHeal->SetVisibility(ESlateVisibility::Visible);
+		bIsNextPage = true;
 	}
 	else
 	{
 		// 두번째 페이지일때
 		// 작성 필요
+		RemoveFromParent();
 	}
 }
 
@@ -71,12 +75,13 @@ void UWTBattleResult::SpawnPreviewActor()
 	EnemyCharacterActors.Empty();
 
 	FTransform SpawnTransform;
-	SpawnTransform.SetRotation(FQuat(FRotator(0.f, 180.f, 0.f)));
+	SpawnTransform.SetRotation(FQuat(FRotator(0.f, 0.f, 0.f)));
+	const float LocationOffset = 10000.f;
 
 	const float YOffset = 300.f;
 	for (int i = 0; i < AllyCharacterType.Num(); ++i)
 	{
-		SpawnTransform.SetLocation(FVector(0, i * YOffset, 0));
+		SpawnTransform.SetLocation(FVector(LocationOffset, LocationOffset + i * YOffset, LocationOffset));
 		AWTCharacterPreviewActor* NewActor = GetWorld()->SpawnActor<AWTCharacterPreviewActor>(AWTCharacterPreviewActor::StaticClass(), SpawnTransform);
 		if (NewActor)
 		{
@@ -93,7 +98,7 @@ void UWTBattleResult::SpawnPreviewActor()
 	const float ZOffset = 500.f;
 	for (int i = 0; i < EnemyCharacterType.Num(); ++i)
 	{
-		SpawnTransform.SetLocation(FVector(0, i * YOffset, ZOffset));
+		SpawnTransform.SetLocation(FVector(LocationOffset, LocationOffset + i * YOffset, LocationOffset + ZOffset));
 		AWTCharacterPreviewActor* NewActor = GetWorld()->SpawnActor<AWTCharacterPreviewActor>(AWTCharacterPreviewActor::StaticClass(), SpawnTransform);
 		if (NewActor)
 		{

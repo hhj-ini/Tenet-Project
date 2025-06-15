@@ -34,6 +34,9 @@ public:
 	UPROPERTY(EditAnywhere)
 	UTextureRenderTarget2D* RenderTarget;
 
+	UPROPERTY(VisibleAnywhere)
+	class USpotLightComponent* SpotLight;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
