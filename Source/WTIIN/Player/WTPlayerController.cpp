@@ -997,7 +997,12 @@ void AWTPlayerController::SetTopBarImage()
 {
 	if (WTTopBarWidget)
 	{
-		WTTopBarWidget->SetCharacterImage();
+		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+		if (!WTPS)
+		{
+			return;
+		}
+		WTTopBarWidget->SetCharacterImage(WTPS->GetTeamCharPairMap());
 		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
 	}
 

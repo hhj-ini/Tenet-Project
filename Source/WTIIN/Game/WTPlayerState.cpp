@@ -114,7 +114,10 @@ void AWTPlayerState::SetupWithTeamInfo()
 	{
 		WTCharacter->SetTeamCollisionPreset();
 	}
+}
 
+void AWTPlayerState::OnRep_CharacterType()
+{
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
 		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
@@ -126,22 +129,14 @@ void AWTPlayerState::SetupWithTeamInfo()
 	}
 }
 
-void AWTPlayerState::OnRep_CharacterType()
-{
-	//for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
-	//{
-	//	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
-	//	if (WTController && PlayerController->IsLocalController())
-	//	{
-	//		WTController;
-	//		return;
-	//	}
-	//}
-}
-
 TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()
 {
 	TMultiMap<uint8, ECharacterType> Result;
+
+	if (!GetWorld())
+	{
+		return Result;
+	}
 
 	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
 	{
