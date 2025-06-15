@@ -350,12 +350,11 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 	WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);
 	if (WTBattleResultWidget)
 	{
-		//WTBattleResultWidget->SetCharacterArray();
-		//WTBattleResultWidget->SetBattleResult(InResult);
-		
 		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
-
 		WTBattleResultWidget->AddToViewport();
+
+		WTBattleResultWidget->SetCharacterArray();
+		WTBattleResultWidget->SetBattleResult(InResult);
 	}
 }
 

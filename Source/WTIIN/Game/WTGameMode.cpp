@@ -101,7 +101,6 @@ void AWTGameMode::GameTimerUpdate()
 		{	// 게임 종료
 			for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
 			{
-				//GetWorld()->ServerTravel(TEXT("/Game/WTIIN/Level/BattleResult/BattleResultCaptureLevel"));
 				WTPS->SetPlayInfoRepCondition();
 			}
 			

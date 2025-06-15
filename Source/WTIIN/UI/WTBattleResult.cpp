@@ -10,6 +10,7 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Kismet/GameplayStatics.h"
 #include "WTEnum.h"
+#include "WTIIN.h"
 
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
@@ -39,6 +40,7 @@ void UWTBattleResult::NativeConstruct()
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2"));
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3"));
 
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, AllyRTPaths.Num(), EnemyRTPaths.Num());
 	// SetCharacterArray();
 }
 
@@ -71,6 +73,7 @@ void UWTBattleResult::OnReplayButtonClicked()
 
 void UWTBattleResult::SpawnPreviewActor()
 {
+	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	AllyCharacterActors.Empty();
 	EnemyCharacterActors.Empty();
 
