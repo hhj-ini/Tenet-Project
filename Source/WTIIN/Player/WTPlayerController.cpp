@@ -288,22 +288,19 @@ void AWTPlayerController::OnToggleTeam()
 void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 {
 	if (!AttackButtonWidget) return;
-	AttackButtonWidget->SetInputEnabled(NewState);
-	AttackButtonWidget->SetButtonOpacity(NewState ? 0.5f : 0.1f);
+	AttackButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 {
 	if (!SkillButtonWidget) return;
-	SkillButtonWidget->SetInputEnabled(NewState);
-	SkillButtonWidget->SetButtonOpacity(NewState ? 1.0f : 0.1f);
+	SkillButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 {
 	if (!MoveButtonWidget) return;
-	MoveButtonWidget->SetInputEnabled(NewState);
-	MoveButtonWidget->SetButtonOpacity(NewState ? 1.0f : 0.1f);
+	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)

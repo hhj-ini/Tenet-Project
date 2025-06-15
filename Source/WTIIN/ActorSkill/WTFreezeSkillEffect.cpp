@@ -34,7 +34,7 @@ void UWTFreezeSkillEffect::ApplyEffect_Implementation(AActor* Target)
 	}
 	else if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
 	{
-		 if (!Target->IsA(AWTRicoSkillProjectile::StaticClass()))
+		if (!Target->IsA(AWTRicoSkillProjectile::StaticClass()))
 		{
 			// 1) Tick Á¤Áö
 			Projectile->SetActorTickEnabled(false);
