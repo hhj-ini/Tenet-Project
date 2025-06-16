@@ -346,6 +346,24 @@ protected:
 public:
 	FTimerHandle SlowTimerHandle;
 
+// Material Section
+private:
+	UPROPERTY()
+	UMaterialInstanceDynamic* OpacityMat;
+
+public:
+	void InitializeOpacityMaterial()
+	{
+		// ½½·Ô ÀÎµ¦½º 0¿¡¸¸ Àû¿ë
+		OpacityMat = GetMesh()->CreateDynamicMaterialInstance(0);
+	}
+
+	void SetCharOpacity(float InOpacity)
+	{
+		if (OpacityMat)
+			OpacityMat->SetScalarParameterValue(TEXT("CharOpacity"), InOpacity);
+	}
+
 //========================================================================================================================
 // Replecation Section
 //========================================================================================================================

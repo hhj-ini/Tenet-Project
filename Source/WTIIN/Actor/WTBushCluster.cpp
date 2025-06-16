@@ -425,6 +425,12 @@ void AWTBushCluster::ManageProcessedCharacters()
             ApplyExit(Char);
             ProcessedCharacters.Remove(Char);
         }
+
+        // 자신 & 아군 반투명 처리
+        if (Char->GetTeam() == ViewerTeam)
+        {
+            Char->SetCharOpacity(bInside ? 0.5f : 1.0f);
+        }
     }
 
     // 4) “3×3 반투명 영역” 판정과 동일하게—각 셀의 투명도 배열(InstanceOpacities) 기준으로 적 보여주기

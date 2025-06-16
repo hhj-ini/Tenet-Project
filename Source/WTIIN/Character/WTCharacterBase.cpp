@@ -245,6 +245,7 @@ void AWTCharacterBase::BeginPlay()
 	}
 
 	UpdateIndicatorColors();
+	InitializeOpacityMaterial();
 }
 
 
