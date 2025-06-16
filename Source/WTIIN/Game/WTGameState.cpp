@@ -37,14 +37,25 @@ void AWTGameState::OnRep_RemainingTime()
 	{
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
+			// 1) 컨트롤러 인터페이스 & 로컬 여부 체크
 			IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
-			if (WTController && PlayerController->IsLocalController())
+			if (!WTController || !PlayerController->IsLocalController())
+				continue;
+
+			// 2) PlayerState가 반드시 존재하는지 확인
+			AWTPlayerState* PS = Cast<AWTPlayerState>(PlayerController->PlayerState);
+			if (!PS)
 			{
-				uint8 PersonalTeam = PlayerController->GetPlayerState<AWTPlayerState>()->GetTeam();
-				
-				bool PersonalResult = GetGameResult(PersonalTeam);
-				WTController->ShowResultWidget(PersonalResult);
+				UE_LOG(LogTemp, Warning, TEXT("OnRep_RemainingTime: PlayerState is null for %s"), *PlayerController->GetName());
+				continue;
 			}
+
+			// 3) 안전하게 팀 정보 읽어오기
+			uint8 PersonalTeam = PS->GetTeam();
+			bool PersonalResult = GetGameResult(PersonalTeam);
+
+			// 4) 결과 UI 호출
+			WTController->ShowResultWidget(PersonalResult);
 		}
 	}
 }

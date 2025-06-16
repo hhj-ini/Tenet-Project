@@ -292,7 +292,8 @@ void AWTCharacterSley::ExecuteSkill()
         PC->SetIgnoreLookInput(true);
     }
 
-    GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+    //GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+    GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Flying);
 
     // 컨트롤러에 동기화된 회전값 사용하기
     if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
