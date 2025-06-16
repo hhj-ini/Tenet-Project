@@ -29,6 +29,7 @@
 #include "UI/WTKillLog.h"
 #include "UI/WTBattleResult.h"
 #include "Game/WTPlayerState.h"
+#include "Game/WTGameInstance.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -202,6 +203,12 @@ void AWTPlayerController::BeginPlay()
 					WeakThis->OnMoveButtonReleased(InGeometry, InGestureEvent);
 				}
 			});
+
+		UWTGameInstance* WTGI = Cast<UWTGameInstance>(GetGameInstance());
+		if (WTGI)
+		{
+			WTGI->SendQuitGame();
+		}
 	}
 
 	FTimerHandle TimerHandle;
@@ -389,7 +396,16 @@ void AWTPlayerController::BattleResultOnClickNextButton()
 
 void AWTPlayerController::BattleResultOnClickReplayButton()
 {
+	GetWorld()->GetNetDriver()->Shutdown();
 
+	UWTGameInstance* WTGI = Cast<UWTGameInstance>(GetGameInstance());
+	if (WTGI)
+	{
+		WTGI->SendLogin();
+		WTGI->SendMatchingPacket();
+
+		// 매칭 위젯
+	}
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
