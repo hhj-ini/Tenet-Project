@@ -29,6 +29,7 @@
 #include "UI/WTKillLog.h"
 #include "UI/WTBattleResult.h"
 #include "Game/WTPlayerState.h"
+#include "UI/WTReadyTimerWidget.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -78,6 +79,18 @@ AWTPlayerController::AWTPlayerController()
 	if (WidgetClassRef.Class)
 	{
 		WTBattleResultWidgetClass = WidgetClassRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UUserWidget> MatchWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_Loading.WBP_Loading_C"));
+	if (MatchWidgetClassRef.Class)
+	{
+		WTMatchLoadingWidgetClass = MatchWidgetClassRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTReadyTimerWidget> ReadyTimerWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_ReadyTimer.WBP_ReadyTimer_C"));
+	if (ReadyTimerWidgetClassRef.Class)
+	{
+		WTReadyTimerWidgetClass = ReadyTimerWidgetClassRef.Class;
 	}
 
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
@@ -202,6 +215,12 @@ void AWTPlayerController::BeginPlay()
 					WeakThis->OnMoveButtonReleased(InGeometry, InGestureEvent);
 				}
 			});
+
+		UWTGameInstance* WTGI = Cast<UWTGameInstance>(GetGameInstance());
+		if (WTGI)
+		{
+			WTGI->SendQuitGame();
+		}
 	}
 
 	FTimerHandle TimerHandle;
@@ -232,7 +251,10 @@ void AWTPlayerController::BeginPlay()
 		InputComponent->BindKey(EKeys::T, IE_Pressed, this, &AWTPlayerController::OnToggleTeam);
 	}
 	
-	
+	// 플레이 시간이 흐르기 전까지 입력 무시
+	SetAttackWidgetInput(false);
+	SetSkillWidgetInput(false);
+	SetMoveWidgetInput(false);
 }
 
 void AWTPlayerController::OnPossess(APawn* aPawn)
@@ -371,6 +393,38 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 
 		WTBattleResultWidget->SetCharacterArray(WTPS->GetTeamCharPairMap());
 		WTBattleResultWidget->SetBattleResult(InResult);
+
+		WTBattleResultWidget->OnNextButtonClickDelegate.BindUObject(this, &AWTPlayerController::BattleResultOnClickNextButton);
+		WTBattleResultWidget->OnReplayButtonClickDelegate.BindUObject(this, &AWTPlayerController::BattleResultOnClickReplayButton);
+	}
+}
+
+void AWTPlayerController::BattleResultOnClickNextButton()
+{
+	WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
+	if (WTLoadingWidget)
+	{
+		WTLoadingWidget->AddToViewport(2);
+		WTLoadingWidget->PlayAnimation(WTLoadingWidget->FadeOut);
+	}
+}
+
+void AWTPlayerController::BattleResultOnClickReplayButton()
+{
+	//GetWorld()->GetNetDriver()->Shutdown();
+
+	UWTGameInstance* WTGI = Cast<UWTGameInstance>(GetGameInstance());
+	if (WTGI)
+	{
+		WTGI->SendLogin();
+		WTGI->SendMatchingPacket();
+
+		// 매칭 위젯
+		WTMatchLoadingWidget = CreateWidget<UUserWidget>(this, WTMatchLoadingWidgetClass);
+		if (WTMatchLoadingWidget)
+		{
+			WTMatchLoadingWidget->AddToViewport(2);
+		}
 	}
 }
 
@@ -1003,7 +1057,12 @@ void AWTPlayerController::SetTopBarImage()
 {
 	if (WTTopBarWidget)
 	{
-		WTTopBarWidget->SetCharacterImage();
+		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+		if (!WTPS)
+		{
+			return;
+		}
+		WTTopBarWidget->SetCharacterImage(WTPS->GetTeamCharPairMap());
 		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
 	}
 
@@ -1074,6 +1133,21 @@ void AWTPlayerController::OnSelectorRemoved()
 			WTKillLogWidgetArray[i]->AddToViewport(1);
 		}
 	}
+
+	WTReadyTimerWidget = CreateWidget<UWTReadyTimerWidget>(this, WTReadyTimerWidgetClass);
+	if (WTReadyTimerWidget)
+	{
+		WTReadyTimerWidget->AddToViewport(1);
+		WTReadyTimerWidget->PlayAnimation(WTReadyTimerWidget->Ready);
+	}
+
+	FTimerHandle StartTimer;
+	GetWorldTimerManager().SetTimer(StartTimer, FTimerDelegate::CreateLambda([this]
+		{
+			SetAttackWidgetInput(true);
+			SetSkillWidgetInput(true);
+			SetMoveWidgetInput(true);
+		}), 3.0f, false);
 }
 
 void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)

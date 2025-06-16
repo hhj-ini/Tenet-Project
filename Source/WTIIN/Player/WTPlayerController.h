@@ -255,4 +255,29 @@ public:
 
 public:
 	virtual void ShowResultWidget(bool InResult) override;
+
+private:
+	UFUNCTION()
+	void BattleResultOnClickNextButton();
+
+	UFUNCTION()
+	void BattleResultOnClickReplayButton();
+
+// Rematch Widget Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UUserWidget> WTMatchLoadingWidgetClass;
+
+public:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UUserWidget> WTMatchLoadingWidget;
+
+// Ready Timer Widget Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTReadyTimerWidget> WTReadyTimerWidgetClass;
+
+public:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTReadyTimerWidget> WTReadyTimerWidget;
 };
