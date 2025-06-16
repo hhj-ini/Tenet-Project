@@ -63,6 +63,12 @@ void UWTGameInstance::SendQuitGame()
 
 void UWTGameInstance::SendLogin()
 {
+	if (Client || IOContext || IOThread)
+	{
+		UE_LOG(LogWTNetwork, Warning, TEXT("SendLogin - Already Initialized"));
+		return;
+	}
+
 	IOContext = std::make_shared<boost::asio::io_context>();
 
 	boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("127.0.0.1"), PORT);

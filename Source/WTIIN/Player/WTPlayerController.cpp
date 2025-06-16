@@ -81,6 +81,12 @@ AWTPlayerController::AWTPlayerController()
 		WTBattleResultWidgetClass = WidgetClassRef.Class;
 	}
 
+	static ConstructorHelpers::FClassFinder<UUserWidget> MatchWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_Loading.WBP_Loading_C"));
+	if (MatchWidgetClassRef.Class)
+	{
+		WTMatchLoadingWidgetClass = MatchWidgetClassRef.Class;
+	}
+
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
 }
 
@@ -396,7 +402,7 @@ void AWTPlayerController::BattleResultOnClickNextButton()
 
 void AWTPlayerController::BattleResultOnClickReplayButton()
 {
-	GetWorld()->GetNetDriver()->Shutdown();
+	//GetWorld()->GetNetDriver()->Shutdown();
 
 	UWTGameInstance* WTGI = Cast<UWTGameInstance>(GetGameInstance());
 	if (WTGI)
@@ -405,6 +411,11 @@ void AWTPlayerController::BattleResultOnClickReplayButton()
 		WTGI->SendMatchingPacket();
 
 		// 매칭 위젯
+		WTMatchLoadingWidget = CreateWidget<UUserWidget>(this, WTMatchLoadingWidgetClass);
+		if (WTMatchLoadingWidget)
+		{
+			WTMatchLoadingWidget->AddToViewport(2);
+		}
 	}
 }
 

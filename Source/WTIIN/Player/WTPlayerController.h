@@ -262,4 +262,13 @@ private:
 
 	UFUNCTION()
 	void BattleResultOnClickReplayButton();
+
+// Rematch Widget Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UUserWidget> WTMatchLoadingWidgetClass;
+
+public:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UUserWidget> WTMatchLoadingWidget;
 };
