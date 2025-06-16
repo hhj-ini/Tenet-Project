@@ -371,7 +371,25 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 
 		WTBattleResultWidget->SetCharacterArray(WTPS->GetTeamCharPairMap());
 		WTBattleResultWidget->SetBattleResult(InResult);
+
+		WTBattleResultWidget->OnNextButtonClickDelegate.BindUObject(this, &AWTPlayerController::BattleResultOnClickNextButton);
+		WTBattleResultWidget->OnReplayButtonClickDelegate.BindUObject(this, &AWTPlayerController::BattleResultOnClickReplayButton);
 	}
+}
+
+void AWTPlayerController::BattleResultOnClickNextButton()
+{
+	WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
+	if (WTLoadingWidget)
+	{
+		WTLoadingWidget->AddToViewport(2);
+		WTLoadingWidget->PlayAnimation(WTLoadingWidget->FadeOut);
+	}
+}
+
+void AWTPlayerController::BattleResultOnClickReplayButton()
+{
+
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)

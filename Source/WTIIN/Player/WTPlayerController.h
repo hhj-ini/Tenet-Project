@@ -255,4 +255,11 @@ public:
 
 public:
 	virtual void ShowResultWidget(bool InResult) override;
+
+private:
+	UFUNCTION()
+	void BattleResultOnClickNextButton();
+
+	UFUNCTION()
+	void BattleResultOnClickReplayButton();
 };

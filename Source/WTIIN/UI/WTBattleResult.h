@@ -12,6 +12,9 @@ class UImage;
 class UTextBlock;
 class AWTCharacterPreviewActor;
 
+DECLARE_DELEGATE(FOnNextButtonClick);
+DECLARE_DELEGATE(FOnReplayButtonClick);
+
 /*
 * README
  SetBattleResult()를 호출하기 전에 꼭 SetCharacterArray()를 먼저 호출하고 사용해주세요 !
@@ -116,4 +119,9 @@ private:
 private:
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* ToNext;
+
+// Delegate Section
+public:
+	FOnNextButtonClick OnNextButtonClickDelegate;
+	FOnReplayButtonClick OnReplayButtonClickDelegate;
 };
