@@ -29,7 +29,7 @@
 #include "UI/WTKillLog.h"
 #include "UI/WTBattleResult.h"
 #include "Game/WTPlayerState.h"
-#include "Game/WTGameInstance.h"
+#include "UI/WTReadyTimerWidget.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -85,6 +85,12 @@ AWTPlayerController::AWTPlayerController()
 	if (MatchWidgetClassRef.Class)
 	{
 		WTMatchLoadingWidgetClass = MatchWidgetClassRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTReadyTimerWidget> ReadyTimerWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_ReadyTimer.WBP_ReadyTimer_C"));
+	if (ReadyTimerWidgetClassRef.Class)
+	{
+		WTReadyTimerWidgetClass = ReadyTimerWidgetClassRef.Class;
 	}
 
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
@@ -245,7 +251,10 @@ void AWTPlayerController::BeginPlay()
 		InputComponent->BindKey(EKeys::T, IE_Pressed, this, &AWTPlayerController::OnToggleTeam);
 	}
 	
-	
+	// 플레이 시간이 흐르기 전까지 입력 무시
+	SetAttackWidgetInput(false);
+	SetSkillWidgetInput(false);
+	SetMoveWidgetInput(false);
 }
 
 void AWTPlayerController::OnPossess(APawn* aPawn)
@@ -1118,6 +1127,21 @@ void AWTPlayerController::OnSelectorRemoved()
 			WTKillLogWidgetArray[i]->AddToViewport(1);
 		}
 	}
+
+	WTReadyTimerWidget = CreateWidget<UWTReadyTimerWidget>(this, WTReadyTimerWidgetClass);
+	if (WTReadyTimerWidget)
+	{
+		WTReadyTimerWidget->AddToViewport(1);
+		WTReadyTimerWidget->PlayAnimation(WTReadyTimerWidget->Ready);
+	}
+
+	FTimerHandle StartTimer;
+	GetWorldTimerManager().SetTimer(StartTimer, FTimerDelegate::CreateLambda([this]
+		{
+			SetAttackWidgetInput(true);
+			SetSkillWidgetInput(true);
+			SetMoveWidgetInput(true);
+		}), 3.0f, false);
 }
 
 void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)
