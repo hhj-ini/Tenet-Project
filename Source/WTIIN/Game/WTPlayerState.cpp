@@ -32,7 +32,7 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(AWTPlayerState, CharacterConfirmedFlag);
 	DOREPLIFETIME_CONDITION(AWTPlayerState, KillCount, COND_Dynamic);
 	DOREPLIFETIME_CONDITION(AWTPlayerState, DeathCount, COND_Dynamic);
-	DOREPLIFETIME_CONDITION(AWTPlayerState, AssistCount, COND_Dynamic);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, DamageAmount, COND_Dynamic);
 }
 
 void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const
@@ -41,7 +41,7 @@ void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionS
 
 	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, KillCount, COND_Never);
 	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, DeathCount, COND_Never);
-	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, AssistCount, COND_Never);
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, DamageAmount, COND_Never);
 }
 
 void AWTPlayerState::SetCharacterConfirmedFlag()
@@ -162,7 +162,7 @@ void AWTPlayerState::SetPlayInfoRepCondition()
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, KillCount, COND_OwnerOnly);
 	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, DeathCount, COND_OwnerOnly);
-	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, AssistCount, COND_OwnerOnly);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, DamageAmount, COND_None);
 }
 
 void AWTPlayerState::OnRep_KillCount()
@@ -192,15 +192,15 @@ void AWTPlayerState::OnRep_DeathCount()
 	}
 }
 
-void AWTPlayerState::OnRep_AssistCount()
+void AWTPlayerState::OnRep_DamageAmount()
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, AssistCount);
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - %f"), Log_GetFuncName, DamageAmount);
 
 	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
 	if (WTController && PC->IsLocalController())
 	{
-		WTController->WTBattleResultWidget->SetTextAssist(AssistCount);
+		
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }

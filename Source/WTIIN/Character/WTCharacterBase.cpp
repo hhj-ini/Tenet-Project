@@ -595,6 +595,11 @@ void AWTCharacterBase::AttackHitCheck()
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+	if (!HasAuthority())
+	{
+		return 0.0f;
+	}
+
 	// 무적 상태이면 데미지 무시
 	if (bIsInvincible)
 	{
@@ -603,6 +608,9 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	}
 
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+
+	AWTCharacterBase* WTCauser = Cast<AWTCharacterBase>(DamageCauser);
+	WTCauser->GetPlayerState<AWTPlayerState>()->DamageAmount += DamageAmount;
 
 	Stat->ApplyDamage(DamageAmount);
 	
