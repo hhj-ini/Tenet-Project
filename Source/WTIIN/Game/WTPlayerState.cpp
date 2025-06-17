@@ -118,14 +118,10 @@ void AWTPlayerState::SetupWithTeamInfo()
 
 void AWTPlayerState::OnRep_CharacterType()
 {
-	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(GetOwningController());
+	if (WTController && GetOwningController()->IsLocalController())
 	{
-		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
-		if (WTController && PlayerController->IsLocalController())
-		{
-			WTController->SetTopBarImage();
-			return;
-		}
+		WTController->SetTopBarImage();
 	}
 }
 
@@ -150,17 +146,11 @@ TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()
 void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(GetOwningController());
+	if (WTController && GetOwningController()->IsLocalController())
 	{
-		IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PlayerController);
-		if (WTController && PlayerController->IsLocalController())
-		{
-			if (!IsValid(PlayerController)) return;
-
-			WTController->UpdateSelectCharacterConfirmedImage(this);
-			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-			return;
-		}
+		WTController->UpdateSelectCharacterConfirmedImage(this);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
 
@@ -176,35 +166,24 @@ void AWTPlayerState::OnRep_KillCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, KillCount);
 
-	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	AWTPlayerController* WTController = Cast<AWTPlayerController>(GetOwningController());
+	if (WTController && GetOwningController()->IsLocalController())
 	{
-		
-		if (PlayerController->IsLocalController())
-		{
-			if (!IsValid(PlayerController)) return;
-
-			PlayerController->WTBattleResultWidget->SetTextKill(KillCount);
-			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-			return;
-		}
+		WTController->WTBattleResultWidget->SetTextKill(KillCount);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
+
 }
 
 void AWTPlayerState::OnRep_DeathCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, DeathCount);
 
-	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	AWTPlayerController* WTController = Cast<AWTPlayerController>(GetOwningController());
+	if (WTController && GetOwningController()->IsLocalController())
 	{
-
-		if (PlayerController->IsLocalController())
-		{
-			if (!IsValid(PlayerController)) return;
-
-			PlayerController->WTBattleResultWidget->SetTextDeath(DeathCount);
-			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-			return;
-		}
+		WTController->WTBattleResultWidget->SetTextDeath(DeathCount);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
 
@@ -212,16 +191,10 @@ void AWTPlayerState::OnRep_AssistCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, AssistCount);
 
-	for (AWTPlayerController* PlayerController : TActorRange<AWTPlayerController>(GetWorld()))
+	AWTPlayerController* WTController = Cast<AWTPlayerController>(GetOwningController());
+	if (WTController && GetOwningController()->IsLocalController())
 	{
-
-		if (PlayerController->IsLocalController())
-		{
-			if (!IsValid(PlayerController)) return;
-
-			PlayerController->WTBattleResultWidget->SetTextAssist(AssistCount);
-			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-			return;
-		}
+		WTController->WTBattleResultWidget->SetTextAssist(AssistCount);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
