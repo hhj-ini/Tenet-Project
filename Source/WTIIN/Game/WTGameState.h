@@ -26,13 +26,16 @@ protected:
 	FTimerHandle TimerHandle;
 
 public:
-	UPROPERTY(Replicated)
-	float RemainingTime = 210.0f;
+	UPROPERTY(ReplicatedUsing = OnRep_RemainingTime);
+	float RemainingTime = 30.0f;	// 원래는 180.0f. 디버깅용으로 30초
 
 	UPROPERTY(ReplicatedUsing = OnRep_SelectCharacterRemainingTime)
 	float SelectCharacterRemainingTime = 15.0f;
 
 private:
+	UFUNCTION()
+	void OnRep_RemainingTime();
+
 	UFUNCTION()
 	void OnRep_SelectCharacterRemainingTime();
 
@@ -44,6 +47,8 @@ public:
 private:
 	UFUNCTION()
 	void OnRep_TeamScore();
+
+	bool GetGameResult(uint8 InTeam);
 
 // Character Select Button Remote Section
 public:

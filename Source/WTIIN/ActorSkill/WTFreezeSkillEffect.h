@@ -22,4 +22,7 @@ public:
 	virtual void RemoveEffect_Implementation(AActor* Target) override;
 
 	virtual FName GetEffectType() const override { return FName("Freeze"); }
+
+	UPROPERTY()
+	float FreezeProjectileDelay = 0.1f;
 };

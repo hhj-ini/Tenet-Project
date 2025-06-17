@@ -111,9 +111,12 @@ void AWTBreakableBlockActor::BeginPlay()
         if (HasAuthority())
         {
             GeometryCollectionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnOverlapBegin);
+            BlockBox->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnBlockBoxHit);
+            // 추가함
+            GeometryCollectionComponent->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnGeometryCollectionHit);
         }
         GeometryCollectionComponent->OnChaosBreakEvent.AddDynamic(this, &AWTBreakableBlockActor::OnBroken);
-        BlockBox->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnBlockBoxHit);
+        
         OverlapBox->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnOverlapBoxOverlapBegin);
 
         // Box Collision - Geometry Collection 사이즈 매핑
@@ -135,7 +138,6 @@ void AWTBreakableBlockActor::BeginPlay()
 void AWTBreakableBlockActor::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
-
     if (Status == EBlockStatus::Restoring && !bIsFrozen)
     {
         UpdateRestore(DeltaTime);
@@ -158,18 +160,44 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
         const int32 NumParticles = Proxy->GetNumTransforms();
+        if (HasAuthority())
+        {
+            UE_LOG(LogWTNetwork, Log, TEXT("%s - Proxy OK / num : %d"), Log_GetFuncName, NumParticles);
+        }
+
         for (int32 i = 0; i < NumParticles; ++i)
         {
             Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
 
-            if (!Handle) continue;
-
+            if (!Handle)
+            {
+                UE_LOG(LogWTNetwork, Log, TEXT("%s - Handle Null"), Log_GetFuncName);
+                continue;
+            }
             Handle->SetDisabled(false);
 
             FFragmentRestoreData State;
             State.TargetPosition = Handle->GetX();
             State.TargetRotation = Handle->GetR();
             InitialStates.Add(State);
+            if (HasAuthority())
+            {
+                UE_LOG(LogWTNetwork, Log, TEXT("%s - %d - Server"), Log_GetFuncName, i);
+            }
+            else
+            {
+                UE_LOG(LogWTNetwork, Log, TEXT("%s - %d - Client"), Log_GetFuncName, i);
+            }
+            
+        }
+
+        if (HasAuthority())
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+        }
+        else
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
         }
     }
 }
@@ -179,14 +207,42 @@ void AWTBreakableBlockActor::CapturePostBreakStates()
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
         const int32 NumParticles = Proxy->GetNumTransforms();
+        UE_LOG(LogWTNetwork, Log, TEXT("%s - Proxy OK / num : %d"), Log_GetFuncName, NumParticles);
+        
         for (int32 i = 0; i < NumParticles; ++i)
         {
             Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
 
-            if (!Handle) continue;
+            if (!Handle)
+            {
+                UE_LOG(LogWTNetwork, Log, TEXT("%s - Handle Null"), Log_GetFuncName);
+                continue;
+            }
 
-            InitialStates[i].StartPosition = Handle->GetX();
-            InitialStates[i].StartRotation = Handle->GetR();
+            if (InitialStates.IsValidIndex(i))
+            {
+                InitialStates[i].StartPosition = Handle->GetX();
+                InitialStates[i].StartRotation = Handle->GetR();
+
+                
+                if (HasAuthority())
+                {
+                    UE_LOG(LogWTNetwork, Log, TEXT("%s - %d - Server"), Log_GetFuncName, i);
+                }
+                else
+                {
+                    UE_LOG(LogWTNetwork, Log, TEXT("%s - %d - Client"), Log_GetFuncName, i);
+                }
+            }
+        }
+
+        if (HasAuthority())
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+        }
+        else
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
         }
     }
 }
@@ -212,11 +268,11 @@ void AWTBreakableBlockActor::DestroyActor()
 
         if (HasAuthority())
         {
-            UE_LOG(LogTemp, Warning, TEXT("DestroyActor - Server"));
+            UE_LOG(LogWTNetwork, Warning, TEXT("DestroyActor - Server"));
         }
         else
         {
-            UE_LOG(LogTemp, Warning, TEXT("DestroyActor - Client"));
+            UE_LOG(LogWTNetwork, Warning, TEXT("DestroyActor - Client"));
         }
     }
 
@@ -256,12 +312,21 @@ void AWTBreakableBlockActor::DestroyActor()
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
 
     Status = EBlockStatus::Breaking;
+    
     GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
-    CapturePreBreakStates();
 }
 
 void AWTBreakableBlockActor::StartRestore()
 {
+    if (HasAuthority())
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+    }
+    else
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
+    }
+    UE_LOG(LogWTNetwork, Warning, TEXT("%s"), Log_GetFuncName);
     if (Status != EBlockStatus::Broken) return;
     UE_LOG(LogTemp, Warning, TEXT(">>> StartRestore"));
 
@@ -316,11 +381,23 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
     if (RestoreElapsedTime >= RestoreDuration)
     {
         DestroyGeometry();
-        SpawnNewActor();
+        if (HasAuthority())
+        {
+            SpawnNewActor();
+        }
 
         DestroyPortal();
         UE_LOG(LogTemp, Warning, TEXT("Restore Complete"));
         Destroy();
+
+        if (HasAuthority())
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+        }
+        else
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
+        }
     }
 
     // 렌더링, 충돌 영역 갱신 (필수)
@@ -358,7 +435,11 @@ void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp,
             }
         }
     }
-   
+}
+
+void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
+{
+    UE_LOG(LogTemp, Warning, TEXT(">>> OnGeometryCollectionHit: %s hit by %s"), *GetNameSafe(HitComp), *GetNameSafe(OtherActor));
 }
 
 void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
@@ -393,6 +474,9 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
             {
                 OtherCharacter->SetKnockback(false);
                 ReserveDestroy();
+                HitCount += 3;
+                HitLocation = Hit.Location;
+                ForceNetUpdate();
                 // 넉백중인 캐릭터의 팀 정보 얻어서 반대 팀 저장
                 if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
                 {
@@ -407,7 +491,10 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
                 // 슬리가 스킬 사용중이라면
                 if (Interface && Interface->GetSkillType() == EWTSkillType::SleySkill)  
                 {
+                    HitCount += 3;
+                    HitLocation = Hit.Location;
                     ReserveDestroy();
+                    ForceNetUpdate();
                     // 슬리의 팀 정보 저장
                     if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
                     {
@@ -434,11 +521,9 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
         {
             if (Interface && Interface->GetSkillType() == EWTSkillType::RicoSkill)
             {
-                if (!HasAuthority())
-                {
-                    StartRestore();
-                    UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - StartRestore"));
-                }
+                StartRestore();
+                
+                UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - StartRestore"));
             }
         }
     }
@@ -446,7 +531,16 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
 
 void AWTBreakableBlockActor::OnBroken(const FChaosBreakEvent& BreakEvent)
 {
-    if (IsActorInvalid()) return;
+    if (HasAuthority())
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+    }
+    else
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
+    }
+
+    //if (IsActorInvalid()) return;
 
     if (Status == EBlockStatus::Breaking || Status == EBlockStatus::Unbroken)
     {
@@ -494,6 +588,17 @@ void AWTBreakableBlockActor::PrepareRestoreHandles()
             FVector AngularVelocity = Axis * (Angle / InterpDuration);
 
             Handle->SetW(AngularVelocity); // 각속도 설정
+
+            UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, i);
+        }
+
+        if (HasAuthority())
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+        }
+        else
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
         }
     }
 }
@@ -553,6 +658,14 @@ void AWTBreakableBlockActor::DestroyGeometry()
 
 void AWTBreakableBlockActor::SpawnNewActor()
 {
+    if (HasAuthority())
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+    }
+    else
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
+    }
     UE_LOG(LogTemp, Warning, TEXT(">>> SpawnNewActor Called."));
 
     FActorSpawnParameters SpawnParams;
@@ -574,6 +687,15 @@ void AWTBreakableBlockActor::SpawnNewActor()
 
 void AWTBreakableBlockActor::DisableGeometry()
 {
+    if (HasAuthority())
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+    }
+    else
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
+    }
+
     Status = EBlockStatus::Broken;
 
     GeometryCollectionComponent->MarkRenderStateDirty();
@@ -591,6 +713,8 @@ void AWTBreakableBlockActor::DisableGeometry()
 
             Handle->SetDisabled(true);
             Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Static);
+
+            UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, i);
         }
     }
 }
@@ -614,6 +738,17 @@ void AWTBreakableBlockActor::ActiveGeometry()
 
             Handle->SetDisabled(false);
             Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Dynamic);
+
+            UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, i);
+        }
+
+        if (HasAuthority())
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+        }
+        else
+        {
+            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
         }
     }
     OverlapBox->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Overlap);

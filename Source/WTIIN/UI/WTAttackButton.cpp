@@ -15,10 +15,15 @@ void UWTAttackButton::NativeConstruct()
     {
         // 초기 노브 위치를 0으로 설정
         DraggingAttackButton->SetRenderTranslation(FVector2D::ZeroVector);
+        DraggingAttackButton->SetRenderOpacity(0.5f);
     }
     if (AttackGuideImage)
     {
         AttackGuideImage->SetVisibility(ESlateVisibility::Hidden);
+    }
+    if (AttackButtonBase)
+    {
+        AttackButtonBase->SetRenderOpacity(0.0f);
     }
 }
 
@@ -41,11 +46,16 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
         {
             CurrentKnobOffset = FVector2D::ZeroVector;
             UpdateKnobPosition(CurrentKnobOffset);
+            DraggingAttackButton->SetRenderOpacity(1.0f);
         }
         if (AttackGuideImage)
         {
             AttackGuideImage->SetVisibility(ESlateVisibility::Visible);
             AttackGuideImage->SetRenderOpacity(0.7f);
+        }
+        if (AttackButtonBase)
+        {
+            AttackButtonBase->SetRenderOpacity(0.5f);
         }
 
         OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
@@ -95,6 +105,11 @@ FReply UWTAttackButton::NativeOnTouchEnded(const FGeometry& InGeometry, const FP
         // 터치 종료 시 중앙으로 복귀 애니메이션 시작
         bAnimatingReturn = true;
 
+        if (DraggingAttackButton)
+        {
+            DraggingAttackButton->SetRenderOpacity(0.5f);
+        }
+
         OnAttackTouchEnded.Broadcast(InGeometry, InGestureEvent);
         return FReply::Handled().ReleaseMouseCapture();
     }
@@ -118,6 +133,10 @@ void UWTAttackButton::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
             if (AttackGuideImage)
             {
                 AttackGuideImage->SetVisibility(ESlateVisibility::Hidden);
+            }
+            if (AttackButtonBase)
+            {
+                AttackButtonBase->SetRenderOpacity(0.0f);
             }
         }
     }

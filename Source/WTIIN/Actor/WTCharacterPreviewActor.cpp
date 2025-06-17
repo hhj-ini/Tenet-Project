@@ -5,6 +5,7 @@
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Animation/AnimSequence.h"
+#include "Components/SpotLightComponent.h"
 
 // Sets default values
 AWTCharacterPreviewActor::AWTCharacterPreviewActor()
@@ -28,10 +29,15 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture"));
 	SceneCapture->SetupAttachment(CameraPosition);
-	// SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorHDR;
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->bCaptureOnMovement = false;
 	SceneCapture->ShowOnlyActors.Add(this);
+
+	SpotLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("SpotLight"));
+	SpotLight->SetupAttachment(CameraPosition);
+	SpotLight->SetIntensity(3000.f);
+	SpotLight->SetMobility(EComponentMobility::Stationary);
+	SpotLight->SetCastShadows(false);
 }
 
 // Called when the game starts or when spawned
@@ -41,7 +47,11 @@ void AWTCharacterPreviewActor::BeginPlay()
 
 	if (SceneCapture) 
 	{
+		SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
 		SceneCapture->ShowOnlyActors.Add(this);
+		UE_LOG(LogTemp, Warning, TEXT("ShowOnlyActors.Add(this)"));
+		UE_LOG(LogTemp, Log, TEXT("Current PrimitiveRenderMode: %s"), *UEnum::GetValueAsString(TEXT("Engine.ESceneCapturePrimitiveRenderMode"), SceneCapture->PrimitiveRenderMode));
+
 		if (SceneCapture->TextureTarget)
 		{
 			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);

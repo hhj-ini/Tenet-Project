@@ -27,6 +27,8 @@
 #include "UI/WTLoadingBeforeIngame.h"
 #include "WTEnum.h"
 #include "UI/WTKillLog.h"
+#include "UI/WTBattleResult.h"
+#include "Game/WTPlayerState.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -70,6 +72,12 @@ AWTPlayerController::AWTPlayerController()
 	if (KillLogWidgetClassRef.Class)
 	{
 		WTKillLogWidgetClass = KillLogWidgetClassRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTBattleResult> WidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_BattleResult.WBP_BattleResult_C"));
+	if (WidgetClassRef.Class)
+	{
+		WTBattleResultWidgetClass = WidgetClassRef.Class;
 	}
 
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
@@ -284,20 +292,86 @@ void AWTPlayerController::OnToggleTeam()
 	ServerRPCChangeSelection(DesiredCharacterIndex, NewTeam);
 }
 
-
 void AWTPlayerController::SetAttackWidgetInput(bool NewState)
 {
+	if (!AttackButtonWidget)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("SetAttackWidgetInput: AttackButtonWidget is nullptr"));
+		return;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("SetAttackWidgetInput: %s"), NewState ? TEXT("Enable") : TEXT("Disable"));
+
+	// 버튼 활성화/비활성화
 	AttackButtonWidget->SetIsEnabled(NewState);
+
+	// 히트테스트만 끄고 시각은 유지하도록
+	ESlateVisibility NewVis = NewState
+		? ESlateVisibility::Visible
+		: ESlateVisibility::HitTestInvisible;  // 화면엔 보이지만 클릭은 무시하도록
+	AttackButtonWidget->SetVisibility(NewVis);
+
+	UE_LOG(LogTemp, Log, TEXT("  -> Visibility is now %s"), *UEnum::GetValueAsString(AttackButtonWidget->GetVisibility()));
 }
+
 
 void AWTPlayerController::SetSkillWidgetInput(bool NewState)
 {
+	if (!SkillButtonWidget) return;
 	SkillButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerController::SetMoveWidgetInput(bool NewState)
 {
+	if (!MoveButtonWidget) return;
 	MoveButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerController::ShowResultWidget(bool InResult)
+{
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	if (AttackButtonWidget)
+	{
+		AttackButtonWidget->RemoveFromParent();
+		AttackButtonWidget = nullptr;
+	}
+
+	if (SkillButtonWidget)
+	{
+		SkillButtonWidget->RemoveFromParent();
+		SkillButtonWidget = nullptr;
+	}
+
+	if (MoveButtonWidget)
+	{
+		MoveButtonWidget->RemoveFromParent();
+		MoveButtonWidget = nullptr;
+	}
+
+	if (WTTopBarWidget)
+	{
+		WTTopBarWidget->RemoveFromParent();
+		WTTopBarWidget = nullptr;
+	}
+
+	for (TObjectPtr<UWTKillLog>& Widget : WTKillLogWidgetArray)
+	{
+		if (Widget)
+		{
+			Widget->RemoveFromParent();
+			Widget = nullptr;
+		}
+	}
+
+	WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);
+	if (WTBattleResultWidget)
+	{
+		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+		WTBattleResultWidget->AddToViewport();
+
+		WTBattleResultWidget->SetCharacterArray(WTPS->GetTeamCharPairMap());
+		WTBattleResultWidget->SetBattleResult(InResult);
+	}
 }
 
 void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewCharacterIndex, uint8 NewTeam)
@@ -943,25 +1017,30 @@ void AWTPlayerController::OnSelectorRemoved()
 	{
 		return;
 	}
+
+	if (WTSelectCharacterWidget)
+	{
+		WTSelectCharacterWidget = nullptr;
+	}
 	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
 	if (WTTopBarWidget)
 	{
-		WTTopBarWidget->AddToViewport();
+		WTTopBarWidget->AddToViewport(1);
 	}
 
 	if (AttackButtonWidget)
 	{
-		AttackButtonWidget->AddToViewport();
+		AttackButtonWidget->AddToViewport(1);
 	}
 
 	if (MoveButtonWidget)
 	{
-		MoveButtonWidget->AddToViewport();
+		MoveButtonWidget->AddToViewport(1);
 	}
 
 	if (SkillButtonWidget)
 	{
-		SkillButtonWidget->AddToViewport();
+		SkillButtonWidget->AddToViewport(1);
 
 		// HUD 내에 배치된 SkillButtonWidget에서 Cooldown 위젯 참조를 얻어 캐릭터에 전달
 		UWTSkillCooldownWidget* CooldownWidget = SkillButtonWidget->GetSkillCooldownWidget();
@@ -986,7 +1065,7 @@ void AWTPlayerController::OnSelectorRemoved()
 
 		if (WTKillLogWidgetArray[i])
 		{
-			WTKillLogWidgetArray[i]->AddToViewport();
+			WTKillLogWidgetArray[i]->AddToViewport(1);
 		}
 	}
 }
@@ -1002,6 +1081,10 @@ void AWTPlayerController::OnCharacterConfirmed()
 {	// 캐릭터 선택 후, 완료버튼 눌러서 캐릭터 확정하기.
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	ServerRPCCharacterConfirmed();
+	if (WTLoadingWidget)
+	{
+		WTLoadingWidget = nullptr;
+	}
 }
 
 void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
@@ -1025,15 +1108,23 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 	{
 		IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
 		IWTPlayerStateInterface* InWTPS = Cast<IWTPlayerStateInterface>(InChangedConfirmFlagPlayerState);
-		if (WTPS->GetTeam() == InWTPS->GetTeam())
-		{	// 같은 팀일 경우
-			WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
+
+		if (WTPS && InWTPS) // null 체크 추가
+		{
+			if (WTPS->GetTeam() == InWTPS->GetTeam())
+			{
+				WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
+			}
+			else
+			{
+				WTSelectCharacterWidget->ChangeEmemyCharacterImage(InWTPS->GetPlayerIndex());
+			}
+			UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		}
 		else
-		{	// 다른팀일 경우
-			WTSelectCharacterWidget->ChangeEmemyCharacterImage(InWTPS->GetPlayerIndex());
+		{
+			UE_LOG(LogTemp, Warning, TEXT("UpdateSelectCharacterConfirmedImage: WTPS or InWTPS is null."));
 		}
-		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
 

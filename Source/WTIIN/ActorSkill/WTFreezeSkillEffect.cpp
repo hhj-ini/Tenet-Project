@@ -5,6 +5,10 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Actor/WTBreakableBlockActor.h"
+#include "ActorProjectile/WTProjectile.h"
+#include "ActorProjectile/WTRicoSkillProjectile.h"
+#include "Kismet/GameplayStatics.h"
+#include "Player/WTPlayerController.h"
 
 void UWTFreezeSkillEffect::ApplyEffect_Implementation(AActor* Target)
 {
@@ -21,7 +25,18 @@ void UWTFreezeSkillEffect::ApplyEffect_Implementation(AActor* Target)
 	{
 		Block->SetFrozenStatus(true);
 	}
-	
+	else if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
+	{
+		if (!Target->IsA(AWTRicoSkillProjectile::StaticClass()))
+		{
+			// 1) Tick 정지
+			Projectile->SetActorTickEnabled(false);
+
+			// 2) 속도 변수 완전 초기화
+			Projectile->ProjectileSpeed = 0.f;
+			Projectile->InitialVelocity = FVector::ZeroVector;
+		}
+	}
 }
 
 void UWTFreezeSkillEffect::RemoveEffect_Implementation(AActor* Target)
@@ -38,4 +53,23 @@ void UWTFreezeSkillEffect::RemoveEffect_Implementation(AActor* Target)
 	{
 		Block->SetFrozenStatus(false);
 	}
+	else
+		if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
+		{
+			if (!Target->IsA(AWTRicoSkillProjectile::StaticClass()))
+			{
+				if (UWorld* World = Projectile->GetWorld())
+				{
+					FTimerHandle Handle;
+					TWeakObjectPtr<AWTProjectile> WeakProj(Projectile);
+					World->GetTimerManager().SetTimer(Handle, [WeakProj]()
+						{
+							if (WeakProj.IsValid())
+							{
+								WeakProj->Destroy();
+							}
+						}, FreezeProjectileDelay, false);
+				}
+			}
+		}
 }
