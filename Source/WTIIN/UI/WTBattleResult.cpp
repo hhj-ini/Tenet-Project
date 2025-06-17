@@ -93,6 +93,7 @@ void UWTBattleResult::SpawnPreviewActor()
 			if (!RT) continue;
 			NewActor->SceneCapture->TextureTarget = RT;
 			NewActor->RenderTarget = RT;
+			UE_LOG(LogTemp, Warning, TEXT("DEBUG: SceneCapture->TextureTarget Address for AllyActor[%d]: %p"), i, NewActor->SceneCapture->TextureTarget.Get()); // 추가
 			AllyCharacterActors.Add(NewActor);
 			UE_LOG(LogTemp, Log, TEXT("Spawned Ally PreviewActor [%d]"), i);
 		}
@@ -110,6 +111,7 @@ void UWTBattleResult::SpawnPreviewActor()
 			if (!RT) continue;
 			NewActor->SceneCapture->TextureTarget = RT;
 			NewActor->RenderTarget = RT;
+			UE_LOG(LogTemp, Warning, TEXT("DEBUG: SceneCapture->TextureTarget Address for EnemyActor[%d]: %p"), i, NewActor->SceneCapture->TextureTarget.Get()); // 추가
 			EnemyCharacterActors.Add(NewActor);
 			UE_LOG(LogTemp, Log, TEXT("Spawned Enemy PreviewActor [%d]"), i);
 		}
@@ -124,12 +126,36 @@ void UWTBattleResult::SetCharacterArray(const TMultiMap<uint8, ECharacterType> I
 	EnemyCharacterType.Empty();
 	
 	AWTPlayerState* OwningState = GetOwningPlayerState<AWTPlayerState>();
+	if (!OwningState) // nullptr 체크
+	{
+		UE_LOG(LogWTBattleResult, Error, TEXT("SetCharacterArray: OwningState is nullptr!"));
+		return; // 또는 적절한 에러 처리
+	}
+
 	uint8 OwningTeam = OwningState->GetTeam();
 	ECharacterType OwningChar = OwningState->Character;
+
+	FString PlayerUniqueIdStr = TEXT("InvalidID");
+	if (APlayerController* PC = GetOwningPlayer())
+	{
+		if (PC->PlayerState)
+		{
+			PlayerUniqueIdStr = PC->PlayerState->GetUniqueId().IsValid() ? PC->PlayerState->GetUniqueId()->ToString() : TEXT("NoUniqueId");
+		}
+	}
+
+	UE_LOG(LogWTBattleResult, Warning, TEXT("VERIFY: Client PlayerController ID: %s, OwningState->GetPlayerName(): %s, OwningState->GetTeam(): %d, OwningState->Character: %d"),
+		*PlayerUniqueIdStr, *OwningState->GetPlayerName(), OwningState->GetTeam(), (uint8)OwningState->Character);
+
 
 	UE_LOG(LogWTOrderCheck, Log, TEXT("MyTeam: %d, MyChar: %d"), OwningTeam, OwningChar);
 
 	AllyCharacterType.Add(OwningChar);
+
+	if (AllyCharacterType.Num() > 0)
+	{
+		UE_LOG(LogWTBattleResult, Warning, TEXT("AllyCharacterType[0] after adding OwningChar: %d"), (uint8)AllyCharacterType[0]);
+	}
 
 	for (const TPair<uint8, ECharacterType>& Pair : InCharTeamInfoMap)
 	{
@@ -147,6 +173,16 @@ void UWTBattleResult::SetCharacterArray(const TMultiMap<uint8, ECharacterType> I
 		{	// 로컬 플레이어와 같은 팀이 아니라면 enemy 에 add
 			EnemyCharacterType.Add(Pair.Value);
 		}
+	}
+
+	for (ECharacterType& c : AllyCharacterType)
+	{
+		UE_LOG(LogWTBattleResult, Warning, TEXT("AllyCharacterType: %d"), (uint8)c);
+	}
+
+	for (ECharacterType& c : EnemyCharacterType)
+	{
+		UE_LOG(LogWTBattleResult, Warning, TEXT("EnemyCharacterType: %d"), (uint8)c);
 	}
 
 	SpawnPreviewActor();
@@ -262,7 +298,6 @@ void UWTBattleResult::MappingMaterialToImage()
 
 		DynamicMat->SetTextureParameterValue(FName("Input"), RT);
 		AllyCharacterImages[i]->SetBrushFromMaterial(DynamicMat);
-		UE_LOG(LogWTBattleResult, Log, TEXT("AllyCharacterImages[%d] 매핑 성공"), i);
 	}
 
 	for (int i = 0; i < EnemyCharacterActors.Num(); ++i)
@@ -278,6 +313,5 @@ void UWTBattleResult::MappingMaterialToImage()
 
 		DynamicMat->SetTextureParameterValue(FName("Input"), RT);
 		EnemyCharacterImages[i]->SetBrushFromMaterial(DynamicMat);
-		UE_LOG(LogWTBattleResult, Log, TEXT("EnemyCharacterImages[%d] 매핑 성공"), i);
 	}
 }
