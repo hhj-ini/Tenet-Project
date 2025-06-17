@@ -1,4 +1,4 @@
-﻿#include "Actor/WTBreakableBlockActor.h"
+#include "Actor/WTBreakableBlockActor.h"
 #include "GeometryCollection/GeometryCollectionComponent.h"
 #include "GeometryCollection/GeometryCollectionObject.h"
 #include "PhysicsProxy/GeometryCollectionPhysicsProxy.h"
@@ -66,6 +66,12 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     else
     {
         UE_LOG(LogTemp, Warning, TEXT("Damaged2 Material Asset not found"));
+    }
+
+    static ConstructorHelpers::FObjectFinder<UChaosPhysicalMaterial> ChaosMatObj(TEXT("/Game/WTIIN/Chaos/WTPhysicsMaterial.WTPhysicsMaterial"));
+    if (ChaosMatObj.Succeeded())
+    {
+        UChaosPhysicalMaterial* ChaosMaterial = ChaosMatObj.Object;
     }
 
     bIsFrozen = false;
@@ -175,6 +181,7 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
                 continue;
             }
             Handle->SetDisabled(false);
+            Handle->SetM(1.f);
 
             FFragmentRestoreData State;
             State.TargetPosition = Handle->GetX();
@@ -698,6 +705,9 @@ void AWTBreakableBlockActor::DisableGeometry()
 
     Status = EBlockStatus::Broken;
 
+    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
+    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
+
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
 
@@ -723,8 +733,11 @@ void AWTBreakableBlockActor::ActiveGeometry()
 {
     if (!GeometryCollectionComponent) return;
 
-    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-    GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Overlap); // 필요한 채널만 선택도 가능
+    // GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    // GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Overlap); // 필요한 채널만 선택도 가능
+
+    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
+    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
