@@ -12,6 +12,7 @@
 // юс╫ц
 #include "Player/WTPlayerController.h"
 #include "UI/WTBattleResult.h"
+#include "Kismet/GameplayStatics.h"
 
 AWTPlayerState::AWTPlayerState()
 {
@@ -118,8 +119,9 @@ void AWTPlayerState::SetupWithTeamInfo()
 
 void AWTPlayerState::OnRep_CharacterType()
 {
-	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(GetOwningController());
-	if (WTController && GetOwningController()->IsLocalController())
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PC);
+	if (WTController && PC->IsLocalController())
 	{
 		WTController->SetTopBarImage();
 	}
@@ -146,8 +148,9 @@ TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()
 void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(GetOwningController());
-	if (WTController && GetOwningController()->IsLocalController())
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(PC);
+	if (WTController && PC->IsLocalController())
 	{
 		WTController->UpdateSelectCharacterConfirmedImage(this);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -166,8 +169,9 @@ void AWTPlayerState::OnRep_KillCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, KillCount);
 
-	AWTPlayerController* WTController = Cast<AWTPlayerController>(GetOwningController());
-	if (WTController && GetOwningController()->IsLocalController())
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
+	if (WTController && PC->IsLocalController())
 	{
 		WTController->WTBattleResultWidget->SetTextKill(KillCount);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -179,8 +183,9 @@ void AWTPlayerState::OnRep_DeathCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, DeathCount);
 
-	AWTPlayerController* WTController = Cast<AWTPlayerController>(GetOwningController());
-	if (WTController && GetOwningController()->IsLocalController())
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
+	if (WTController && PC->IsLocalController())
 	{
 		WTController->WTBattleResultWidget->SetTextDeath(DeathCount);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -191,8 +196,9 @@ void AWTPlayerState::OnRep_AssistCount()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, AssistCount);
 
-	AWTPlayerController* WTController = Cast<AWTPlayerController>(GetOwningController());
-	if (WTController && GetOwningController()->IsLocalController())
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
+	if (WTController && PC->IsLocalController())
 	{
 		WTController->WTBattleResultWidget->SetTextAssist(AssistCount);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);

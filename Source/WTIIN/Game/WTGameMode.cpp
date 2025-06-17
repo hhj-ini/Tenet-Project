@@ -252,8 +252,6 @@ void AWTGameMode::SelectRandomCharacter()
 				RedSelectableCharacters.RemoveAt(RedIndex);
 				RedIndex = FMath::RandRange(0, RedSelectableCharacters.Num() - 1);
 			}
-
-			AWTPlayerController* WTPC = Cast<AWTPlayerController>(WTPS->GetPlayerController());
 		}
 		UE_LOG(LogWTNetwork, Log, TEXT("Character - %d"), WTPS->Character);
 	}

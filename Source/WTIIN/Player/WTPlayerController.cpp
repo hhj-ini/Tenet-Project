@@ -126,7 +126,14 @@ void AWTPlayerController::BeginPlay()
 		WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
 		if (WTLoadingWidget)
 		{
-			WTLoadingWidget->AddToViewport();
+			WTLoadingWidget->AddToViewport();	
+			FTimerHandle LoadingHandle;
+			GetWorldTimerManager().SetTimer(LoadingHandle, FTimerDelegate::CreateLambda([this] {
+				if (WTLoadingWidget)
+				{
+					WTLoadingWidget->WidgetEnd();
+				}
+				}), 3.0f, false);
 		}
 
 		for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
@@ -1065,15 +1072,6 @@ void AWTPlayerController::SetTopBarImage()
 		WTTopBarWidget->SetCharacterImage(WTPS->GetTeamCharPairMap());
 		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
 	}
-
-	FTimerHandle LoadingHandle;
-	GetWorldTimerManager().SetTimer(LoadingHandle, FTimerDelegate::CreateLambda([this] {
-		if (WTLoadingWidget)
-		{
-			WTLoadingWidget->WidgetEnd();
-		}
-		}), 3.0f, false);
-	
 }
 
 void AWTPlayerController::OnSelectorRemoved()
@@ -1088,10 +1086,8 @@ void AWTPlayerController::OnSelectorRemoved()
 		WTSelectCharacterWidget = nullptr;
 	}
 	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
-	if (WTTopBarWidget)
-	{
-		WTTopBarWidget->AddToViewport(1);
-	}
+	
+	SetTopBarImage();
 
 	if (AttackButtonWidget)
 	{
@@ -1147,6 +1143,10 @@ void AWTPlayerController::OnSelectorRemoved()
 			SetAttackWidgetInput(true);
 			SetSkillWidgetInput(true);
 			SetMoveWidgetInput(true);
+			if (WTTopBarWidget)
+			{
+				WTTopBarWidget->AddToViewport(1);
+			}
 		}), 3.0f, false);
 }
 
