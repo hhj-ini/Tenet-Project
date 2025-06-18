@@ -1488,19 +1488,18 @@ void AWTCharacterBase::ClientRPCPlaySkillUseIndicator_Implementation(AWTCharacte
 
 			FVector SpawnLocation = SkillSpawnLocation;
 			FRotator SpawnRotation = CharacterToPlay->GetActorRotation();
-			FTransform SpawnTransform = FTransform(SpawnRotation, SpawnLocation);
 			FActorSpawnParameters SpawnParams;
 			SpawnParams.Owner = CharacterToPlay;
 
-			AWTSkillArea* SkillAreaActor = CharacterToPlay->GetWorld()->SpawnActorDeferred<AWTSkillArea>(
-				AWTSkillArea::StaticClass(), SpawnTransform, CharacterToPlay, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn
+			AWTSkillArea* SkillAreaActor = CharacterToPlay->GetWorld()->SpawnActor<AWTSkillArea>(
+				AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams
 			);
 
 			if (SkillAreaActor)
 			{
 				SkillAreaActor->InitializeSkillArea(CharacterToPlay, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
-				UGameplayStatics::FinishSpawningActor(SkillAreaActor, SpawnTransform);
 			}
+
 		}
 		}), CharacterToPlay->SkillAnimNotifyTime, false);
 	// ================================================

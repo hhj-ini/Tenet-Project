@@ -33,7 +33,7 @@ AWTSkillArea::AWTSkillArea()
 	// Collision Component
 	CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
 	CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
-	// 생성자에서 Collision 끄기
+	// 생성자에서 Collision 끄기 - 지연 감지를 위함
 	CollisionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
 	if (GetNetMode() != ENetMode::NM_DedicatedServer)
@@ -173,7 +173,7 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	LifeTime = InLifeTime;
 	EffectType = InEffectType;
 	UE_LOG(LogTemp, Log, TEXT("InitializeSkillArea - Effect Type: %s"), *EffectType.ToString());
-	// 생성자에서 Collision 끄기
+	// 지연 감지를 위해 Collision 키기
 	CollisionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 
 	SetLifeSpan(LifeTime);
