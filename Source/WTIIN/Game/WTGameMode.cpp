@@ -268,7 +268,14 @@ void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* Dea
 	{
 		AWTPlayerState* KillerState = Cast<AWTPlayerState>(KillerController->GetPlayerState<APlayerState>());
 		const uint8 KillerTeam = KillerState->GetTeam();
-		WTGameState->TeamScore[KillerTeam]++;
+		if (0 == KillerTeam)
+		{
+			++WTGameState->RedTeamScore;
+		}
+		else
+		{
+			++WTGameState->BlueTeamScore;
+		}
 	}
 
 	AWTPlayerState* KillerPS = KillerController->GetPlayerState<AWTPlayerState>();

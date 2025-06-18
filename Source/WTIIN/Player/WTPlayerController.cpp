@@ -392,7 +392,6 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 		}
 	}
 
-	WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);
 	if (WTBattleResultWidget)
 	{
 		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
@@ -1052,11 +1051,11 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	}
 }
 
-void AWTPlayerController::UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore)
+void AWTPlayerController::UpdateTeamScore(uint8 InNewScore, uint8 InTeamInfo)
 {
 	if (WTTopBarWidget)
 	{
-		WTTopBarWidget->SetTeamScore(RedTeamScore, BlueTeamScore);
+		WTTopBarWidget->SetTeamScore(InNewScore, InTeamInfo);
 	}
 }
 
@@ -1148,6 +1147,9 @@ void AWTPlayerController::OnSelectorRemoved()
 				WTTopBarWidget->AddToViewport(1);
 			}
 		}), 3.0f, false);
+
+
+	WTBattleResultWidget = CreateWidget<UWTBattleResult>(this, WTBattleResultWidgetClass);	// 미리 생성
 }
 
 void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCharacterType)

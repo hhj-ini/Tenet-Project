@@ -54,10 +54,18 @@ FText UWTTopBar::CreateTimerText(const float& seconds)
 	return FText::FromString(Result);
 }
 
-void UWTTopBar::SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum)
+void UWTTopBar::SetTeamScore(uint8 InNewTeamScore, uint8 InTeamInfo)
 {
-	RedTeamScore->SetText(FText::FromString(FString::FromInt(RedTeamScoreNum)));
-	BlueTeamScore->SetText(FText::FromString(FString::FromInt(BlueTeamScoreNum)));
+	if (0 == InTeamInfo)
+	{
+		RedTeamScore->SetText(FText::FromString(FString::FromInt(InNewTeamScore)));
+		PlayAnimation(RedTeamNewScore);
+	}
+	else
+	{
+		BlueTeamScore->SetText(FText::FromString(FString::FromInt(InNewTeamScore)));
+		PlayAnimation(BlueTeamNewScore);
+	}
 }
 
 void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap)

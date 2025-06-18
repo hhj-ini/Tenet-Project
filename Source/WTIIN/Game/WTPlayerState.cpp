@@ -176,7 +176,6 @@ void AWTPlayerState::OnRep_KillCount()
 		WTController->WTBattleResultWidget->SetTextKill(KillCount);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
-
 }
 
 void AWTPlayerState::OnRep_DeathCount()
