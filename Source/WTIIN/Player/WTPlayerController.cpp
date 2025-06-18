@@ -877,7 +877,7 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 		// 실패 시 그냥 취소
 		return;
 	}
-	else if(PlayerCharacter->IsUsingSkillJoystick()) // 드래그 방식만 처리 (Rico, Sley)
+	else if (PlayerCharacter->IsUsingSkillJoystick() && !PlayerCharacter->IsUsingSkillIndicator()) // 드래그 방식만 처리 (Rico, Sley)
 	{
 		// 1) 화면 Δ 계산
 		FVector2D ReleasePos = InMouseEvent.GetScreenSpacePosition();
@@ -904,11 +904,23 @@ void AWTPlayerController::OnSkillButtonReleased(const FGeometry& MyGeometry, con
 
 			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
 		}
-		else
+		else  // 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
 		{
-			// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
-			FRotator Cur = PlayerCharacter->GetActorRotation();
-			ServerRPCSetCachedSkillRemote(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
+			// 액터의 회전 방향을 꺼냄		
+			FRotator CurRot = PlayerCharacter->GetActorRotation();
+
+			// 로컬 캐릭터와 컨트롤러에 회전 동기화
+			PlayerCharacter->SetActorRotation(CurRot);
+			PlayerCharacter->GetController()->SetControlRotation(CurRot);
+
+			// 서버에 방향값 전송
+			FVector ToCache(CurRot.Pitch, CurRot.Roll, CurRot.Yaw);
+			CachedSkillRemote = ToCache;
+			ServerRPCSetCachedSkillRemote(ToCache);
+
+			// 즉시 스킬 실행
+			PlayerCharacter->Skill();
+			return;
 		}
 	}
 		// 공통 로직
