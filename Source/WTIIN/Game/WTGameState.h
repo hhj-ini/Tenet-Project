@@ -21,6 +21,8 @@ public:
 	virtual void BeginPlay();
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const;
 
+	void NotifyPlayerJoined(APlayerState* InPlayerState);
+
 protected:
 	// Timer Section
 	FTimerHandle TimerHandle;
@@ -63,4 +65,8 @@ public:
 
 	UPROPERTY()
 	uint8 BlueButtonState;
+
+private:
+	UPROPERTY()
+	TArray<TObjectPtr<APlayerState>> JoinedPlayerArray;
 };

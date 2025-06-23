@@ -21,6 +21,7 @@ public:
 	virtual void OnPlayerKilled(AController* KillerController, AController* DeadController, APawn* KillerCharacter) override;
 	virtual void StartPlay() override;
 	virtual FTransform GetPlayerStartTransform(uint8 Team) const override;
+	virtual void PostLogin(APlayerController* NewPlayer) override;
 
 	void RestartPlayer(AController* NewPlayer);
 

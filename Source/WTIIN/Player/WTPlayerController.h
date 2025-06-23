@@ -86,6 +86,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTLoadingBeforeIngame> WTLoadingWidget;
 
+public:
+	UFUNCTION()
+	void EndLoading();
 
 // Player Input Button Section
 public:

@@ -127,13 +127,15 @@ void AWTPlayerController::BeginPlay()
 		if (WTLoadingWidget)
 		{
 			WTLoadingWidget->AddToViewport();	
-			FTimerHandle LoadingHandle;
-			GetWorldTimerManager().SetTimer(LoadingHandle, FTimerDelegate::CreateLambda([this] {
-				if (WTLoadingWidget)
-				{
-					WTLoadingWidget->WidgetEnd();
-				}
-				}), 3.0f, false);
+//#if WITH_EDITOR
+			//FTimerHandle LoadingHandle;
+			//GetWorldTimerManager().SetTimer(LoadingHandle, FTimerDelegate::CreateLambda([this] {
+			//	if (WTLoadingWidget)
+			//	{
+			//		WTLoadingWidget->WidgetEnd();
+			//	}
+			//	}), 3.0f, false);
+//#endif
 		}
 
 		for (uint8 i = 0; i < WTKillLogWidgetArray.Num(); ++i)
@@ -1178,6 +1180,14 @@ void AWTPlayerController::OnCharacterConfirmed()
 	if (WTLoadingWidget)
 	{
 		WTLoadingWidget = nullptr;
+	}
+}
+
+void AWTPlayerController::EndLoading()
+{
+	if (WTLoadingWidget)
+	{
+		WTLoadingWidget->WidgetEnd();
 	}
 }
 

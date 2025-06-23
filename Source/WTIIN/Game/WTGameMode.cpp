@@ -86,7 +86,10 @@ void AWTGameMode::BeginPlay()
 
 	UE_LOG(LogTemp, Log, TEXT("[GameMode] Registered %d valid breakable block actors."), FoundActors.Num());
 
+#if WITH_EDITOR
 	GetWorldTimerManager().SetTimer(SelectTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
+	// 에디터 환경에서만 타이머 바로 실행. 
+#endif
 }
 
 void AWTGameMode::GameTimerUpdate()
@@ -329,6 +332,22 @@ FTransform AWTGameMode::GetPlayerStartTransform(uint8 Team) const
 		int32 RandIndex = FMath::RandRange(0, BlueTeamStartArray.Num() - 1);
 		return BlueTeamStartArray[RandIndex]->GetActorTransform();
 	}
+}
+
+void AWTGameMode::PostLogin(APlayerController* NewPlayer)
+{
+	Super::PostLogin(NewPlayer);
+
+#if WITH_EDITOR
+	// 에디터에서는 모든 플레이어가 들어오지 않아도 바로 시작
+	
+#else
+	// 에디터가 아니라면 모든 플레이어들이 들어오면 매치 시작
+	if (NumPlayers >= 6)
+	{	
+		GetWorldTimerManager().SetTimer(SelectTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
+	}
+#endif
 }
 
 void AWTGameMode::RestartPlayer(AController* NewPlayer)

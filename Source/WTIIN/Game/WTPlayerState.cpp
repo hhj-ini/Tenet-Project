@@ -13,6 +13,7 @@
 #include "Player/WTPlayerController.h"
 #include "UI/WTBattleResult.h"
 #include "Kismet/GameplayStatics.h"
+#include "Game/WTGameState.h"
 
 AWTPlayerState::AWTPlayerState()
 {
@@ -20,6 +21,15 @@ AWTPlayerState::AWTPlayerState()
 	Character = ECharacterType::None;
 	CharacterConfirmedFlag = false;
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+}
+
+void AWTPlayerState::BeginPlay()
+{
+	AWTGameState* WTGS = GetWorld() ? GetWorld()->GetGameState<AWTGameState>() : nullptr;
+	if (WTGS)
+	{
+		WTGS->NotifyPlayerJoined(this);
+	}
 }
 
 void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

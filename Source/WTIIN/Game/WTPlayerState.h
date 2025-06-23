@@ -19,7 +19,7 @@ class WTIIN_API AWTPlayerState : public APlayerState, public IWTPlayerStateInter
 
 public:
 	AWTPlayerState();
-
+	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
 	virtual void GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const override;
 
@@ -88,4 +88,5 @@ private:
 
 	UFUNCTION()
 	void OnRep_DamageAmount();
+
 };

@@ -10,6 +10,7 @@
 #include "WTIIN.h"
 #include "Game/WTPlayerState.h"
 #include "Kismet/GameplayStatics.h"
+#include "Player/WTPlayerController.h"
 
 
 AWTGameState::AWTGameState() :RedTeamScore(0), BlueTeamScore(0), RedButtonState(0), BlueButtonState(0)
@@ -29,6 +30,26 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME(AWTGameState, SelectCharacterRemainingTime);
 	DOREPLIFETIME(AWTGameState, RedTeamScore);
 	DOREPLIFETIME(AWTGameState, BlueTeamScore);
+}
+
+void AWTGameState::NotifyPlayerJoined(APlayerState* InPlayerState)
+{
+//#if WITH_EDITOR
+//#else
+	if (!JoinedPlayerArray.Contains(InPlayerState))
+	{
+		JoinedPlayerArray.Add(InPlayerState);
+
+		if (JoinedPlayerArray.Num() >= 6)
+		{
+			AWTPlayerController* WTController = Cast<AWTPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
+			if (WTController)
+			{
+				WTController->EndLoading();
+			}
+		}
+	}
+//#endif
 }
 
 void AWTGameState::OnRep_RemainingTime()
