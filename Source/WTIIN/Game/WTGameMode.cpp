@@ -343,7 +343,7 @@ void AWTGameMode::PostLogin(APlayerController* NewPlayer)
 	
 #else
 	// 에디터가 아니라면 모든 플레이어들이 들어오면 매치 시작
-	if (NumPlayers >= 6)
+	if (GetNumPlayers() >= 6)
 	{	
 		GetWorldTimerManager().SetTimer(SelectTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
 	}

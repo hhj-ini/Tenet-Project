@@ -34,8 +34,8 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 
 void AWTGameState::NotifyPlayerJoined(APlayerState* InPlayerState)
 {
-//#if WITH_EDITOR
-//#else
+#if WITH_EDITOR
+#else
 	if (!JoinedPlayerArray.Contains(InPlayerState))
 	{
 		JoinedPlayerArray.Add(InPlayerState);
@@ -49,7 +49,7 @@ void AWTGameState::NotifyPlayerJoined(APlayerState* InPlayerState)
 			}
 		}
 	}
-//#endif
+#endif
 }
 
 void AWTGameState::OnRep_RemainingTime()

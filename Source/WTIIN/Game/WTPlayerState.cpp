@@ -25,11 +25,14 @@ AWTPlayerState::AWTPlayerState()
 
 void AWTPlayerState::BeginPlay()
 {
+	Super::BeginPlay();
+#if WITH_EDITOR
 	AWTGameState* WTGS = GetWorld() ? GetWorld()->GetGameState<AWTGameState>() : nullptr;
 	if (WTGS)
 	{
 		WTGS->NotifyPlayerJoined(this);
 	}
+#endif
 }
 
 void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
