@@ -7,9 +7,15 @@
 #include "UI/WTSkillButtonWidget.h"
 #include "UI/WTMoveButtonWidget.h"
 #include "UI/WTLoadingBeforeIngame.h"
+#include "Components/CanvasPanelSlot.h" 
 
 #include "Player/WTPlayerController.h"
 #include "Character/WTCharacterPlayer.h"
+#include "ActorIndicator/WTSkillRangeIndicator.h"
+
+#include "Components/CapsuleComponent.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 
 AWTPlayerControllerBase::AWTPlayerControllerBase()
@@ -148,7 +154,7 @@ void AWTPlayerControllerBase::BeginPlay()
 // 매 프레임마다 입력 재생
 void AWTPlayerControllerBase::PlayerTick(float DeltaTime)
 {
-	Super::PlayerTick(DeltaTime);
+	APlayerController::PlayerTick(DeltaTime);
 
 	if (bIsMoveButtonPressed && !CachedMoveOffset.IsNearlyZero())
 	{

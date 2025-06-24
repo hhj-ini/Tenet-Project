@@ -15,7 +15,7 @@
  * 
  */
 UCLASS()
-class WTIIN_API AWTPlayerController : public APlayerController, public AWTPlayerControllerBase
+class WTIIN_API AWTPlayerController : public AWTPlayerControllerBase
 {
 	GENERATED_BODY()
 
