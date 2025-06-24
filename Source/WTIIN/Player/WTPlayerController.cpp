@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Player/WTPlayerController.h"
@@ -955,9 +955,11 @@ void AWTPlayerController::RefreshTimer()
 {
 	AWTGameState* GameState = Cast<AWTGameState>(GetWorld()->GetGameState());
 	
-	float NewTime = GameState->RemainingTime;
-
-	ChangeTimerText(NewTime);
+	if (GameState)
+	{
+		float NewTime = GameState->RemainingTime;
+		ChangeTimerText(NewTime);
+	}
 }
 
 void AWTPlayerController::ChangeTimerText(float RemainingTime)

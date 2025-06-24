@@ -68,11 +68,11 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
         UE_LOG(LogTemp, Warning, TEXT("Damaged2 Material Asset not found"));
     }
 
-    static ConstructorHelpers::FObjectFinder<UChaosPhysicalMaterial> ChaosMatObj(TEXT("/Game/WTIIN/Chaos/WTPhysicsMaterial.WTPhysicsMaterial"));
-    if (ChaosMatObj.Succeeded())
-    {
-        UChaosPhysicalMaterial* ChaosMaterial = ChaosMatObj.Object;
-    }
+    //static ConstructorHelpers::FObjectFinder<UChaosPhysicalMaterial> ChaosMatObj(TEXT("/Game/WTIIN/Chaos/WTPhysicsMaterial.WTPhysicsMaterial"));
+    //if (ChaosMatObj.Succeeded())
+    //{
+    //    UChaosPhysicalMaterial* ChaosMaterial = ChaosMatObj.Object;
+    //}
 
     bIsFrozen = false;
 

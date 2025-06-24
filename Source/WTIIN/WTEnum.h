@@ -36,3 +36,15 @@ enum class EButtonStatus : uint8
 	Selected,
 	Ready
 };
+
+// 튜토리얼 스크립트 관리용
+UENUM()
+enum class ETutorialStatus : uint8
+{
+	None,
+	MoveForward,
+	AttackBA,
+	AttackNPC,
+	UseSkill,
+	End
+};
