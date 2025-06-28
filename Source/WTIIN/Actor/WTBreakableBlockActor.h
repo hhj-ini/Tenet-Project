@@ -5,6 +5,8 @@
 #include "Interface/WTInteractableByAttack.h"
 #include "WTBreakableBlockActor.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTargetActorDestroyedSignature, AActor*, DestroyedActor);
+
 class UGeometryCollection;
 
 USTRUCT()
@@ -50,9 +52,14 @@ public:
 
 	virtual UClass* GetInteractableActorType() override { return AWTBreakableBlockActor::StaticClass(); }
 
+public:
+	UPROPERTY()
+	FOnTargetActorDestroyedSignature OnTargetActorDestroyed;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	// Geometry Collection Asset : 분할된 메시 데이터 자산

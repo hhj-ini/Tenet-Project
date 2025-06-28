@@ -131,8 +131,18 @@ public:
 	virtual void SetAttackWidgetInput(bool NewState);
 	virtual void SetSkillWidgetInput(bool NewState);
 	virtual void SetMoveWidgetInput(bool NewState);
+	virtual void SetControllerInput(bool NewState);
+	void AddControllerToViewport();
 
 	// Replication Section
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSetCachedSkillRemote(FVector_NetQuantize NewRotation);
+
+public:
+	virtual void SetTopBarImage();
+	virtual void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore);
+	virtual void SetCharacterSelectButton(uint8 InButtonState);
+	virtual void UpdateSelectCharacterRemainingTime(float InNewTime);
+	virtual void UpdateSelectCharacterConfirmedImage(APlayerState* InPlayerState);
+	virtual void ShowResultWidget(bool InResult);
 };

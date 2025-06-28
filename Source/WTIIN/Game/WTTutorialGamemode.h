@@ -23,8 +23,6 @@ public:
 
 	virtual void BeginPlay() override;
 
-	void SetPC(class AWTTutorialController* InPC);
-
 	UPROPERTY()
 	ETutorialStatus CurrentStatus = ETutorialStatus::None;
 
@@ -32,7 +30,23 @@ private:
 	UFUNCTION()
 	void OnTriggerBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);
 
-	void ChangeStatus(ETutorialStatus Status);
+	UFUNCTION()
+	void OnTutorialBADestroyed(AActor* DestroyedActor);
 
-	class AWTTutorialController* PC;
+	UFUNCTION()
+	void OnTutorialEnemyCharacterDied(class AWTTutorialEnemyCharacter* InDeadCharacter);
+
+	UPROPERTY()
+	TArray<class AWTBreakableBlockActor*> BreakableActors;
+
+	UPROPERTY()
+	class AWTTutorialEnemyCharacter* TutorialEnemyCharacter;
+
+	UPROPERTY()
+	TSubclassOf<AWTTutorialEnemyCharacter> EnemyCharacterClass;
+
+	void SpawnTutorialEnemyCharacter();
+
+	void ChangeStatus(ETutorialStatus Status);
+	class AWTTutorialController* GetPC();
 };

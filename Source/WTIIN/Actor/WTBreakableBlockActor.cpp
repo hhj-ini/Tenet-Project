@@ -150,6 +150,11 @@ void AWTBreakableBlockActor::Tick(float DeltaTime)
     }
 }
 
+void AWTBreakableBlockActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+    Super::EndPlay(EndPlayReason);
+}
+
 void AWTBreakableBlockActor::OnRep_HitCount()
 {
     UE_LOG(LogWTNetwork, Log, TEXT("%s - HitCount : %d"), Log_GetFuncName, HitCount);
@@ -321,6 +326,9 @@ void AWTBreakableBlockActor::DestroyActor()
     Status = EBlockStatus::Breaking;
     
     GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
+
+    // 파괴되었다고 알림 (튜토리얼용)
+    OnTargetActorDestroyed.Broadcast(this);
 }
 
 void AWTBreakableBlockActor::StartRestore()

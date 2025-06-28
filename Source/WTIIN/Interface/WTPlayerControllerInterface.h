@@ -26,6 +26,7 @@ public:
 	virtual void SetAttackWidgetInput(bool NewState) = 0;
 	virtual void SetSkillWidgetInput(bool NewState) = 0;
 	virtual void SetMoveWidgetInput(bool NewState) = 0;
+	virtual void SetControllerInput(bool NewState) = 0;
 	virtual FVector GetCachedSkillRemote() = 0;
 	virtual void SetTopBarImage() = 0;
 	virtual void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore) = 0;

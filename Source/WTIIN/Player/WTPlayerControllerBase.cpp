@@ -61,7 +61,7 @@ void AWTPlayerControllerBase::BeginPlay()
 		WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
 		if (WTLoadingWidget)
 		{
-			WTLoadingWidget->AddToViewport();
+			// WTLoadingWidget->AddToViewport();
 		}
 
 		// 공격 버튼 바인딩
@@ -236,6 +236,20 @@ void AWTPlayerControllerBase::SetMoveWidgetInput(bool NewState)
 {
 	if (!MoveButtonWidget) return;
 	MoveButtonWidget->SetIsEnabled(NewState);
+}
+
+void AWTPlayerControllerBase::SetControllerInput(bool NewState)
+{
+	SetAttackWidgetInput(NewState);
+	SetSkillWidgetInput(NewState);
+	SetMoveWidgetInput(NewState);
+}
+
+void AWTPlayerControllerBase::AddControllerToViewport()
+{
+	if (AttackButtonWidget) AttackButtonWidget->AddToViewport();
+	if (SkillButtonWidget) SkillButtonWidget->AddToViewport();
+	if (MoveButtonWidget) MoveButtonWidget->AddToViewport();
 }
 
 //========================================================================================================================
@@ -736,4 +750,28 @@ void AWTPlayerControllerBase::OnMoveButtonReleased(const FGeometry& MyGeometry, 
 			MoveComp->StopMovementImmediately();
 		}
 	}
+}
+
+void AWTPlayerControllerBase::SetTopBarImage()
+{
+}
+
+void AWTPlayerControllerBase::UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore)
+{
+}
+
+void AWTPlayerControllerBase::SetCharacterSelectButton(uint8 InButtonState)
+{
+}
+
+void AWTPlayerControllerBase::UpdateSelectCharacterRemainingTime(float InNewTime)
+{
+}
+
+void AWTPlayerControllerBase::UpdateSelectCharacterConfirmedImage(APlayerState* InPlayerState)
+{
+}
+
+void AWTPlayerControllerBase::ShowResultWidget(bool InResult)
+{
 }

@@ -1,0 +1,18 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Character/WTTutorialEnemyCharacter.h"
+
+AWTTutorialEnemyCharacter::AWTTutorialEnemyCharacter()
+{
+}
+
+void AWTTutorialEnemyCharacter::BeginPlay()
+{
+}
+
+void AWTTutorialEnemyCharacter::SetDead()
+{
+	Super::SetDead();
+	OnTutorialEnemyDied.Broadcast(this);
+}

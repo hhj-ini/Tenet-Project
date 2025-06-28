@@ -66,6 +66,7 @@ void AWTProjectile::BeginPlay()
         {
             IWTPlayerStateInterface* OwnerWTPlayerState = Cast<IWTPlayerStateInterface>(OwnerPlayerState);
             UE_LOG(LogTemp, Log, TEXT("CastingPS"));
+
             if (OwnerWTPlayerState->GetTeam() == 0)
             {
                 ProjectileSphere->SetCollisionProfileName(CPROFILE_WTREDPROJECTILE);

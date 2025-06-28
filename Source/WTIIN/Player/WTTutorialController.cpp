@@ -3,6 +3,7 @@
 
 #include "Player/WTTutorialController.h"
 #include "UI/WTTutorialScript.h"
+#include "WTEnum.h"
 #include "Game/WTTutorialGamemode.h"
 
 AWTTutorialController::AWTTutorialController()
@@ -24,30 +25,37 @@ AWTTutorialController::AWTTutorialController()
 void AWTTutorialController::BeginPlay()
 {
 	Super::BeginPlay();
+	if (!IsLocalController()) return;
 
-	AWTTutorialGamemode* GameMode = Cast<AWTTutorialGamemode>(GetWorld()->GetAuthGameMode());
-	if (GameMode)
-	{
-		GameMode->SetPC(this);
-
-		UE_LOG(LogTemp, Warning, TEXT("PC UniqueID: %u | Pointer: %p"), GetUniqueID(), this);
-	}
-
-	ScriptWidget = CreateWidget<UWTTutorialScript>(GetWorld(), ScriptWidgetClass);
+	ScriptWidget = CreateWidget<UWTTutorialScript>(this, ScriptWidgetClass);
 	if (ScriptWidget)
 	{
 		ScriptWidget->AddToViewport();
 		ScriptWidget->AddScript(ETutorialStatus::MoveForward);
+		SetControllerInput(false);
 	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("UWTTutorialScript WidgetAsset AddToViewport failed"));
-	}
+
+	AddControllerToViewport();
+}
+
+void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
+{
+	if (!IsLocalController()) return;
 
 	if (ScriptWidget)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ScriptWidget InViewport: %d"), ScriptWidget->IsInViewport());
-	}
+		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Next Script"));
 
-	UE_LOG(LogTemp, Warning, TEXT("PC UniqueID: %u | Pointer: %p"), GetUniqueID(), this);
+		ScriptWidget->AddScript(Status);
+		ScriptWidget->AddToViewport();
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Invalid Widget"));
+	}
+}
+
+void AWTTutorialController::ClientChangeStatus_Implementation(ETutorialStatus Status)
+{
+	ChangeStatus(Status);
 }

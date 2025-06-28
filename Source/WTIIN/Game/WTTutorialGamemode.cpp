@@ -5,9 +5,12 @@
 #include "WTTutorialGamemode.h"
 #include "Kismet/GameplayStatics.h"
 #include "CharacterPlayable/WTCharacterRico.h"
+#include "Actor/WTBreakableBlockActor.h"
 #include "Player/WTPlayerController.h"
 #include "UI/WTTutorialScript.h"
 #include "Player/WTTutorialController.h"
+#include "Character/WTTutorialEnemyCharacter.h"
+#include "Game/WTPlayerState.h"
 #include "Engine/TriggerBox.h"
 #include "EngineUtils.h"
 
@@ -15,16 +18,29 @@ AWTTutorialGamemode::AWTTutorialGamemode()
 {
 	DefaultPawnClass = AWTCharacterRico::StaticClass();
 	
-	// PC 수정 필요
 	PlayerControllerClass = AWTTutorialController::StaticClass();
+
+	PlayerStateClass = AWTPlayerState::StaticClass();
+
+	static ConstructorHelpers::FClassFinder<AWTTutorialEnemyCharacter> EnemyCharacterRef(TEXT("/Script/WTIIN.WTTutorialEnemyCharacter"));
+	if (EnemyCharacterRef.Succeeded())
+	{
+		EnemyCharacterClass = EnemyCharacterRef.Class;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Enemy Class Null"));
+	}
 }
 
 void AWTTutorialGamemode::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// 튜토리얼 상태 변경
 	CurrentStatus = ETutorialStatus::MoveForward;
 
+	// TriggerBox 이벤트 바인딩
 	if (ATriggerBox* Trigger = *TActorIterator<ATriggerBox>(GetWorld()))
 	{
 		Trigger->OnActorBeginOverlap.AddDynamic(this, &AWTTutorialGamemode::OnTriggerBeginOverlap);
@@ -34,15 +50,35 @@ void AWTTutorialGamemode::BeginPlay()
 		UE_LOG(LogTemp, Warning, TEXT("Trigger Null"));
 	}
 
+	// BA 이벤트 바인딩
+	TArray<AActor*> FoundActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBreakableBlockActor::StaticClass(), FoundActors);
+
+	for (AActor* Actor : FoundActors)
+	{
+		AWTBreakableBlockActor* BA = Cast<AWTBreakableBlockActor>(Actor);
+		if (BA)
+		{
+			BreakableActors.Add(BA);
+			BA->OnTargetActorDestroyed.AddDynamic(this, &AWTTutorialGamemode::OnTutorialBADestroyed);
+		}
+	}
+
+	// Tutorial Enemy Character 이벤트 바인딩
+	SpawnTutorialEnemyCharacter();
+
+	TArray<AActor*> FoundCharacters;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTTutorialEnemyCharacter::StaticClass(), FoundCharacters);
+	for (AActor* Actor : FoundCharacters)
+	{
+		AWTTutorialEnemyCharacter* FoundEnemy = Cast<AWTTutorialEnemyCharacter>(Actor);
+		if (FoundEnemy)
+		{
+			TutorialEnemyCharacter = FoundEnemy;
+			TutorialEnemyCharacter->OnTutorialEnemyDied.AddDynamic(this, &AWTTutorialGamemode::OnTutorialEnemyCharacterDied);
+		}
+	}
 }
-
-void AWTTutorialGamemode::SetPC(AWTTutorialController* InPC)
-{
-	PC = InPC;
-	UE_LOG(LogTemp, Warning, TEXT("GM Received PC UniqueID: %u | Pointer: %p"), InPC->GetUniqueID(), InPC);
-
-}
-
 
 void AWTTutorialGamemode::OnTriggerBeginOverlap(AActor* OverlappedActor, AActor* OtherActor)
 {
@@ -53,12 +89,68 @@ void AWTTutorialGamemode::OnTriggerBeginOverlap(AActor* OverlappedActor, AActor*
 	}
 }
 
+void AWTTutorialGamemode::OnTutorialBADestroyed(AActor* DestroyedActor)
+{
+	UE_LOG(LogTemp, Warning, TEXT("AWTTutorialGamemode::OnTutorialBADestroyed Called"));
+	if (CurrentStatus == ETutorialStatus::AttackBA)
+	{
+		GetPC()->ClientChangeStatus(ETutorialStatus::AttackNPC);
+		UE_LOG(LogTemp, Warning, TEXT("Current Status - AttackNPC"));
+	}
+}
+
+void AWTTutorialGamemode::OnTutorialEnemyCharacterDied(AWTTutorialEnemyCharacter* InDeadCharacter)
+{
+	if (CurrentStatus == ETutorialStatus::AttackNPC)
+	{
+		GetPC()->ClientChangeStatus(ETutorialStatus::UseSkill);
+		UE_LOG(LogTemp, Warning, TEXT("Current Status - UseSkill"));
+	}
+}
+
+void AWTTutorialGamemode::SpawnTutorialEnemyCharacter()
+{
+	FVector SpawnLocation = FVector(-300.f, 0.f, 132.f);
+	FRotator SpawnRotation = FRotator(0.f, 0.f, 0.f);
+
+	if (!EnemyCharacterClass) return;
+
+	UWorld* World = GetWorld();
+	if (!World) return;
+
+	AWTTutorialEnemyCharacter* SpawnedEnemy = World->SpawnActor<AWTTutorialEnemyCharacter>(EnemyCharacterClass, SpawnLocation, SpawnRotation);
+	if (SpawnedEnemy)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Tutorial Enemy Spawned"));
+	}
+}
+
 void AWTTutorialGamemode::ChangeStatus(ETutorialStatus Status)
 {
-	if (PC)
-	{
-		CurrentStatus = Status;
-		PC->ScriptWidget->AddScript(Status);
+	CurrentStatus = Status;
 
+	GetPC()->ClientChangeStatus(Status);
+}
+
+AWTTutorialController* AWTTutorialGamemode::GetPC()
+{
+	APlayerController* PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (PlayerController)
+	{
+		AWTTutorialController* PC = Cast<AWTTutorialController>(PlayerController);
+		if (PC)
+		{
+			return PC;
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Invalid WTPC"));
+		}
 	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid PC"));
+	}
+
+	return nullptr;
 }
