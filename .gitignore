@@ -112,3 +112,7 @@ x64/Release/
 
 /Server/LobbyServer/LobbyServer/x64/
 
+# Server 디렉토리는 예외 처리
+!Server/
+!Server/LobbyServer/**.sln
+!Server/LobbyServer/LobbyServer/**.vcxproj
