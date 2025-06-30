@@ -2,7 +2,7 @@
 
 
 #include "WTAttackIndicator.h"
-
+#include "Components/CapsuleComponent.h"
 
 AWTAttackIndicator::AWTAttackIndicator()
 {
@@ -33,9 +33,23 @@ void AWTAttackIndicator::BeginPlay()
     Super::BeginPlay();
 }
 
+void AWTAttackIndicator::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    // OwnerCharacter 위치가 바뀌면 항상 재배치
+    if (OwningCharacter)
+    {
+        FVector NewBase = OwningCharacter->GetCapsuleComponent()->GetComponentLocation() 
+                        - FVector(0,0,OwningCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+        SetActorLocation(NewBase);
+    }
+}
+
 void AWTAttackIndicator::InitIndicator(EIndicatorShape Shape,
     float InRectW, float InRectD,
-    float InInnerR, float InOuterR, float InAngle)
+    float InInnerR, float InOuterR, float InAngle,
+    AWTCharacterBase* InOwner)
 {
     IndicatorShape = Shape;
     RectWidth = InRectW;
@@ -43,6 +57,8 @@ void AWTAttackIndicator::InitIndicator(EIndicatorShape Shape,
     InnerRadius = InInnerR;
     OuterRadius = InOuterR;
     AngleDeg = InAngle;
+
+    OwningCharacter = InOwner;
 
     if (IndicatorShape == EIndicatorShape::Rectangle || IndicatorShape == EIndicatorShape::Box)
     {

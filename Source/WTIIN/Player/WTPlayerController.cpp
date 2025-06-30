@@ -514,7 +514,8 @@ void AWTPlayerController::OnAttackButtonPressed(const FGeometry& MyGeometry, con
 			CurrentAttackIndicator->InitIndicator(
 				PlayerCharacter->IndicatorShape,
 				PlayerCharacter->IndicatorWidth, PlayerCharacter->IndicatorDepth,
-				PlayerCharacter->SectorInnerRadius, PlayerCharacter->SectorOuterRadius, PlayerCharacter->SectorAngleDeg
+				PlayerCharacter->SectorInnerRadius, PlayerCharacter->SectorOuterRadius, 
+				PlayerCharacter->SectorAngleDeg, PlayerCharacter
 			);
 		}
 	}

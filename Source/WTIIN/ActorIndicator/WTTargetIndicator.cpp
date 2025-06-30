@@ -47,7 +47,6 @@ void AWTTargetIndicator::BeginPlay()
 void AWTTargetIndicator::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 
 void AWTTargetIndicator::UpdateLocation(const FVector& NewLocation)

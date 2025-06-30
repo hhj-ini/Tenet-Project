@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Character/WTCharacterBase.h"
 #include "WTEnum.h"
 #include "WTAttackIndicator.generated.h"
 
@@ -32,7 +33,8 @@ public:
      */
     void InitIndicator(EIndicatorShape Shape,
         float InRectW, float InRectD,
-        float InInnerR, float InOuterR, float InAngle);
+        float InInnerR, float InOuterR, float InAngle,
+        AWTCharacterBase* InOwner);
 
     /** 드래그 중 위치/회전 업데이트
      *  @param OwnerLoc  캐릭터 바닥 위치
@@ -42,10 +44,14 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
 
 private:
     // 내부 저장용
     EIndicatorShape IndicatorShape;
     float RectWidth, RectDepth;
     float InnerRadius, OuterRadius, AngleDeg;
+
+    UPROPERTY()
+    AWTCharacterBase* OwningCharacter = nullptr;
 };
