@@ -352,6 +352,8 @@ void AWTBreakableBlockActor::StartRestore()
 
     ActiveGeometry();
     RestoreElapsedTime = 0.f;
+    // 복원 시 맞으면 즉사하도록 변경
+    FragmentDamage = 3000.f;
 }
 
 void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
@@ -423,21 +425,30 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
 void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
     UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - Geometry"));
-    if (HasAuthority()) // 서버에서만 바인딩 했지만 더블 체크
+}
+
+void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
+{
+    UE_LOG(LogTemp, Warning, TEXT(">>> OnGeometryCollectionHit: %s hit by %s"), *GetNameSafe(HitComp), *GetNameSafe(OtherActor));
+
+    if (!OtherActor || !OtherComp) return;
+
+    ACharacter* Other = Cast<ACharacter>(OtherActor);
+    if (!Other) return;
+
+    if (Status == EBlockStatus::Breaking)
     {
-        UE_LOG(LogWTNetwork, Log, TEXT("Chaos Overlap - Server"));
-
-        if (Status == EBlockStatus::Breaking || Status == EBlockStatus::Restoring)
+        // 파괴 데미지 처리 옮김
+        if (HasAuthority()) // 서버에서만 바인딩 했지만 더블 체크
         {
-            if (!OtherActor || !OtherComp) return;
+            UE_LOG(LogWTNetwork, Log, TEXT("Chaos Overlap - Server"));
 
-            ACharacter* OtherCharacter = Cast<ACharacter>(OtherActor);
-            if (OtherCharacter)
+            if (Status == EBlockStatus::Breaking)
             {
-                if (LastAttacker)
+                if (Other && LastAttacker)
                 {
                     uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
-                    uint8 MyTeam = OtherCharacter->GetPlayerState<AWTPlayerState>()->GetTeam();
+                    uint8 MyTeam = Other->GetPlayerState<AWTPlayerState>()->GetTeam();
 
                     if (!AttackerTeam || !MyTeam) return;
 
@@ -448,13 +459,24 @@ void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp,
                     }
                 }
             }
+            else if (Status == EBlockStatus::Restoring)
+            {
+                if (Other && LastAttacker)
+                {
+                    uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
+                    uint8 MyTeam = Other->GetPlayerState<AWTPlayerState>()->GetTeam();
+
+                    if (!AttackerTeam || !MyTeam) return;
+
+                    if (AttackerTeam != MyTeam)
+                    {
+                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *OtherActor->GetName());
+                        UGameplayStatics::ApplyDamage(OtherActor, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
+                    }
+                }
+            }
         }
     }
-}
-
-void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
-{
-    UE_LOG(LogTemp, Warning, TEXT(">>> OnGeometryCollectionHit: %s hit by %s"), *GetNameSafe(HitComp), *GetNameSafe(OtherActor));
 }
 
 void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
