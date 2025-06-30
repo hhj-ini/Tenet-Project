@@ -1,6 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
+#if !UE_SERVER
 #include "Backend/LobbyClient.h"
 #include <boost/bind/bind.hpp>
 #include "WTIIN.h"
@@ -217,3 +217,4 @@ void LobbyClient::ProcessPacket(const char* pData)
 	}
 
 }
+#endif

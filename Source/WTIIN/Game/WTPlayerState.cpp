@@ -27,6 +27,7 @@ void AWTPlayerState::BeginPlay()
 {
 	Super::BeginPlay();
 #if WITH_EDITOR
+#else
 	AWTGameState* WTGS = GetWorld() ? GetWorld()->GetGameState<AWTGameState>() : nullptr;
 	if (WTGS)
 	{

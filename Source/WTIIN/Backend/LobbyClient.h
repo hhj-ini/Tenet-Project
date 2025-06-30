@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#if !UE_SERVER
 #include <array>
 #include <deque>
 #include <boost/asio.hpp>
@@ -56,4 +57,6 @@ private:
 	bool m_bIsLogin;
 
 	std::mutex m_lock;
+
 };
+#endif

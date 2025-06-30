@@ -9,37 +9,36 @@
 void UWTGameInstance::Init()
 {
 	Super::Init();
-	if (IsRunningDedicatedServer())
-	{	// 데디케이티드 서버에서는 실행할 필요 없음	(PIE 에서는 제대로 작동하지 않는 구문. 어쩔수없음)
-		return;
-	}
-
+#if !UE_SERVER
 	SendLogin();
+#endif
 }
 
 void UWTGameInstance::Shutdown()
 {
 	Super::Shutdown();
-	
-	if (IsRunningDedicatedServer())
-	{	// 데디케이티드 서버에서는 실행할 필요 없음 (PIE 에서는 제대로 작동하지 않는 구문. 어쩔수없음)
-		return;
-	}
+#if !UE_SERVER
 	SendQuitGame();
+#endif
 }
 
 void UWTGameInstance::SendMatchingPacket()
 {
+#if !UE_SERVER
 	Client->SendMatchingRequestPacket();
+#endif
 }
 
 void UWTGameInstance::SendMatchingCancelPacket()
 {
+#if !UE_SERVER
 	Client->SendMatchingCancelPacket();
+#endif
 }
 
 void UWTGameInstance::SendQuitGame()
 {
+#if !UE_SERVER
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 	if (Client)
 	{
@@ -59,10 +58,12 @@ void UWTGameInstance::SendQuitGame()
 	}
 
 	IOContext.reset();
+#endif
 }
 
 void UWTGameInstance::SendLogin()
 {
+#if !UE_SERVER
 	if (Client || IOContext || IOThread)
 	{
 		UE_LOG(LogWTNetwork, Warning, TEXT("SendLogin - Already Initialized"));
@@ -87,4 +88,5 @@ void UWTGameInstance::SendLogin()
 		SendPkt.Init();
 		Client->PostSend(false, SendPkt.nSize, (char*)&SendPkt);
 	}
+#endif
 }
