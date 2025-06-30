@@ -6,8 +6,10 @@
 #include "GameFramework/PlayerController.h"
 #include "ActorIndicator/WTTargetIndicator.h"
 #include "ActorIndicator/WTPortalIndicator.h"
+#include "ActorIndicator/WTAttackIndicator.h"
 #include "Interface/WTPlayerControllerInterface.h"
 #include "WTEnum.h"
+
 #include "WTPlayerController.generated.h"
 
 /**
@@ -62,7 +64,6 @@ protected:
 
 public:
 	virtual void UpdateSelectCharacterRemainingTime(float InNewTime) override;
-
 	virtual void UpdateSelectCharacterConfirmedImage(APlayerState* InChangedConfirmFlagPlayerState) override;
 
 private:
@@ -167,16 +168,27 @@ public:
 	bool IsAttackButtonPressed() const { return bIsAttackButtonPressed; }
 
 // Skill Range Indicator Section
+public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Indicator)
 	TObjectPtr<class AWTSkillRangeIndicator> CurrentSkillIndicator;
 
 // Portal Indicator Section
+public:
 	UPROPERTY()
-	TObjectPtr < class AWTPortalIndicator> CurrentPortalIndicator;
+	TObjectPtr<class AWTPortalIndicator> CurrentPortalIndicator;
 
 // Attack Indicator Sectoin
 public:
-	FORCEINLINE virtual FVector GetFinalAttackIndicatorLocation() const override { return FinalAttackIndicatorLocation; }
+	FORCEINLINE virtual FVector GetFinalAttackIndicatorLocation() const override { return FinalTargetIndicatorLocation; }
+
+private:
+	UPROPERTY()
+	TObjectPtr<class AWTTargetIndicator> CurrentTargetIndicator; // Sig
+
+	FVector FinalTargetIndicatorLocation; // 공통 인디케이터
+
+	UPROPERTY()
+	TObjectPtr<class AWTAttackIndicator> CurrentAttackIndicator;
 
 // Character Selection & Team Selection Section
 public:
@@ -220,11 +232,6 @@ protected:
 public:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCButtonState(uint8 InNewState);
-
-private:
-	UPROPERTY()
-	AWTTargetIndicator* CurrentAttackIndicator;
-	FVector FinalAttackIndicatorLocation;
 
 // Set Input Enable
 public:

@@ -54,9 +54,9 @@ AWTCharacterSig::AWTCharacterSig()
     ProjectileClass = AWTProjectileSig::StaticClass();
 
     // 공격 인디케이터 사용
-    bUseAttackIndicator = true;
+    bUseTargetIndicator = true;
 
-    AttackIndicatorRange = 700.f; // AttackRange == 7
+    TargetIndicatorRange = 700.f; // AttackRange == 7
 }
 
 void AWTCharacterSig::AttackHitCheck()
