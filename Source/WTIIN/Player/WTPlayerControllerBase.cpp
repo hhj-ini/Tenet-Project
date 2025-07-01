@@ -248,6 +248,15 @@ void AWTPlayerControllerBase::AddControllerToViewport()
 	if (MoveButtonWidget) MoveButtonWidget->AddToViewport();
 }
 
+
+void AWTPlayerControllerBase::EndLoading()
+{
+	if (WTLoadingWidget)
+	{
+		WTLoadingWidget->WidgetEnd();
+	}
+}
+
 //========================================================================================================================
 // Attack Button Logic
 //========================================================================================================================
@@ -501,14 +510,6 @@ void AWTPlayerControllerBase::Skill()
 		{
 			WTCharacter->Skill();
 		}
-	}
-}
-
-void AWTPlayerControllerBase::EndLoading()
-{
-	if (WTLoadingWidget)
-	{
-		WTLoadingWidget->WidgetEnd();
 	}
 }
 
