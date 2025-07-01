@@ -247,7 +247,7 @@ void AWTCharacterBase::BeginPlay()
 	UpdateIndicatorColors();
 	InitializeOpacityMaterial();
 
-	IndicatorDepth = Stat->GetTotalStat().AttackRange * 100.f;
+	IndicatorDepth = Stat->GetBaseStat().AttackRange * 100.f;
 }
 
 

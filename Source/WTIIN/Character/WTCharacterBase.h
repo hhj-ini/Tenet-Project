@@ -8,6 +8,7 @@
 #include "Interface/WTAnimationSkillInterface.h"
 #include "Interface/WTCharacterWidgetInterface.h"
 #include "Interface/WTRewindableInterface.h"
+#include "Components/CapsuleComponent.h"
 #include "UI/OverlayBarWidget.h"
 #include "Components/SphereComponent.h"
 #include "ActorIndicator/FootIndicatorComponent.h"
@@ -195,7 +196,6 @@ protected:
 // Default Attack Section
 protected:
 	virtual void Attack();
-
 	void AttackHitConfirm(AActor* HitActor, FHitResult const& HitResult);
  
 // Attack Button Indicator Section
@@ -326,19 +326,27 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator")
 	EIndicatorShape IndicatorShape = EIndicatorShape::Rectangle;
 
-	/** Rectangle/Box �� �ʺ񡤱��� (cm) */
+	/* Rectangle (cm) */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Rect")
 	float IndicatorWidth = 100.f;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Rect")
 	float IndicatorDepth = 300.f;
 
-	/** Sector �� �Ķ���� */
+	/* Sector */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
 	float SectorInnerRadius = 50.f;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
 	float SectorOuterRadius = 300.f;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
 	float SectorAngleDeg = 60.f;
+
+	/** 인디케이터가 캐릭터 앞에서 얼마나 떨어진 지점부터 시작할지 (cm) */
+	virtual float GetAttackIndicatorStartOffset() const
+	{
+		const float CapsuleRadius = GetCapsuleComponent()->GetScaledCapsuleRadius();
+		const float ExtraOffset = GetMeleeAttackExtraForwardOffset();
+		return CapsuleRadius + ExtraOffset;
+	}
 
 public:
 	UFUNCTION()

@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "CharacterPlayable/WTCharacterMad.h"
@@ -65,6 +65,9 @@ AWTCharacterMad::AWTCharacterMad()
     SkillRange = 500.f;
 
     bUseSkillJoystick = true;
+
+    // 공격 인디케이터 설정
+    IndicatorShape = EIndicatorShape::Rectangle;
 }
 
 void AWTCharacterMad::AttackHitCheck()

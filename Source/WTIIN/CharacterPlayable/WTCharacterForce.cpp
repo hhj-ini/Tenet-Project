@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "CharacterPlayable/WTCharacterForce.h"
@@ -64,6 +64,9 @@ AWTCharacterForce::AWTCharacterForce()
     // 스킬 인디케이터 설정
     bUsePortalIndicator = true;
     bUseSkillJoystick = true;
+
+    // 공격 인디케이터 설정
+    IndicatorShape = EIndicatorShape::Rectangle;
 }
 
 void AWTCharacterForce::DeployPortal(FVector SpawnLocation)

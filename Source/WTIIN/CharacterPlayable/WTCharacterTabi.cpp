@@ -10,21 +10,21 @@
 
 AWTCharacterTabi::AWTCharacterTabi()
 {
-	// ½ºÄÌ·¹Å» ¸Å½¬
+	// ìŠ¤ì¼ˆë ˆíƒˆ ë§¤ì‰¬
 	static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Tabi/SM_Tabi.SM_Tabi'"));
 	if (CharacterMeshRef.Object)
 	{
 		GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
 	}
 
-	// ¾Ö´Ï¸ŞÀÌ¼Ç ºí·çÇÁ¸°Æ®
+	// ì• ë‹ˆë©”ì´ì…˜ ë¸”ë£¨í”„ë¦°íŠ¸
 	static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Tabi/ABP_Tabi.ABP_Tabi_C"));
 	if (AnimInstanceClassRef.Class)
 	{
 		GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
 	}
 
-	// ¾Ö´Ô ¸ùÅ¸ÁÖ
+	// ì• ë‹˜ ëª½íƒ€ì£¼
 	static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Tabi/AM_TabiAttack.AM_TabiAttack'"));
 	if (AttackMontageRef.Object)
 	{
@@ -42,15 +42,18 @@ AWTCharacterTabi::AWTCharacterTabi()
 	{
 		SkillActionMontage = SkillMontageRef.Object;
 
-		// »õ ¾Ö´Ï¸ŞÀÌ¼Ç ±æÀÌ·Î SkillTime ¾÷µ¥ÀÌÆ® (¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ½Ã°£ÀÌ GetPlayLength()·Î ¹İÈ¯µÊ)
+		// ìƒˆ ì• ë‹ˆë©”ì´ì…˜ ê¸¸ì´ë¡œ SkillTime ì—…ë°ì´íŠ¸ (ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ì‹œê°„ì´ GetPlayLength()ë¡œ ë°˜í™˜ë¨)
 		SkillTime = SkillActionMontage->GetPlayLength();
 	}
 
-	// Ä³¸¯ÅÍ ½ºÅİ ÁöÁ¤
+	// ìºë¦­í„° ìŠ¤í…Ÿ ì§€ì •
 	SelectedCharacter = FName("Tabi");
 	 
 	SkillPlayRate = 1.0f;
 	SkillAnimNotifyTime = 0.557f / SkillPlayRate;
+
+	// ê³µê²© ì¸ë””ì¼€ì´í„° ì„¤ì •
+	IndicatorShape = EIndicatorShape::Rectangle;
 }
 
 void AWTCharacterTabi::BeginPlay()

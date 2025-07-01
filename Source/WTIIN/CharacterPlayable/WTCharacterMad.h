@@ -21,24 +21,29 @@ public:
     //virtual void ExecuteSkill() override;
 	
 protected:
-    // 2ÃÊ ÈÄ¿¡ ½ÇÁ¦ Ãæµ¹Ã¼Å©¸¦ ¼öÇàÇÏ´Â ÇÔ¼ö
+    // 2ì´ˆ í›„ì— ì‹¤ì œ ì¶©ëŒì²´í¬ë¥¼ ìˆ˜í–‰í•˜ëŠ” í•¨ìˆ˜
     void PerformDelayedAttackHitCheck();
 
-    // °ø°İ ¹Ú½º °è»ê¿¡ »ç¿ëÇÒ Ä³½ÌµÈ À§Ä¡ µ¥ÀÌÅÍ
+    // ê³µê²© ë°•ìŠ¤ ê³„ì‚°ì— ì‚¬ìš©í•  ìºì‹±ëœ ìœ„ì¹˜ ë°ì´í„°
     FVector CachedAttackDirection;
     FRotator CachedAttackRotation;
     FVector CachedAttackLocation;
 
-    // °ø°İ ¹üÀ§ ¹Ú½º Áß½ÉÀÇ ¿ÀÇÁ¼Â (Àü¹æ ¿ÀÇÁ¼Â)
+    // ê³µê²© ë²”ìœ„ ë°•ìŠ¤ ì¤‘ì‹¬ì˜ ì˜¤í”„ì…‹ (ì „ë°© ì˜¤í”„ì…‹)
     virtual float GetMeleeAttackBoxCenterOffset() const override { return 350.f; }
 
-    // °ø°İ ¹üÀ§ ¹Ú½ºÀÇ ¹İÄ¡¼ö (°¡·Î 100cm, ¼¼·Î 700cm( ¡æ ¹İÄ¡¼ö: (50, 50, 350)))
+    // ê³µê²© ë²”ìœ„ ë°•ìŠ¤ì˜ ë°˜ì¹˜ìˆ˜ (ê°€ë¡œ 100cm, ì„¸ë¡œ 700cm( â†’ ë°˜ì¹˜ìˆ˜: (50, 50, 350)))
     virtual FVector GetMeleeAttackBoxHalfExtent() const override { return FVector(350.f, 50.f, 50.f); }
 
 protected:
-    // ±âº» ¿µ¿ª ¹İÁö¸§ 350 (Áï, Áö¸§ 7m), Áö¼Ó½Ã°£ 10ÃÊ, È¿°ú Å¸ÀÔ "Regression"
+    // ê¸°ë³¸ ì˜ì—­ ë°˜ì§€ë¦„ 350 (ì¦‰, ì§€ë¦„ 7m), ì§€ì†ì‹œê°„ 10ì´ˆ, íš¨ê³¼ íƒ€ì… "Regression"
     virtual float GetSkillAreaRadius() const { return 350.f; }
     virtual float GetSkillAreaLifeTime() const { return 10.f; }
     virtual FName GetSkillAreaEffectType() const { return FName("Regression"); }
 
+public:
+    virtual float GetAttackIndicatorStartOffset() const override
+    {
+        return 50.f;
+    }
 };

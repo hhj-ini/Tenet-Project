@@ -47,7 +47,6 @@ enum class EButtonStatus : uint8
 UENUM(BlueprintType)
 enum class EIndicatorShape : uint8 {
 	Rectangle UMETA(DisplayName = "Rectangle"),
-	Box       UMETA(DisplayName = "Box"),
 	Sector    UMETA(DisplayName = "Sector")
 };
 

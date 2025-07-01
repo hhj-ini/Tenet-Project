@@ -11,7 +11,7 @@ AWTAttackIndicator::AWTAttackIndicator()
     USceneComponent* SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
     RootComponent = SceneRoot;
 
-    // PlaneMesh ¼¼ÆÃ
+    // PlaneMesh ì„¸íŒ…
     PlaneMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlaneMesh"));
     PlaneMesh->SetupAttachment(RootComponent);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneAsset(TEXT("/Engine/BasicShapes/Plane"));
@@ -22,7 +22,7 @@ AWTAttackIndicator::AWTAttackIndicator()
         PlaneMesh->SetRelativeRotation(FRotator(0, 0, 0));
     }
 
-    // SectorMesh ¼¼ÆÃ (ºÎÃ¤²Ã¿ë ¸Þ½Ã¸¦ ÇÒ´çÇÊ¿ä)
+    // SectorMesh ì„¸íŒ… (ë¶€ì±„ê¼´ìš© ë©”ì‹œë¥¼ í• ë‹¹í•„ìš”)
     SectorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SectorMesh"));
     SectorMesh->SetupAttachment(RootComponent);
     SectorMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -37,7 +37,7 @@ void AWTAttackIndicator::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
-    // OwnerCharacter À§Ä¡°¡ ¹Ù²î¸é Ç×»ó Àç¹èÄ¡
+    // OwnerCharacter ìœ„ì¹˜ê°€ ë°”ë€Œë©´ í•­ìƒ ìž¬ë°°ì¹˜
     if (OwningCharacter)
     {
         FVector NewBase = OwningCharacter->GetCapsuleComponent()->GetComponentLocation() 
@@ -60,27 +60,34 @@ void AWTAttackIndicator::InitIndicator(EIndicatorShape Shape,
 
     OwningCharacter = InOwner;
 
-    if (IndicatorShape == EIndicatorShape::Rectangle || IndicatorShape == EIndicatorShape::Box)
+    if (IndicatorShape == EIndicatorShape::Rectangle)
     {
         PlaneMesh->SetVisibility(true);
         SectorMesh->SetVisibility(false);
 
-        // Plane ±âº» 100¡¿100cm ±âÁØ ½ºÄÉÀÏ
+        // Plane ê¸°ë³¸ 100Ã—100cm ê¸°ì¤€ ìŠ¤ì¼€ì¼
         float ScaleX = RectWidth / 100.f;
         float ScaleY = RectDepth / 100.f;
         PlaneMesh->SetRelativeScale3D(FVector(ScaleX, ScaleY, 1.f));
-        PlaneMesh->SetRelativeLocation(FVector(0.f, RectDepth * 0.5f, 0.f));
+
+        // ì‹œìž‘ ì˜¤í”„ì…‹(ìºë¦­í„° ì•ž ëª‡ cm ì§€ì )
+        const float StartOffsetCM = OwningCharacter->GetAttackIndicatorStartOffset();
+
+        const float HalfDepth = RectDepth * 0.5f;
+
+        // ë©”ì‹œ ìœ„ì¹˜: ì‹œìž‘ ì˜¤í”„ì…‹
+        PlaneMesh->SetRelativeLocation(FVector(0.f, StartOffsetCM + HalfDepth, 0.f));
     }
     else // Sector
     {
         PlaneMesh->SetVisibility(false);
         SectorMesh->SetVisibility(true);
 
-        // OuterRadius ±âÁØ ½ºÄÉÀÏ
+        // OuterRadius ê¸°ì¤€ ìŠ¤ì¼€ì¼
         float Scale = OuterRadius / 100.f;
         SectorMesh->SetRelativeScale3D(FVector(Scale, Scale, 1.f));
 
-        // ¸ÓÆ¼¸®¾ó ÆÄ¶ó¹ÌÅÍ·Î Inner/Angle Á¦¾î
+        // ë¨¸í‹°ë¦¬ì–¼ íŒŒë¼ë¯¸í„°ë¡œ Inner/Angle ì œì–´
         if (UMaterialInstanceDynamic* MID = SectorMesh->CreateAndSetMaterialInstanceDynamic(0))
         {
             MID->SetScalarParameterValue(TEXT("InnerRadius"), InnerRadius / OuterRadius);
