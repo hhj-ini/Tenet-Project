@@ -8,8 +8,7 @@
 
 class LobbyServer;
 
-class ServerSession
-{
+class ServerSession {
 public:
 	ServerSession(int nSessionID, boost::asio::io_context& io_context, LobbyServer* pServer);
 	~ServerSession();
