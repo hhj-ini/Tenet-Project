@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+ // Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -6,9 +6,11 @@
 #include "GameFramework/PlayerController.h"
 #include "ActorIndicator/WTTargetIndicator.h"
 #include "ActorIndicator/WTPortalIndicator.h"
+#include "ActorIndicator/WTAttackIndicator.h"
 #include "Interface/WTPlayerControllerInterface.h"
 #include "WTPlayerControllerBase.h"
 #include "WTEnum.h"
+
 #include "WTPlayerController.generated.h"
 
 /**
@@ -59,7 +61,6 @@ protected:
 
 public:
 	virtual void UpdateSelectCharacterRemainingTime(float InNewTime) override;
-
 	virtual void UpdateSelectCharacterConfirmedImage(APlayerState* InChangedConfirmFlagPlayerState) override;
 
 private:
@@ -84,7 +85,7 @@ public:
 	uint8 DesiredTeam;            // 예: 0 (Red), 1 (Blue)
 
 protected:
-	// 입력 처리 함수 (1~7번 키, 팀 전환 키)
+// 입력 처리 함수 (1~7번 키, 팀 전환 키)
 	UFUNCTION()
 	void OnSelectCharacter1();
 	UFUNCTION()
@@ -107,13 +108,14 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerRPCChangeSelection(int32 NewCharacterIndex, uint8 NewTeam);
 
-// Replication Section
+	// Replication Section
 	UFUNCTION(Server, Reliable)
 	void ServerRPCCharacterConfirmed();
 
 public:
 	UFUNCTION(Client, Reliable)
 	void ClientRPCButtonState(uint8 InNewState);
+
 
 // KillLog Widget Section
 protected:

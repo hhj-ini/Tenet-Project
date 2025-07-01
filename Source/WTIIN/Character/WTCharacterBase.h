@@ -15,19 +15,13 @@
 #include "GameData/WTCharacterBaseStat.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "ActorProjectile/WTProjectile.h"
+#include "WTEnum.h"
 
 #include "WTCharacterBase.generated.h"
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnSkillCooldownStartedDelegate, float /*TotalCooldown*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnSkillCooldownUpdatedDelegate, float /*RemainingTime*/);
 DECLARE_MULTICAST_DELEGATE(FOnSkillCooldownFinishedDelegate);
-
-UENUM()
-enum class ECharacterControlType : uint8
-{
-	Shoulder,
-	Top
-};
 
 UCLASS()
 class WTIIN_API AWTCharacterBase : public ACharacter, public IWTAnimationAttackInterface, public IWTAnimationSkillInterface, 
@@ -206,15 +200,12 @@ protected:
  
 // Attack Button Indicator Section
 public:
-	// 공격 인디케이터 기능 사용 여부
-	bool UseAttackIndicator() const { return bUseAttackIndicator; }
-	// 공격 인디케이터에서 사용할 최대 범위 (월드 유닛)
-	float GetAttackIndicatorRange() const { return AttackIndicatorRange; }
+	bool UseTargetIndicator() const { return bUseTargetIndicator; }
+	float GetTargetIndicatorRange() const { return TargetIndicatorRange; }
 
 protected:
-	bool bUseAttackIndicator = false;
-
-	float AttackIndicatorRange = 0.0f;
+	bool bUseTargetIndicator = false;
+	float TargetIndicatorRange = 0.0f;
 
 // Teleport Section
 public:
@@ -331,6 +322,24 @@ private:
 	void DisableController();
 
 // Indicator Component Section
+public:
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator")
+	EIndicatorShape IndicatorShape = EIndicatorShape::Rectangle;
+
+	/** Rectangle/Box �� �ʺ񡤱��� (cm) */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Rect")
+	float IndicatorWidth = 100.f;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Rect")
+	float IndicatorDepth = 300.f;
+
+	/** Sector �� �Ķ���� */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
+	float SectorInnerRadius = 50.f;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
+	float SectorOuterRadius = 300.f;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
+	float SectorAngleDeg = 60.f;
+
 public:
 	UFUNCTION()
 	void UpdateIndicatorColors();

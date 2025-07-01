@@ -122,12 +122,20 @@ public:
 	UPROPERTY()
 	TObjectPtr < class AWTPortalIndicator> CurrentPortalIndicator;
 
-	// Attack Indicator Sectoin
+// Attack Indicator Section
+public:
+	FORCEINLINE virtual FVector GetFinalAttackIndicatorLocation() const override { return FinalTargetIndicatorLocation; }
+
+private:
+	// Sig 전용
 	UPROPERTY()
-	class AWTTargetIndicator* CurrentAttackIndicator;
-	FVector FinalAttackIndicatorLocation;
-		
-	FORCEINLINE virtual FVector GetFinalAttackIndicatorLocation() const override { return FinalAttackIndicatorLocation; }
+	TObjectPtr<class AWTTargetIndicator> CurrentTargetIndicator; 
+
+	FVector FinalTargetIndicatorLocation; 
+
+	// 공용 Attack 인디케이터
+	UPROPERTY()
+	TObjectPtr<class AWTAttackIndicator> CurrentAttackIndicator; 
 
 // Set Input Enable
 public:

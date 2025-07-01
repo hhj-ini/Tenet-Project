@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Character/WTCharacterBase.h"
 #include "WTTargetIndicator.generated.h"
 
 
