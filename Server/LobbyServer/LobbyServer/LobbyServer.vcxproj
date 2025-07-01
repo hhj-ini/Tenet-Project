@@ -129,12 +129,14 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="GameServerManager.h" />
     <ClInclude Include="LobbyServer.h" />
     <ClInclude Include="MatchingManager.h" />
     <ClInclude Include="Protocol.h" />
     <ClInclude Include="ServerSession.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="GameServerManager.cpp" />
     <ClCompile Include="LobbyServerMain.cpp" />
     <ClCompile Include="MatchingManager.cpp" />
     <ClCompile Include="ServerSession.cpp" />

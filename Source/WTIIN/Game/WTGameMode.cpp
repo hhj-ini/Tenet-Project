@@ -86,7 +86,10 @@ void AWTGameMode::BeginPlay()
 
 	UE_LOG(LogTemp, Log, TEXT("[GameMode] Registered %d valid breakable block actors."), FoundActors.Num());
 
+#if WITH_EDITOR
 	GetWorldTimerManager().SetTimer(SelectTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
+	// 에디터 환경에서만 타이머 바로 실행. 
+#endif
 }
 
 void AWTGameMode::GameTimerUpdate()
@@ -252,8 +255,6 @@ void AWTGameMode::SelectRandomCharacter()
 				RedSelectableCharacters.RemoveAt(RedIndex);
 				RedIndex = FMath::RandRange(0, RedSelectableCharacters.Num() - 1);
 			}
-
-			AWTPlayerController* WTPC = Cast<AWTPlayerController>(WTPS->GetPlayerController());
 		}
 		UE_LOG(LogWTNetwork, Log, TEXT("Character - %d"), WTPS->Character);
 	}
@@ -270,7 +271,14 @@ void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* Dea
 	{
 		AWTPlayerState* KillerState = Cast<AWTPlayerState>(KillerController->GetPlayerState<APlayerState>());
 		const uint8 KillerTeam = KillerState->GetTeam();
-		WTGameState->TeamScore[KillerTeam]++;
+		if (0 == KillerTeam)
+		{
+			++WTGameState->RedTeamScore;
+		}
+		else
+		{
+			++WTGameState->BlueTeamScore;
+		}
 	}
 
 	AWTPlayerState* KillerPS = KillerController->GetPlayerState<AWTPlayerState>();
@@ -324,6 +332,22 @@ FTransform AWTGameMode::GetPlayerStartTransform(uint8 Team) const
 		int32 RandIndex = FMath::RandRange(0, BlueTeamStartArray.Num() - 1);
 		return BlueTeamStartArray[RandIndex]->GetActorTransform();
 	}
+}
+
+void AWTGameMode::PostLogin(APlayerController* NewPlayer)
+{
+	Super::PostLogin(NewPlayer);
+
+#if WITH_EDITOR
+	// 에디터에서는 모든 플레이어가 들어오지 않아도 바로 시작
+	
+#else
+	// 에디터가 아니라면 모든 플레이어들이 들어오면 매치 시작
+	if (GetNumPlayers() >= 6)
+	{	
+		GetWorldTimerManager().SetTimer(SelectTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
+	}
+#endif
 }
 
 void AWTGameMode::RestartPlayer(AController* NewPlayer)

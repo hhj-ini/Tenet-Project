@@ -10,8 +10,7 @@
 #include "MatchingManager.h"
 #include "Protocol.h"
 
-class LobbyServer 
-{
+class LobbyServer {
 public:
 	LobbyServer(boost::asio::io_context& io_context)
 		: m_acceptor(io_context, boost::asio::ip::tcp::endpoint(boost::asio::ip::tcp::v4(), PORT))

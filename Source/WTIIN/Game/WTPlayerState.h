@@ -19,7 +19,7 @@ class WTIIN_API AWTPlayerState : public APlayerState, public IWTPlayerStateInter
 
 public:
 	AWTPlayerState();
-
+	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const override;
 	virtual void GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const override;
 
@@ -76,8 +76,8 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_DeathCount)
 	uint8 DeathCount;
 
-	UPROPERTY(ReplicatedUsing = OnRep_AssistCount)
-	uint8 AssistCount;
+	UPROPERTY(ReplicatedUsing = OnRep_DamageAmount)
+	float DamageAmount;
 
 private:
 	UFUNCTION()
@@ -87,5 +87,6 @@ private:
 	void OnRep_DeathCount();
 
 	UFUNCTION()
-	void OnRep_AssistCount();
+	void OnRep_DamageAmount();
+
 };

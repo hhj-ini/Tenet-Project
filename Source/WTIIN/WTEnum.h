@@ -50,3 +50,15 @@ enum class EIndicatorShape : uint8 {
 	Box       UMETA(DisplayName = "Box"),
 	Sector    UMETA(DisplayName = "Sector")
 };
+
+// 튜토리얼 스크립트 관리용
+UENUM(BlueprintType)
+enum class ETutorialStatus : uint8
+{
+	None,
+	MoveForward,
+	AttackBA,
+	AttackNPC,
+	UseSkill,
+	End
+};

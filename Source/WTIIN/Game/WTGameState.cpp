@@ -10,12 +10,11 @@
 #include "WTIIN.h"
 #include "Game/WTPlayerState.h"
 #include "Kismet/GameplayStatics.h"
+#include "Player/WTPlayerController.h"
 
 
-AWTGameState::AWTGameState()
+AWTGameState::AWTGameState() :RedTeamScore(0), BlueTeamScore(0), RedButtonState(0), BlueButtonState(0)
 {
-	TeamScore.Add(0);
-	TeamScore.Add(0);
 }
 
 void AWTGameState::BeginPlay()
@@ -28,8 +27,29 @@ void AWTGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWTGameState, RemainingTime);
-	DOREPLIFETIME(AWTGameState, TeamScore);
 	DOREPLIFETIME(AWTGameState, SelectCharacterRemainingTime);
+	DOREPLIFETIME(AWTGameState, RedTeamScore);
+	DOREPLIFETIME(AWTGameState, BlueTeamScore);
+}
+
+void AWTGameState::NotifyPlayerJoined(APlayerState* InPlayerState)
+{
+#if WITH_EDITOR
+#else
+	if (!JoinedPlayerArray.Contains(InPlayerState))
+	{
+		JoinedPlayerArray.Add(InPlayerState);
+
+		if (JoinedPlayerArray.Num() >= 6)
+		{
+			AWTPlayerController* WTController = Cast<AWTPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
+			if (WTController)
+			{
+				WTController->EndLoading();
+			}
+		}
+	}
+#endif
 }
 
 void AWTGameState::OnRep_RemainingTime()
@@ -70,17 +90,26 @@ void AWTGameState::OnRep_SelectCharacterRemainingTime()
 	}
 }
 
-void AWTGameState::OnRep_TeamScore()
+void AWTGameState::OnRep_RedTeamScore()
 {
 	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
 	if (WTController)
 	{
-		WTController->UpdateTeamScore(TeamScore[0], TeamScore[1]);
+		WTController->UpdateTeamScore(RedTeamScore, 0);
+	}
+}
+
+void AWTGameState::OnRep_BlueTeamScore()
+{
+	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
+	if (WTController)
+	{
+		WTController->UpdateTeamScore(RedTeamScore, 1);
 	}
 }
 
 bool AWTGameState::GetGameResult(uint8 InTeam)
 {
-	uint8 EnemyTeam = (~InTeam) & (1);
-	return TeamScore[InTeam] > TeamScore[EnemyTeam];
+	bool bIsRedTeam = !(static_cast<bool>(InTeam));
+	return bIsRedTeam ? RedTeamScore > BlueTeamScore : BlueTeamScore > RedTeamScore;
 }

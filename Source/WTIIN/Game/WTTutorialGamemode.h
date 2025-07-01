@@ -1,0 +1,52 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "WTEnum.h"
+#include "WTTutorialGamemode.generated.h"
+
+/**
+ * 
+ */
+
+
+
+UCLASS()
+class WTIIN_API AWTTutorialGamemode : public AGameModeBase
+{
+	GENERATED_BODY()
+	
+public:
+	AWTTutorialGamemode();
+
+	virtual void BeginPlay() override;
+
+	UPROPERTY()
+	ETutorialStatus CurrentStatus = ETutorialStatus::None;
+
+private:
+	UFUNCTION()
+	void OnTriggerBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);
+
+	UFUNCTION()
+	void OnTutorialBADestroyed(AActor* DestroyedActor);
+
+	UFUNCTION()
+	void OnTutorialEnemyCharacterDied(class AWTTutorialEnemyCharacter* InDeadCharacter);
+
+	UPROPERTY()
+	TArray<class AWTBreakableBlockActor*> BreakableActors;
+
+	UPROPERTY()
+	class AWTTutorialEnemyCharacter* TutorialEnemyCharacter;
+
+	UPROPERTY()
+	TSubclassOf<AWTTutorialEnemyCharacter> EnemyCharacterClass;
+
+	void SpawnTutorialEnemyCharacter();
+
+	void ChangeStatus(ETutorialStatus Status);
+	class AWTTutorialController* GetPC();
+};

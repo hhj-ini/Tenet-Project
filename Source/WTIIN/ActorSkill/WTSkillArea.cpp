@@ -33,6 +33,9 @@ AWTSkillArea::AWTSkillArea()
 	// Collision Component
 	CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
 	CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
+	// 생성자에서 Collision 끄기 - 지연 감지를 위함
+	CollisionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
 	if (GetNetMode() != ENetMode::NM_DedicatedServer)
 	{
 		// Basic Mesh Setting
@@ -169,6 +172,9 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	SkillRadius = InSkillRadius;
 	LifeTime = InLifeTime;
 	EffectType = InEffectType;
+	UE_LOG(LogTemp, Log, TEXT("InitializeSkillArea - Effect Type: %s"), *EffectType.ToString());
+	// 지연 감지를 위해 Collision 키기
+	CollisionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 
 	SetLifeSpan(LifeTime);
 
@@ -240,20 +246,21 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 			}
 		}
 	}
+
 }
 
 void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 	bool bFromSweep, const FHitResult& SweepResult)
 {
+	// 스킬 사용자는 제외합니다.
+	if (OtherActor == GetOwner())
+	{
+		return;
+	}
+
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
-		// 스킬 사용자는 제외합니다.
-		if (OtherActor == SkillOwner)
-		{
-			return;
-		}
-
 		DetectedActors.Add(OtherActor);
 
 		// 영역에 들어온 대상에 대해 모든 효과를 적용합니다.
@@ -274,6 +281,12 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 	}
 	else
 	{
+		UE_LOG(LogTemp, Log, TEXT("OnOverlapBegin - Effect Type: %s"), *EffectType.ToString());
+		if (EffectType.Compare(FName("Freeze")))
+		{
+			return;
+		}
+
 		if (ACharacter* CharPlayer = Cast<ACharacter>(OtherActor))
 		{
 			if (AWTPlayerController* PC = Cast<AWTPlayerController>(CharPlayer->GetController()))

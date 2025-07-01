@@ -39,7 +39,9 @@ public:
 	TSubclassOf<AActor> SelectedCharacter;
 
 private:
+#if !UE_SERVER
 	std::unique_ptr<LobbyClient> Client;
 	std::shared_ptr<boost::asio::io_context> IOContext;
 	std::unique_ptr<std::thread> IOThread;
+#endif
 };

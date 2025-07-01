@@ -21,6 +21,8 @@ public:
 	virtual void BeginPlay();
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const;
 
+	void NotifyPlayerJoined(APlayerState* InPlayerState);
+
 protected:
 	// Timer Section
 	FTimerHandle TimerHandle;
@@ -41,12 +43,18 @@ private:
 
 // Team Score Section
 public:
-	UPROPERTY(ReplicatedUsing = OnRep_TeamScore)
-	TArray<uint8> TeamScore;	// Team, Score
+	UPROPERTY(ReplicatedUsing = OnRep_RedTeamScore)
+	uint8 RedTeamScore;
+
+	UPROPERTY(ReplicatedUsing = OnRep_BlueTeamScore)
+	uint8 BlueTeamScore;
 
 private:
 	UFUNCTION()
-	void OnRep_TeamScore();
+	void OnRep_RedTeamScore();
+
+	UFUNCTION()
+	void OnRep_BlueTeamScore();
 
 	bool GetGameResult(uint8 InTeam);
 
@@ -57,4 +65,8 @@ public:
 
 	UPROPERTY()
 	uint8 BlueButtonState;
+
+private:
+	UPROPERTY()
+	TArray<TObjectPtr<APlayerState>> JoinedPlayerArray;
 };
