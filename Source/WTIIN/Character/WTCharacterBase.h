@@ -40,7 +40,7 @@ public:
 	virtual void OnRep_PlayerState() override;
 	virtual void Destroyed() override;
 
-	// Äİ¸®Àü ÇÁ¸®¼Â ÆÀº° µî·Ï ÇÔ¼ö
+	// ì½œë¦¬ì „ í”„ë¦¬ì…‹ íŒ€ë³„ ë“±ë¡ í•¨ìˆ˜
 	void SetTeamCollisionPreset();
 
 	FOnSkillCooldownStartedDelegate OnSkillCooldownStarted;
@@ -49,31 +49,31 @@ public:
 
 	virtual void Skill();
 
-	// ÄÁÆ®·Ñ·¯¿¡¼­ µå·¡±×ÇÑ À§Ä¡¸¦ Àü´Ş
+	// ì»¨íŠ¸ë¡¤ëŸ¬ì—ì„œ ë“œë˜ê·¸í•œ ìœ„ì¹˜ë¥¼ ì „ë‹¬
 	bool IsUsingSkillIndicator() { return bUseSkillIndicator; }
 
 	float GetSkillRadius() { return SkillRangeRadius; }
 	float GetSkillRange() { return SkillRange; }
 
-	// ½ºÅ³ ¹öÆ° µå·¡±× ¹æ½Ä »ç¿ë
+	// ìŠ¤í‚¬ ë²„íŠ¼ ë“œë˜ê·¸ ë°©ì‹ ì‚¬ìš©
 	bool IsUsingSkillJoystick() { return bUseSkillJoystick; }
 	
-	// Æ÷Å» ÀÎµğÄÉÀÌÅÍ »ç¿ë
+	// í¬íƒˆ ì¸ë””ì¼€ì´í„° ì‚¬ìš©
 	bool IsUsingPortalIndicator() { return bUsePortalIndicator; }
 
-	// ³Ë¹éÁßÀÎÁö Àü´Ş
+	// ë„‰ë°±ì¤‘ì¸ì§€ ì „ë‹¬
 	bool IsKnockback() { return bIsKnockback; }
 	void SetKnockback(bool Status) { bIsKnockback = Status; }
 	void ResetKnockbackFlag() { bIsKnockback = false; }
 
-	// ÆÀ °ü·Ã º¯¼ö
+	// íŒ€ ê´€ë ¨ ë³€ìˆ˜
 	uint8 GetTeam();
 	uint8 GetLocalPlayerTeam() const;
 
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 
-	// ¸®ÇÃ¸®ÄÉÀÌ¼Ç µî·Ï ÇÔ¼ö
+	// ë¦¬í”Œë¦¬ì¼€ì´ì…˜ ë“±ë¡ í•¨ìˆ˜
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UPROPERTY(EditAnywhere, Category = CharacterControl, Meta = (AllowPrivateAccess = "true"))
@@ -119,19 +119,19 @@ protected:
 
 // Skill Section
 protected:
-	// ½ºÅ³ ¿µ¿ª °ü·Ã ÆÄ¶ó¹ÌÅÍ (¹İÁö¸§, Áö¼Ó½Ã°£, È¿°ú Å¸ÀÔ)
-	// ±âº» ¿µ¿ª ¹İÁö¸§ 400 (Áï, Áö¸§ 8m), Áö¼Ó½Ã°£ 6ÃÊ, È¿°ú Å¸ÀÔ "Freeze"
+	// ìŠ¤í‚¬ ì˜ì—­ ê´€ë ¨ íŒŒë¼ë¯¸í„° (ë°˜ì§€ë¦„, ì§€ì†ì‹œê°„, íš¨ê³¼ íƒ€ì…)
+	// ê¸°ë³¸ ì˜ì—­ ë°˜ì§€ë¦„ 400 (ì¦‰, ì§€ë¦„ 8m), ì§€ì†ì‹œê°„ 6ì´ˆ, íš¨ê³¼ íƒ€ì… "Freeze"
 	virtual float GetSkillAreaRadius() const { return 400.f; }
 	virtual float GetSkillAreaLifeTime() const { return 6.f; }
 	virtual FName GetSkillAreaEffectType() const { return FName("Freeze"); }
 
-	// ½ºÅ³ È¿°ú ½ÇÇà: ¿µ¿ª ¾×ÅÍ¸¦ »ı¼ºÇÏ¿© ÇØ´ç ¿µ¿ª¿¡ È¿°ú¸¦ ºÎ¿©ÇÕ´Ï´Ù.
+	// ìŠ¤í‚¬ íš¨ê³¼ ì‹¤í–‰: ì˜ì—­ ì•¡í„°ë¥¼ ìƒì„±í•˜ì—¬ í•´ë‹¹ ì˜ì—­ì— íš¨ê³¼ë¥¼ ë¶€ì—¬í•©ë‹ˆë‹¤.
 	virtual void ExecuteSkill();
 
-	// ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ÇÔ¼ö
+	// ì• ë‹˜ ë…¸í‹°íŒŒì´ í•¨ìˆ˜
 	virtual void SkillHitCheck() override;
 
-	// ½ºÅ³ ¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ÇÔ¼ö
+	// ìŠ¤í‚¬ ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ í•¨ìˆ˜
 	void PlaySkillAnimation(AWTCharacterBase* CharacterToPlay);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
@@ -143,37 +143,37 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRange = 0.f;
 
-	// ½ºÅ³ ¾Ö´Ï¸ŞÀÌ¼Ç Á¾·á ÈÄ È£ÃâµÇ´Â ÇÔ¼ö (°øÅë ·ÎÁ÷)	
+	// ìŠ¤í‚¬ ì• ë‹ˆë©”ì´ì…˜ ì¢…ë£Œ í›„ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜ (ê³µí†µ ë¡œì§)	
 	virtual void SkillActionEnd(UAnimMontage* Montage, bool bInterrupted);	
 
-	// ½ºÅ³ Ä³½ºÆÃ »óÅÂ ÇÃ·¡±×
+	// ìŠ¤í‚¬ ìºìŠ¤íŒ… ìƒíƒœ í”Œë˜ê·¸
 	bool bIsSkillCasting = false;
 
-	// ¿¡³ÊÁö ¼Ò¸ğ °ü·Ã ÇÔ¼ö (ÇÊ¿ä½Ã)
+	// ì—ë„ˆì§€ ì†Œëª¨ ê´€ë ¨ í•¨ìˆ˜ (í•„ìš”ì‹œ)
 	float ConsumeSkillEnergy(float EnergyCost);
 	FTimerHandle SkillDestroyTimerHandle;
 
-	// ½ºÅ³ È£Ãâ Á÷Àü ÀúÀåÇÑ ¿ø·¡ È¸Àü°ª
+	// ìŠ¤í‚¬ í˜¸ì¶œ ì§ì „ ì €ì¥í•œ ì›ë˜ íšŒì „ê°’
 	FRotator CachedOriginalRotation;
 
-	// ½ºÅ³ ¹öÆ° µå·¡±×·ÎºÎÅÍ ¼³Á¤µÈ ¸ñÇ¥ À§Ä¡
+	// ìŠ¤í‚¬ ë²„íŠ¼ ë“œë˜ê·¸ë¡œë¶€í„° ì„¤ì •ëœ ëª©í‘œ ìœ„ì¹˜
 	FVector SkillTargetLocation;
 
-	// ½ºÅ³ ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ½Ã°£: »ó¼Ó¹ŞÀº Å¬·¡½º¿¡¼­ °ªÀ» º¯°æÇÒ ¼ö ÀÖµµ·Ï BlueprintReadOnly ¼Ó¼º Ãß°¡
+	// ìŠ¤í‚¬ ì• ë‹˜ ë…¸í‹°íŒŒì´ ì‹œê°„: ìƒì†ë°›ì€ í´ë˜ìŠ¤ì—ì„œ ê°’ì„ ë³€ê²½í•  ìˆ˜ ìˆë„ë¡ BlueprintReadOnly ì†ì„± ì¶”ê°€
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillAnimNotifyTime;
 
-	float SkillPlayRate = 1.0f; // ½ºÅ³ ¸ùÅ¸ÁÖ Àç»ı ¼Óµµ
+	float SkillPlayRate = 1.0f; // ìŠ¤í‚¬ ëª½íƒ€ì£¼ ì¬ìƒ ì†ë„
 
-	bool bUseSkillIndicator = false; // ½ºÅ³ ÀÎµğÄÉÀÌÅÍ »ç¿ë¿©ºÎ
-	bool bUseSkillJoystick = false; // ½ºÅ³ µå·¡±× ¹æ½Ä »ç¿ë¿©ºÎ
-	bool bUsePortalIndicator = false;
+	bool bUseSkillIndicator = false;	// ìŠ¤í‚¬ ì¸ë””ì¼€ì´í„° ì‚¬ìš©ì—¬ë¶€			ë””ì„¼íŠ¸, ë§¤ë“œ
+	bool bUseSkillJoystick = false;		// ìŠ¤í‚¬ ë“œë˜ê·¸ ë°©ì‹ ì‚¬ìš©ì—¬ë¶€		ë””ì„¼íŠ¸, ë§¤ë“œ, í¬ìŠ¤, ë¦¬ì½”, ìŠ¬ë¦¬ 
+	bool bUsePortalIndicator = false;	// ìŠ¤í‚¬ í¬íƒˆ ì¸ë””ì¼€ì´í„° ì‚¬ìš©ì—¬ë¶€	í¬ìŠ¤
 
 	uint8 bIsKnockback : 1;
 
-// Skill Cooldown °ü·Ã ¸â¹ö ¹× ÇÔ¼ö
+// Skill Cooldown ê´€ë ¨ ë©¤ë²„ ë° í•¨ìˆ˜
 public:
-	// Ãß°¡: HUDÀÇ Cooldown À§Á¬ ÀÎ½ºÅÏ½º¸¦ ÀúÀåÇÒ Æ÷ÀÎÅÍ ¹× ¼³Á¤ ÇÔ¼ö
+	// ì¶”ê°€: HUDì˜ Cooldown ìœ„ì ¯ ì¸ìŠ¤í„´ìŠ¤ë¥¼ ì €ì¥í•  í¬ì¸í„° ë° ì„¤ì • í•¨ìˆ˜
 	UPROPERTY(BlueprintReadOnly, Category = "Skill")
 	class UWTSkillCooldownWidget* SkillCooldownWidgetInstance;
 
@@ -200,9 +200,7 @@ protected:
  
 // Attack Button Indicator Section
 public:
-	// °ø°İ ÀÎµğÄÉÀÌÅÍ ±â´É »ç¿ë ¿©ºÎ
 	bool UseTargetIndicator() const { return bUseTargetIndicator; }
-	// °ø°İ ÀÎµğÄÉÀÌÅÍ¿¡¼­ »ç¿ëÇÒ ÃÖ´ë ¹üÀ§ (¿ùµå À¯´Ö)
 	float GetTargetIndicatorRange() const { return TargetIndicatorRange; }
 
 protected:
@@ -216,7 +214,7 @@ public:
 	virtual void ResetTeleport();
 
 protected:
-	// ÅÚ·¹Æ÷Æ® Áßº¹ ½ÇÇà ¹æÁö¿ë º¯¼ö (¸ğµç Ä³¸¯ÅÍ°¡ °øÅëÀ¸·Î »ç¿ë)
+	// í…”ë ˆí¬íŠ¸ ì¤‘ë³µ ì‹¤í–‰ ë°©ì§€ìš© ë³€ìˆ˜ (ëª¨ë“  ìºë¦­í„°ê°€ ê³µí†µìœ¼ë¡œ ì‚¬ìš©)
 	bool bCanTeleport = true;
 
 // Dead Section
@@ -226,40 +224,40 @@ public:
 	UFUNCTION()
 	virtual void OnRespawnTimeExpired();
 
-	// Sig ½ºÅ³¿¡ ÀÇÇÑ Áï½Ã ºÎÈ° ÇÔ¼ö (Sig ½ºÅ³¿¡¼­ È£Ãâ)
+	// Sig ìŠ¤í‚¬ì— ì˜í•œ ì¦‰ì‹œ ë¶€í™œ í•¨ìˆ˜ (Sig ìŠ¤í‚¬ì—ì„œ í˜¸ì¶œ)
 	UFUNCTION(BlueprintCallable, Category = "Respawn")
 	virtual void InstantRespawn();
 
 protected:
-	// ¸ùÅ¸ÁÖ °ü·Ã ¸â¹ö º¯¼ö
+	// ëª½íƒ€ì£¼ ê´€ë ¨ ë©¤ë²„ ë³€ìˆ˜
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UAnimMontage> DeadMontage;
 
 	void PlayDeadAnimation();
 
-	// ºÎÈ° °ü·Ã ¸â¹ö º¯¼ö
+	// ë¶€í™œ ê´€ë ¨ ë©¤ë²„ ë³€ìˆ˜
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Respawn")
 	FVector SavedDeadLocation;
 
-	// Á×À½ ¾Ö´Ï¸ŞÀÌ¼Ç Á¾·á Å¸ÀÌ¸Ó ÇÚµé (ºÎÈ° ½Ã Ãë¼ÒÇÏ±â À§ÇØ ¸â¹ö º¯¼ö·Î ¼±¾ğ)
+	// ì£½ìŒ ì• ë‹ˆë©”ì´ì…˜ ì¢…ë£Œ íƒ€ì´ë¨¸ í•¸ë“¤ (ë¶€í™œ ì‹œ ì·¨ì†Œí•˜ê¸° ìœ„í•´ ë©¤ë²„ ë³€ìˆ˜ë¡œ ì„ ì–¸)
 	FTimerHandle DeadAnimEndHandle;
 
-	// Áï½Ã ºÎÈ° Ã³¸®µÇ¾ú´ÂÁö ¿©ºÎ ÇÃ·¡±×
+	// ì¦‰ì‹œ ë¶€í™œ ì²˜ë¦¬ë˜ì—ˆëŠ”ì§€ ì—¬ë¶€ í”Œë˜ê·¸
 	bool bInstantResurrected = false;
 
 // Invincible Section
 protected:
-	// ¹«Àû »óÅÂ ÇÃ·¡±×
+	// ë¬´ì  ìƒíƒœ í”Œë˜ê·¸
 	bool bIsInvincible = false;
 
-	// ¹«Àû »óÅÂ¸¦ Ç¥½ÃÇÒ ±¸ ÄÄÆ÷³ÍÆ®
+	// ë¬´ì  ìƒíƒœë¥¼ í‘œì‹œí•  êµ¬ ì»´í¬ë„ŒíŠ¸
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Invincibility", meta = (HideInEditor))
 	TObjectPtr<UStaticMeshComponent> InvincibilitySphere;
 
-	// ¹«Àû Å¸ÀÌ¸Ó ÇÚµé
+	// ë¬´ì  íƒ€ì´ë¨¸ í•¸ë“¤
 	FTimerHandle InvincibilityTimerHandle;
 
-	// ¹«Àû »óÅÂ È°¼ºÈ­/ºñÈ°¼ºÈ­ ÇÔ¼ö
+	// ë¬´ì  ìƒíƒœ í™œì„±í™”/ë¹„í™œì„±í™” í•¨ìˆ˜
 	void EnableInvincibility();
 	void DisableInvincibility();
 
@@ -277,8 +275,8 @@ protected:
 
 // Rewind Section
 public:
-	// IWTRewindableInterface ±¸Çö
-	virtual void SaveRewindState_Implementation(const FWTRewindState& NewState) override {} // ÇÊ¿ä½Ã ±¸Çö
+	// IWTRewindableInterface êµ¬í˜„
+	virtual void SaveRewindState_Implementation(const FWTRewindState& NewState) override {} // í•„ìš”ì‹œ êµ¬í˜„
 	virtual void RewindToState_Implementation(const FWTRewindState& RewindState) override;
 
 	void RewindMontageEnded(UAnimMontage* Montage, bool bInterrupted);
@@ -287,13 +285,13 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Animation)
 	TObjectPtr<class UAnimMontage> RewindMontage;
 
-	// ±âÁ¸ ¸â¹öµé ¿Ü¿¡ ¸®¿ÍÀÎµå ÄÄÆ÷³ÍÆ® Ãß°¡
+	// ê¸°ì¡´ ë©¤ë²„ë“¤ ì™¸ì— ë¦¬ì™€ì¸ë“œ ì»´í¬ë„ŒíŠ¸ ì¶”ê°€
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
 	class UWTRewindComponent* RewindComponent;
 
 // UI Widget Section
 public:
-	/** OverlayBarWidget Æ÷ÀÎÅÍ¸¦ ¾ÈÀüÇÏ°Ô ²¨³»°Å³ª, ¹Ù·Î ¼û±è/Ç¥½ÃÇÒ ¼ö ÀÖ´Â ÇÔ¼ö */
+	/** OverlayBarWidget í¬ì¸í„°ë¥¼ ì•ˆì „í•˜ê²Œ êº¼ë‚´ê±°ë‚˜, ë°”ë¡œ ìˆ¨ê¹€/í‘œì‹œí•  ìˆ˜ ìˆëŠ” í•¨ìˆ˜ */
 	UOverlayBarWidget* GetOverlayBarWidget() const { return OverlayBar; }
 	void SetOverlayBarVisibility(ESlateVisibility InVisibility)
 	{
@@ -302,18 +300,18 @@ public:
 	}
 
 	protected:
-		// OverlayBar°¡ ÀÌ¹Ì ÇÑ ¹ø ÄÑÁ³´ÂÁö Ã¼Å©
+		// OverlayBarê°€ ì´ë¯¸ í•œ ë²ˆ ì¼œì¡ŒëŠ”ì§€ ì²´í¬
 		bool bOverlayShown = false;
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "UI")
 	TObjectPtr<class UWidgetComponent> OverlayWidgetComponent;
 
-	// ºí·çÇÁ¸°Æ®¿¡¼­ ¼¼ÆÃÇÒ OverlayBar Å¬·¡½º ·¹ÆÛ·±½º
+	// ë¸”ë£¨í”„ë¦°íŠ¸ì—ì„œ ì„¸íŒ…í•  OverlayBar í´ë˜ìŠ¤ ë ˆí¼ëŸ°ìŠ¤
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UOverlayBarWidget> OverlayBarClass;
 
-	// »ı¼ºµÈ OverlayBar ÀÎ½ºÅÏ½º
+	// ìƒì„±ëœ OverlayBar ì¸ìŠ¤í„´ìŠ¤
 	UPROPERTY()
 	UOverlayBarWidget* OverlayBar;
 
@@ -328,13 +326,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator")
 	EIndicatorShape IndicatorShape = EIndicatorShape::Rectangle;
 
-	/** Rectangle/Box ¿ë ³Êºñ¡¤±íÀÌ (cm) */
+	/** Rectangle/Box ï¿½ï¿½ ï¿½Êºñ¡¤±ï¿½ï¿½ï¿½ (cm) */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Rect")
 	float IndicatorWidth = 100.f;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Rect")
 	float IndicatorDepth = 300.f;
 
-	/** Sector ¿ë ÆÄ¶ó¹ÌÅÍ */
+	/** Sector ï¿½ï¿½ ï¿½Ä¶ï¿½ï¿½ï¿½ï¿½ */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
 	float SectorInnerRadius = 50.f;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
@@ -365,7 +363,7 @@ private:
 public:
 	void InitializeOpacityMaterial()
 	{
-		// ½½·Ô ÀÎµ¦½º 0¿¡¸¸ Àû¿ë
+		// ìŠ¬ë¡¯ ì¸ë±ìŠ¤ 0ì—ë§Œ ì ìš©
 		OpacityMat = GetMesh()->CreateDynamicMaterialInstance(0);
 	}
 
@@ -392,7 +390,7 @@ protected:
 	UFUNCTION(Client, Unreliable)
 	void ClientRPCDead(AWTCharacterBase* DeadCharacter);
 
-	// ÄğÅ¸ÀÓ °è»êÀº Å¬¶óÀÌ¾ğÆ®¿¡¼­ ÇÏµµ·Ï ·ÎÁ÷ º¯°æ
+	// ì¿¨íƒ€ì„ ê³„ì‚°ì€ í´ë¼ì´ì–¸íŠ¸ì—ì„œ í•˜ë„ë¡ ë¡œì§ ë³€ê²½
 	UFUNCTION(Client, Reliable)
 	void ClientRPCCooldown(float CooldownTime);
 
@@ -420,12 +418,12 @@ protected:
 	UPROPERTY(Replicated)
 	uint8 bCanSkill : 1;
 
-	// µğÆúÆ® ½ºÅ³ ¾Ö´Ï¸ŞÀÌ¼Ç ½Ã°£, »ı¼ºÀÚ¿¡¼­ GetPlayLength·Î ³Ñ°ÜÁÜ
+	// ë””í´íŠ¸ ìŠ¤í‚¬ ì• ë‹ˆë©”ì´ì…˜ ì‹œê°„, ìƒì„±ìì—ì„œ GetPlayLengthë¡œ ë„˜ê²¨ì¤Œ
 	float SkillTime = 0.0f;
 
 // Attack Replecation Section
 protected:
-	// °ø°İ °¡´É º¯¼ö
+	// ê³µê²© ê°€ëŠ¥ ë³€ìˆ˜
 	UPROPERTY()
 	uint8 bCanAttack : 1;
 

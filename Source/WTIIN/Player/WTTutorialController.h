@@ -28,9 +28,8 @@ public:
 public:
 	void ChangeStatus(ETutorialStatus Status);
 
-	UFUNCTION(Client, Reliable)
-	void ClientChangeStatus(ETutorialStatus Status);
-	void ClientChangeStatus_Implementation(ETutorialStatus Status);
+	//UFUNCTION(Client, Reliable)
+	//void ClientChangeStatus_Implementation(ETutorialStatus Status);
 
 private:
 	UPROPERTY()
