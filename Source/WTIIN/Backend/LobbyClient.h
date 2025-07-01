@@ -32,6 +32,8 @@ public:
 
 	void SendMatchingCancelPacket();
 
+	std::function<void(const FString Address)> OnMatchSuccess;	// GameInstace 에서 사용할 콜백 함수
+
 private:
 	void PostReceive();
 
