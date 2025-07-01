@@ -278,7 +278,8 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 	if (ControlledPawn)
 	{
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
-		if (PlayerCharacter && PlayerCharacter->UseAttackIndicator())
+
+		if (PlayerCharacter && PlayerCharacter->UseTargetIndicator())
 		{
 			// 플레이어의 캡슐 컴포넌트를 사용하여 발 위치(캡슐 바닥)를 계산
 			UCapsuleComponent* CapsuleComp = PlayerCharacter->GetCapsuleComponent();
@@ -293,7 +294,7 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 				FActorSpawnParameters SpawnParams;
 				SpawnParams.Owner = ControlledPawn;
 				FRotator SpawnRotation = FRotator::ZeroRotator;
-				CurrentAttackIndicator = GetWorld()->SpawnActor<AWTTargetIndicator>(
+				CurrentTargetIndicator = GetWorld()->SpawnActor<AWTTargetIndicator>(
 					AWTTargetIndicator::StaticClass(),
 					IndicatorSpawnLocation,
 					SpawnRotation,
@@ -301,15 +302,32 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 				);
 			}
 		}
+		else {
+			// 바닥 위치 계산
+			FVector Base = PlayerCharacter->GetCapsuleComponent()->GetComponentLocation();
+			float HalfH = PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+			FVector SpawnLoc = Base - FVector(0, 0, HalfH);
+
+			// 스폰
+			FActorSpawnParameters P;
+			P.Owner = ControlledPawn;
+			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
+				AWTAttackIndicator::StaticClass(), SpawnLoc, FRotator::ZeroRotator, P);
+
+			// 캐릭터 설정값 넘기기
+			CurrentAttackIndicator->InitIndicator(
+				PlayerCharacter->IndicatorShape,
+				PlayerCharacter->IndicatorWidth, PlayerCharacter->IndicatorDepth,
+				PlayerCharacter->SectorInnerRadius, PlayerCharacter->SectorOuterRadius,
+				PlayerCharacter->SectorAngleDeg, PlayerCharacter
+			);
+		}
 	}
 }
 
 void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	if (!bIsAttackButtonPressed || !CurrentAttackIndicator)
-	{
-		return;
-	}
+	if (!bIsAttackButtonPressed) return;
 
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
 	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
@@ -367,13 +385,27 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
 
-	// AttackRange 보다 살짝 작은 값 적용 (예: 95%)
-	float MaxWorldOffset = PlayerCharacter->GetAttackIndicatorRange();
-	float AdjustedMaxWorldOffset = MaxWorldOffset * 0.95f;
-	FVector WorldOffset = WorldDragDir * (Ratio * AdjustedMaxWorldOffset);
+	if (CurrentTargetIndicator)
+	{
+		// AttackRange 보다 살짝 작은 값 적용 (예: 95%)
+		float MaxWorldOffset = PlayerCharacter->GetTargetIndicatorRange();
+		float AdjustedMaxWorldOffset = MaxWorldOffset * 0.95f;
+		FVector WorldOffset = WorldDragDir * (Ratio * AdjustedMaxWorldOffset);
 
-	FVector NewIndicatorLocation = PlayerBaseLocation + WorldOffset;
-	CurrentAttackIndicator->UpdateLocation(NewIndicatorLocation);
+		FVector NewIndicatorLocation = PlayerBaseLocation + WorldOffset;
+		CurrentTargetIndicator->UpdateLocation(NewIndicatorLocation);
+	}
+
+	if (CurrentAttackIndicator)
+	{
+		float Yaw = FMath::RadiansToDegrees(FMath::Atan2(DragDelta.Y, DragDelta.X));
+
+		auto* Char = Cast<AWTCharacterBase>(GetPawn());
+		FVector Base = Char->GetCapsuleComponent()->GetComponentLocation() -
+			FVector(0, 0, Char->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+
+		CurrentAttackIndicator->UpdateIndicator(Base, Yaw);
+	}
 }
 
 void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
@@ -386,19 +418,19 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 
 		// 인디케이터 기능 사용 시
-		if (ControlledPawn->IsValidLowLevel() && CurrentAttackIndicator)
+		if (ControlledPawn->IsValidLowLevel() && CurrentTargetIndicator)
 		{
 			// 어택 인디케이터의 최종 위치를 저장
-			FinalAttackIndicatorLocation = CurrentAttackIndicator->GetActorLocation();
+			FinalTargetIndicatorLocation = CurrentTargetIndicator->GetActorLocation();
 
-			UE_LOG(LogTemp, Warning, TEXT("FinalAttackIndicatorLocation saved: %s"), *FinalAttackIndicatorLocation.ToString());
+			UE_LOG(LogTemp, Warning, TEXT("FinalAttackIndicatorLocation saved: %s"), *FinalTargetIndicatorLocation.ToString());
 
 			// 인디케이터 액터 파괴
-			CurrentAttackIndicator->Destroy();
-			CurrentAttackIndicator = nullptr;
+			CurrentTargetIndicator->Destroy();
+			CurrentTargetIndicator = nullptr;
 
 			// ControlledPawn과 어택 인디케이터 간의 벡터 차 계산
-			FVector DeltaVector = FinalAttackIndicatorLocation - ControlledPawn->GetActorLocation();
+			FVector DeltaVector = FinalTargetIndicatorLocation - ControlledPawn->GetActorLocation();
 			if (DeltaVector.Size() > 5.0f)
 			{
 				// 기존 방식대로 각도를 계산하여 공격 실행
@@ -422,6 +454,12 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 			if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
 			{
 				Delta *= -1.0f;
+			}
+
+			if (CurrentAttackIndicator)
+			{
+				CurrentAttackIndicator->Destroy();
+				CurrentAttackIndicator = nullptr;
 			}
 
 			if (Delta.SizeSquared() > 5.f) // 임계값 조정
