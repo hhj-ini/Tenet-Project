@@ -28,9 +28,6 @@ public:
 public:
 	void ChangeStatus(ETutorialStatus Status);
 
-	//UFUNCTION(Client, Reliable)
-	//void ClientChangeStatus_Implementation(ETutorialStatus Status);
-
 private:
 	UPROPERTY()
 	TSubclassOf<class UWTTutorialScript> ScriptWidgetClass;

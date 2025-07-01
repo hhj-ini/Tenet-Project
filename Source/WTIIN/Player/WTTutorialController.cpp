@@ -67,8 +67,3 @@ void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Invalid Widget"));
 	}
 }
-
-//void AWTTutorialController::ClientChangeStatus_Implementation(ETutorialStatus Status)
-//{
-//	ChangeStatus(Status);
-//}
