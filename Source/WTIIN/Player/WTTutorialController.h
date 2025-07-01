@@ -32,4 +32,5 @@ private:
 	UPROPERTY()
 	TSubclassOf<class UWTTutorialScript> ScriptWidgetClass;
 
+	void RotateCamera();
 };

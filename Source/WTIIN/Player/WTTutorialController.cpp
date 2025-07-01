@@ -5,7 +5,9 @@
 #include "UI/WTTutorialScript.h"
 #include "WTEnum.h"
 #include "Game/WTTutorialGamemode.h"
+#include "Game/WTPlayerState.h"
 #include "UI/WTLoadingBeforeIngame.h"
+#include "Character/WTCharacterPlayer.h"
 
 AWTTutorialController::AWTTutorialController()
 {
@@ -48,6 +50,13 @@ void AWTTutorialController::BeginPlay()
 			}), 3.0f, false);
 	}
 
+	AWTPlayerState* PS = GetPlayerState<AWTPlayerState>();
+	if (PS)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Team: %d"), PS->GetTeam());
+	}
+
+	RotateCamera();
 	AddControllerToViewport();
 }
 
@@ -65,5 +74,19 @@ void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Invalid Widget"));
+	}
+}
+
+void AWTTutorialController::RotateCamera()
+{
+	AWTCharacterPlayer* WTPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+	if (WTPlayer)
+	{
+		FRotator NewRotation = WTPlayer->GetActorRotation();
+		NewRotation.Yaw = 180.f;
+		WTPlayer->SetActorRotation(NewRotation);
+		SetControlRotation(NewRotation);
+
+		WTPlayer->SetCharacterControl(WTPlayer->CurrentCharacterControlType);
 	}
 }
