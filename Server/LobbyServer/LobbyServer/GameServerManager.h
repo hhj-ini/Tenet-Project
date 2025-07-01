@@ -18,9 +18,9 @@ public:
 	GameServerManager(int PortMin, int PortMax);
 
 
-private:
-	int AllocateAvailablePort();	// Æ÷Æ®Ç® °ü¸®
-	HANDLE SpawnServerProcess(int Port);	// ¼­¹ö ÇÁ·Î¼¼½º »ı¼º
+
+	int AllocateAvailablePort();	// í¬íŠ¸í’€ ê´€ë¦¬
+	HANDLE SpawnServerProcess(int Port);	// ì„œë²„ í”„ë¡œì„¸ìŠ¤ ìƒì„±
 	
 private:
 	std::unordered_set<int> AvailablePorts;

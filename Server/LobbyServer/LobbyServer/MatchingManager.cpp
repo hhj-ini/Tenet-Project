@@ -3,33 +3,46 @@
 
 
 MatchingManager::MatchingManager()
+	: ServerManager(7000, 8000)
 {
 }
 
 void MatchingManager::ProcessMatcing()
 {
-	
+	int PortNum = ServerManager.AllocateAvailablePort();
+	if (-1 == PortNum)
+	{
+		std::cout << PortNum << " - Haven't AvailablePort." << std::endl;
+		return;
+	}
+
+	HANDLE hProcess = ServerManager.SpawnServerProcess(PortNum);
+	if (!hProcess)
+	{
+		std::cout << "SpawnServerProcess failed - " << GetLastError() << std::endl;
+	}
 
 	for (int i = 0; i < 6; ++i)
 	{
-		m_PlayerQueueLock.lock();
 		ServerSession* Player = PlayerQueue.front();
-		PlayerQueue.pop_front();
-		m_PlayerQueueLock.unlock();
+		PlayerQueue.pop_front();	
 
 		SC_MATCH_OK_PKT SendPkt;
 		SendPkt.Init();
 		SendPkt.bMatchSuccess = true;
-		SendPkt.PortNumber = 12345;
+		SendPkt.PortNumber = PortNum;
 		Player->PostSend(false, SendPkt.nSize, (char*)&SendPkt);
+
+		std::cout << "[" << i << "] Port Send / ";
 	}
+	std::cout << std::endl;
 }
 
 void MatchingManager::RemoveSessionFromPlayerQueue(ServerSession* Session)
 {
-	m_PlayerQueueLock.lock();	// iterator À¯ÁöÇÏ±â À§ÇØ¼­ for ¹® ÀüÃ¼ lock. 
+	std::lock_guard<std::mutex> Guard(m_PlayerQueueLock);
 	for (auto i = PlayerQueue.begin(); i != PlayerQueue.end(); ++i)
-	{	// O(n) ¼öÁ¤ ÇÊ¿ä..
+	{	// O(n) ìˆ˜ì • í•„ìš”..
 		if (*i == Session) {
 			PlayerQueue.erase(i);
 			break;
@@ -42,14 +55,12 @@ void MatchingManager::RemoveSessionFromPlayerQueue(ServerSession* Session)
 		std::cout << elem->SessionID() << ", ";
 	}
 	std::cout << std::endl;
-	m_PlayerQueueLock.unlock();
 }
 
 void MatchingManager::InsertSessionIntoPlayerQueue(ServerSession* Session)
 {
-	m_PlayerQueueLock.lock();
+	std::lock_guard<std::mutex> Guard(m_PlayerQueueLock);
 	PlayerQueue.push_back(Session);
-	m_PlayerQueueLock.unlock();
 
 	std::cout << "New Queue: ";
 	for (auto& elem : PlayerQueue)
