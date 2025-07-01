@@ -47,7 +47,6 @@ public:
 
 	virtual void SetTopBarImage() override;
 
-
 // Character Selector Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)

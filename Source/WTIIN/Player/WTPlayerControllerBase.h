@@ -95,7 +95,7 @@ private:
 	// 오프셋을 받아 실제 AddMovementInput 호출
 	void ProcessMoveInput(const FVector2D& Offset);
 
-private:
+protected:
 	UPROPERTY(VisibleAnywhere, Category = "Skill")
 	FVector CachedSkillRemote; // 스킬 관련 동기화위한 변수 : 리코 스킬 사용시 방향 / 스킬인디케이터 사용 캐릭터의 스킬 스폰 위치 동기화용 
 

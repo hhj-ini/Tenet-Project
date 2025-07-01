@@ -94,7 +94,7 @@ void AWTTutorialGamemode::OnTutorialBADestroyed(AActor* DestroyedActor)
 	UE_LOG(LogTemp, Warning, TEXT("AWTTutorialGamemode::OnTutorialBADestroyed Called"));
 	if (CurrentStatus == ETutorialStatus::AttackBA)
 	{
-		GetPC()->ClientChangeStatus(ETutorialStatus::AttackNPC);
+		GetPC()->ChangeStatus(ETutorialStatus::AttackNPC);
 		UE_LOG(LogTemp, Warning, TEXT("Current Status - AttackNPC"));
 	}
 }
@@ -103,7 +103,7 @@ void AWTTutorialGamemode::OnTutorialEnemyCharacterDied(AWTTutorialEnemyCharacter
 {
 	if (CurrentStatus == ETutorialStatus::AttackNPC)
 	{
-		GetPC()->ClientChangeStatus(ETutorialStatus::UseSkill);
+		GetPC()->ChangeStatus(ETutorialStatus::UseSkill);
 		UE_LOG(LogTemp, Warning, TEXT("Current Status - UseSkill"));
 	}
 }
@@ -129,7 +129,7 @@ void AWTTutorialGamemode::ChangeStatus(ETutorialStatus Status)
 {
 	CurrentStatus = Status;
 
-	GetPC()->ClientChangeStatus(Status);
+	GetPC()->ChangeStatus(Status);
 }
 
 AWTTutorialController* AWTTutorialGamemode::GetPC()

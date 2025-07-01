@@ -87,7 +87,6 @@ void AWTPlayerController::BeginPlay()
 			WTSelectCharacterWidget->OnCharacterConfirmedDelegate.BindUObject(this, &AWTPlayerController::OnCharacterConfirmed);
 		}
 		
-		WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
 		if (WTLoadingWidget)
 		{
 			WTLoadingWidget->AddToViewport();	
@@ -258,8 +257,6 @@ void AWTPlayerController::BattleResultOnClickNextButton()
 
 void AWTPlayerController::BattleResultOnClickReplayButton()
 {
-	//GetWorld()->GetNetDriver()->Shutdown();
-
 	UWTGameInstance* WTGI = Cast<UWTGameInstance>(GetGameInstance());
 	if (WTGI)
 	{

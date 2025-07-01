@@ -27,18 +27,7 @@ void AWTTutorialController::BeginPlay()
 {
 	Super::BeginPlay();
 	if (!IsLocalController()) return;
-
-	ScriptWidget = CreateWidget<UWTTutorialScript>(this, ScriptWidgetClass);
-	if (ScriptWidget)
-	{
-		ScriptWidget->AddToViewport();
-		ScriptWidget->AddScript(ETutorialStatus::MoveForward);
-		SetControllerInput(false);
-	}
-
-	AddControllerToViewport();
-
-	WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
+	
 	if (WTLoadingWidget)
 	{
 		WTLoadingWidget->AddToViewport();
@@ -47,9 +36,19 @@ void AWTTutorialController::BeginPlay()
 			if (WTLoadingWidget)
 			{
 				WTLoadingWidget->WidgetEnd();
+
+				ScriptWidget = CreateWidget<UWTTutorialScript>(this, ScriptWidgetClass);
+				if (ScriptWidget)
+				{
+					ScriptWidget->AddToViewport();
+					ScriptWidget->AddScript(ETutorialStatus::MoveForward);
+					SetControllerInput(false);
+				}
 			}
 			}), 3.0f, false);
 	}
+
+	AddControllerToViewport();
 }
 
 void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
@@ -69,7 +68,7 @@ void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 	}
 }
 
-void AWTTutorialController::ClientChangeStatus_Implementation(ETutorialStatus Status)
-{
-	ChangeStatus(Status);
-}
+//void AWTTutorialController::ClientChangeStatus_Implementation(ETutorialStatus Status)
+//{
+//	ChangeStatus(Status);
+//}

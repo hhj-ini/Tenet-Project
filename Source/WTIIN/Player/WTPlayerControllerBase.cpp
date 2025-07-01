@@ -59,10 +59,6 @@ void AWTPlayerControllerBase::BeginPlay()
 		MoveButtonWidget = CreateWidget<UWTMoveButtonWidget>(this, MoveButtonClass);
 
 		WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
-		if (WTLoadingWidget)
-		{
-			// WTLoadingWidget->AddToViewport();
-		}
 
 		// 공격 버튼 바인딩
 		AttackButtonWidget->OnAttackTouchStarted.AddLambda([WeakThis = TWeakObjectPtr<AWTPlayerControllerBase>(this)](const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
@@ -633,7 +629,7 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 	if (!PlayerCharacter) return;
 
 	// 2. 스킬 인디케이터 + 드래그 방식 처리	(디센트, 매드)
-	if (PlayerCharacter->IsUsingSkillIndicator())
+	if (PlayerCharacter->IsUsingSkillIndicator())	// 
 	{
 		// 드래그로 결정된 위치 가져오기
 		FVector FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
@@ -654,7 +650,7 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 		CurrentSkillIndicator->Destroy();
 		CurrentSkillIndicator = nullptr;
 	}
-	else if (PlayerCharacter->IsUsingPortalIndicator())
+	else if (PlayerCharacter->IsUsingPortalIndicator())	// 포스
 	{
 		bool bOk = CurrentPortalIndicator->IsPlacementValid();
 
@@ -683,7 +679,7 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 		// 실패 시 그냥 취소
 		return;
 	}
-	else if (PlayerCharacter->IsUsingSkillJoystick()) // 드래그 방식만 처리 (Rico, Sley)
+	else if (PlayerCharacter->IsUsingSkillJoystick() && !PlayerCharacter->IsUsingSkillIndicator()) // 드래그 방식만 처리 (Rico, Sley)
 	{
 		// 1) 화면 Δ 계산
 		FVector2D ReleasePos = InMouseEvent.GetScreenSpacePosition();
@@ -698,19 +694,39 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 			WorldDir.Normalize();
 			float Deg = FMath::RadiansToDegrees(FMath::Atan2(WorldDir.Y, WorldDir.X));;
 
-			// 로컬 회전 & 서버 동기화
-			PlayerCharacter->SetActorRotation(FRotator(0.0f, Deg, 0.0f));		// pitch, yaw, roll 순
-			ServerRPCSetCachedSkillRemote(FVector(0, 0, Deg));					// x, y, z 순 ( pitch, roll, yaw )
+			// 로컬 회전 
+			FRotator LocalRot(0.0f, Deg, 0.0f);
+			PlayerCharacter->SetActorRotation(LocalRot);
+			PlayerCharacter->GetController()->SetControlRotation(LocalRot);
+
+			// cache 갱신 & RPC 호출
+			FVector ToCache(0.0f, 0.0f, Deg);
+			CachedSkillRemote = ToCache;
+			ServerRPCSetCachedSkillRemote(ToCache);
 
 			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
 		}
 		else
-		{
-			// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
-			FRotator Cur = PlayerCharacter->GetActorRotation();
-			ServerRPCSetCachedSkillRemote(FVector(Cur.Pitch, Cur.Roll, Cur.Yaw));
+		{	// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
+			// 액터의 회전 방향을 꺼냄		
+			FRotator CurRot = PlayerCharacter->GetActorRotation();
+
+			// 로컬 캐릭터와 컨트롤러에 회전 동기화
+			PlayerCharacter->SetActorRotation(CurRot);
+			PlayerCharacter->GetController()->SetControlRotation(CurRot);
+
+			// 서버에 방향값 전송
+			FVector ToCache(CurRot.Pitch, CurRot.Roll, CurRot.Yaw);
+			CachedSkillRemote = ToCache;
+			ServerRPCSetCachedSkillRemote(ToCache);
+
+			// 즉시 스킬 실행
+			PlayerCharacter->Skill();
+			return;
+
 		}
 	}
+	
 	// 공통 로직
 	PlayerCharacter->Skill();
 }
