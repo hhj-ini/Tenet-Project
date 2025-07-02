@@ -10,6 +10,38 @@ GameServerManager::GameServerManager(int PortMin, int PortMax)
 	{
 		AvailablePorts.insert(i);
 	}
+
+	for (int i = 1; i <= 1000; ++i)
+	{
+		AvailableSessionId.insert(i);
+	}
+}
+
+GameServerManager::GameSession* GameServerManager::LaunchServer()
+{
+	GameServerManager::GameSession* GS = new GameServerManager::GameSession;
+	int PortNum = AllocateAvailablePort();
+	if (-1 == PortNum)
+	{
+		std::cout << PortNum << " - Haven't AvailablePort." << std::endl;
+		delete GS;
+		return nullptr;
+	}
+
+	HANDLE hProcess = SpawnServerProcess(PortNum);
+	if (!hProcess)
+	{
+		std::cout << "SpawnServerProcess failed - " << GetLastError() << std::endl;
+		delete GS;
+		return nullptr;
+	}
+
+	GS->Port = PortNum;
+	GS->GameSessionId = AllocateAvailableSessionId();
+	GS->ProcessHandle = hProcess;
+	SessionList.insert(std::make_pair(GS->GameSessionId, GS));
+
+	return GS;
 }
 
 int GameServerManager::AllocateAvailablePort()
@@ -23,6 +55,20 @@ int GameServerManager::AllocateAvailablePort()
 	AvailablePorts.erase(OutPort);
 
 	return OutPort;
+}
+
+int GameServerManager::AllocateAvailableSessionId()
+{
+	std::lock_guard<std::mutex> guard(SessionIdLock);
+	if (AvailableSessionId.empty())
+	{
+		return -1;
+	}
+
+	int OutSessionId = *AvailableSessionId.begin();
+	AvailableSessionId.erase(OutSessionId);
+
+	return OutSessionId;
 }
 
 HANDLE GameServerManager::SpawnServerProcess(int Port)
@@ -49,3 +95,5 @@ HANDLE GameServerManager::SpawnServerProcess(int Port)
 	CloseHandle(ProcessInfo.hThread);
 	return ProcessInfo.hProcess;
 }
+
+

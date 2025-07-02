@@ -7,7 +7,7 @@ class MatchingManager
 public:
 	MatchingManager();
 
-	void ProcessMatcing();
+	void ProcessMatching();
 
 	void InsertSessionIntoPlayerQueue(ServerSession* Session);
 

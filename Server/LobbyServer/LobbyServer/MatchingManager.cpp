@@ -7,19 +7,21 @@ MatchingManager::MatchingManager()
 {
 }
 
-void MatchingManager::ProcessMatcing()
+void MatchingManager::ProcessMatching()
 {
-	int PortNum = ServerManager.AllocateAvailablePort();
-	if (-1 == PortNum)
+	GameServerManager::GameSession* GS = ServerManager.LaunchServer();
+	if (!GS)
 	{
-		std::cout << PortNum << " - Haven't AvailablePort." << std::endl;
+		std::cout << "LaunchServer Fail" << std::endl;
 		return;
 	}
+	int PortNum = GS->Port;
 
-	HANDLE hProcess = ServerManager.SpawnServerProcess(PortNum);
-	if (!hProcess)
+	std::lock_guard<std::mutex> guard(m_PlayerQueueLock);
+	if (PlayerQueue.size() != 6)
 	{
-		std::cout << "SpawnServerProcess failed - " << GetLastError() << std::endl;
+		std::cout << "Size of PlayerQueue is Not 6." << std::endl;
+		return;
 	}
 
 	for (int i = 0; i < 6; ++i)
@@ -32,8 +34,8 @@ void MatchingManager::ProcessMatcing()
 		SendPkt.bMatchSuccess = true;
 		SendPkt.PortNumber = PortNum;
 		Player->PostSend(false, SendPkt.nSize, (char*)&SendPkt);
-
-		std::cout << "[" << i << "] Port Send / ";
+		GS->Players.push_back(Player);
+		std::cout << "[" << i << "] Port Send. SessionID :" << Player->SessionID();
 	}
 	std::cout << std::endl;
 }
@@ -59,19 +61,28 @@ void MatchingManager::RemoveSessionFromPlayerQueue(ServerSession* Session)
 
 void MatchingManager::InsertSessionIntoPlayerQueue(ServerSession* Session)
 {
-	std::lock_guard<std::mutex> Guard(m_PlayerQueueLock);
-	PlayerQueue.push_back(Session);
+	bool bShouldMatch = false;
 
-	std::cout << "New Queue: ";
-	for (auto& elem : PlayerQueue)
 	{
-		std::cout << elem->SessionID() << ", ";
+		std::lock_guard<std::mutex> Guard(m_PlayerQueueLock);
+		PlayerQueue.push_back(Session);
+
+		std::cout << "New Queue: ";
+		for (auto& elem : PlayerQueue)
+		{
+			std::cout << elem->SessionID() << ", ";
+		}
+		std::cout << std::endl;
+
+		if (PlayerQueue.size() >= 6)
+		{
+			bShouldMatch = true;
+		}
 	}
-	std::cout << std::endl;
 
-	if (PlayerQueue.size() >= 6)
+	if (bShouldMatch)
 	{
-		ProcessMatcing();
+		ProcessMatching();
 	}
 }
 
