@@ -23,13 +23,14 @@ private:
 	int AllocateAvailablePort();	// 포트풀 관리
 	int AllocateAvailableSessionId();	// 포트풀 관리
 	
-	// 사용하지 않는 포트 다시 리스트에 넣기
-	// 사용하지 않는 세션 다시 리스트에 넣기
-	// 서버 프로세스 종료 관리
+	void ReleasePort(int Port);				// 사용하지 않는 포트 다시 리스트에 넣기
+	void ReleaseSessionID(int SessionId);	// 사용하지 않는 세션id 다시 리스트에 넣기
+
+	void RemoveSession(int SessionId);		// 종료된 세션은 세션 리스트에서 삭제
 
 	HANDLE SpawnServerProcess(int Port);	// 서버 프로세스 생성
 
-	void ProcessWatcher(HANDLE ProcessHandle, int Port);	// 프로세스 관리
+	void ProcessWatcher(HANDLE ProcessHandle, int Port, int SessionId);	// 서버 프로세스 종료 관리
 	
 private:
 	std::unordered_set<int> AvailablePorts;
@@ -39,6 +40,7 @@ private:
 	std::mutex SessionIdLock;
 
 	std::unordered_map<int, GameSession*> SessionList;
+	std::mutex SessionListLock;
 
 	int PortMin;
 	int PortMax;

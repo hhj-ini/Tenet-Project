@@ -41,6 +41,8 @@ GameServerManager::GameSession* GameServerManager::LaunchServer()
 	GS->ProcessHandle = hProcess;
 	SessionList.insert(std::make_pair(GS->GameSessionId, GS));
 
+	ProcessWatcher(hProcess, GS->Port, GS->GameSessionId);
+
 	return GS;
 }
 
@@ -71,6 +73,30 @@ int GameServerManager::AllocateAvailableSessionId()
 	return OutSessionId;
 }
 
+void GameServerManager::ReleasePort(int Port)
+{
+	std::lock_guard<std::mutex> guard(PortLock);
+	
+	AvailablePorts.insert(Port);	
+	std::cout << "Port Release Complete. Port: " << Port << std::endl;
+}
+
+void GameServerManager::ReleaseSessionID(int SessionId)
+{
+	std::lock_guard<std::mutex> guard(SessionIdLock);
+
+	AvailableSessionId.insert(SessionId);
+	std::cout << "SessionId Release Complete. Sessoin ID: " << SessionId << std::endl;
+}
+
+void GameServerManager::RemoveSession(int SessionId)
+{
+	std::lock_guard<std::mutex> guard(SessionListLock);
+	delete SessionList[SessionId];
+	SessionList.erase(SessionId);
+	std::cout << "Remove Complete. Sessoin ID: " << SessionId << std::endl;
+}
+
 HANDLE GameServerManager::SpawnServerProcess(int Port)
 {
 	std::stringstream ss;
@@ -91,20 +117,20 @@ HANDLE GameServerManager::SpawnServerProcess(int Port)
 		std::cout << "CreateProcessA False : "<< GetLastError() << std::endl;
 		return nullptr;
 	}
-	ProcessWatcher(ProcessInfo.hProcess, Port);
+	
 	CloseHandle(ProcessInfo.hThread);
 	return ProcessInfo.hProcess;
 }
 
-void GameServerManager::ProcessWatcher(HANDLE ProcessHandle, int Port)
+void GameServerManager::ProcessWatcher(HANDLE ProcessHandle, int Port, int SessionId)
 {	
 	std::thread watcher([=]() {	// 스레드 블로킹 방식. 논블로킹으로 수정 가능한지 방법 찾아야 함.
 		WaitForSingleObject(ProcessHandle, INFINITE);
 		CloseHandle(ProcessHandle);
-		PortLock.lock();
-		AvailablePorts.insert(Port);
-		PortLock.unlock();
-		std::cout << "Process end. Portnum : " << Port << std::endl;
+		ReleasePort(Port);
+		RemoveSession(SessionId);
+		ReleaseSessionID(SessionId);
+		std::cout << "Process end. Portnum : " << Port << "SessionId: " << SessionId << std::endl;
 		});
 	watcher.detach();
 }
