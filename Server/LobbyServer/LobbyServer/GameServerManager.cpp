@@ -124,15 +124,39 @@ HANDLE GameServerManager::SpawnServerProcess(int Port)
 
 void GameServerManager::ProcessWatcher(HANDLE ProcessHandle, int Port, int SessionId)
 {	
-	std::thread watcher([=]() {	// 스레드 블로킹 방식. 논블로킹으로 수정 가능한지 방법 찾아야 함.
-		WaitForSingleObject(ProcessHandle, INFINITE);
+	auto* info = new ProcessInfo{ this, ProcessHandle, Port, SessionId };
+
+	HANDLE WaitHandle = nullptr;
+	BOOL Success = RegisterWaitForSingleObject(
+		&WaitHandle,
+		ProcessHandle,
+		OnProcessExit,
+		info,
+		INFINITE,
+		WT_EXECUTEONLYONCE
+	);
+
+	if (!Success)
+	{
+		std::cout << "RegisterWaitForSingleObject Failed: " << GetLastError() << std::endl;
+		delete info;
 		CloseHandle(ProcessHandle);
-		ReleasePort(Port);
-		RemoveSession(SessionId);
-		ReleaseSessionID(SessionId);
-		std::cout << "Process end. Portnum : " << Port << "SessionId: " << SessionId << std::endl;
-		});
-	watcher.detach();
+	}
+}
+
+void GameServerManager::OnProcessExit(void* lpParameter, BOOLEAN TimerOrWaitFired)
+{
+	auto* info = reinterpret_cast<GameServerManager::ProcessInfo*>(lpParameter);
+
+	CloseHandle(info->ProcessHandle);
+
+	info->Manager->ReleasePort(info->Port);
+	info->Manager->RemoveSession(info->SessionId);
+	info->Manager->ReleaseSessionID(info->SessionId);
+
+	std::cout << "Process end. Portnum : " << info->Port << ", SessionId: " << info->SessionId << std::endl;
+
+	delete info;
 }
 
 
