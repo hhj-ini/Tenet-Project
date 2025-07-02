@@ -91,9 +91,22 @@ HANDLE GameServerManager::SpawnServerProcess(int Port)
 		std::cout << "CreateProcessA False : "<< GetLastError() << std::endl;
 		return nullptr;
 	}
-
+	ProcessWatcher(ProcessInfo.hProcess, Port);
 	CloseHandle(ProcessInfo.hThread);
 	return ProcessInfo.hProcess;
+}
+
+void GameServerManager::ProcessWatcher(HANDLE ProcessHandle, int Port)
+{	
+	std::thread watcher([=]() {	// 스레드 블로킹 방식. 논블로킹으로 수정 가능한지 방법 찾아야 함.
+		WaitForSingleObject(ProcessHandle, INFINITE);
+		CloseHandle(ProcessHandle);
+		PortLock.lock();
+		AvailablePorts.insert(Port);
+		PortLock.unlock();
+		std::cout << "Process end. Portnum : " << Port << std::endl;
+		});
+	watcher.detach();
 }
 
 
