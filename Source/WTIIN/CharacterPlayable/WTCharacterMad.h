@@ -44,6 +44,6 @@ protected:
 public:
     virtual float GetAttackIndicatorStartOffset() const override
     {
-        return 50.f;
+        return GetCapsuleComponent()->GetScaledCapsuleRadius();
     }
 };

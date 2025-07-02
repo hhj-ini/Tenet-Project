@@ -54,6 +54,7 @@ AWTCharacterTabi::AWTCharacterTabi()
 
 	// 공격 인디케이터 설정
 	IndicatorShape = EIndicatorShape::Rectangle;
+	IndicatorWidth = 300.f;
 }
 
 void AWTCharacterTabi::BeginPlay()

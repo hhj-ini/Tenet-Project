@@ -343,9 +343,9 @@ public:
 	/** 인디케이터가 캐릭터 앞에서 얼마나 떨어진 지점부터 시작할지 (cm) */
 	virtual float GetAttackIndicatorStartOffset() const
 	{
-		const float CapsuleRadius = GetCapsuleComponent()->GetScaledCapsuleRadius();
-		const float ExtraOffset = GetMeleeAttackExtraForwardOffset();
-		return CapsuleRadius + ExtraOffset;
+		// 원거리 캐릭터 시작 위치를 디폴트로 설정
+		float HorizontalDist = FVector::Dist2D(GetProjectileSpawnLocation(), GetActorLocation());
+		return HorizontalDist;
 	}
 
 public:

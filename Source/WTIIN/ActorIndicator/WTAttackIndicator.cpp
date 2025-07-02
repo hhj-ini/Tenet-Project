@@ -2,6 +2,8 @@
 
 
 #include "WTAttackIndicator.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceConstant.h"
 #include "Components/CapsuleComponent.h"
 
 AWTAttackIndicator::AWTAttackIndicator()
@@ -26,6 +28,15 @@ AWTAttackIndicator::AWTAttackIndicator()
     SectorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SectorMesh"));
     SectorMesh->SetupAttachment(RootComponent);
     SectorMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT(
+        "MaterialInstanceConstant'/Game/WTIIN/Model/MI_AttackIndicator.MI_AttackIndicator'"));
+    if (MIndicator.Succeeded())
+    {
+        // 2) PlaneMesh와 SectorMesh에 머티리얼 세팅
+        PlaneMesh->SetMaterial(0, MIndicator.Object);
+        SectorMesh->SetMaterial(0, MIndicator.Object);
+    }
 }
 
 void AWTAttackIndicator::BeginPlay()
