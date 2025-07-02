@@ -39,12 +39,12 @@ public:
 		m_ListLock.lock();
 		for (int i = 0; i < nMaxSessionCount; ++i) {
 			auto& io_context = static_cast<boost::asio::io_context&>(m_acceptor.get_executor().context());
-			ServerSession* pSession = new ServerSession(i, io_context, this);	// Â÷·Ê´ë·Î ¼¼¼Ç id, io_context, server Æ÷ÀÎÅÍ
+			ServerSession* pSession = new ServerSession(i, io_context, this);	// ì°¨ë¡€ëŒ€ë¡œ ì„¸ì…˜ id, io_context, server í¬ì¸í„°
 			m_SessionList.push_back(pSession);
-			m_SessionQueue.push_back(i);
+			m_SessionQueue.insert(i);
 		}
 		m_ListLock.unlock();
-		// ÃÖ´ë µ¿Á¢ ¼ö ¼¼¼Ç ¸®½ºÆ®¿Í ¼¼¼Ç Å¥ ÇÒ´ç.
+		// ìµœëŒ€ ë™ì ‘ ìˆ˜ ì„¸ì…˜ ë¦¬ìŠ¤íŠ¸ì™€ ì„¸ì…˜ í í• ë‹¹.
 	}
 
 	void Start()
@@ -71,7 +71,7 @@ public:
 		m_SessionList[nSessionID]->Socket().close();
 		
 		m_ListLock.lock();
-		m_SessionQueue.push_back(nSessionID);	// ´Ù½Ã »ç¿ë °¡´ÉÇÏµµ·Ï ¼¼¼Ç id ¸¦ push
+		m_SessionQueue.insert(nSessionID);	// ë‹¤ì‹œ ì‚¬ìš© ê°€ëŠ¥í•˜ë„ë¡ ì„¸ì…˜ id ë¥¼ push
 		m_ListLock.unlock();
 
 		if (!m_bIsAccepting)
@@ -86,7 +86,7 @@ public:
 		PKT_HEADER* pHeader = (PKT_HEADER*)pData;
 
 		switch (pHeader->nID) {
-		case LOGIN_PKT_CS:	// ·Î±×ÀÎ ¿äÃ»
+		case LOGIN_PKT_CS:	// ë¡œê·¸ì¸ ìš”ì²­
 		{
 			CS_LOGIN_PKT* pPacket = (CS_LOGIN_PKT*)pData;
 
@@ -99,7 +99,7 @@ public:
 			m_SessionList[nSessionID]->PostSend(false, SendPkt.nSize, (char*)&SendPkt);	
 			break;
 		} 
-		case MATCH_REQUEST_CS:	// ¸ÅÄª ¿äÃ»
+		case MATCH_REQUEST_CS:	// ë§¤ì¹­ ìš”ì²­
 		{
 			std::cout << "Client[" << nSessionID << "] Request Matching." << std::endl;
 
@@ -107,7 +107,7 @@ public:
 
 			break;
 		}
-		case MATCH_CANCEL_CS:	// ¸ÅÄª ¿äÃ» Ãë¼Ò
+		case MATCH_CANCEL_CS:	// ë§¤ì¹­ ìš”ì²­ ì·¨ì†Œ
 		{
 			std::cout << "Client[" << nSessionID << "] Cancel Matching." << std::endl;
 
@@ -131,15 +131,15 @@ private:
 		m_bIsAccepting = true;
 
 		m_ListLock.lock();
-		int nSessionID = m_SessionQueue.front();
-		m_SessionQueue.pop_front();
+		int SessionID = *m_SessionQueue.begin();
+		m_SessionQueue.erase(SessionID);
 		m_ListLock.unlock();
 
 		m_acceptor.async_accept(
-			m_SessionList[nSessionID]->Socket(),
+			m_SessionList[SessionID]->Socket(),
 			boost::bind(&LobbyServer::handle_accept,
 				this,
-				m_SessionList[nSessionID],
+				m_SessionList[SessionID],
 				boost::asio::placeholders::error)
 		);
 
@@ -156,7 +156,7 @@ private:
 			pSession->Init();
 			pSession->PostReceive();
 
-			PostAccept();	// ´ÙÀ½ Å¬¶óÀÌ¾ğÆ®ÀÇ ¿¬°áÀ» accept ÇÏ±â À§ÇÔ. 
+			PostAccept();	// ë‹¤ìŒ í´ë¼ì´ì–¸íŠ¸ì˜ ì—°ê²°ì„ accept í•˜ê¸° ìœ„í•¨. 
 		}
 		else
 		{
@@ -173,7 +173,7 @@ private:
 	boost::asio::ip::tcp::acceptor m_acceptor;
 
 	std::vector<ServerSession*> m_SessionList;
-	std::deque<int> m_SessionQueue;
+	std::unordered_set<int> m_SessionQueue;
 
 	std::mutex m_ListLock;
 	std::vector<std::thread> worker_threads;
