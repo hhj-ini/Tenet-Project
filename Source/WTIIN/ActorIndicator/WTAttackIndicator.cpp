@@ -27,7 +27,13 @@ AWTAttackIndicator::AWTAttackIndicator()
     // SectorMesh 세팅 (부채꼴용 메시를 할당필요)
     SectorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SectorMesh"));
     SectorMesh->SetupAttachment(RootComponent);
-    SectorMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> SectorAsset(TEXT("/Game/WTIIN/Model/Sley/SM_Sector.SM_Sector"));
+    if (SectorAsset.Succeeded())
+    {
+        SectorMesh->SetStaticMesh(SectorAsset.Object);
+        SectorMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        SectorMesh->SetRelativeRotation(FRotator(0, 0, 180));
+    }
 
     static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT(
         "MaterialInstanceConstant'/Game/WTIIN/Model/MI_AttackIndicator.MI_AttackIndicator'"));
@@ -93,17 +99,6 @@ void AWTAttackIndicator::InitIndicator(EIndicatorShape Shape,
     {
         PlaneMesh->SetVisibility(false);
         SectorMesh->SetVisibility(true);
-
-        // OuterRadius 기준 스케일
-        float Scale = OuterRadius / 100.f;
-        SectorMesh->SetRelativeScale3D(FVector(Scale, Scale, 1.f));
-
-        // 머티리얼 파라미터로 Inner/Angle 제어
-        if (UMaterialInstanceDynamic* MID = SectorMesh->CreateAndSetMaterialInstanceDynamic(0))
-        {
-            MID->SetScalarParameterValue(TEXT("InnerRadius"), InnerRadius / OuterRadius);
-            MID->SetScalarParameterValue(TEXT("AngleDeg"), AngleDeg);
-        }
     }
 }
 
