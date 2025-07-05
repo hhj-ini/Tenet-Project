@@ -24,7 +24,7 @@ AWTAttackIndicator::AWTAttackIndicator()
         PlaneMesh->SetRelativeRotation(FRotator(0, 0, 0));
     }
 
-    // SectorMesh 세팅 (부채꼴용 메시를 할당필요)
+    // SectorMesh 세팅 (부채꼴 메시를 할당)
     SectorMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SectorMesh"));
     SectorMesh->SetupAttachment(RootComponent);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> SectorAsset(TEXT("/Game/WTIIN/Model/Sley/SM_Sector.SM_Sector"));
@@ -35,11 +35,11 @@ AWTAttackIndicator::AWTAttackIndicator()
         SectorMesh->SetRelativeRotation(FRotator(0, 0, 180));
     }
 
+    // 머터리얼 세팅
     static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT(
         "MaterialInstanceConstant'/Game/WTIIN/Model/MI_AttackIndicator.MI_AttackIndicator'"));
     if (MIndicator.Succeeded())
     {
-        // 2) PlaneMesh와 SectorMesh에 머티리얼 세팅
         PlaneMesh->SetMaterial(0, MIndicator.Object);
         SectorMesh->SetMaterial(0, MIndicator.Object);
     }
@@ -95,7 +95,7 @@ void AWTAttackIndicator::InitIndicator(EIndicatorShape Shape,
         // 메시 위치: 시작 오프셋
         PlaneMesh->SetRelativeLocation(FVector(0.f, StartOffsetCM + HalfDepth, 0.f));
     }
-    else // Sector
+    else // Sector 방식
     {
         PlaneMesh->SetVisibility(false);
         SectorMesh->SetVisibility(true);
