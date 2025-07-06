@@ -16,29 +16,29 @@ class WTIIN_API AWTAttackIndicator : public AActor
 public:	
 	AWTAttackIndicator();
 
-    /** Rectangle/Box: Plane ¸Ş½Ã */
+    /** Rectangle/Box: Plane ë©”ì‹œ */
     UPROPERTY(VisibleAnywhere, Category = "Indicator")
     UStaticMeshComponent* PlaneMesh;
 
-    /** Sector: Ä¿½ºÅÒ µğ½ºÅ©/ºÎÃ¤²Ã ¸Ş½Ã */
+    /** Sector: ì»¤ìŠ¤í…€ ë””ìŠ¤í¬/ë¶€ì±„ê¼´ ë©”ì‹œ */
     UPROPERTY(VisibleAnywhere, Category = "Indicator")
     UStaticMeshComponent* SectorMesh;
 
-    /** ÃÊ±âÈ­ & ºĞ±â Ã³¸®
-     *  @param InRectW    Rectangle ¸ğµå ³Êºñ
-     *  @param InRectD    Rectangle ¸ğµå ±íÀÌ
-     *  @param InInnerR   Sector ¸ğµå InnerRadius
-     *  @param InOuterR   Sector ¸ğµå OuterRadius
-     *  @param InAngle    Sector ¸ğµå AngleDeg
+    /** ì´ˆê¸°í™” & ë¶„ê¸° ì²˜ë¦¬
+     *  @param InRectW    Rectangle ëª¨ë“œ ë„ˆë¹„
+     *  @param InRectD    Rectangle ëª¨ë“œ ê¹Šì´
+     *  @param InInnerR   Sector ëª¨ë“œ InnerRadius
+     *  @param InOuterR   Sector ëª¨ë“œ OuterRadius
+     *  @param InAngle    Sector ëª¨ë“œ AngleDeg
      */
     void InitIndicator(EIndicatorShape Shape,
         float InRectW, float InRectD,
         float InInnerR, float InOuterR, float InAngle,
         AWTCharacterBase* InOwner);
 
-    /** µå·¡±× Áß À§Ä¡/È¸Àü ¾÷µ¥ÀÌÆ®
-     *  @param OwnerLoc  Ä³¸¯ÅÍ ¹Ù´Ú À§Ä¡
-     *  @param YawDeg    ¹Ù¶óº¼ Yaw °¢µµ
+    /** ë“œë˜ê·¸ ì¤‘ ìœ„ì¹˜/íšŒì „ ì—…ë°ì´íŠ¸
+     *  @param OwnerLoc  ìºë¦­í„° ë°”ë‹¥ ìœ„ì¹˜
+     *  @param YawDeg    ë°”ë¼ë³¼ Yaw ê°ë„
      */
     void UpdateIndicator(const FVector& OwnerLoc, float YawDeg);
 
@@ -47,7 +47,7 @@ protected:
     virtual void Tick(float DeltaSeconds) override;
 
 private:
-    // ³»ºÎ ÀúÀå¿ë
+    // ë‚´ë¶€ ì €ì¥ìš©
     EIndicatorShape IndicatorShape;
     float RectWidth, RectDepth;
     float InnerRadius, OuterRadius, AngleDeg;

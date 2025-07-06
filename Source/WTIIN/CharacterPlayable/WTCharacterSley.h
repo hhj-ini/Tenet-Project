@@ -26,12 +26,12 @@ protected:
 protected:
 	virtual void AttackHitCheck() override;
 
-	// ±ÙÁ¢ °ø°İ¿¡ µğ¹öÇÁ¸¦ Àû¿ë½ÃÅ³ ÇÔ¼ö
+	// ê·¼ì ‘ ê³µê²©ì— ë””ë²„í”„ë¥¼ ì ìš©ì‹œí‚¬ í•¨ìˆ˜
 	void ApplySlowDebuffToTarget(AWTCharacterBase* Target, float SlowPercentage, float Duration);
 
 
 protected:
-	// Sley µ¹Áø ½ºÅ³ ±¸Çö
+	// Sley ëŒì§„ ìŠ¤í‚¬ êµ¬í˜„
 	virtual void ExecuteSkill() override;
 
 	virtual void NotifyHit(UPrimitiveComponent* MyComp, AActor* Other,
@@ -39,28 +39,34 @@ protected:
 		FVector HitLocation, FVector HitNormal,
 		FVector NormalImpulse, const FHitResult& Hit) override;
 
-	// µ¹Áø ÈÄ ÀÌµ¿À» Á¤ÁöÇÏ±â À§ÇÑ ÇÔ¼ö
+	// ëŒì§„ í›„ ì´ë™ì„ ì •ì§€í•˜ê¸° ìœ„í•œ í•¨ìˆ˜
 	void StopDashing();
 
-	// µ¹Áø ÁßÀÓÀ» ³ªÅ¸³»´Â ÇÃ·¡±×
+	// ëŒì§„ ì¤‘ì„ì„ ë‚˜íƒ€ë‚´ëŠ” í”Œë˜ê·¸
 	bool bIsDashing;
 
-	// µ¹Áø ½ÃÀÛ ½Ã °íÁ¤ÇÒ È¸Àü°ª
+	// ëŒì§„ ì‹œì‘ ì‹œ ê³ ì •í•  íšŒì „ê°’
 	FRotator DashRotation;    
 
 protected:
-	// µ¹Áø ½ºÅ³ÀÇ °Å¸®¿Í Áö¼Ó ½Ã°£À» ½±°Ô ¼öÁ¤ÇÒ ¼ö ÀÖµµ·Ï UPROPERTY·Î ³ëÃâ
+	// ëŒì§„ ìŠ¤í‚¬ì˜ ê±°ë¦¬ì™€ ì§€ì† ì‹œê°„ì„ ì‰½ê²Œ ìˆ˜ì •í•  ìˆ˜ ìˆë„ë¡ UPROPERTYë¡œ ë…¸ì¶œ
 	UPROPERTY(EditDefaultsOnly, Category = "Skill|Dash")
 	float DashDistance;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Skill|Dash")
 	float DashDuration;
 
-	// Ãæµ¹ ½Ã knockback °Å¸® (¿¡µğÅÍ¿¡¼­ Á¶Àı °¡´É)
+	// ì¶©ëŒ ì‹œ knockback ê±°ë¦¬ (ì—ë””í„°ì—ì„œ ì¡°ì ˆ ê°€ëŠ¥)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dash")
 	float KnockbackScale;
 
 private:
 	UFUNCTION(Server, Reliable)
 	void ServerRPCSleyAttackHit(const FHitResult& HitResult, float HitCheckTime);
+
+public:
+	virtual float GetAttackIndicatorStartOffset() const override
+	{
+		return 0.f;
+	}
 };

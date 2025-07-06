@@ -297,7 +297,7 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 				UE_LOG(LogTemp, Log, TEXT("Spawning Indicator at: %s"), *IndicatorSpawnLocation.ToString());
 
 				FActorSpawnParameters SpawnParams;
-				SpawnParams.Owner = ControlledPawn;
+				SpawnParams.Owner = this;
 				FRotator SpawnRotation = FRotator::ZeroRotator;
 				CurrentTargetIndicator = GetWorld()->SpawnActor<AWTTargetIndicator>(
 					AWTTargetIndicator::StaticClass(),
@@ -309,7 +309,8 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 		}
 		else {
 			// 바닥 위치 계산
-			FVector Base = PlayerCharacter->GetCapsuleComponent()->GetComponentLocation();
+			UCapsuleComponent* CapsuleComp = PlayerCharacter->GetCapsuleComponent();
+			FVector Base = CapsuleComp->GetComponentLocation();
 			float HalfH = PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 			FVector SpawnLoc = Base - FVector(0, 0, HalfH);
 

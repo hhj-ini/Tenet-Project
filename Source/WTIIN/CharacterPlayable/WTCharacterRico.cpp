@@ -8,21 +8,21 @@
 
 AWTCharacterRico::AWTCharacterRico()
 {
-    // ½ºÄÌ·¹Å» ¸Å½¬
+    // ìŠ¤ì¼ˆë ˆíƒˆ ë§¤ì‰¬
     static ConstructorHelpers::FObjectFinder<USkeletalMesh> CharacterMeshRef(TEXT("/Script/Engine.SkeletalMesh'/Game/WTIIN/Model/Rico/SM_Rico.SM_Rico'"));
     if (CharacterMeshRef.Object)
     {
         GetMesh()->SetSkeletalMesh(CharacterMeshRef.Object);
     }
 
-    // ¾Ö´Ï¸ŞÀÌ¼Ç ºí·çÇÁ¸°Æ®
+    // ì• ë‹ˆë©”ì´ì…˜ ë¸”ë£¨í”„ë¦°íŠ¸
     static ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstanceClassRef(TEXT("/Game/WTIIN/Animation/Rico/ABP_Rico.ABP_Rico_C"));
     if (AnimInstanceClassRef.Class)
     {
         GetMesh()->SetAnimInstanceClass(AnimInstanceClassRef.Class);
     }
 
-    // ¾Ö´Ô ¸ùÅ¸ÁÖ
+    // ì• ë‹˜ ëª½íƒ€ì£¼
     static ConstructorHelpers::FObjectFinder<UAnimMontage> AttackMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Rico/AM_RicoAttack.AM_RicoAttack'"));
     if (AttackMontageRef.Object)
     {
@@ -40,26 +40,29 @@ AWTCharacterRico::AWTCharacterRico()
     {
         SkillActionMontage = SkillMontageRef.Object;
 
-        // »õ ¾Ö´Ï¸ŞÀÌ¼Ç ±æÀÌ·Î SkillTime ¾÷µ¥ÀÌÆ® (¾Ö´Ï¸ŞÀÌ¼Ç Àç»ı ½Ã°£ÀÌ GetPlayLength()·Î ¹İÈ¯µÊ)
+        // ìƒˆ ì• ë‹ˆë©”ì´ì…˜ ê¸¸ì´ë¡œ SkillTime ì—…ë°ì´íŠ¸ (ì• ë‹ˆë©”ì´ì…˜ ì¬ìƒ ì‹œê°„ì´ GetPlayLength()ë¡œ ë°˜í™˜ë¨)
         SkillTime = SkillActionMontage->GetPlayLength();
     }
 
-    // Ä³¸¯ÅÍ ½ºÅİ ÁöÁ¤
+    // ìºë¦­í„° ìŠ¤í…Ÿ ì§€ì •
     SelectedCharacter = FName("Rico");
 
-    // ½ºÅ³ ¾Ö´Ô ³ëÆ¼ÆÄÀÌ ¼³Á¤
+    // ìŠ¤í‚¬ ì• ë‹˜ ë…¸í‹°íŒŒì´ ì„¤ì •
     SkillAnimNotifyTime = 0.932f;
 
-    // Åõ»çÃ¼ ¼³Á¤
-    ProjectileClass = AWTProjectileRico::StaticClass(); // ¹ß»ç ¹æ½ÄÀ» Á÷Á¢ ¼±ÅÃÇÏµµ·Ï 
+    // íˆ¬ì‚¬ì²´ ì„¤ì •
+    ProjectileClass = AWTProjectileRico::StaticClass(); // ë°œì‚¬ ë°©ì‹ì„ ì§ì ‘ ì„ íƒí•˜ë„ë¡ 
 
     bUseSkillJoystick = true;
     bUseSkillIndicator = false;
+
+    // ê³µê²© ì¸ë””ì¼€ì´í„° ì„¤ì •
+    IndicatorShape = EIndicatorShape::Rectangle;
 }
 
 void AWTCharacterRico::ExecuteSkill()
 {
-    // ¼­¹ö¿¡¼­¸¸ ¹ß»çÃ¼¸¦ ½ºÆùÇÏµµ·Ï
+    // ì„œë²„ì—ì„œë§Œ ë°œì‚¬ì²´ë¥¼ ìŠ¤í°í•˜ë„ë¡
     if (!HasAuthority())
     {
         return;
@@ -74,7 +77,7 @@ void AWTCharacterRico::ExecuteSkill()
         FVector SpawnLocation = GetProjectileSpawnLocation();
         FRotator SpawnRotation ;
 
-        // ÄÁÆ®·Ñ·¯ÀÇ CachedSkillRotationÀ» »ç¿ë
+        // ì»¨íŠ¸ë¡¤ëŸ¬ì˜ CachedSkillRotationì„ ì‚¬ìš©
         if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
         {
             SpawnRotation.Pitch = WTPC->GetCachedSkillRemote().X;
@@ -95,7 +98,7 @@ void AWTCharacterRico::ExecuteSkill()
         if (SkillProjectile)
         {
             UE_LOG(LogTemp, Warning, TEXT("RicoSkillProjectile spawned on server."));
-            // ConfigureProjectileÀ» °ÅÄ¡Áö ¾Ê°í Á÷Á¢ ¼³Á¤
+            // ConfigureProjectileì„ ê±°ì¹˜ì§€ ì•Šê³  ì§ì ‘ ì„¤ì •
             SkillProjectile->SetMaxRange(1000.f);
         }
         else
