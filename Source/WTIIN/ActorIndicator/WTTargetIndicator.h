@@ -40,4 +40,8 @@ public:
 	// 인디케이터 머티리얼 (반투명 회색)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Indicator")
 	UMaterialInterface* IndicatorMaterial;
+
+private:
+	FVector DragOffset;
+	bool bIsActivated = false;
 };

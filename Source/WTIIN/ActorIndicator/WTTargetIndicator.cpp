@@ -60,30 +60,44 @@ void AWTTargetIndicator::BeginPlay()
 void AWTTargetIndicator::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+    if (!bIsActivated) return;
+
+    APlayerController* PC = Cast<APlayerController>(GetOwner());
+    if (!PC || !PC->GetPawn()) return;
+    APawn* Pawn = PC->GetPawn();
+
+    // 캐릭터 현재 위치
+    FVector PawnLoc = Pawn->GetActorLocation();
+    PawnLoc.Z = 0.f;
+
+    // 저장된 오프셋만큼 유지
+    SetActorLocation(PawnLoc + DragOffset);
 }
 
 void AWTTargetIndicator::UpdateLocation(const FVector& NewLocation)
 {
-	// 시작점은 NewLocation 위쪽(예: 100 유닛 위)에서 시작
-	FVector TraceStart = NewLocation + FVector(0.f, 0.f, 100.f);
-	// 끝점은 NewLocation 아래쪽(예: 1000 유닛 아래)까지
-	FVector TraceEnd = NewLocation - FVector(0.f, 0.f, 1000.f);
+	// 1) 캐릭터(또는 플레이어 폰) 가져오기
+	APlayerController* PC = Cast<APlayerController>(GetOwner());
+	if (!PC || !PC->GetPawn()) return;
 
-	FHitResult HitResult;
-	FCollisionQueryParams TraceParams;
-	TraceParams.AddIgnoredActor(this); // 자기 자신은 무시
+	APawn* Pawn = PC->GetPawn();
 
-	// 바닥(ECC_Visibility 또는 적절한 채널 사용)과 충돌 검사
-	if (GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, TraceParams))
-	{
-		// 라인트레이스가 바닥에 닿으면 그 위치로 설정합니다.
-		SetActorLocation(HitResult.Location);
-	}
-	else
-	{
-		// 라인트레이스 실패 시 기본적으로 Z=0 (예: 바닥)으로 설정
-		FVector AdjustedLocation = NewLocation;
-		AdjustedLocation.Z = 0.f;
-		SetActorLocation(AdjustedLocation);
-	}
+	// 2) 캐릭터 위치 기준으로 Z 0
+	FVector PawnLoc = Pawn->GetActorLocation();
+	PawnLoc.Z = 0.f;
+
+	// 3) NewLocation은 바닥 히트 위치(라인트레이스 결과)라고 가정
+	FVector TargetLoc = NewLocation;
+	TargetLoc.Z = 0.f;
+
+	// 4) 캐릭터로부터의 오프셋 계산
+	FVector Dir = TargetLoc - PawnLoc;
+	// (원거리 제한이 필요하다면 여기서 SkillRange 등으로 클램프)
+
+	DragOffset = Dir;            // 저장
+	bIsActivated = true;         // 활성화 플래그 설정
+
+	// 5) 즉시 위치 반영
+	SetActorLocation(PawnLoc + DragOffset);
 }
