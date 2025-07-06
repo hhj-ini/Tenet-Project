@@ -27,7 +27,7 @@ public:
 	void ShowSkillRange();
 	void HideSkillRange();
 
-	/** µå·¡±×µÈ World À§Ä¡¸¦ ¹Ş¾Æ¼­ CircleDecalComponent¸¦ ÀÌµ¿½ÃÅµ´Ï´Ù. */
+	/** ë“œë˜ê·¸ëœ World ìœ„ì¹˜ë¥¼ ë°›ì•„ì„œ CircleDecalComponentë¥¼ ì´ë™ì‹œí‚µë‹ˆë‹¤. */
 	UFUNCTION()
 	void SetIndicatorLocation(const FVector& NewLocation);
 
@@ -48,5 +48,7 @@ private:
 	float SkillSize;
 
 	bool bIsActivated = false;
+
 	FVector MouseLocation;
+	FVector DragOffset;
 };
