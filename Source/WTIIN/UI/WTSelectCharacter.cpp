@@ -289,13 +289,25 @@ void UWTSelectCharacter::ChangeButtonOverlayImage(ECharacterType Character, EBut
 	if (Status == EButtonStatus::None)
 	{
 		//Image->SetVisibility(ESlateVisibility::Hidden);
-		Image->SetVisibility(ESlateVisibility::Visible);
+		Image->SetVisibility(ESlateVisibility::HitTestInvisible);
 		Image->SetBrushFromTexture(CharacterOverlayMap.Find(Character)->UnselectetdTexture);
+		FWidgetTransform NewTransform;
+		NewTransform.Scale.X = 1.5f;
+		NewTransform.Scale.Y = 1.5f;
+		NewTransform.Translation.Y = -33.0f;
+
+		Image->SetRenderTransform(NewTransform);
 	}
 	else if (Status == EButtonStatus::Selected)
 	{
 		Image->SetVisibility(ESlateVisibility::Visible);
 		Image->SetBrushFromTexture(CharacterOverlayMap.Find(Character)->UnselectetdTexture);
+		FWidgetTransform NewTransform;
+		NewTransform.Scale.X = 1.7f;
+		NewTransform.Scale.Y = 1.7f;
+		NewTransform.Translation.Y = -53.0f;
+			
+		Image->SetRenderTransform(NewTransform);
 	}
 	else if (Status == EButtonStatus::Ready)
 	{
