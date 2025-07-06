@@ -83,6 +83,87 @@ void UWTSelectCharacter::NativeConstruct()
 		CharacterPortraitMap.Add(ECharacterType::Force, ForceTexture);
 	}
 
+
+
+	// 캐릭터 오버레이 Load
+	UTexture2D* DescentOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/descent_original.descent_original"));
+	UTexture2D* DescentGrayTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayReady/descent_gray.descent_gray"));
+
+	UTexture2D* RicoOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/rico_original.rico_original"));
+	UTexture2D* RicoGrayTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayReady/rico_gray.rico_gray"));
+
+	UTexture2D* SigOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/sig_original.sig_original"));
+	UTexture2D* SigGrayTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayReady/sig_gray.sig_gray"));
+
+	UTexture2D* MadOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/mad_original.mad_original"));
+	UTexture2D* MadGrayTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayReady/mad_gray.mad_gray"));
+
+	UTexture2D* TabiOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/tabi_original.tabi_original"));
+	UTexture2D* TabiGrayTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayReady/tabi_gray.tabi_gray"));
+
+	UTexture2D* SleyOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/sley_original.sley_original"));
+	UTexture2D* SleyGrayTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayReady/sley_gray.sley_gray"));
+
+	UTexture2D* ForceOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/force_original.force_original"));
+	UTexture2D* ForceGrayTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayReady/force_gray.force_gray"));
+
+
+	if (DescentOrigianlTexture && DescentGrayTexture)
+	{
+		FCharacterTextureSet DescentTextureSet;
+		DescentTextureSet.UnselectetdTexture = DescentOrigianlTexture;
+		DescentTextureSet.SelectedTexture = DescentGrayTexture;
+		CharacterOverlayMap.Add(ECharacterType::Descent, DescentTextureSet);
+	}
+	
+	if (RicoOrigianlTexture && RicoGrayTexture)
+	{
+		FCharacterTextureSet RicoTextureSet;
+		RicoTextureSet.UnselectetdTexture = RicoOrigianlTexture;
+		RicoTextureSet.SelectedTexture = RicoGrayTexture;
+		CharacterOverlayMap.Add(ECharacterType::Rico, RicoTextureSet);
+	}
+
+	if (SigOrigianlTexture && SigGrayTexture)
+	{
+		FCharacterTextureSet SigTextureSet;
+		SigTextureSet.UnselectetdTexture = SigOrigianlTexture;
+		SigTextureSet.SelectedTexture = SigGrayTexture;
+		CharacterOverlayMap.Add(ECharacterType::Sig, SigTextureSet);
+	}
+
+	if (MadOrigianlTexture && MadGrayTexture)
+	{
+		FCharacterTextureSet MadTextureSet;
+		MadTextureSet.UnselectetdTexture = MadOrigianlTexture;
+		MadTextureSet.SelectedTexture = MadGrayTexture;
+		CharacterOverlayMap.Add(ECharacterType::Mad, MadTextureSet);
+	}
+
+	if (TabiOrigianlTexture && TabiGrayTexture)
+	{
+		FCharacterTextureSet TabiTextureSet;
+		TabiTextureSet.UnselectetdTexture = TabiOrigianlTexture;
+		TabiTextureSet.SelectedTexture = TabiGrayTexture;
+		CharacterOverlayMap.Add(ECharacterType::Tabi, TabiTextureSet);
+	}
+	
+	if (SleyOrigianlTexture && SleyGrayTexture)
+	{
+		FCharacterTextureSet SleyTextureSet;
+		SleyTextureSet.UnselectetdTexture = SleyOrigianlTexture;
+		SleyTextureSet.SelectedTexture = SleyGrayTexture;
+		CharacterOverlayMap.Add(ECharacterType::Sley, SleyTextureSet);
+	}
+
+	if (ForceOrigianlTexture && ForceGrayTexture)
+	{
+		FCharacterTextureSet ForceTextureSet;
+		ForceTextureSet.UnselectetdTexture = ForceOrigianlTexture;
+		ForceTextureSet.SelectedTexture = ForceGrayTexture;
+		CharacterOverlayMap.Add(ECharacterType::Force, ForceTextureSet);
+	}
+
 	UTexture2D* SelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/SelectedImage.SelectedImage"));
 	if (SelectedTexture)
 	{
@@ -124,6 +205,9 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 {
 	// 아군 팀이 캐릭터 선택했을 때 초상화 변경
 	UTexture2D** FoundPortrait = CharacterPortraitMap.Find(Character);
+
+
+
 	if (!FoundPortrait || !(*FoundPortrait)) return;
 
 	UImage* TargetImage = nullptr;
@@ -204,17 +288,19 @@ void UWTSelectCharacter::ChangeButtonOverlayImage(ECharacterType Character, EBut
 
 	if (Status == EButtonStatus::None)
 	{
-		Image->SetVisibility(ESlateVisibility::Hidden);
+		//Image->SetVisibility(ESlateVisibility::Hidden);
+		Image->SetVisibility(ESlateVisibility::Visible);
+		Image->SetBrushFromTexture(CharacterOverlayMap.Find(Character)->UnselectetdTexture);
 	}
 	else if (Status == EButtonStatus::Selected)
 	{
 		Image->SetVisibility(ESlateVisibility::Visible);
-		Image->SetBrushFromTexture(SelectedOverlayImage);
+		Image->SetBrushFromTexture(CharacterOverlayMap.Find(Character)->UnselectetdTexture);
 	}
 	else if (Status == EButtonStatus::Ready)
 	{
 		Image->SetVisibility(ESlateVisibility::Visible);
-		Image->SetBrushFromTexture(ReadyOverlayImage);
+		Image->SetBrushFromTexture(CharacterOverlayMap.Find(Character)->SelectedTexture);
 	}
 }
 

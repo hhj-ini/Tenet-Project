@@ -15,7 +15,17 @@ DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
 DECLARE_DELEGATE_OneParam(FOnSelectedCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
 DECLARE_DELEGATE(FOnCharacterConfirmed);
 
+USTRUCT(BlueprintType)
+struct FCharacterTextureSet
+{
+	GENERATED_BODY()
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UTexture2D* UnselectetdTexture;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UTexture2D* SelectedTexture;
+};
 
 /**
  * 
@@ -31,11 +41,11 @@ public:
 protected:
 	virtual void NativeConstruct() override;
 
-
-
+	
 private:
 	TMap<ECharSelectType, UTexture2D*> SelectStatePortraitMap;
 	TMap<ECharacterType, UTexture2D*> CharacterPortraitMap;
+	TMap<ECharacterType, FCharacterTextureSet> CharacterOverlayMap;
 	ECharacterType SelectedCharacter;
 
 private:
