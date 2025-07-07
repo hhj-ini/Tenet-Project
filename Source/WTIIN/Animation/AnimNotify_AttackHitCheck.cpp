@@ -10,10 +10,14 @@ void UAnimNotify_AttackHitCheck::Notify(USkeletalMeshComponent* MeshComp, UAnimS
 
 	if (MeshComp)
 	{
-		IWTAnimationAttackInterface* AttackPawn = Cast<IWTAnimationAttackInterface>(MeshComp->GetOwner());
-		if (AttackPawn && MeshComp->GetOwner()->GetNetConnection())	// ½ÃÀüÇÑ Å¬¶óÀÌ¾ðÆ®¿¡¼­¸¸ ½ÇÇàµÇ°Ô ÇÔ.
+		APawn* OwnerPawn = Cast<APawn>(MeshComp->GetOwner());
+		if (OwnerPawn && OwnerPawn->IsLocallyControlled())	// ê³µê²©ì„ ì‹œì „í•œê²Œ ë³¸ì¸ì¸ì§€ í™•ì¸.
 		{
-			AttackPawn->AttackHitCheck();
+			IWTAnimationAttackInterface* AttackPawn = Cast<IWTAnimationAttackInterface>(MeshComp->GetOwner());
+			if (AttackPawn)
+			{
+				AttackPawn->AttackHitCheck();
+			}
 		}
 	}
 }

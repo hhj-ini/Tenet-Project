@@ -456,7 +456,7 @@ void AWTCharacterBase::Attack()
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 		}), AttackEndTime, false);
 	
-	if (HasAuthority())
+	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))

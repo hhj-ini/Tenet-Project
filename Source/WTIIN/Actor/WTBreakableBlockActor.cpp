@@ -802,6 +802,11 @@ void AWTBreakableBlockActor::ActiveGeometry()
 
 void AWTBreakableBlockActor::ChangeMaterial()
 {
+    if (GetNetMode() == ENetMode::NM_DedicatedServer)
+    {
+        return;
+    }
+
     UMaterialInterface* TargetMaterial = nullptr;
 
     switch (HitCount)
@@ -858,7 +863,7 @@ float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const&
             HitCount += 1;
 
             if (HitCount > 2) ReserveDestroy();
-
+            ChangeMaterial();
             ForceNetUpdate();
         }
         // 마지막 공격자 PC 저장
