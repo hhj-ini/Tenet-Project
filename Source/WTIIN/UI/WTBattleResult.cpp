@@ -12,6 +12,7 @@
 #include "WTEnum.h"
 #include "WTIIN.h"
 #include "Game/WTPlayerState.h"
+#include "UI/WTLoadingBeforeIngame.h"
 
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
@@ -61,14 +62,26 @@ void UWTBattleResult::OnNextButtonClicked()
 	else
 	{
 		// 두번째 페이지일때
-		// 작성 필요
-		RemoveFromParent();
+		if (OnNextButtonClickDelegate.IsBound())
+		{
+			OnNextButtonClickDelegate.Execute();
+		}
+
+		FTimerHandle LevelTimer;
+		GetWorld()->GetTimerManager().SetTimer(LevelTimer, FTimerDelegate::CreateLambda([this] {
+			UGameplayStatics::OpenLevel(GetWorld(), TEXT("/Game/WTIIN/Level/MainMenu/MainMenuLevel"));
+			}), 0.5f, false);
+
 	}
 }
 
 void UWTBattleResult::OnReplayButtonClicked()
 {
 	// 작성 필요
+	if (OnReplayButtonClickDelegate.IsBound())
+	{
+		OnReplayButtonClickDelegate.Execute();
+	}
 }
 
 void UWTBattleResult::SpawnPreviewActor()

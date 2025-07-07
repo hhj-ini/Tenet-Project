@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Actor/WTBushCluster.h"
@@ -27,7 +27,7 @@ AWTBushCluster::AWTBushCluster()
 
     BushInstances = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("BushInstances"));
     BushInstances->SetupAttachment(RootComponent);
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/SM_NewBush.SM_NewBush'"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/Bush/SM_Bush.SM_Bush'"));
     if (MeshAsset.Succeeded())
     {
         BushInstances->SetStaticMesh(MeshAsset.Object);
@@ -35,7 +35,7 @@ AWTBushCluster::AWTBushCluster()
 
     // 머터리얼 세팅
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> MIAsset(
-        TEXT("/Game/WTIIN/Model/Actor/MI_NewBush.MI_NewBush"));
+        TEXT("/Game/WTIIN/Model/Actor/Bush/MI_Bush.MI_Bush"));
     if (MIAsset.Succeeded())
     {
         BushInstances->SetMaterial(0, MIAsset.Object);
@@ -424,6 +424,12 @@ void AWTBushCluster::ManageProcessedCharacters()
         {
             ApplyExit(Char);
             ProcessedCharacters.Remove(Char);
+        }
+
+        // 자신 & 아군 반투명 처리
+        if (Char->GetTeam() == ViewerTeam)
+        {
+            Char->SetCharOpacity(bInside ? 0.5f : 1.0f);
         }
     }
 

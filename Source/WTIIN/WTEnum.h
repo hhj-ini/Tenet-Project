@@ -8,6 +8,13 @@
 /**
  * 
  */
+UENUM()
+enum class ECharacterControlType : uint8
+{
+	Shoulder,
+	Top
+};
+
 UENUM(BlueprintType)
 enum class ECharacterType : uint8
 {
@@ -35,4 +42,22 @@ enum class EButtonStatus : uint8
 	None,
 	Selected,
 	Ready
+};
+
+UENUM(BlueprintType)
+enum class EIndicatorShape : uint8 {
+	Rectangle UMETA(DisplayName = "Rectangle"),
+	Sector    UMETA(DisplayName = "Sector")
+};
+
+// 튜토리얼 스크립트 관리용
+UENUM(BlueprintType)
+enum class ETutorialStatus : uint8
+{
+	None,
+	MoveForward,
+	AttackBA,
+	AttackNPC,
+	UseSkill,
+	End
 };

@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Character/WTCharacterBase.h"
@@ -245,6 +245,9 @@ void AWTCharacterBase::BeginPlay()
 	}
 
 	UpdateIndicatorColors();
+	InitializeOpacityMaterial();
+
+	IndicatorDepth = Stat->GetBaseStat().AttackRange * 100.f;
 }
 
 
@@ -594,6 +597,11 @@ void AWTCharacterBase::AttackHitCheck()
 
 float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+	if (!HasAuthority())
+	{
+		return 0.0f;
+	}
+
 	// 무적 상태이면 데미지 무시
 	if (bIsInvincible)
 	{
@@ -602,6 +610,9 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	}
 
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+
+	AWTCharacterBase* WTCauser = Cast<AWTCharacterBase>(DamageCauser);
+	WTCauser->GetPlayerState<AWTPlayerState>()->DamageAmount += DamageAmount;
 
 	Stat->ApplyDamage(DamageAmount);
 	
@@ -747,8 +758,8 @@ void AWTCharacterBase::Skill()
 		FRotator RemoteRotation;	// 스킬 버튼 드래그 사용으로 인해 스킬 시전 시에 캐릭터 방향 동기화 해야하는 경우 (리코, 슬리)
 		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
 		{
-			if (IsUsingSkillIndicator())
-			{
+			if (IsUsingSkillIndicator() || IsUsingPortalIndicator())	// 디센트, 매드
+			{	
 				RemoteLocation = WTPC->GetCachedSkillRemote();	// 스킬 인디케이터 사용하는 캐릭터 (디센트, 매드)
 
 				// (스킬 시전 위치에 따라서 바라보는 방향 조절이 필요한 경우)
@@ -756,7 +767,7 @@ void AWTCharacterBase::Skill()
 					GetActorLocation(), RemoteLocation
 				);
 			}
-			else
+			else if(IsUsingSkillJoystick()) // 리코, 슬리
 			{
 				RemoteRotation.Pitch = WTPC->GetCachedSkillRemote().X;
 				RemoteRotation.Roll = WTPC->GetCachedSkillRemote().Y;
@@ -1490,6 +1501,7 @@ void AWTCharacterBase::ClientRPCPlaySkillUseIndicator_Implementation(AWTCharacte
 			{
 				SkillAreaActor->InitializeSkillArea(CharacterToPlay, BaseMaterial, DesiredRadius, DesiredLifeTime, DesiredEffect);
 			}
+
 		}
 		}), CharacterToPlay->SkillAnimNotifyTime, false);
 	// ================================================

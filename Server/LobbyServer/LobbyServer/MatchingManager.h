@@ -1,20 +1,22 @@
 #pragma once
 #include "ServerSession.h"
-
+#include "GameServerManager.h"
 
 class MatchingManager
 {
 public:
 	MatchingManager();
 
-	void ProcessMatcing();
+	void ProcessMatching();
 
 	void InsertSessionIntoPlayerQueue(ServerSession* Session);
 
 	void RemoveSessionFromPlayerQueue(ServerSession* Session);
 
 private:
-	std::deque<ServerSession*> PlayerQueue;	// ¸ÅÄ¡ ¿äÃ»ÇÑ ÇÃ·¹ÀÌ¾îµéÀÇ ¼¼¼ÇÀ» ÀúÀå.
+	std::deque<ServerSession*> PlayerQueue;	// ë§¤ì¹˜ ìš”ì²­í•œ í”Œë ˆì´ì–´ë“¤ì˜ ì„¸ì…˜ì„ ì €ì¥.
 
 	std::mutex m_PlayerQueueLock;
+
+	GameServerManager ServerManager;
 };

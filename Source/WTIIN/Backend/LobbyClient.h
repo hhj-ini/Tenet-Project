@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#if !UE_SERVER
 #include <array>
 #include <deque>
 #include <boost/asio.hpp>
@@ -31,6 +32,8 @@ public:
 
 	void SendMatchingCancelPacket();
 
+	std::function<void(const FString Address)> OnMatchSuccess;	// GameInstace 에서 사용할 콜백 함수
+
 private:
 	void PostReceive();
 
@@ -56,4 +59,6 @@ private:
 	bool m_bIsLogin;
 
 	std::mutex m_lock;
+
 };
+#endif

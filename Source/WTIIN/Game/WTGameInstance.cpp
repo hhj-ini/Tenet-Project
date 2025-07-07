@@ -3,62 +3,56 @@
 
 #include "Game/WTGameInstance.h"
 #include "Backend/LobbyClient.h"
+#include "Kismet/GameplayStatics.h"
 #include "WTIIN.h"
 
 
 void UWTGameInstance::Init()
 {
 	Super::Init();
-	if (IsRunningDedicatedServer())
-	{	// 데디케이티드 서버에서는 실행할 필요 없음	(PIE 에서는 제대로 작동하지 않는 구문. 어쩔수없음)
-		return;
-	}
-	
-	IOContext = std::make_shared<boost::asio::io_context>();
+#if !UE_SERVER
+	SendLogin();
 
-	boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("127.0.0.1"), PORT);
-
-	Client = std::make_unique<LobbyClient>(*IOContext);
-	Client->Connect(endpoint);
-
-	IOThread = std::make_unique<std::thread>([this]()
-		{
-			IOContext->run();
-		});
-
-	if (!Client->IsLogin())
+	Client->OnMatchSuccess = [this](const FString& Address)
 	{
-		CS_LOGIN_PKT SendPkt;
-		SendPkt.Init();
-		Client->PostSend(false, SendPkt.nSize, (char*)&SendPkt);
-	}
-
-
+			AsyncTask(ENamedThreads::GameThread, [this, Address]()
+				{
+					FTimerHandle OpenLevelHandle;
+					GetWorld()->GetTimerManager().SetTimer(OpenLevelHandle, FTimerDelegate::CreateLambda([this, Address]() {
+						UE_LOG(LogWTNetwork, Log, TEXT("Connecting To Dediserver"));
+						GetFirstLocalPlayerController()->ClientTravel(Address, ETravelType::TRAVEL_Absolute);
+						//UGameplayStatics::OpenLevel(this, FName(*Address), true);
+						}), 3.0f, false);
+				});
+	};
+#endif
 }
 
 void UWTGameInstance::Shutdown()
 {
 	Super::Shutdown();
-	
-	if (IsRunningDedicatedServer())
-	{	// 데디케이티드 서버에서는 실행할 필요 없음 (PIE 에서는 제대로 작동하지 않는 구문. 어쩔수없음)
-		return;
-	}
+#if !UE_SERVER
 	SendQuitGame();
+#endif
 }
 
 void UWTGameInstance::SendMatchingPacket()
 {
+#if !UE_SERVER
 	Client->SendMatchingRequestPacket();
+#endif
 }
 
 void UWTGameInstance::SendMatchingCancelPacket()
 {
+#if !UE_SERVER
 	Client->SendMatchingCancelPacket();
+#endif
 }
 
 void UWTGameInstance::SendQuitGame()
 {
+#if !UE_SERVER
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 	if (Client)
 	{
@@ -78,4 +72,35 @@ void UWTGameInstance::SendQuitGame()
 	}
 
 	IOContext.reset();
+#endif
+}
+
+void UWTGameInstance::SendLogin()
+{
+#if !UE_SERVER
+	if (Client || IOContext || IOThread)
+	{
+		UE_LOG(LogWTNetwork, Warning, TEXT("SendLogin - Already Initialized"));
+		return;
+	}
+
+	IOContext = std::make_shared<boost::asio::io_context>();
+
+	boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("127.0.0.1"), PORT);
+
+	Client = std::make_unique<LobbyClient>(*IOContext);
+	Client->Connect(endpoint);
+
+	IOThread = std::make_unique<std::thread>([this]()
+		{
+			IOContext->run();
+		});
+
+	if (!Client->IsLogin())
+	{
+		CS_LOGIN_PKT SendPkt;
+		SendPkt.Init();
+		Client->PostSend(false, SendPkt.nSize, (char*)&SendPkt);
+	}
+#endif
 }

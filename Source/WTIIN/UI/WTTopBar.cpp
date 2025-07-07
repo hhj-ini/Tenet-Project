@@ -54,59 +54,45 @@ FText UWTTopBar::CreateTimerText(const float& seconds)
 	return FText::FromString(Result);
 }
 
-void UWTTopBar::SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum)
+void UWTTopBar::SetTeamScore(uint8 InNewTeamScore, uint8 InTeamInfo)
 {
-	RedTeamScore->SetText(FText::FromString(FString::FromInt(RedTeamScoreNum)));
-	BlueTeamScore->SetText(FText::FromString(FString::FromInt(BlueTeamScoreNum)));
+	if (0 == InTeamInfo)
+	{
+		RedTeamScore->SetText(FText::FromString(FString::FromInt(InNewTeamScore)));
+		PlayAnimation(RedTeamNewScore);
+	}
+	else
+	{
+		BlueTeamScore->SetText(FText::FromString(FString::FromInt(InNewTeamScore)));
+		PlayAnimation(BlueTeamNewScore);
+	}
 }
 
-void UWTTopBar::SetCharacterImage()
+void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap)
 {
-	// 모든 캐릭터의 정보를 받아서 변경. 
-	// 사용한 캐릭터는 플레이어 컨트롤러에 정보 저장되어 있음. 
-	
-	// 연산 비용이 크기 때문에 게임 시작 전 1번만 수행.
-	// 네트워크 비용보다 클라이언트 연산을 쓰겠다는 마인드임
-	
-	TArray<AActor*> CharacterArr;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ACharacter::StaticClass(), CharacterArr);
+	TArray<ECharacterType> RedCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
+	TArray<ECharacterType> BlueCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
 
-	TArray<uint8> RedCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
-	TArray<uint8> BlueCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
-
-	//UE_LOG(LogTemp, Log, TEXT("CharacterArr Num: %d"), CharacterArr.Num());
-	for (AActor* Character : CharacterArr)
+	for (const TPair<uint8, ECharacterType>& Pair : InCharTeamInfoMap)
 	{
-		for (int i = 0; i < CharacterClasses.Num(); ++i)
-		{
-			if (Character->IsA(CharacterClasses[i]))	// 캐릭터가 해당 클래스라면 if 문 통과
-			{
-				AWTCharacterBase* WTChar = Cast<AWTCharacterBase>(Character);
-				IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(WTChar->GetPlayerState());
-				if (WTPS)
-				{
-					if (WTPS->GetTeam() == false)	// red team
-					{
-						RedCharacterInfoArr.Push(i);
-					}
-					else
-					{
-						BlueCharacterInfoArr.Push(i);
-					}
-				}
-				break;
-			}
+		if (0 == Pair.Key)
+		{	// 로컬 플레이어와 같은 팀이라면 Ally 에 add
+			RedCharacterInfoArr.Add(Pair.Value);
+		}
+		else
+		{	// 로컬 플레이어와 같은 팀이 아니라면 enemy 에 add
+			BlueCharacterInfoArr.Add(Pair.Value);
 		}
 	}
-
-	TArray<FString> CharTexArr = {
-		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Sig1.Sig1'"),
-		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Sley1.Sley1'"),
-		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Tabi1.Tabi1'"),
-		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Rico1.Rico1'"),
-		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Descent1.Descent1'"),
-		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Force1.Force1'"),
-		TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Mad1.Mad1'")
+	
+	TMap<ECharacterType,FString> CharTexMap = {
+		TPair<ECharacterType, FString>(ECharacterType::Sig, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Sig1.Sig1'")),
+		TPair<ECharacterType, FString>(ECharacterType::Sley, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Sley1.Sley1'")),
+		TPair<ECharacterType, FString>(ECharacterType::Tabi, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Tabi1.Tabi1'")),
+		TPair<ECharacterType, FString>(ECharacterType::Rico, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Rico1.Rico1'")),
+		TPair<ECharacterType, FString>(ECharacterType::Descent, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Descent1.Descent1'")),
+		TPair<ECharacterType, FString>(ECharacterType::Force, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Force1.Force1'")),
+		TPair<ECharacterType, FString>(ECharacterType::Mad, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Mad1.Mad1'"))
 	};
 
 	// 모든 이미지 초기화 - 매치 메이킹 붙어서 초기 캐릭터 안정되면 삭제해도 됨
@@ -138,10 +124,14 @@ void UWTTopBar::SetCharacterImage()
 	for (auto i = 0; i < RedCharacterInfoArr.Num(); ++i)
 	{
 		UWidget* Child = RedTeamGridPanel->GetChildAt(i);	
-		uint8 Index = RedCharacterInfoArr[i];
+		ECharacterType Index = RedCharacterInfoArr[i];
+		if (Index == ECharacterType::None)
+		{
+			continue;
+		}
 		if (UImage* Image = Cast<UImage>(Child))
 		{
-			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[Index]);
+			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, **CharTexMap.Find(Index));
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
@@ -154,10 +144,14 @@ void UWTTopBar::SetCharacterImage()
 	{
 		int32 PanelNum = BlueTeamGridPanel->GetChildrenCount() - 1;
 		UWidget* Child = BlueTeamGridPanel->GetChildAt(PanelNum - i);
-		uint8 Index = BlueCharacterInfoArr[i];	
+		ECharacterType Index = BlueCharacterInfoArr[i];
+		if (Index == ECharacterType::None)
+		{
+			continue;
+		}
 		if (UImage* Image = Cast<UImage>(Child))
 		{
-			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, *CharTexArr[Index]);
+			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, **CharTexMap.Find(Index));
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
@@ -166,5 +160,4 @@ void UWTTopBar::SetCharacterImage()
 		}
 	}
 	UE_LOG(LogTemp, Log, TEXT("Blue Player Num : %d"), BlueCharacterInfoArr.Num());
-	
 }

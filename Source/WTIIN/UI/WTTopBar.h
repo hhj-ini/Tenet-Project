@@ -7,6 +7,7 @@
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
 #include "Components/UniformGridPanel.h"
+#include "WTEnum.h"
 #include "WTTopBar.generated.h"
 
 /**
@@ -60,5 +61,12 @@ private:
 public:
 	void SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum);
 
-	void SetCharacterImage();
+	void SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap);
+
+// Anim Section
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* RedTeamNewScore;
+
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* BlueTeamNewScore;
 };

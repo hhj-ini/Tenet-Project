@@ -3,6 +3,7 @@
 
 #include "ActorIndicator/WTTargetIndicator.h"
 #include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceConstant.h"
 #include "UObject/ConstructorHelpers.h"
 
 // Sets default values
@@ -10,37 +11,49 @@ AWTTargetIndicator::AWTTargetIndicator()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	// MeshComponent »ı¼º ¹× ·çÆ®·Î ¼³Á¤
-	MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
-	RootComponent = MeshComponent;
+	// // SphereComponent ìƒì„± ë° ë£¨íŠ¸ë¡œ ì„¤ì •
+	SphereComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SphereComponent"));
+	RootComponent = SphereComponent;
 
-	// ±âº» Mesh·Î Plane »ç¿ë (¿øÆÇ ÇüÅÂ·Î º¸ÀÌ°Ô ÇÏ·Á¸é ¿¡µğÅÍ¿¡¼­ ÀûÀıÇÑ ¿¡¼ÂÀ» ÁöÁ¤ÇÏ°Å³ª Scale Á¶Á¤)
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> DefaultMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	if (DefaultMesh.Succeeded())
+	// ê¸°ë³¸ Meshë¡œ Plane ì‚¬ìš© (ì›íŒ í˜•íƒœë¡œ ë³´ì´ê²Œ í•˜ë ¤ë©´ ì—ë””í„°ì—ì„œ ì ì ˆí•œ ì—ì…‹ì„ ì§€ì •í•˜ê±°ë‚˜ Scale ì¡°ì •)
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	if (SphereMesh.Succeeded())
 	{
-		MeshComponent->SetStaticMesh(DefaultMesh.Object);
-		// ¿¹: Åõ»çÃ¼ Å©±â¿Í µ¿ÀÏÇÏ°Ô (¿¹¸¦ µé¾î 30À¯´Ö) ½ºÄÉÀÏ ¼³Á¤
-		MeshComponent->SetRelativeScale3D(FVector(0.3f));
+		SphereComponent->SetStaticMesh(SphereMesh.Object);
+		// ì˜ˆ: êµ¬ì§€ë¦„ 30cm â†’ ìŠ¤ì¼€ì¼ 0.3
+		SphereComponent->SetRelativeScale3D(FVector(0.3f));
+		SphereComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		SphereComponent->SetRelativeRotation(FRotator(90.f, 0.f, 0.f));
 	}
 
-	// Ãæµ¹ ºñÈ°¼ºÈ­
-	MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// DiscComponent ìƒì„± (Cylinder ë©”ì‹œë¥¼ ì–‡ê²Œ ëˆ•í˜€ì„œ ì›íŒìœ¼ë¡œ ì‚¬ìš©)
+	DiscComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DiscComponent"));
+	DiscComponent->SetupAttachment(RootComponent);
 
-	// ¹Ù´Ú¿¡ ºÙ°Ô ÇÏ±â À§ÇØ ÇÇ¹şÀ» ¾Æ·¡ÂÊÀ¸·Î Á¶Á¤ÇÏ°Å³ª, È¸ÀüÀ» Àû¿ë (¿©±â¼­´Â ÇÇ¹ş ¾øÀÌ È¸Àü)
-	MeshComponent->SetRelativeRotation(FRotator(90.f, 0.f, 0.f));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> DiscMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	if (DiscMesh.Succeeded())
+	{
+		DiscComponent->SetStaticMesh(DiscMesh.Object);
+		// ê¸°ë³¸ Cylinder ë°˜ì§€ë¦„ ì•½ 50cm â†’ 150cm ëª©í‘œ â†’ ìŠ¤ì¼€ì¼XY = 150/50 = 3
+		// ë‘ê»˜ëŠ” ê±°ì˜ 0ì— ê°€ê¹ê²Œ (0.01f)
+		DiscComponent->SetRelativeScale3D(FVector(9.f, 9.f, 0.01f));
+		DiscComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		// Flatí•˜ì—¬ ë°”ë‹¥ì— ë¶™ë„ë¡ íšŒì „
+		DiscComponent->SetRelativeRotation(FRotator(90.f, 0.f, 0.f));
+	}
 
+	static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT(
+		"MaterialInstanceConstant'/Game/WTIIN/Model/MI_AttackIndicator.MI_AttackIndicator'"));
+	if (MIndicator.Succeeded())
+	{
+		SphereComponent->SetMaterial(0, MIndicator.Object);
+		DiscComponent->SetMaterial(0, MIndicator.Object);
+	}
 }
 
 void AWTTargetIndicator::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// ÀÎµğÄÉÀÌÅÍ ¸ÓÆ¼¸®¾óÀÌ ÁöÁ¤µÇ¾î ÀÖ´Ù¸é Àû¿ë (¿¡µğÅÍ¿¡¼­ ¼³Á¤ÇÏ°Å³ª ÄÚµå·Î ÇÒ´ç)
-	if (IndicatorMaterial)
-	{
-		MeshComponent->SetMaterial(0, IndicatorMaterial);
-	}
-	
 }
 
 // Called every frame
@@ -48,30 +61,43 @@ void AWTTargetIndicator::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+    if (!bIsActivated) return;
+
+    APlayerController* PC = Cast<APlayerController>(GetOwner());
+    if (!PC || !PC->GetPawn()) return;
+    APawn* Pawn = PC->GetPawn();
+
+    // ìºë¦­í„° í˜„ì¬ ìœ„ì¹˜
+    FVector PawnLoc = Pawn->GetActorLocation();
+    PawnLoc.Z = 0.f;
+
+    // ì €ì¥ëœ ì˜¤í”„ì…‹ë§Œí¼ ìœ ì§€
+    SetActorLocation(PawnLoc + DragOffset);
 }
 
 void AWTTargetIndicator::UpdateLocation(const FVector& NewLocation)
 {
-	// ½ÃÀÛÁ¡Àº NewLocation À§ÂÊ(¿¹: 100 À¯´Ö À§)¿¡¼­ ½ÃÀÛ
-	FVector TraceStart = NewLocation + FVector(0.f, 0.f, 100.f);
-	// ³¡Á¡Àº NewLocation ¾Æ·¡ÂÊ(¿¹: 1000 À¯´Ö ¾Æ·¡)±îÁö
-	FVector TraceEnd = NewLocation - FVector(0.f, 0.f, 1000.f);
+	// 1) ìºë¦­í„°(ë˜ëŠ” í”Œë ˆì´ì–´ í°) ê°€ì ¸ì˜¤ê¸°
+	APlayerController* PC = Cast<APlayerController>(GetOwner());
+	if (!PC || !PC->GetPawn()) return;
 
-	FHitResult HitResult;
-	FCollisionQueryParams TraceParams;
-	TraceParams.AddIgnoredActor(this); // ÀÚ±â ÀÚ½ÅÀº ¹«½Ã
+	APawn* Pawn = PC->GetPawn();
 
-	// ¹Ù´Ú(ECC_Visibility ¶Ç´Â ÀûÀıÇÑ Ã¤³Î »ç¿ë)°ú Ãæµ¹ °Ë»ç
-	if (GetWorld()->LineTraceSingleByChannel(HitResult, TraceStart, TraceEnd, ECC_Visibility, TraceParams))
-	{
-		// ¶óÀÎÆ®·¹ÀÌ½º°¡ ¹Ù´Ú¿¡ ´êÀ¸¸é ±× À§Ä¡·Î ¼³Á¤ÇÕ´Ï´Ù.
-		SetActorLocation(HitResult.Location);
-	}
-	else
-	{
-		// ¶óÀÎÆ®·¹ÀÌ½º ½ÇÆĞ ½Ã ±âº»ÀûÀ¸·Î Z=0 (¿¹: ¹Ù´Ú)À¸·Î ¼³Á¤
-		FVector AdjustedLocation = NewLocation;
-		AdjustedLocation.Z = 0.f;
-		SetActorLocation(AdjustedLocation);
-	}
+	// 2) ìºë¦­í„° ìœ„ì¹˜ ê¸°ì¤€ìœ¼ë¡œ Z 0
+	FVector PawnLoc = Pawn->GetActorLocation();
+	PawnLoc.Z = 0.f;
+
+	// 3) NewLocationì€ ë°”ë‹¥ íˆíŠ¸ ìœ„ì¹˜(ë¼ì¸íŠ¸ë ˆì´ìŠ¤ ê²°ê³¼)ë¼ê³  ê°€ì •
+	FVector TargetLoc = NewLocation;
+	TargetLoc.Z = 0.f;
+
+	// 4) ìºë¦­í„°ë¡œë¶€í„°ì˜ ì˜¤í”„ì…‹ ê³„ì‚°
+	FVector Dir = TargetLoc - PawnLoc;
+	// (ì›ê±°ë¦¬ ì œí•œì´ í•„ìš”í•˜ë‹¤ë©´ ì—¬ê¸°ì„œ SkillRange ë“±ìœ¼ë¡œ í´ë¨í”„)
+
+	DragOffset = Dir;            // ì €ì¥
+	bIsActivated = true;         // í™œì„±í™” í”Œë˜ê·¸ ì„¤ì •
+
+	// 5) ì¦‰ì‹œ ìœ„ì¹˜ ë°˜ì˜
+	SetActorLocation(PawnLoc + DragOffset);
 }

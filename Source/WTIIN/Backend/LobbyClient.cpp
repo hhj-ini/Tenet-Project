@@ -1,6 +1,6 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
-
+#if !UE_SERVER
 #include "Backend/LobbyClient.h"
 #include <boost/bind/bind.hpp>
 #include "WTIIN.h"
@@ -210,10 +210,22 @@ void LobbyClient::ProcessPacket(const char* pData)
 	{
 		SC_MATCH_OK_PKT* pPacket = (SC_MATCH_OK_PKT*)pData;
 
-		UE_LOG(LogWTNetwork, Log, TEXT("Matching Result : %s / PORT : %d"), pPacket->bMatchSuccess ? TEXT("true") : TEXT("false"), pPacket->PortNumber);
+		int32 Port = pPacket->PortNumber;
+		UE_LOG(LogWTNetwork, Log, TEXT("Matching Result : %s / PORT : %d"), pPacket->bMatchSuccess ? TEXT("true") : TEXT("false"), Port);
+		
+		FString IP = TEXT("127.0.0.1:");
+		FString PortStr = FString::FromInt(Port);
+
+		FString Address = IP + PortStr;
+
+		if (OnMatchSuccess)
+		{
+			OnMatchSuccess(Address);
+		}
 		
 		break;
 	}
 	}
 
 }
+#endif

@@ -21,16 +21,18 @@ public:
 	virtual void BeginPlay();
 	virtual void GetLifetimeReplicatedProps(TArray< FLifetimeProperty >& OutLifetimeProps) const;
 
+	void NotifyPlayerJoined(APlayerState* InPlayerState);
+
 protected:
 	// Timer Section
 	FTimerHandle TimerHandle;
 
 public:
 	UPROPERTY(ReplicatedUsing = OnRep_RemainingTime);
-	float RemainingTime = 600.0f;	// 원래는 180.0f. 디버깅용으로 30초
+	float RemainingTime = 300.0f;	// 원래는 180.0f. 디버깅용으로 30초
 
 	UPROPERTY(ReplicatedUsing = OnRep_SelectCharacterRemainingTime)
-	float SelectCharacterRemainingTime = 10.0f;
+	float SelectCharacterRemainingTime = 15.0f;
 
 private:
 	UFUNCTION()
@@ -41,12 +43,18 @@ private:
 
 // Team Score Section
 public:
-	UPROPERTY(ReplicatedUsing = OnRep_TeamScore)
-	TArray<uint8> TeamScore;	// Team, Score
+	UPROPERTY(ReplicatedUsing = OnRep_RedTeamScore)
+	uint8 RedTeamScore;
+
+	UPROPERTY(ReplicatedUsing = OnRep_BlueTeamScore)
+	uint8 BlueTeamScore;
 
 private:
 	UFUNCTION()
-	void OnRep_TeamScore();
+	void OnRep_RedTeamScore();
+
+	UFUNCTION()
+	void OnRep_BlueTeamScore();
 
 	bool GetGameResult(uint8 InTeam);
 
@@ -57,4 +65,8 @@ public:
 
 	UPROPERTY()
 	uint8 BlueButtonState;
+
+private:
+	UPROPERTY()
+	TArray<TObjectPtr<APlayerState>> JoinedPlayerArray;
 };
