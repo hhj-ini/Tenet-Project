@@ -820,9 +820,12 @@ void AWTCharacterBase::Skill()
 			SkillHitCheck();
 			}), SkillAnimNotifyTime, false);
 
+		
 	}
-	else	// == 클라이언트 로직 ==
-	{	
+
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		// 클라이언트 및 리슨에서 추가로 실행되어야 하는 구문
 		// 클라이언트에서 스킬 시전한 플레이어는, 로컬에서 바로 재생.
 		float CurrentClientTime = GetWorld()->GetTimeSeconds();
 
