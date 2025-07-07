@@ -30,7 +30,7 @@ void AWTTutorialController::BeginPlay()
 	
 	if (WTLoadingWidget)
 	{
-		WTLoadingWidget->AddToViewport();
+		WTLoadingWidget->AddToViewport(1);
 		FTimerHandle LoadingHandle;
 		GetWorldTimerManager().SetTimer(LoadingHandle, FTimerDelegate::CreateLambda([this] {
 			if (WTLoadingWidget)
@@ -44,11 +44,11 @@ void AWTTutorialController::BeginPlay()
 					ScriptWidget->AddScript(ETutorialStatus::MoveForward);
 					SetControllerInput(false);
 				}
+
+				AddControllerToViewport();
 			}
 			}), 3.0f, false);
 	}
-
-	AddControllerToViewport();
 }
 
 void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
