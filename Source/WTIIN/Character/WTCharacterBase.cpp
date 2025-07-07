@@ -1043,7 +1043,7 @@ void AWTCharacterBase::SetDead()
 
 		// 충돌 비활성화
 		this->SetActorEnableCollision(false);
-
+		
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -1074,31 +1074,33 @@ void AWTCharacterBase::SetDead()
 	}
 	else
 	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
-
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		APlayerController* PC = Cast<APlayerController>(GetController());
-
-		this->DisableInput(PC);
-		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+		if (PC)
 		{
-			WTPC->SetAttackWidgetInput(false);
-			WTPC->SetSkillWidgetInput(false);
-			WTPC->SetMoveWidgetInput(false);
-		}
-
-		FTimerHandle ControllerHandle;
-		GetWorldTimerManager().SetTimer(ControllerHandle, FTimerDelegate::CreateLambda([this]
+			this->DisableInput(PC);
+			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
 			{
-				APlayerController* PC = Cast<APlayerController>(GetController());
-				this->EnableInput(PC);
-				if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
-				{
-					WTPC->SetAttackWidgetInput(true);
-					WTPC->SetSkillWidgetInput(true);
-					WTPC->SetMoveWidgetInput(true);
-				}
-				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
-		}), 10.0f, false);
+				WTPC->SetAttackWidgetInput(false);
+				WTPC->SetSkillWidgetInput(false);
+				WTPC->SetMoveWidgetInput(false);
+			}
 
+			FTimerHandle ControllerHandle;
+			GetWorldTimerManager().SetTimer(ControllerHandle, FTimerDelegate::CreateLambda([this]
+				{
+					APlayerController* PC = Cast<APlayerController>(GetController());
+					this->EnableInput(PC);
+					if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+					{
+						WTPC->SetAttackWidgetInput(true);
+						WTPC->SetSkillWidgetInput(true);
+						WTPC->SetMoveWidgetInput(true);
+					}
+					UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
+				}), 10.0f, false);
+		}
+		
 		// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
@@ -1122,6 +1124,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && DeadMontage)
 	{
+		this->SetActorEnableCollision(true);
 		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(DeadMontage, 1.0f);
 		float DeadTime = DeadMontage->GetPlayLength();
@@ -1135,6 +1138,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 				}
 				GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 			}), DeadTime, false);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
 

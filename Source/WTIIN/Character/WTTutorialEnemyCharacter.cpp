@@ -9,6 +9,7 @@ AWTTutorialEnemyCharacter::AWTTutorialEnemyCharacter()
 
 void AWTTutorialEnemyCharacter::BeginPlay()
 {
+	Super::BeginPlay();
 }
 
 void AWTTutorialEnemyCharacter::SetDead()
