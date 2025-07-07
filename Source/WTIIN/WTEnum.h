@@ -56,6 +56,7 @@ UENUM(BlueprintType)
 enum class ETutorialStatus : uint8
 {
 	None,
+	InputName,
 	MoveForward,
 	AttackBA,
 	AttackNPC,

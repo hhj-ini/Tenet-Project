@@ -56,7 +56,7 @@ void AWTTutorialController::BeginPlay()
 		UE_LOG(LogTemp, Warning, TEXT("Team: %d"), PS->GetTeam());
 	}
 
-	RotateCamera();
+	// RotateCamera();
 	AddControllerToViewport();
 }
 

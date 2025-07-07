@@ -26,8 +26,8 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* ScriptText;
 
-	//UPROPERTY(meta = (BindWidget))
-	//class UBorder* ScriptBorder;
+	UPROPERTY()
+	TSubclassOf<class UWTInput> WTInputClass;
 
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 

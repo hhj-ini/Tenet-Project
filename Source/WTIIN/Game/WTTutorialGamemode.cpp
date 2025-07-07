@@ -38,7 +38,7 @@ void AWTTutorialGamemode::BeginPlay()
 	Super::BeginPlay();
 
 	// 튜토리얼 상태 변경
-	CurrentStatus = ETutorialStatus::MoveForward;
+	CurrentStatus = ETutorialStatus::InputName;
 
 	// TriggerBox 이벤트 바인딩
 	if (ATriggerBox* Trigger = *TActorIterator<ATriggerBox>(GetWorld()))

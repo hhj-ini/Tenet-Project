@@ -34,7 +34,7 @@ public:
 	void SendLogin();
 
 public:
-	/** ¸ŞÀÎ¸Ş´º¿¡¼­ ¼±ÅÃµÈ Ä³¸¯ÅÍ Å¬·¡½º */
+	/** ë©”ì¸ë©”ë‰´ì—ì„œ ì„ íƒëœ ìºë¦­í„° í´ë˜ìŠ¤ */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Character")
 	TSubclassOf<AActor> SelectedCharacter;
 

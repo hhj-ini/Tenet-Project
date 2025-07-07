@@ -37,6 +37,12 @@ public:
 	virtual void SetPlayerIndex(uint8 InNewIndex) override;
 	virtual uint8 GetPlayerIndex() const override;
 
+// Nickname Section
+public:
+	FString PlayerName;
+	void SetPlayerName(const FString& InName) { PlayerName = InName; }
+	FString GetPlayerName() const { return PlayerName; }
+
 // Team Section
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_Team)
