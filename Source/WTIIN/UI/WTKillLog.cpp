@@ -43,7 +43,7 @@ void UWTKillLog::SetKillTeam(bool Team)
 	// Blue Team
 	if (Team)
 	{
-		UTexture2D* BlueTeamImage = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/KillLog/KillLog_a_blue.KillLog_a_blue"));
+		UTexture2D* BlueTeamImage = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/KillLog/KillLog_a_blue_size.KillLog_a_blue_size"));
 		if (BlueTeamImage)
 		{
 			KillLogImage->SetBrushFromTexture(BlueTeamImage);
@@ -52,7 +52,7 @@ void UWTKillLog::SetKillTeam(bool Team)
 	// Red Team
 	else
 	{
-		UTexture2D* RedTeamImage = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/KillLog/KillLog_a_red.KillLog_a_red"));
+		UTexture2D* RedTeamImage = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/KillLog/KillLog_a_size_red.KillLog_a_size_red"));
 		if (RedTeamImage)
 		{
 			KillLogImage->SetBrushFromTexture(RedTeamImage);
