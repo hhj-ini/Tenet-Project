@@ -59,22 +59,19 @@ void UWTTutorialScript::AddScript(ETutorialStatus Status)
 	case ETutorialStatus::MoveForward:
 		Script = TEXT("안녕~ 나는 리코야!");
 		ScriptQueue.Enqueue(Script);
-		Script = TEXT("지금부터 게임을 어떻게 하는지 알려줄게~!");
+		Script = TEXT("지금부터 게임을\n어떻게 하는지 알려줄게~!");
 		ScriptQueue.Enqueue(Script);
-		Script = TEXT("왼쪽에 있는 컨트롤러를 움직여서 앞으로 이동해볼래?");
+		Script = TEXT("왼쪽에 있는 컨트롤러를\n움직여서 앞으로 이동해볼래?");
 		ScriptQueue.Enqueue(Script);
 		break;
 
 	case ETutorialStatus::AttackBA:
 		Script = TEXT("아주 잘했어!");
 		ScriptQueue.Enqueue(Script);
-		UE_LOG(LogTemp, Warning, TEXT("Enqueued Script: %s"), *Script);
 		Script = TEXT("어라? 앞이 벽으로 막혔잖아?");
 		ScriptQueue.Enqueue(Script);
-		UE_LOG(LogTemp, Warning, TEXT("Enqueued Script: %s"), *Script);
 		Script = TEXT("공격 버튼을 눌러서 벽을 공격해봐!");
 		ScriptQueue.Enqueue(Script);
-		UE_LOG(LogTemp, Warning, TEXT("Enqueued Script: %s"), *Script);
 		break;
 		
 	case ETutorialStatus::AttackNPC:
@@ -103,6 +100,5 @@ void UWTTutorialScript::AddScript(ETutorialStatus Status)
 		break;
 	}
 
-	ScriptBorder->SetVisibility(ESlateVisibility::Visible);
 	UpdateScript();
 }
