@@ -5,6 +5,11 @@
 #include "CoreMinimal.h"
 #include "ActorProjectile/WTProjectileLinear.h"
 #include "Interface/WTRestoreBlockInterface.h"
+
+// Niagara
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+
 #include "WTRicoSkillProjectile.generated.h"
 
 /**
@@ -18,9 +23,15 @@ class WTIIN_API AWTRicoSkillProjectile : public AWTProjectileLinear, public IWTR
 public:
 	AWTRicoSkillProjectile();
 
+	virtual void BeginPlay() override;
+
 protected:
 	UFUNCTION()
 	void OnHitRico(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 	
 	virtual EWTSkillType GetSkillType() override;
+
+	// 발사 시 점화할 Niagara 컴포넌트
+	UPROPERTY(VisibleAnywhere, Category = "VFX")
+	UNiagaraComponent* FireEffectComponent;
 };

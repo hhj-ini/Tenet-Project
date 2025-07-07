@@ -23,7 +23,6 @@ AWTProjectile::AWTProjectile()
     RootComponent = ProjectileSphere;
     ProjectileSphere->InitSphereRadius(15.f);
     
-
     // 시각적 표현을 위한 Static Mesh 컴포넌트를 생성하고 Sphere에 부착
     ProjectileMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ProjectileMesh"));
     ProjectileMesh->SetupAttachment(RootComponent);

@@ -3,18 +3,42 @@
 
 #include "ActorProjectile/WTProjectileDescent.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
+
+#define FIRE_SYSTEM_PATH TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Nature/NS_Projectile_Nature.NS_Projectile_Nature")
 
 AWTProjectileDescent::AWTProjectileDescent()
 {
     ProjectileSpeed = 700.f;
 
     InitialForwardVector = FVector::ZeroVector;
+
+    ProjectileMesh->SetVisibility(false);
+
+    // ì»´í¬ë„ŒíŠ¸ ìƒì„±
+    FireEffectComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("FireEffect"));
+    FireEffectComponent->SetupAttachment(RootComponent);
+    FireEffectComponent->bAutoActivate = false;  // BeginPlayì—ì„œ í™œì„±í™”
+
+    // ì‹œìŠ¤í…œ ì—ì…‹ ë¡œë“œ
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(FIRE_SYSTEM_PATH);
+    if (FireSys.Succeeded())
+    {
+        FireEffectComponent->SetAsset(FireSys.Object);
+    }
 }
 
 void AWTProjectileDescent::BeginPlay()
 {
     Super::BeginPlay();
     InitialForwardVector = GetActorForwardVector();
+
+    // ì´ë²¤íŠ¸ íŠ¸ë¦¬ê±°â€”ìŠ¤í° ì§í›„ ì´í™íŠ¸ ì¬ìƒ
+    if (FireEffectComponent && FireEffectComponent->GetAsset())
+    {
+        FireEffectComponent->Activate(true);
+    }
 
     InitialVelocity = FVector(InitialForwardVector.X, InitialForwardVector.Y, 0.f) * ProjectileSpeed;
     InitialLocation = GetActorLocation();
@@ -24,24 +48,24 @@ void AWTProjectileDescent::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
 
-    // ¸Å ÇÁ·¹ÀÓ ½ÇÁ¦ ÀÌµ¿ÇÑ °Å¸®(ÇöÀç ¼Óµµ ¹İ¿µ)¸¦ ´©Àû
+    // ë§¤ í”„ë ˆì„ ì‹¤ì œ ì´ë™í•œ ê±°ë¦¬(í˜„ì¬ ì†ë„ ë°˜ì˜)ë¥¼ ëˆ„ì 
     AccumulatedDistance += ProjectileSpeed * DeltaTime;
 
-    // 8m(800cm)¸¦ ±âÁØÀ¸·Î Á¤±ÔÈ­µÈ º¯¼ö u (0 ~ 1)
+    // 8m(800cm)ë¥¼ ê¸°ì¤€ìœ¼ë¡œ ì •ê·œí™”ëœ ë³€ìˆ˜ u (0 ~ 1)
     float u = AccumulatedDistance / 800.0f;
     u = FMath::Clamp(u, 0.0f, 1.0f);
 
-    // ÃÊ±â Àü¹æ º¤ÅÍ ¹æÇâÀ¸·Î ¼±Çü ÀÌµ¿
+    // ì´ˆê¸° ì „ë°© ë²¡í„° ë°©í–¥ìœ¼ë¡œ ì„ í˜• ì´ë™
     FVector LinearOffset = InitialForwardVector * AccumulatedDistance;
 
-    // ¿·(Ãø¸é) ÀÌµ¿ ¹æÇâ: ÃÊ±â Àü¹æ º¤ÅÍ¿¡ ¼öÁ÷ÀÎ ¿À¸¥ÂÊ ¹æÇâ
+    // ì˜†(ì¸¡ë©´) ì´ë™ ë°©í–¥: ì´ˆê¸° ì „ë°© ë²¡í„°ì— ìˆ˜ì§ì¸ ì˜¤ë¥¸ìª½ ë°©í–¥
     FVector SideDirection = FVector(-InitialForwardVector.Y, InitialForwardVector.X, 0.f).GetSafeNormal();
 
-    // SÀÚ ÇüÅÂÀÇ ¿· ¿ÀÇÁ¼Â °è»ê: sin(2¥ğu)´Â u=0°ú 1¿¡¼­ 0, u=0.25¿¡¼­ ÃÖ´ë, u=0.75¿¡¼­ ÃÖ¼Ò °ªÀ» °¡Áü
+    // Sì í˜•íƒœì˜ ì˜† ì˜¤í”„ì…‹ ê³„ì‚°: sin(2Ï€u)ëŠ” u=0ê³¼ 1ì—ì„œ 0, u=0.25ì—ì„œ ìµœëŒ€, u=0.75ì—ì„œ ìµœì†Œ ê°’ì„ ê°€ì§
     float LateralFactor = FMath::Sin(2 * PI * u);
     FVector LateralOffset = SideDirection * (CurveAmplitude * LateralFactor);
 
-    // ÃÖÁ¾ À§Ä¡: ÃÊ±â À§Ä¡¿¡ Àü¹æ ÀÌµ¿°ú ¿· ¿ÀÇÁ¼ÂÀ» ÇÕ»ê
+    // ìµœì¢… ìœ„ì¹˜: ì´ˆê¸° ìœ„ì¹˜ì— ì „ë°© ì´ë™ê³¼ ì˜† ì˜¤í”„ì…‹ì„ í•©ì‚°
     FVector NewLocation = InitialLocation + LinearOffset + LateralOffset;
     SetActorLocation(NewLocation, true);
 
