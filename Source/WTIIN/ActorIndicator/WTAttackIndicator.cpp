@@ -37,9 +37,11 @@ AWTAttackIndicator::AWTAttackIndicator()
 
     // 머터리얼 세팅
     static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT(
-        "MaterialInstanceConstant'/Game/WTIIN/Model/MI_AttackIndicator.MI_AttackIndicator'"));
+        "MaterialInstanceConstant'/Game/WTIIN/MaterialLibrary/MI_AttackIndicator.MI_AttackIndicator'"));
+    
     if (MIndicator.Succeeded())
     {
+        UE_LOG(LogTemp, Log, TEXT("Meterial OK"));
         PlaneMesh->SetMaterial(0, MIndicator.Object);
         SectorMesh->SetMaterial(0, MIndicator.Object);
     }

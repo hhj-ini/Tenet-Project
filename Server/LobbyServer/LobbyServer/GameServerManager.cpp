@@ -100,7 +100,7 @@ void GameServerManager::RemoveSession(int SessionId)
 HANDLE GameServerManager::SpawnServerProcess(int Port)
 {
 	std::stringstream ss;
-	ss << "C:\\Users\\WhaleTek_MK2\\Desktop\\temp\\tenet-project\\Packed\\WindowsServer\\WTIINServer.exe -log -port=" << Port;
+	ss << "C:\\Users\\WhaleTek_MK2\\Desktop\\WTIIN\\tenet-project\\Packed\\WindowsServer\\WTIINServer.exe -log -port=" << Port;
 	std::string command = ss.str();
 
 	STARTUPINFOA StartupInfo = { sizeof(StartupInfo) };
