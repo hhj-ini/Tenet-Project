@@ -13,13 +13,9 @@
 
 void UWTTutorialScript::NativeConstruct()
 {
-	static ConstructorHelpers::FClassFinder<UWTInput> WTInputClassRef(TEXT("/Game/WTIIN/UI/WBP_Input.WBP_Input"));
-	if (WTInputClassRef.Succeeded())
-	{
-		WTInputClass = WTInputClassRef.Class;
-	}
+	WTInputClass = StaticLoadClass(UUserWidget::StaticClass(), nullptr, TEXT("/Game/WTIIN/UI/WBP_Input.WBP_Input_C"));
 
-	APlayerController* PC = GetOwningPlayer();
+	APlayerController* PC = GetOwningPlayer();  
 	if (PC)
 	{
 		AWTTutorialController* WTPC = Cast<AWTTutorialController>(PC);
