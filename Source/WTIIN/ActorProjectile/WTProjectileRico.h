@@ -4,6 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "ActorProjectile/WTProjectileLinear.h"
+
+// Niagara
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+
 #include "WTProjectileRico.generated.h"
 
 /**
@@ -16,5 +21,12 @@ class WTIIN_API AWTProjectileRico : public AWTProjectileLinear
 
 public:
 	AWTProjectileRico();
+
+	virtual void BeginPlay() override;
+
+protected:
+	// 발사 시 점화할 Niagara 컴포넌트
+	UPROPERTY(VisibleAnywhere, Category = "VFX")
+	UNiagaraComponent* FireEffectComponent;
 
 };

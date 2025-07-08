@@ -279,57 +279,60 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 	AttackButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
 	bIsAttackButtonPressed = true;
 
+	// 1) Pawn과 캐릭터 캐스트
 	APawn* ControlledPawn = GetPawn();
-	if (ControlledPawn)
+	AWTCharacterPlayer* PlayerCharacter = ControlledPawn ? Cast<AWTCharacterPlayer>(ControlledPawn) : nullptr;
+	if (!PlayerCharacter)
 	{
-		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+		// 캐스팅 실패 시 바로 리턴
+		return;
+	}
 
-		if (PlayerCharacter && PlayerCharacter->UseTargetIndicator())
-		{
-			// 플레이어의 캡슐 컴포넌트를 사용하여 발 위치(캡슐 바닥)를 계산
-			UCapsuleComponent* CapsuleComp = PlayerCharacter->GetCapsuleComponent();
-			if (CapsuleComp)
-			{
-				FVector CapsuleLocation = CapsuleComp->GetComponentLocation();
-				float HalfHeight = CapsuleComp->GetScaledCapsuleHalfHeight();
-				// 캡슐의 바닥 위치: CapsuleLocation에서 Z 방향으로 HalfHeight 만큼 내림
-				FVector IndicatorSpawnLocation = CapsuleLocation - FVector(0.f, 0.f, HalfHeight);
-				UE_LOG(LogTemp, Log, TEXT("Spawning Indicator at: %s"), *IndicatorSpawnLocation.ToString());
+	// 2) 캡슐 컴포넌트 얻어오기
+	UCapsuleComponent* CapsuleComp = PlayerCharacter->GetCapsuleComponent();
+	if (!CapsuleComp)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("OnAttackButtonPressed: CapsuleComp is nullptr"));
+		return;
+	}
 
-				FActorSpawnParameters SpawnParams;
-				SpawnParams.Owner = this;
-				FRotator SpawnRotation = FRotator::ZeroRotator;
-				CurrentTargetIndicator = GetWorld()->SpawnActor<AWTTargetIndicator>(
-					AWTTargetIndicator::StaticClass(),
-					IndicatorSpawnLocation,
-					SpawnRotation,
-					SpawnParams
-				);
-			}
-		}
-		else {
-			// 바닥 위치 계산
-			UCapsuleComponent* CapsuleComp = PlayerCharacter->GetCapsuleComponent();
-			FVector Base = CapsuleComp->GetComponentLocation();
-			float HalfH = PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-			FVector SpawnLoc = Base - FVector(0, 0, HalfH);
+	// 3) 분기 처리
+	FVector CapsuleLocation = CapsuleComp->GetComponentLocation();
+	float HalfHeight = CapsuleComp->GetScaledCapsuleHalfHeight();
+	FVector FloorLocation = CapsuleLocation - FVector(0.f, 0.f, HalfHeight);
 
-			// 스폰
-			FActorSpawnParameters P;
-			P.Owner = ControlledPawn;
-			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
-				AWTAttackIndicator::StaticClass(), SpawnLoc, FRotator::ZeroRotator, P);
-
-			// 캐릭터 설정값 넘기기
-			CurrentAttackIndicator->InitIndicator(
-				PlayerCharacter->IndicatorShape,
-				PlayerCharacter->IndicatorWidth, PlayerCharacter->IndicatorDepth,
-				PlayerCharacter->SectorInnerRadius, PlayerCharacter->SectorOuterRadius,
-				PlayerCharacter->SectorAngleDeg, PlayerCharacter
-			);
-		}
+	if (PlayerCharacter->UseTargetIndicator())
+	{
+		// TargetIndicator 스폰
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+		CurrentTargetIndicator = GetWorld()->SpawnActor<AWTTargetIndicator>(
+			AWTTargetIndicator::StaticClass(),
+			FloorLocation,
+			FRotator::ZeroRotator,
+			SpawnParams
+		);
+	}
+	else
+	{
+		// AttackIndicator 스폰
+		FActorSpawnParameters Params;
+		Params.Owner = ControlledPawn;
+		CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
+			AWTAttackIndicator::StaticClass(),
+			FloorLocation,
+			FRotator::ZeroRotator,
+			Params
+		);
+		CurrentAttackIndicator->InitIndicator(
+			PlayerCharacter->IndicatorShape,
+			PlayerCharacter->IndicatorWidth, PlayerCharacter->IndicatorDepth,
+			PlayerCharacter->SectorInnerRadius, PlayerCharacter->SectorOuterRadius,
+			PlayerCharacter->SectorAngleDeg, PlayerCharacter
+		);
 	}
 }
+
 
 void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
