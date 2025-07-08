@@ -8,9 +8,6 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameData/WTSaveInfo.h"
 
-constexpr TCHAR* SaveSlotName = TEXT("WTLocalSave");
-constexpr int32 SaveUserIndex = 0;
-
 void UWTInput::NativeConstruct()
 {
 	Super::NativeConstruct();
@@ -48,7 +45,7 @@ void UWTInput::OnButtonClicked()
 
 	UWTSaveInfo* SaveGame = Cast<UWTSaveInfo>(UGameplayStatics::CreateSaveGameObject(UWTSaveInfo::StaticClass()));
 	SaveGame->PlayerName = UserInput;
-	bool bSuccess = UGameplayStatics::SaveGameToSlot(SaveGame, SaveSlotName, SaveUserIndex);
+	bool bSuccess = UGameplayStatics::SaveGameToSlot(SaveGame, TEXT("WTLocalSave"), 0);
 	if (bSuccess)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("User Name Saved: %s"), *UserInput);
