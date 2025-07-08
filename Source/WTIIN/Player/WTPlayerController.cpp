@@ -252,7 +252,7 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 }
 
 void AWTPlayerController::BattleResultOnClickNextButton()
-{
+{	// 결과 위젯에서 "다음" 버튼을 클릭했을 때
 	WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
 	if (WTLoadingWidget)
 	{
@@ -262,7 +262,7 @@ void AWTPlayerController::BattleResultOnClickNextButton()
 }
 
 void AWTPlayerController::BattleResultOnClickReplayButton()
-{
+{   // 결과 위젯에서 "빠른 플레이" 버튼을 클릭했을 때
 	UWTGameInstance* WTGI = Cast<UWTGameInstance>(GetGameInstance());
 	if (WTGI)
 	{

@@ -50,6 +50,9 @@ void UWTBattleResult::OnNextButtonClicked()
 	if (!bIsNextPage)
 	{
 		// 첫번째 페이지일때
+#if !WITH_EDITOR
+		GetOwningPlayer()->ConsoleCommand(TEXT("disconnect"));	// 콘솔 명령어로 접속을 종료.
+#endif
 		if (ToNext) PlayAnimation(ToNext);
 		if (ReplayButton) ReplayButton->SetVisibility(ESlateVisibility::Visible);
 		if (ImageScoreboard) ImageScoreboard->SetVisibility(ESlateVisibility::Visible);
