@@ -50,6 +50,9 @@ void UWTBattleResult::OnNextButtonClicked()
 	if (!bIsNextPage)
 	{
 		// 첫번째 페이지일때
+#if !WITH_EDITOR
+		GetOwningPlayer()->ConsoleCommand(TEXT("disconnect"));	// 콘솔 명령어로 접속을 종료.
+#endif
 		if (ToNext) PlayAnimation(ToNext);
 		if (ReplayButton) ReplayButton->SetVisibility(ESlateVisibility::Visible);
 		if (ImageScoreboard) ImageScoreboard->SetVisibility(ESlateVisibility::Visible);
@@ -207,16 +210,16 @@ void UWTBattleResult::SetBattleResult(bool Result)
 	if (Result)
 	{
 		// 승리했을 때
-		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/WinBackground.WinBackground");
-		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/WinBanner.WinBanner");
-		TextPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/WinText.WinText");
+		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win_background.win_background");
+		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win_banner.win_banner");
+		TextPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win.win");
 	}
 	else
 	{
 		// 패배했을 때
-		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/DefeatBackground.DefeatBackground");
-		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/DefeatBanner.DefeatBanner");
-		TextPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/DefeatText.DefeatText");
+		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/defeat_background.defeat_background");
+		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/defeat_banner.defeat_banner");
+		TextPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/lose.lose");
 	}
 
 	// 배경 이미지

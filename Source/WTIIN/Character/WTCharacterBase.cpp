@@ -247,7 +247,7 @@ void AWTCharacterBase::BeginPlay()
 	UpdateIndicatorColors();
 	InitializeOpacityMaterial();
 
-	IndicatorDepth = Stat->GetTotalStat().AttackRange * 100.f;
+	IndicatorDepth = Stat->GetBaseStat().AttackRange * 100.f;
 }
 
 
@@ -456,7 +456,7 @@ void AWTCharacterBase::Attack()
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 		}), AttackEndTime, false);
 	
-	if (HasAuthority())
+	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		// 애니메이션 동기화 및 액터 실행 지시
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
@@ -820,9 +820,12 @@ void AWTCharacterBase::Skill()
 			SkillHitCheck();
 			}), SkillAnimNotifyTime, false);
 
+		
 	}
-	else	// == 클라이언트 로직 ==
-	{	
+
+	if (GetNetMode() != NM_DedicatedServer)
+	{
+		// 클라이언트 및 리슨에서 추가로 실행되어야 하는 구문
 		// 클라이언트에서 스킬 시전한 플레이어는, 로컬에서 바로 재생.
 		float CurrentClientTime = GetWorld()->GetTimeSeconds();
 
@@ -1040,7 +1043,7 @@ void AWTCharacterBase::SetDead()
 
 		// 충돌 비활성화
 		this->SetActorEnableCollision(false);
-
+		
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
 		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 		{
@@ -1071,31 +1074,33 @@ void AWTCharacterBase::SetDead()
 	}
 	else
 	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
-
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		APlayerController* PC = Cast<APlayerController>(GetController());
-
-		this->DisableInput(PC);
-		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+		if (PC)
 		{
-			WTPC->SetAttackWidgetInput(false);
-			WTPC->SetSkillWidgetInput(false);
-			WTPC->SetMoveWidgetInput(false);
-		}
-
-		FTimerHandle ControllerHandle;
-		GetWorldTimerManager().SetTimer(ControllerHandle, FTimerDelegate::CreateLambda([this]
+			this->DisableInput(PC);
+			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
 			{
-				APlayerController* PC = Cast<APlayerController>(GetController());
-				this->EnableInput(PC);
-				if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
-				{
-					WTPC->SetAttackWidgetInput(true);
-					WTPC->SetSkillWidgetInput(true);
-					WTPC->SetMoveWidgetInput(true);
-				}
-				UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
-		}), 10.0f, false);
+				WTPC->SetAttackWidgetInput(false);
+				WTPC->SetSkillWidgetInput(false);
+				WTPC->SetMoveWidgetInput(false);
+			}
 
+			FTimerHandle ControllerHandle;
+			GetWorldTimerManager().SetTimer(ControllerHandle, FTimerDelegate::CreateLambda([this]
+				{
+					APlayerController* PC = Cast<APlayerController>(GetController());
+					this->EnableInput(PC);
+					if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+					{
+						WTPC->SetAttackWidgetInput(true);
+						WTPC->SetSkillWidgetInput(true);
+						WTPC->SetMoveWidgetInput(true);
+					}
+					UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
+				}), 10.0f, false);
+		}
+		
 		// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
@@ -1119,6 +1124,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance && DeadMontage)
 	{
+		this->SetActorEnableCollision(true);
 		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(DeadMontage, 1.0f);
 		float DeadTime = DeadMontage->GetPlayLength();
@@ -1132,6 +1138,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 				}
 				GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
 			}), DeadTime, false);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
 

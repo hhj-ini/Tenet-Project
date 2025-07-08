@@ -17,7 +17,7 @@ public:
 	// Sets default values for this actor's properties
 	AWTTargetIndicator();
 
-	// ¾÷µ¥ÀÌÆ® ÇÔ¼ö: »õ·Î¿î ¿ùµå À§Ä¡·Î ÀÎµğÄÉÀÌÅÍ¸¦ ÀÌµ¿½ÃÅµ´Ï´Ù.
+	// ì—…ë°ì´íŠ¸ í•¨ìˆ˜: ìƒˆë¡œìš´ ì›”ë“œ ìœ„ì¹˜ë¡œ ì¸ë””ì¼€ì´í„°ë¥¼ ì´ë™ì‹œí‚µë‹ˆë‹¤.
 	UFUNCTION(BlueprintCallable, Category = "Indicator")
 	void UpdateLocation(const FVector& NewLocation);
 
@@ -29,11 +29,19 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	// ½Ã°¢Àû Ç¥Çö¿ë Static Mesh Component (¿øÆÇ ¸ğ¾ç)
+	// ê¸°ì¡´ êµ¬(Sphere) ë©”ì‰¬ ì»´í¬ë„ŒíŠ¸
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
-	UStaticMeshComponent* MeshComponent;
+	UStaticMeshComponent * SphereComponent;
+	
+	// ì¶”ê°€í•  ì›íŒ(Disc) ë©”ì‰¬ ì»´í¬ë„ŒíŠ¸
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
+	UStaticMeshComponent * DiscComponent;
 
-	// ÀÎµğÄÉÀÌÅÍ ¸ÓÆ¼¸®¾ó (¹İÅõ¸í È¸»ö)
+	// ì¸ë””ì¼€ì´í„° ë¨¸í‹°ë¦¬ì–¼ (ë°˜íˆ¬ëª… íšŒìƒ‰)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Indicator")
 	UMaterialInterface* IndicatorMaterial;
+
+private:
+	FVector DragOffset;
+	bool bIsActivated = false;
 };

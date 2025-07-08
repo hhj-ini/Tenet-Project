@@ -2,7 +2,6 @@
 
 
 #include "Game/WTTutorialGamemode.h"
-#include "WTTutorialGamemode.h"
 #include "Kismet/GameplayStatics.h"
 #include "CharacterPlayable/WTCharacterRico.h"
 #include "Actor/WTBreakableBlockActor.h"
@@ -119,9 +118,22 @@ void AWTTutorialGamemode::SpawnTutorialEnemyCharacter()
 	if (!World) return;
 
 	AWTTutorialEnemyCharacter* SpawnedEnemy = World->SpawnActor<AWTTutorialEnemyCharacter>(EnemyCharacterClass, SpawnLocation, SpawnRotation);
+	
 	if (SpawnedEnemy)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Tutorial Enemy Spawned"));
+
+		APlayerState* NewPlayerState = World->SpawnActor<AWTPlayerState>(AWTPlayerState::StaticClass());
+		if (NewPlayerState)
+		{
+			SpawnedEnemy->SetPlayerState(NewPlayerState);
+			AWTPlayerState* WTPS = Cast<AWTPlayerState>(SpawnedEnemy->GetPlayerState<AWTPlayerState>());
+			if (WTPS)
+			{
+				WTPS->SetTeam(1);
+				UE_LOG(LogTemp, Log, TEXT("Tutorial Enemy SetTeam"));
+			}
+		}
 	}
 }
 

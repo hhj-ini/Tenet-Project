@@ -11,16 +11,16 @@
 
 AWTPlayerGrave::AWTPlayerGrave()
 {
-    // BoxComponent¸¦ »ı¼ºÇÏ°í ·çÆ® ÄÄÆ÷³ÍÆ®·Î ¼³Á¤
+    // BoxComponentë¥¼ ìƒì„±í•˜ê³  ë£¨íŠ¸ ì»´í¬ë„ŒíŠ¸ë¡œ ì„¤ì •
     BoxComponent = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxComponent"));
     RootComponent = BoxComponent;
-    BoxComponent->SetBoxExtent(FVector(20.f, 20.f, 20.f)); // ÇÊ¿ä¿¡ µû¶ó Å©±â¸¦ Á¶Á¤ÇÏ¼¼¿ä.
+    BoxComponent->SetBoxExtent(FVector(20.f, 20.f, 20.f)); // í•„ìš”ì— ë”°ë¼ í¬ê¸°ë¥¼ ì¡°ì •í•˜ì„¸ìš”.
     BoxComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-    BoxComponent->SetHiddenInGame(true); // µğ¹ö±×¿ëÀ¸·Î º¸ÀÌ°Ô ÇÏ·Á¸é false·Î ¼³Á¤
+    BoxComponent->SetHiddenInGame(true); // ë””ë²„ê·¸ìš©ìœ¼ë¡œ ë³´ì´ê²Œ í•˜ë ¤ë©´ falseë¡œ ì„¤ì •
     BoxComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
     BoxComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
 
-    // Mesh ÄÄÆ÷³ÍÆ® »ı¼º ¹× BoxComponent¿¡ ºÎÂø
+    // Mesh ì»´í¬ë„ŒíŠ¸ ìƒì„± ë° BoxComponentì— ë¶€ì°©
     MeshComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("MeshComponent"));
     MeshComp->SetupAttachment(RootComponent);
     MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -30,7 +30,7 @@ AWTPlayerGrave::AWTPlayerGrave()
     {
         MeshComp->SetStaticMesh(MeshAsset.Object);
         MeshComp->SetRelativeLocation(FVector(0.f, 0.f, -20.f));
-        MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f)); // YawÃà ±âÁØ 90µµ È¸Àü
+        MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f)); // Yawì¶• ê¸°ì¤€ 90ë„ íšŒì „
     }
 
     UMaterialInterface* MaterialInstance = LoadObject<UMaterialInstance>(
@@ -53,9 +53,9 @@ void AWTPlayerGrave::BeginPlay()
 {
     Super::BeginPlay();
 
-    // ÇöÀç À§Ä¡¿¡¼­ ¾Æ·¡ ¹æÇâÀ¸·Î ¶óÀÎ Æ®·¹ÀÌ½º¸¦ ¼öÇàÇÏ¿© Áö¸éÀ» Ã£½À´Ï´Ù.
+    // í˜„ì¬ ìœ„ì¹˜ì—ì„œ ì•„ë˜ ë°©í–¥ìœ¼ë¡œ ë¼ì¸ íŠ¸ë ˆì´ìŠ¤ë¥¼ ìˆ˜í–‰í•˜ì—¬ ì§€ë©´ì„ ì°¾ìŠµë‹ˆë‹¤.
     FVector StartLocation = GetActorLocation();
-    FVector EndLocation = StartLocation - FVector(0.f, 0.f, 1000.f); // ÃæºĞÈ÷ ³·Àº °÷±îÁö ÃßÀû
+    FVector EndLocation = StartLocation - FVector(0.f, 0.f, 1000.f); // ì¶©ë¶„íˆ ë‚®ì€ ê³³ê¹Œì§€ ì¶”ì 
 
     FHitResult HitResult;
     FCollisionQueryParams QueryParams;
@@ -69,8 +69,11 @@ void AWTPlayerGrave::BeginPlay()
         SetActorLocation(NewLocation);
     }
 
-    // 10ÃÊ ÈÄ ÀÚµ¿ ¼Ò¸ê
-    SetLifeSpan(10.f); // ÇÃ·¹ÀÌ¾îÀÇ Respawn Å¸ÀÓ°ú µ¿ÀÏ, ÀÏ´Ü ÇÏµåÄÚµù
+    if (GetNetMode() != ENetMode::NM_ListenServer)
+    {
+        // 10ì´ˆ í›„ ìë™ ì†Œë©¸
+        SetLifeSpan(10.f); // í”Œë ˆì´ì–´ì˜ Respawn íƒ€ì„ê³¼ ë™ì¼, ì¼ë‹¨ í•˜ë“œì½”ë”©
+    }
 }
 
 void AWTPlayerGrave::Destroyed()
@@ -78,4 +81,3 @@ void AWTPlayerGrave::Destroyed()
     OnExpired.Broadcast();
     Super::Destroyed();
 }
-

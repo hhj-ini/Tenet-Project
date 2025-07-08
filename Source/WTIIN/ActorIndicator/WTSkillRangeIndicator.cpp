@@ -50,16 +50,18 @@ void AWTSkillRangeIndicator::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (bIsActivated)
-	{
-		if (APlayerController* PC = Cast<APlayerController>(GetOwner()))
-			if (APawn* Pawn = PC->GetPawn())
-			{
-				FVector Loc = Pawn->GetActorLocation();
-				Loc.Z = 0.f;
-				RangeDecalComponent->SetWorldLocation(Loc);
-			}
-	}
+	if (!bIsActivated) return;
+
+	APawn* Pawn = Cast<APlayerController>(GetOwner())->GetPawn();
+	if (!Pawn) return;
+
+	// 캐릭터 중심에 최대 사거리 링 갱신
+	FVector PawnLoc = Pawn->GetActorLocation();
+	PawnLoc.Z = 0.f;
+	RangeDecalComponent->SetWorldLocation(PawnLoc);
+
+	// 저장된 오프셋만큼 따라다니도록
+	SetActorLocation(PawnLoc + DragOffset);
 }
 
 void AWTSkillRangeIndicator::InitSkillRange(float Range, float Radius)
@@ -92,10 +94,9 @@ void AWTSkillRangeIndicator::HideSkillRange()
 
 void AWTSkillRangeIndicator::SetIndicatorLocation(const FVector& NewLocation)
 {
-	// 캐릭터 위치 가져오기
+	// 캐릭터 위치 가져오고 Z를 0으로 설정
 	APawn * Pawn = Cast<APlayerController>(GetOwner())->GetPawn();
 	if (!Pawn) return;
-	
 	FVector PawnLoc = Pawn->GetActorLocation();
 	PawnLoc.Z = 0.f;
 	
@@ -106,9 +107,11 @@ void AWTSkillRangeIndicator::SetIndicatorLocation(const FVector& NewLocation)
 		Dir = Dir.GetSafeNormal() * SkillRange;
 	}
 	
-	// 월드 위치로 decal 이동
-	FVector CircleLoc = PawnLoc + Dir;
-	SetActorLocation(CircleLoc);
+	// 캐릭터 기준 오프셋으로 저장
+	DragOffset = Dir;
+
+	// 즉시 위치 반영
+	SetActorLocation(PawnLoc + DragOffset);
 }
 
 float AWTSkillRangeIndicator::GetSkillRange()

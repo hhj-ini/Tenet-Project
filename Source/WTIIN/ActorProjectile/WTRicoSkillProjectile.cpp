@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "ActorProjectile/WTRicoSkillProjectile.h"
@@ -6,6 +6,8 @@
 #include "Actor/WTBreakableBlockActor.h"
 #include "Character/WTCharacterBase.h"
 #include "CharacterStat/WTRewindComponent.h"
+
+#define FIRE_SYSTEM_PATH TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Arcade/NS_Projectile_Arcade.NS_Projectile_Arcade")
 
 AWTRicoSkillProjectile::AWTRicoSkillProjectile()
 {
@@ -15,6 +17,31 @@ AWTRicoSkillProjectile::AWTRicoSkillProjectile()
 	{
 		ProjectileSphere->OnComponentHit.RemoveDynamic(this, &AWTProjectile::OnHit);
 		ProjectileSphere->OnComponentHit.AddDynamic(this, &AWTRicoSkillProjectile::OnHitRico);
+	}
+
+	ProjectileMesh->SetVisibility(false);
+
+	// 컴포넌트 생성
+	FireEffectComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("FireEffect"));
+	FireEffectComponent->SetupAttachment(RootComponent);
+	FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
+
+	// 시스템 에셋 로드
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(FIRE_SYSTEM_PATH);
+	if (FireSys.Succeeded())
+	{
+		FireEffectComponent->SetAsset(FireSys.Object);
+	}
+}
+
+void AWTRicoSkillProjectile::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// 이벤트 트리거—스폰 직후 이펙트 재생
+	if (FireEffectComponent && FireEffectComponent->GetAsset())
+	{
+		FireEffectComponent->Activate(true);
 	}
 }
 

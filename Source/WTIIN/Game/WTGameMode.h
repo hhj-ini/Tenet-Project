@@ -29,6 +29,8 @@ public:
 
 	void SetPlayerSelectedCharacter(AController* NewPlayer);
 
+	virtual void Logout(AController* Exiting) override;
+
 protected:
 	void BeginPlay();
 	virtual void GameTimerUpdate() override;
@@ -49,5 +51,5 @@ private:
 	TArray<TObjectPtr<class AWTPlayerStart>> RedTeamStartArray;
 	TArray<TObjectPtr<class AWTPlayerStart>> BlueTeamStartArray;
 
-	uint8 CharacterCount; // µ¥¸ğ ½Ã¿¬¿ë Ä³¸¯ÅÍ ÁöÁ¤.
+	uint8 CharacterCount; // ë°ëª¨ ì‹œì—°ìš© ìºë¦­í„° ì§€ì •.
 };

@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "Game/WTGameMode.h"
@@ -539,5 +539,16 @@ void AWTGameMode::SetPlayerSelectedCharacter(AController* NewPlayer)
 		{
 			OldPawn->Destroy();
 		}
+	}
+}
+
+void AWTGameMode::Logout(AController* Exiting)
+{
+	Super::Logout(Exiting);
+
+	if (GetNumPlayers() == 0)
+	{
+		UE_LOG(LogWTNetwork, Warning, TEXT("Server Exit"));
+		FGenericPlatformMisc::RequestExit(false);
 	}
 }

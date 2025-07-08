@@ -29,7 +29,7 @@ protected:
 
 public:
 	UPROPERTY(ReplicatedUsing = OnRep_RemainingTime);
-	float RemainingTime = 30.0f;	// ¿ø·¡´Â 180.0f. µğ¹ö±ë¿ëÀ¸·Î 30ÃÊ
+	float RemainingTime = 60.0f;	// ì›ë˜ëŠ” 180.0f. ë””ë²„ê¹…ìš©ìœ¼ë¡œ 30ì´ˆ
 
 	UPROPERTY(ReplicatedUsing = OnRep_SelectCharacterRemainingTime)
 	float SelectCharacterRemainingTime = 15.0f;

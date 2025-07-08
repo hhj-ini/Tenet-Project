@@ -3,6 +3,7 @@
 
 #include "Game/WTGameInstance.h"
 #include "Backend/LobbyClient.h"
+#include "Kismet/GameplayStatics.h"
 #include "WTIIN.h"
 
 
@@ -11,6 +12,19 @@ void UWTGameInstance::Init()
 	Super::Init();
 #if !UE_SERVER
 	SendLogin();
+
+	Client->OnMatchSuccess = [this](const FString& Address)
+	{
+			AsyncTask(ENamedThreads::GameThread, [this, Address]()
+				{
+					FTimerHandle OpenLevelHandle;
+					GetWorld()->GetTimerManager().SetTimer(OpenLevelHandle, FTimerDelegate::CreateLambda([this, Address]() {
+						UE_LOG(LogWTNetwork, Log, TEXT("Connecting To Dediserver"));
+						GetFirstLocalPlayerController()->ClientTravel(Address, ETravelType::TRAVEL_Absolute);
+						//UGameplayStatics::OpenLevel(this, FName(*Address), true);
+						}), 3.0f, false);
+				});
+	};
 #endif
 }
 

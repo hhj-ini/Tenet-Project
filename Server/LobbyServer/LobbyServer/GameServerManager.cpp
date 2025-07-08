@@ -1,12 +1,49 @@
 #include "GameServerManager.h"
+#include <iostream>
 #include <numeric>
+#include <sstream>
 
-GameServerManager::GameServerManager(int PortMin, int PortMax)	: PortMin(PortMin), PortMax(PortMax)
+GameServerManager::GameServerManager(int PortMin, int PortMax)	
+	: PortMin(PortMin), PortMax(PortMax)
 {
 	for (int i = PortMin; i <= PortMax; ++i)
 	{
 		AvailablePorts.insert(i);
 	}
+
+	for (int i = 1; i <= 1000; ++i)
+	{
+		AvailableSessionId.insert(i);
+	}
+}
+
+GameServerManager::GameSession* GameServerManager::LaunchServer()
+{
+	GameServerManager::GameSession* GS = new GameServerManager::GameSession;
+	int PortNum = AllocateAvailablePort();
+	if (-1 == PortNum)
+	{
+		std::cout << PortNum << " - Haven't AvailablePort." << std::endl;
+		delete GS;
+		return nullptr;
+	}
+
+	HANDLE hProcess = SpawnServerProcess(PortNum);
+	if (!hProcess)
+	{
+		std::cout << "SpawnServerProcess failed - " << GetLastError() << std::endl;
+		delete GS;
+		return nullptr;
+	}
+
+	GS->Port = PortNum;
+	GS->GameSessionId = AllocateAvailableSessionId();
+	GS->ProcessHandle = hProcess;
+	SessionList.insert(std::make_pair(GS->GameSessionId, GS));
+
+	ProcessWatcher(hProcess, GS->Port, GS->GameSessionId);
+
+	return GS;
 }
 
 int GameServerManager::AllocateAvailablePort()
@@ -22,8 +59,104 @@ int GameServerManager::AllocateAvailablePort()
 	return OutPort;
 }
 
+int GameServerManager::AllocateAvailableSessionId()
+{
+	std::lock_guard<std::mutex> guard(SessionIdLock);
+	if (AvailableSessionId.empty())
+	{
+		return -1;
+	}
+
+	int OutSessionId = *AvailableSessionId.begin();
+	AvailableSessionId.erase(OutSessionId);
+
+	return OutSessionId;
+}
+
+void GameServerManager::ReleasePort(int Port)
+{
+	std::lock_guard<std::mutex> guard(PortLock);
+	
+	AvailablePorts.insert(Port);	
+	std::cout << "Port Release Complete. Port: " << Port << std::endl;
+}
+
+void GameServerManager::ReleaseSessionID(int SessionId)
+{
+	std::lock_guard<std::mutex> guard(SessionIdLock);
+
+	AvailableSessionId.insert(SessionId);
+	std::cout << "SessionId Release Complete. Sessoin ID: " << SessionId << std::endl;
+}
+
+void GameServerManager::RemoveSession(int SessionId)
+{
+	std::lock_guard<std::mutex> guard(SessionListLock);
+	delete SessionList[SessionId];
+	SessionList.erase(SessionId);
+	std::cout << "Remove Complete. Sessoin ID: " << SessionId << std::endl;
+}
+
 HANDLE GameServerManager::SpawnServerProcess(int Port)
 {
-	return HANDLE();
+	std::stringstream ss;
+	ss << "C:\\Users\\WhaleTek_MK2\\Desktop\\WTIIN\\tenet-project\\Packed\\WindowsServer\\WTIINServer.exe -log -port=" << Port;
+	std::string command = ss.str();
+
+	STARTUPINFOA StartupInfo = { sizeof(StartupInfo) };
+	PROCESS_INFORMATION ProcessInfo;
+
+	BOOL success = CreateProcessA(
+		nullptr,
+		(LPSTR)command.c_str(),
+		nullptr, nullptr, FALSE, 0, nullptr, nullptr,
+		&StartupInfo, &ProcessInfo);
+
+	if (!success)
+	{
+		std::cout << "CreateProcessA False : "<< GetLastError() << std::endl;
+		return nullptr;
+	}
+	
+	CloseHandle(ProcessInfo.hThread);
+	return ProcessInfo.hProcess;
 }
+
+void GameServerManager::ProcessWatcher(HANDLE ProcessHandle, int Port, int SessionId)
+{	
+	auto* info = new ProcessInfo{ this, ProcessHandle, Port, SessionId };
+
+	HANDLE WaitHandle = nullptr;
+	BOOL Success = RegisterWaitForSingleObject(
+		&WaitHandle,
+		ProcessHandle,
+		OnProcessExit,
+		info,
+		INFINITE,
+		WT_EXECUTEONLYONCE
+	);
+
+	if (!Success)
+	{
+		std::cout << "RegisterWaitForSingleObject Failed: " << GetLastError() << std::endl;
+		delete info;
+		CloseHandle(ProcessHandle);
+	}
+}
+
+void GameServerManager::OnProcessExit(void* lpParameter, BOOLEAN TimerOrWaitFired)
+{
+	auto* info = reinterpret_cast<GameServerManager::ProcessInfo*>(lpParameter);
+
+	CloseHandle(info->ProcessHandle);
+
+	info->Manager->ReleasePort(info->Port);
+	info->Manager->RemoveSession(info->SessionId);
+	info->Manager->ReleaseSessionID(info->SessionId);
+
+	std::cout << "Process end. Portnum : " << info->Port << ", SessionId: " << info->SessionId << std::endl;
+
+	delete info;
+}
+
 

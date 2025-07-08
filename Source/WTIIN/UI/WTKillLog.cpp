@@ -43,7 +43,7 @@ void UWTKillLog::SetKillTeam(bool Team)
 	// Blue Team
 	if (Team)
 	{
-		UTexture2D* BlueTeamImage = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/BlueKillLogImage.BlueKillLogImage"));
+		UTexture2D* BlueTeamImage = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/KillLog/KillLog_a_blue_size.KillLog_a_blue_size"));
 		if (BlueTeamImage)
 		{
 			KillLogImage->SetBrushFromTexture(BlueTeamImage);
@@ -52,7 +52,7 @@ void UWTKillLog::SetKillTeam(bool Team)
 	// Red Team
 	else
 	{
-		UTexture2D* RedTeamImage = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/RedKillLogImage.RedKillLogImage"));
+		UTexture2D* RedTeamImage = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/KillLog/KillLog_a_size_red.KillLog_a_size_red"));
 		if (RedTeamImage)
 		{
 			KillLogImage->SetBrushFromTexture(RedTeamImage);
@@ -101,25 +101,25 @@ UTexture2D* UWTKillLog::LoadCharacterImage(ECharacterType Character)
 	switch (Character)
 	{
 	case ECharacterType::Descent:
-		Path = TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Descent.C_Descent");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/descent_original.descent_original");
 		break;
 	case ECharacterType::Rico:
-		Path = TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Rico.C_Rico");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/rico_original.rico_original");
 		break;
 	case ECharacterType::Mad:
-		Path = TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Mad.C_Mad");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/mad_original.mad_original");
 		break;
 	case ECharacterType::Sley:
-		Path = TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Sley.C_Sley");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/sley_original.sley_original");
 		break;
 	case ECharacterType::Sig:
-		Path = TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Sig.C_Sig");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/sig_original.sig_original");
 		break;
 	case ECharacterType::Tabi:
-		Path = TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Tabi.C_Tabi");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/tabi_original.tabi_original");
 		break;
 	case ECharacterType::Force:
-		Path = TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Force.C_Force");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/force_original.force_original");
 		break;
 	default: break;
 	}

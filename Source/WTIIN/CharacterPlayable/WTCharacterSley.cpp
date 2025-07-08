@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "WTCharacterSley.h"
@@ -71,6 +71,9 @@ AWTCharacterSley::AWTCharacterSley()
 
     bUseSkillJoystick = true;
     bUseSkillIndicator = false;
+
+    // 공격 인디케이터 설정
+    IndicatorShape = EIndicatorShape::Sector;
 }
 
 EWTSkillType AWTCharacterSley::GetSkillType()
