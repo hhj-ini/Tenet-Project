@@ -5,7 +5,9 @@
 #include "UI/WTTutorialScript.h"
 #include "WTEnum.h"
 #include "Game/WTTutorialGamemode.h"
+#include "Game/WTPlayerState.h"
 #include "UI/WTLoadingBeforeIngame.h"
+#include "Character/WTCharacterPlayer.h"
 
 AWTTutorialController::AWTTutorialController()
 {
@@ -68,7 +70,16 @@ void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 	}
 }
 
-//void AWTTutorialController::ClientChangeStatus_Implementation(ETutorialStatus Status)
-//{
-//	ChangeStatus(Status);
-//}
+void AWTTutorialController::RotateCamera()
+{
+	AWTCharacterPlayer* WTPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+	if (WTPlayer)
+	{
+		FRotator NewRotation = WTPlayer->GetActorRotation();
+		NewRotation.Yaw = 180.f;
+		WTPlayer->SetActorRotation(NewRotation);
+		SetControlRotation(NewRotation);
+
+		WTPlayer->SetCharacterControl(WTPlayer->CurrentCharacterControlType);
+	}
+}

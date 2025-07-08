@@ -47,6 +47,8 @@ AWTPlayerControllerBase::AWTPlayerControllerBase()
 
 void AWTPlayerControllerBase::BeginPlay()
 {
+	Super::BeginPlay();
+
 	if (IsLocalController())
 	{
 		FInputModeGameOnly GameOnlyInputMode;
@@ -247,7 +249,6 @@ void AWTPlayerControllerBase::AddControllerToViewport()
 	if (SkillButtonWidget) SkillButtonWidget->AddToViewport();
 	if (MoveButtonWidget) MoveButtonWidget->AddToViewport();
 }
-
 
 void AWTPlayerControllerBase::EndLoading()
 {

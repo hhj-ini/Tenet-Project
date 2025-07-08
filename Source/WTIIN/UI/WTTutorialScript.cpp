@@ -6,9 +6,19 @@
 #include "Containers/Queue.h"
 #include "Components/TextBlock.h"
 #include "Components/Border.h"
+#include "Game/WTTutorialGamemode.h"
+#include "Kismet/GameplayStatics.h"
+#include "WTInput.h"
+#include "WTEnum.h"
 
 void UWTTutorialScript::NativeConstruct()
 {
+	static ConstructorHelpers::FClassFinder<UWTInput> WTInputClassRef(TEXT("/Game/WTIIN/UI/WBP_Input.WBP_Input"));
+	if (WTInputClassRef.Succeeded())
+	{
+		WTInputClass = WTInputClassRef.Class;
+	}
+
 	APlayerController* PC = GetOwningPlayer();
 	if (PC)
 	{
@@ -21,8 +31,22 @@ void UWTTutorialScript::UpdateScript()
 {
 	FString Script;
 
+	AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(UGameplayStatics::GetGameMode(GetWorld()));
+
 	if (ScriptQueue.IsEmpty())
 	{
+		if (GM && GM->CurrentStatus == ETutorialStatus::InputName)
+		{
+			if (WTInputClass)
+			{
+				UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
+				if (InputWidget)
+				{
+					InputWidget->AddToViewport();
+				}
+			}
+		}
+
 		RemoveFromParent();
 		APlayerController* PC = GetOwningPlayer();
 		if (PC)
@@ -56,25 +80,29 @@ void UWTTutorialScript::AddScript(ETutorialStatus Status)
 	FString Script;
 	switch (Status)
 	{
-	case ETutorialStatus::MoveForward:
+	case ETutorialStatus::InputName:
 		Script = TEXT("안녕~ 나는 리코야!");
 		ScriptQueue.Enqueue(Script);
-		Script = TEXT("지금부터 게임을 어떻게 하는지 알려줄게~!");
+		Script = TEXT("네 이름은 뭐야?");
 		ScriptQueue.Enqueue(Script);
-		Script = TEXT("왼쪽에 있는 컨트롤러를 움직여서 앞으로 이동해볼래?");
+		break;
+
+	case ETutorialStatus::MoveForward:
+		Script = TEXT("만나서 반가워!!");
+		ScriptQueue.Enqueue(Script);
+		Script = TEXT("지금부터 게임을\n어떻게 하는지 알려줄게~!");
+		ScriptQueue.Enqueue(Script);
+		Script = TEXT("왼쪽에 있는 컨트롤러를\n움직여서 앞으로 이동해볼래?");
 		ScriptQueue.Enqueue(Script);
 		break;
 
 	case ETutorialStatus::AttackBA:
 		Script = TEXT("아주 잘했어!");
 		ScriptQueue.Enqueue(Script);
-		UE_LOG(LogTemp, Warning, TEXT("Enqueued Script: %s"), *Script);
-		Script = TEXT("어라? 앞이 벽으로 막혔잖아?");
+		Script = TEXT("어라? 길이 벽으로\n막혀있잖아?");
 		ScriptQueue.Enqueue(Script);
-		UE_LOG(LogTemp, Warning, TEXT("Enqueued Script: %s"), *Script);
-		Script = TEXT("공격 버튼을 눌러서 벽을 공격해봐!");
+		Script = TEXT("공격 버튼을 눌러서\n벽을 공격해봐!");
 		ScriptQueue.Enqueue(Script);
-		UE_LOG(LogTemp, Warning, TEXT("Enqueued Script: %s"), *Script);
 		break;
 		
 	case ETutorialStatus::AttackNPC:
@@ -87,22 +115,21 @@ void UWTTutorialScript::AddScript(ETutorialStatus Status)
 		break;
 
 	case ETutorialStatus::UseSkill:
-		Script = TEXT("적을 공격했더니 마나가 모두 채워졌어~");
+		Script = TEXT("적을 공격했더니\n마나가 모두 채워졌어~");
 		ScriptQueue.Enqueue(Script);
-		Script = TEXT("부서진 벽이 있던 자리에 스킬을 사용해볼까?");
+		Script = TEXT("부서진 벽이 있던 자리에\n스킬을 사용해볼까?");
 		ScriptQueue.Enqueue(Script);
 		break;
 
 	case ETutorialStatus::End:
-		Script = TEXT("시간을 되돌리다니 난 역시 대단해!");
+		Script = TEXT("시간을 되돌리다니\n난 역시 대단해!");
 		ScriptQueue.Enqueue(Script);
-		Script = TEXT("캐릭터마다 가진 능력이 다르니 여러가지 플레이해보는 걸 추천할게~!");
+		Script = TEXT("캐릭터마다 가진 능력이\n다르니 여러가지 플레이해보는 걸\n추천할게~!");
 		ScriptQueue.Enqueue(Script);
 		Script = TEXT("그럼 안녕!");
 		ScriptQueue.Enqueue(Script);
 		break;
 	}
 
-	ScriptBorder->SetVisibility(ESlateVisibility::Visible);
 	UpdateScript();
 }

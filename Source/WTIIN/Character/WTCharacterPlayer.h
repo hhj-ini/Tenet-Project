@@ -33,8 +33,10 @@ public:
 // Character Control Section
 protected:
 	void ChangeCharacterControl();
-	void SetCharacterControl(ECharacterControlType NewCharacterControlType);
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData) override;
+public:
+	void SetCharacterControl(ECharacterControlType NewCharacterControlType);
+	ECharacterControlType CurrentCharacterControlType;
 
 // Camera Section
 protected:
@@ -79,7 +81,6 @@ protected:
 
 	void TopMove(const FInputActionValue& Value);
 
-	ECharacterControlType CurrentCharacterControlType;
 
 // Player Skill & Attack Section
 public:
@@ -87,7 +88,7 @@ public:
 
 	virtual void Attack();
 
-	// °¢µµ¸¦ ¹Ş¾Æ ÇØ´ç¹æÇâÀ¸·Î °ø°İÇÏ´Â ÇÔ¼ö, ±¸Çö ¿Ï·á ½Ã AttackÀ» ´ëÃ¼
+	// ê°ë„ë¥¼ ë°›ì•„ í•´ë‹¹ë°©í–¥ìœ¼ë¡œ ê³µê²©í•˜ëŠ” í•¨ìˆ˜, êµ¬í˜„ ì™„ë£Œ ì‹œ Attackì„ ëŒ€ì²´
 	virtual void AttackWithDirection(float AttackAngleDegrees); 
 
 // Damage Apply Section
@@ -104,5 +105,5 @@ protected:
 
 // Attack Validation Section
 protected:
-	float LastAttackTime = 0.0f;	// ¼­¹ö¿¡¼­¸¸ °ËÁõ¿ëÀ¸·Î »ç¿ë. 
+	float LastAttackTime = 0.0f;	// ì„œë²„ì—ì„œë§Œ ê²€ì¦ìš©ìœ¼ë¡œ ì‚¬ìš©. 
 };
