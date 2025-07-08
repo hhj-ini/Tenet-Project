@@ -301,6 +301,9 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 	float HalfHeight = CapsuleComp->GetScaledCapsuleHalfHeight();
 	FVector FloorLocation = CapsuleLocation - FVector(0.f, 0.f, HalfHeight);
 
+	const float SpawnYaw = PlayerCharacter->GetActorRotation().Yaw - 90.f;
+	const FRotator SpawnRot(0.f, SpawnYaw, 0.f);
+
 	if (PlayerCharacter->UseTargetIndicator())
 	{
 		// TargetIndicator 스폰
@@ -317,11 +320,11 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 	{
 		// AttackIndicator 스폰
 		FActorSpawnParameters Params;
-		Params.Owner = ControlledPawn;
+		Params.Owner = this;
 		CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
 			AWTAttackIndicator::StaticClass(),
 			FloorLocation,
-			FRotator::ZeroRotator,
+			SpawnRot,
 			Params
 		);
 		CurrentAttackIndicator->InitIndicator(

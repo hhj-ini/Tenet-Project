@@ -37,7 +37,6 @@ AWTAttackIndicator::AWTAttackIndicator()
 
     // 머터리얼 세팅
     static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT("/Game/WTIIN/MaterialLibrary/MI_AttackIndicator.MI_AttackIndicator"));
-    
     if (MIndicator.Succeeded())
     {
         UE_LOG(LogTemp, Log, TEXT("Meterial OK"));
