@@ -58,7 +58,7 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (ImageScoreboard) ImageScoreboard->SetVisibility(ESlateVisibility::Visible);
 		if (TextKill) TextKill->SetVisibility(ESlateVisibility::Visible);
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
-		if (TextAssist) TextAssist->SetVisibility(ESlateVisibility::Visible);
+		if (TextDealAmount) TextDealAmount->SetVisibility(ESlateVisibility::Visible);
 		if (TextHeal) TextHeal->SetVisibility(ESlateVisibility::Visible);
 		bIsNextPage = true;
 	}
@@ -276,11 +276,11 @@ void UWTBattleResult::SetTextDeath(int32 Value)
 	}
 }
 
-void UWTBattleResult::SetTextAssist(int32 Value)
+void UWTBattleResult::SetTextDealAmount(int32 Value)
 {
-	if (TextAssist)
+	if (TextDealAmount)
 	{
-		TextAssist->SetText(FText::AsNumber(Value));
+		TextDealAmount->SetText(FText::AsNumber(Value));
 	}
 }
 

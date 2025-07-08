@@ -34,7 +34,7 @@ public:
 
 	void SetTextKill(int32 Value);
 	void SetTextDeath(int32 Value);
-	void SetTextAssist(int32 Value);
+	void SetTextDealAmount(int32 Value);
 	void SetTextHeal(int32 Value);
 
 private:
@@ -89,7 +89,7 @@ public:
 	UTextBlock* TextDeath;
 
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* TextAssist;
+	UTextBlock* TextDealAmount;
 
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* TextHeal;

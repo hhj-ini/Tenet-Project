@@ -9,7 +9,7 @@
 #include "EngineUtils.h"
 #include "Interface/WTPlayerControllerInterface.h"
 
-// ÀÓ½Ã
+// ì„ì‹œ
 #include "Player/WTPlayerController.h"
 #include "UI/WTBattleResult.h"
 #include "Kismet/GameplayStatics.h"
@@ -17,7 +17,7 @@
 
 AWTPlayerState::AWTPlayerState()
 {
-	Team = 0;	// ÀÏ´Ü red ÆÀÀ¸·Î ÁöÁ¤
+	Team = 0;	// ì¼ë‹¨ red íŒ€ìœ¼ë¡œ ì§€ì •
 	Character = ECharacterType::None;
 	CharacterConfirmedFlag = false;
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -59,7 +59,7 @@ void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionS
 }
 
 void AWTPlayerState::SetCharacterConfirmedFlag()
-{	// ¿Ï·á ¹öÆ° Å¬¸¯½Ã È£Ãâ. ÀÌ º¯¼ö°¡ ¹Ù²ğ¶§´Â ¹«Á¶°Ç true ·Î ¹Ù²ğ ¶§ »ÓÀÓ.
+{	// ì™„ë£Œ ë²„íŠ¼ í´ë¦­ì‹œ í˜¸ì¶œ. ì´ ë³€ìˆ˜ê°€ ë°”ë€”ë•ŒëŠ” ë¬´ì¡°ê±´ true ë¡œ ë°”ë€” ë•Œ ë¿ì„.
 	CharacterConfirmedFlag = true;
 }
 
@@ -82,14 +82,14 @@ void AWTPlayerState::OnRep_Team()
 {
 	SetupWithTeamInfo();
 
-	// ¼ÒÀ¯ PawnÀÌ ÀÖÀ¸¸é, ±× Pawn Ä³¸¯ÅÍ¿¡ »ö»ó °»½ÅÀ» ¿äÃ»
+	// ì†Œìœ  Pawnì´ ìˆìœ¼ë©´, ê·¸ Pawn ìºë¦­í„°ì— ìƒ‰ìƒ ê°±ì‹ ì„ ìš”ì²­
 	if (APawn* P = GetPawn())
 	{
 		if (AWTCharacterBase* WTChar = Cast<AWTCharacterBase>(P))
 		{
 			if (AWTCharacterPlayer* PlayerChar = Cast<AWTCharacterPlayer>(P))
 			{
-				// Possess°¡ ¿Ï·áµÇÁö ¾ÊÀº °æ¿ì¸¦ ´ëºñÇØ Å¸ÀÌ¸Ó·Î Áö¿¬ È£Ãâ
+				// Possessê°€ ì™„ë£Œë˜ì§€ ì•Šì€ ê²½ìš°ë¥¼ ëŒ€ë¹„í•´ íƒ€ì´ë¨¸ë¡œ ì§€ì—° í˜¸ì¶œ
 				FTimerHandle TimerHandle;
 				P->GetWorldTimerManager().SetTimer(TimerHandle, [PlayerChar, Team = Team]()
 					{
@@ -98,10 +98,10 @@ void AWTPlayerState::OnRep_Team()
 							const bool bInvert = (Team == 0);
 							PlayerChar->SetInvertInput(bInvert);
 						}
-					}, 0.1f, false); // 0.2ÃÊ ÈÄ ÇÑ ¹ø ½ÇÇà
+					}, 0.1f, false); // 0.2ì´ˆ í›„ í•œ ë²ˆ ì‹¤í–‰
 			}
 
-			// ÆÀ º¹Á¦ Á÷ÈÄ, ¾à°£ÀÇ µô·¹ÀÌ¸¦ ÁÖ¾î Ä³¸¯ÅÍ¿¡¼­ UpdateIndicatorColors()¸¦ È£Ãâ
+			// íŒ€ ë³µì œ ì§í›„, ì•½ê°„ì˜ ë”œë ˆì´ë¥¼ ì£¼ì–´ ìºë¦­í„°ì—ì„œ UpdateIndicatorColors()ë¥¼ í˜¸ì¶œ
 			FTimerHandle DelayHandle;
 			WTChar->GetWorldTimerManager().SetTimer(DelayHandle, [WTChar]()
 				{
@@ -110,20 +110,20 @@ void AWTPlayerState::OnRep_Team()
 		}
 	}
 
-	// °­Á¦·Î ¸ğµç Ä³¸¯ÅÍ »ö»ó °»½Å¡± ¿äÃ»
+	// ê°•ì œë¡œ ëª¨ë“  ìºë¦­í„° ìƒ‰ìƒ ê°±ì‹ â€ ìš”ì²­
 	for (TActorIterator<AWTCharacterBase> It(GetWorld()); It; ++It)
 	{
 		AWTCharacterBase* OtherChar = *It;
 		if (OtherChar)
 		{
-			// °¢ Ä³¸¯ÅÍ¸¶´Ù ¹Ù·Î UpdateIndicatorColors() È£Ãâ
+			// ê° ìºë¦­í„°ë§ˆë‹¤ ë°”ë¡œ UpdateIndicatorColors() í˜¸ì¶œ
 			OtherChar->UpdateIndicatorColors();
 		}
 	}
 }
 
 void AWTPlayerState::SetupWithTeamInfo()
-{	// ÆÀ Á¤º¸°¡ »ı°Ü¾ßÁö ¼³Á¤ÇÒ ¼ö ÀÖ´Â °Íµé
+{	// íŒ€ ì •ë³´ê°€ ìƒê²¨ì•¼ì§€ ì„¤ì •í•  ìˆ˜ ìˆëŠ” ê²ƒë“¤
 	AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
 	if (WTCharacter)
 	{
@@ -213,7 +213,7 @@ void AWTPlayerState::OnRep_DamageAmount()
 	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
 	if (WTController && PC->IsLocalController())
 	{
-		
+		WTController->WTBattleResultWidget->SetTextDealAmount(DeathCount);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
