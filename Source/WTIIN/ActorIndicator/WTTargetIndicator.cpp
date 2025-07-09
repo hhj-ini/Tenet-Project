@@ -42,8 +42,7 @@ AWTTargetIndicator::AWTTargetIndicator()
 		DiscComponent->SetRelativeRotation(FRotator(90.f, 0.f, 0.f));
 	}
 
-	static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT(
-		"MaterialInstanceConstant'/Game/WTIIN/Model/MI_AttackIndicator.MI_AttackIndicator'"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT("/Game/WTIIN/MaterialLibrary/MI_AttackIndicator.MI_AttackIndicator"));
 	if (MIndicator.Succeeded())
 	{
 		SphereComponent->SetMaterial(0, MIndicator.Object);
