@@ -29,15 +29,15 @@ private:
 	void handle_receive(const boost::system::error_code& error, size_t bytes_transferred);
 
 private:
-	int m_nSessionID;						// ¼¼¼Ç °íÀ¯ id
-	boost::asio::ip::tcp::socket m_Socket;	// ¼¼¼Ç °íÀ¯ ¼ÒÄÏ
+	int m_nSessionID;						// ì„¸ì…˜ ê³ ìœ  id
+	boost::asio::ip::tcp::socket m_Socket;	// ì„¸ì…˜ ê³ ìœ  ì†Œì¼“
 
 	std::array<char, MAX_RECEIVE_BUFFER_LEN> m_ReceiveBuffer;
 
 	int m_nPacketBufferMark;
-	char m_PacketBuffer[MAX_RECEIVE_BUFFER_LEN * 2];	// ¸ÕÀú ¹ŞÀº µ¥ÀÌÅÍ¸¦ ÀúÀåÇÒ ¿ëµµ
+	char m_PacketBuffer[MAX_RECEIVE_BUFFER_LEN * 2];	// ë¨¼ì € ë°›ì€ ë°ì´í„°ë¥¼ ì €ì¥í•  ìš©ë„
 
-	std::deque<char*> m_SendDataQueue;					// º¸³»·Á´Â µ¥ÀÌÅÍ º¸Á¸¿ë. Äİ¹é ÇÔ¼ö°¡ È£ÃâµÇ±â ÀÌÀü¿¡´Â ¿ÏÀüÈ÷ º¸³»Áø °ÍÀÌ ¾Æ´Ô.
+	std::deque<char*> m_SendDataQueue;					// ë³´ë‚´ë ¤ëŠ” ë°ì´í„° ë³´ì¡´ìš©. ì½œë°± í•¨ìˆ˜ê°€ í˜¸ì¶œë˜ê¸° ì´ì „ì—ëŠ” ì™„ì „íˆ ë³´ë‚´ì§„ ê²ƒì´ ì•„ë‹˜.
 
 	LobbyServer* m_pServer;
 };
