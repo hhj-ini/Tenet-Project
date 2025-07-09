@@ -3,7 +3,7 @@
 
 #include "WTProjectileForce.h"
 
-#define FIRE_SYSTEM_PATH TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Electric/NS_Projectile_Electric.NS_Projectile_Electric")
+#define FIRE_SYSTEM_PATH_FORCE TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Electric/NS_Projectile_Electric.NS_Projectile_Electric")
 
 AWTProjectileForce::AWTProjectileForce()
 {
@@ -19,7 +19,7 @@ AWTProjectileForce::AWTProjectileForce()
     FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
 
     // 시스템 에셋 로드
-    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(FIRE_SYSTEM_PATH);
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(FIRE_SYSTEM_PATH_FORCE);
     if (FireSys.Succeeded())
     {
         FireEffectComponent->SetAsset(FireSys.Object);
