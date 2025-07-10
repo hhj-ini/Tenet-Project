@@ -5,7 +5,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
 
-#define FIRE_SYSTEM_PATH TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Fire/NS_Projectile_Fire.NS_Projectile_Fire")
+#define RICO_NIAGARA TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Fire/NS_Projectile_Fire.NS_Projectile_Fire")
 
 AWTProjectileRico::AWTProjectileRico()
 {
@@ -20,7 +20,7 @@ AWTProjectileRico::AWTProjectileRico()
     FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
 
     // 시스템 에셋 로드
-    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(FIRE_SYSTEM_PATH);
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(RICO_NIAGARA);
     if (FireSys.Succeeded())
     {
         FireEffectComponent->SetAsset(FireSys.Object);

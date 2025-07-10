@@ -28,5 +28,9 @@ protected:
 	// 발사 시 점화할 Niagara 컴포넌트
 	UPROPERTY(VisibleAnywhere, Category = "VFX")
 	UNiagaraComponent* FireEffectComponent;
+
+	UPROPERTY(VisibleAnywhere, Category = "VFX")
+	UNiagaraSystem* DeathEffect;
 	
+	virtual void Destroyed() override;
 };
