@@ -734,12 +734,10 @@ void AWTBreakableBlockActor::DisableGeometry()
     }
 
     Status = EBlockStatus::Broken;
-
-    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
-    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
-
+    
     GeometryCollectionComponent->MarkRenderStateDirty();
     GeometryCollectionComponent->MarkRenderTransformDirty();
+    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
@@ -763,11 +761,7 @@ void AWTBreakableBlockActor::ActiveGeometry()
 {
     if (!GeometryCollectionComponent) return;
 
-    // GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-    // GeometryCollectionComponent->SetCollisionResponseToAllChannels(ECR_Overlap); // 필요한 채널만 선택도 가능
-
-    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
-    GeometryCollectionComponent->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
+    GeometryCollectionComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTORGEOMETRY);
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
