@@ -26,6 +26,9 @@ public:
 	UPROPERTY()
 	ETutorialStatus CurrentStatus = ETutorialStatus::None;
 
+	UFUNCTION()
+	void RegisterInputWidget(class UWTInput* InputWidget);
+
 private:
 	UFUNCTION()
 	void OnTriggerBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);
@@ -44,6 +47,9 @@ private:
 
 	UPROPERTY()
 	TSubclassOf<AWTTutorialEnemyCharacter> EnemyCharacterClass;
+
+	UFUNCTION()
+	void HandleInputWidgetClosed();
 
 	void SpawnTutorialEnemyCharacter();
 

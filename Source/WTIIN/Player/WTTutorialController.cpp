@@ -6,6 +6,7 @@
 #include "WTEnum.h"
 #include "Game/WTTutorialGamemode.h"
 #include "UI/WTLoadingBeforeIngame.h"
+#include "Kismet/GameplayStatics.h"
 
 AWTTutorialController::AWTTutorialController()
 {
@@ -41,7 +42,7 @@ void AWTTutorialController::BeginPlay()
 				if (ScriptWidget)
 				{
 					ScriptWidget->AddToViewport();
-					ScriptWidget->AddScript(ETutorialStatus::MoveForward);
+					ScriptWidget->AddScript(ETutorialStatus::InputName);
 					SetControllerInput(false);
 				}
 
