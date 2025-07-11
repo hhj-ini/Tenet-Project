@@ -56,11 +56,9 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (ToNext) PlayAnimation(ToNext);
 		if (ToNextCharSpace) PlayAnimation(ToNextCharSpace);
 		if (ReplayButton) ReplayButton->SetVisibility(ESlateVisibility::Visible);
-		if (ImageScoreboard) ImageScoreboard->SetVisibility(ESlateVisibility::Visible);
 		if (TextKill) TextKill->SetVisibility(ESlateVisibility::Visible);
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
 		if (TextDealAmount) TextDealAmount->SetVisibility(ESlateVisibility::Visible);
-		if (TextHeal) TextHeal->SetVisibility(ESlateVisibility::Visible);
 		bIsNextPage = true;
 	}
 	else
@@ -211,15 +209,15 @@ void UWTBattleResult::SetBattleResult(bool Result)
 	if (Result)
 	{
 		// 승리했을 때
-		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win_background.win_background");
-		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win_banner.win_banner");
+		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/WinDotBackground.WinDotBackground");
+		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/WinDotBanner.WinDotBanner");
 		TextPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win.win");
 	}
 	else
 	{
 		// 패배했을 때
-		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/defeat_background.defeat_background");
-		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/defeat_banner.defeat_banner");
+		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/DefeatDotBackground.DefeatDotBackground");
+		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/DefeatDotBanner.DefeatDotBanner");
 		TextPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/lose.lose");
 	}
 
@@ -282,14 +280,6 @@ void UWTBattleResult::SetTextDealAmount(int32 Value)
 	if (TextDealAmount)
 	{
 		TextDealAmount->SetText(FText::AsNumber(Value));
-	}
-}
-
-void UWTBattleResult::SetTextHeal(int32 Value)
-{
-	if (TextHeal)
-	{
-		TextHeal->SetText(FText::AsNumber(Value));
 	}
 }
 

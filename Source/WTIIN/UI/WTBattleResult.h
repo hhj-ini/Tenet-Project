@@ -35,7 +35,6 @@ public:
 	void SetTextKill(int32 Value);
 	void SetTextDeath(int32 Value);
 	void SetTextDealAmount(int32 Value);
-	void SetTextHeal(int32 Value);
 
 private:
 	UFUNCTION()
@@ -78,9 +77,6 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* ImageResultText;
 
-	UPROPERTY(meta = (BindWidget))
-	UImage* ImageScoreboard;
-
 public:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* TextKill;
@@ -90,9 +86,6 @@ public:
 
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* TextDealAmount;
-
-	UPROPERTY(meta = (BindWidget))
-	UTextBlock* TextHeal;
 
 private:
 	UPROPERTY(meta = (BindWidget))
