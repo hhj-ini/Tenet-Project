@@ -54,6 +54,7 @@ void UWTBattleResult::OnNextButtonClicked()
 		GetOwningPlayer()->ConsoleCommand(TEXT("disconnect"));	// 콘솔 명령어로 접속을 종료.
 #endif
 		if (ToNext) PlayAnimation(ToNext);
+		if (ToNextCharSpace) PlayAnimation(ToNextCharSpace);
 		if (ReplayButton) ReplayButton->SetVisibility(ESlateVisibility::Visible);
 		if (ImageScoreboard) ImageScoreboard->SetVisibility(ESlateVisibility::Visible);
 		if (TextKill) TextKill->SetVisibility(ESlateVisibility::Visible);

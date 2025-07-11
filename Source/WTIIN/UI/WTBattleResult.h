@@ -120,6 +120,9 @@ private:
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* ToNext;
 
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* ToNextCharSpace;
+
 // Delegate Section
 public:
 	FOnNextButtonClick OnNextButtonClickDelegate;
