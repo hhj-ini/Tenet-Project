@@ -44,18 +44,14 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(AWTPlayerState, PlayerIndex);
 	DOREPLIFETIME(AWTPlayerState, Character);
 	DOREPLIFETIME(AWTPlayerState, CharacterConfirmedFlag);
-	DOREPLIFETIME_CONDITION(AWTPlayerState, KillCount, COND_Dynamic);
-	DOREPLIFETIME_CONDITION(AWTPlayerState, DeathCount, COND_Dynamic);
-	DOREPLIFETIME_CONDITION(AWTPlayerState, DamageAmount, COND_Dynamic);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, PlayerResult, COND_Dynamic);
 }
 
 void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const
 {
 	Super::GetReplicatedCustomConditionState(OutActiveState);
 
-	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, KillCount, COND_Never);
-	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, DeathCount, COND_Never);
-	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, DamageAmount, COND_Never);
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, PlayerResult, COND_Never);
 }
 
 void AWTPlayerState::SetCharacterConfirmedFlag()
@@ -174,46 +170,31 @@ void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 void AWTPlayerState::SetPlayInfoRepCondition()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, KillCount, COND_OwnerOnly);
-	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, DeathCount, COND_OwnerOnly);
-	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, DamageAmount, COND_None);
+	PlayerResult.Add(KillCount);
+	PlayerResult.Add(DeathCount);
+	PlayerResult.Add(DamageAmount);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, PlayerResult, COND_None);
 }
 
-void AWTPlayerState::OnRep_KillCount()
+void AWTPlayerState::OnRep_PlayerResultArr()
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, KillCount);
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 
 	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
-	if (WTController && PC->IsLocalController())
+	if (!WTController)
 	{
-		WTController->WTBattleResultWidget->SetTextKill(KillCount);
-		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+		return;
 	}
-}
 
-void AWTPlayerState::OnRep_DeathCount()
-{
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, DeathCount);
-
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
-	if (WTController && PC->IsLocalController())
-	{
-		WTController->WTBattleResultWidget->SetTextDeath(DeathCount);
-		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-	}
-}
-
-void AWTPlayerState::OnRep_DamageAmount()
-{
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - %f"), Log_GetFuncName, DamageAmount);
-
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
-	if (WTController && PC->IsLocalController())
+	if (PC->IsLocalController())
 	{
 		WTController->WTBattleResultWidget->SetTextDealAmount(DeathCount);
-		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Local"), Log_GetFuncName);
+	}
+	else
+	{
+		//WTController->WTBattleResultWidget->SetOtherPlayerResult()
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Not Local"), Log_GetFuncName);
 	}
 }

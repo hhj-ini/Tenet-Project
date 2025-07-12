@@ -35,7 +35,8 @@ public:
 	void SetTextKill(int32 Value);
 	void SetTextDeath(int32 Value);
 	void SetTextDealAmount(int32 Value);
-
+	void SetOtherPlayerResult(ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage);
+	void SetMyResult(FString InNickName, int32 InKill, int32 InDeath, int32 InDamage);
 private:
 	UFUNCTION()
 	void OnNextButtonClicked();

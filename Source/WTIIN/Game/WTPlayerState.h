@@ -76,23 +76,16 @@ private:
 public:
 	void SetPlayInfoRepCondition();
 
-	UPROPERTY(ReplicatedUsing = OnRep_KillCount)
-	uint8 KillCount;
+	int16 KillCount;
 
-	UPROPERTY(ReplicatedUsing = OnRep_DeathCount)
-	uint8 DeathCount;
+	int16 DeathCount;
 
-	UPROPERTY(ReplicatedUsing = OnRep_DamageAmount)
-	float DamageAmount;
+	int16 DamageAmount;
+
+	UPROPERTY(ReplicatedUsing = OnRep_PlayerResultArr)
+	TArray<int32> PlayerResult;	// kill, death, damage 순
 
 private:
 	UFUNCTION()
-	void OnRep_KillCount();
-
-	UFUNCTION()
-	void OnRep_DeathCount();
-
-	UFUNCTION()
-	void OnRep_DamageAmount();
-
+	void OnRep_PlayerResultArr();
 };

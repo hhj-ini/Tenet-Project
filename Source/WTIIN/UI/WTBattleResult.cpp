@@ -283,6 +283,16 @@ void UWTBattleResult::SetTextDealAmount(int32 Value)
 	}
 }
 
+void UWTBattleResult::SetOtherPlayerResult(ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage)
+{
+
+}
+
+void UWTBattleResult::SetMyResult(FString InNickName, int32 InKill, int32 InDeath, int32 InDamage)
+{
+
+}
+
 void UWTBattleResult::MappingMaterialToImage()
 {
 	BaseMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WTIIN/MaterialLibrary/M_UI_CharacterDisplay.M_UI_CharacterDisplay"));
