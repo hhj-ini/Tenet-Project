@@ -9,6 +9,21 @@
 #include "WTPlayerState.generated.h"
 
 
+USTRUCT()
+struct FPlayerResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	uint8 KillCount;
+
+	UPROPERTY()
+	uint8 DeathCount;
+
+	UPROPERTY()
+	uint16 DamageAmount;
+};
+
 /**
  * 
  */
@@ -76,16 +91,11 @@ private:
 public:
 	void SetPlayInfoRepCondition();
 
-	int16 KillCount;
-
-	int16 DeathCount;
-
-	int16 DamageAmount;
-
-	UPROPERTY(ReplicatedUsing = OnRep_PlayerResultArr)
-	TArray<int32> PlayerResult;	// kill, death, damage 순
+	UPROPERTY(ReplicatedUsing = OnRep_ResultInfo)
+	//TArray<int32> PlayerResult;	// kill, death, damage 순
+	FPlayerResult ResultInfo;
 
 private:
 	UFUNCTION()
-	void OnRep_PlayerResultArr();
+	void OnRep_ResultInfo();
 };

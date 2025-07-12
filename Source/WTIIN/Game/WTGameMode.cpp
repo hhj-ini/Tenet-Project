@@ -290,8 +290,8 @@ void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* Dea
 			WTPC->ClientRPCKillLogUpdate(KillerPS, DeadPS);
 		}
 
-		++KillerPS->KillCount;
-		++DeadPS->DeathCount;
+		++KillerPS->ResultInfo.KillCount;
+		++DeadPS->ResultInfo.DeathCount;
 	}
 }
 

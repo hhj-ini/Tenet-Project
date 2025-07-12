@@ -612,7 +612,7 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
 	AWTCharacterBase* WTCauser = Cast<AWTCharacterBase>(DamageCauser);
-	WTCauser->GetPlayerState<AWTPlayerState>()->DamageAmount += DamageAmount;
+	WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += DamageAmount;
 
 	Stat->ApplyDamage(DamageAmount);
 	

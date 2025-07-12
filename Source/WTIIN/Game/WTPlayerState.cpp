@@ -44,14 +44,14 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(AWTPlayerState, PlayerIndex);
 	DOREPLIFETIME(AWTPlayerState, Character);
 	DOREPLIFETIME(AWTPlayerState, CharacterConfirmedFlag);
-	DOREPLIFETIME_CONDITION(AWTPlayerState, PlayerResult, COND_Dynamic);
+	DOREPLIFETIME_CONDITION(AWTPlayerState, ResultInfo, COND_Dynamic);
 }
 
 void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const
 {
 	Super::GetReplicatedCustomConditionState(OutActiveState);
 
-	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, PlayerResult, COND_Never);
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, ResultInfo, COND_Never);
 }
 
 void AWTPlayerState::SetCharacterConfirmedFlag()
@@ -170,13 +170,10 @@ void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 void AWTPlayerState::SetPlayInfoRepCondition()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-	PlayerResult.Add(KillCount);
-	PlayerResult.Add(DeathCount);
-	PlayerResult.Add(DamageAmount);
-	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, PlayerResult, COND_None);
+	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, ResultInfo, COND_None);
 }
 
-void AWTPlayerState::OnRep_PlayerResultArr()
+void AWTPlayerState::OnRep_ResultInfo()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 
@@ -189,7 +186,7 @@ void AWTPlayerState::OnRep_PlayerResultArr()
 
 	if (PC->IsLocalController())
 	{
-		WTController->WTBattleResultWidget->SetTextDealAmount(DeathCount);
+		WTController->WTBattleResultWidget->SetMyResult(PlayerName, ResultInfo.KillCount, ResultInfo.DeathCount, ResultInfo.DamageAmount);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Local"), Log_GetFuncName);
 	}
 	else
