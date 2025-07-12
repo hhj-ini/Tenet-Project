@@ -50,7 +50,7 @@ void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const
 {
 	Super::GetReplicatedCustomConditionState(OutActiveState);
-
+	
 	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, ResultInfo, COND_Never);
 }
 
@@ -170,13 +170,13 @@ void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 void AWTPlayerState::SetPlayInfoRepCondition()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+
+	ResultInfo.DamageAmount = 100;	// 테스트용
 	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, ResultInfo, COND_None);
 }
 
 void AWTPlayerState::OnRep_ResultInfo()
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-
 	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
 	if (!WTController)
@@ -184,7 +184,7 @@ void AWTPlayerState::OnRep_ResultInfo()
 		return;
 	}
 
-	if (PC->IsLocalController())
+	if (GetPlayerController())
 	{
 		WTController->WTBattleResultWidget->SetMyResult(PlayerName, ResultInfo.KillCount, ResultInfo.DeathCount, ResultInfo.DamageAmount);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Local"), Log_GetFuncName);
