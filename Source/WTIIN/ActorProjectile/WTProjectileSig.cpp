@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "ActorProjectile/WTProjectileSig.h"
@@ -8,6 +8,11 @@
 #include "ActorSkill/WTSigAttackEffect.h" 
 #include "Net/UnrealNetwork.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
+
+#define SIG_NAIAGARA TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile5.NS_Projectile5")
+#define SIG_NAIAGARA_HIT TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile_Hit14.NS_Projectile_Hit14")
 
 UMaterialInstance* AWTProjectileSig::StaticCachedBaseMaterial = nullptr;
 
@@ -25,11 +30,35 @@ AWTProjectileSig::AWTProjectileSig()
 	{
 		UE_LOG(LogTemp, Log, TEXT("AWTProjectileSig End"));
 	}
+
+	// 컴포넌트 생성
+	FireEffectComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("FireEffect"));
+	FireEffectComponent->SetupAttachment(RootComponent);
+	FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
+
+	// 시스템 에셋 로드
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagaraRef(SIG_NAIAGARA);
+	if (NiagaraRef.Succeeded())
+	{
+		FireEffectComponent->SetAsset(NiagaraRef.Object);
+	}
+
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> HitEffectRef(SIG_NAIAGARA_HIT);
+	if (HitEffectRef.Succeeded())
+	{
+		HitEffect = HitEffectRef.Object;
+	}
 }
 
 void AWTProjectileSig::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// 이벤트 트리거—스폰 직후 이펙트 재생
+	if (FireEffectComponent && FireEffectComponent->GetAsset())
+	{
+		FireEffectComponent->Activate(true);
+	}
 
 	// 첫 인스턴스에서만 로드하여 모든 발사체가 공유하도록 함.
 	if (StaticCachedBaseMaterial == nullptr)
@@ -88,6 +117,19 @@ void AWTProjectileSig::Tick(float DeltaTime)
 	SetActorLocation(NewPosition, true);
 }
 
+void AWTProjectileSig::SpawnHitEffect()
+{
+	if (HitEffect)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+			this,
+			HitEffect,
+			GetActorLocation(),  // 충돌 위치
+			GetActorRotation()   // 표면 방향
+		);
+	}
+}
+
 void AWTProjectileSig::SpawnDamageArea()
 {
 	if (!StaticCachedBaseMaterial)
@@ -112,6 +154,7 @@ void AWTProjectileSig::SpawnDamageArea()
 	bool bHitGround = GetWorld()->LineTraceSingleByChannel(GroundHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams);
 
 	FVector SpawnLocation = bHitGround ? GroundHit.Location : CurrentLocation; // 바닥 위치가 있으면 그 위치, 없으면 현재 위치
+	
 	// 영역 스폰 파라미터 설정
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = GetOwner();
@@ -133,6 +176,9 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 	bHasHit = true;
 	SetActorHiddenInGame(true);
 	UE_LOG(LogTemp, Log, TEXT("OnHitSig"));
+
+	AWTProjectileSig::SpawnHitEffect();
+
 	if (GetNetMode() != ENetMode::NM_Client) 
 	{
 		AActor* MyOwner = GetOwner();

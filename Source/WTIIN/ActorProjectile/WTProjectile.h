@@ -4,7 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Interface/WTProjectileInterface.h"
 #include "Components/SphereComponent.h"
-#include "Components/StaticMeshComponent.h"  // Ãß°¡
+#include "Components/StaticMeshComponent.h"  // ì¶”ê°€
 #include "WTProjectile.generated.h"
 
 UCLASS(Blueprintable)
@@ -32,11 +32,11 @@ public:
     float ProjectileSpeed;
 
 protected:
-    // Ãæµ¹ Ã³¸®¸¦ À§ÇÑ ¿øÇü Sphere ÄÄÆ÷³ÍÆ®
+    // ì¶©ëŒ ì²˜ë¦¬ë¥¼ ìœ„í•œ ì›í˜• Sphere ì»´í¬ë„ŒíŠ¸
     UPROPERTY(Blueprintable, VisibleAnywhere, Category = "Components")
     TObjectPtr<USphereComponent> ProjectileSphere;
 
-    // ½Ã°¢ÀûÀÎ Ç¥ÇöÀ» À§ÇÑ Static Mesh ÄÄÆ÷³ÍÆ®
+    // ì‹œê°ì ì¸ í‘œí˜„ì„ ìœ„í•œ Static Mesh ì»´í¬ë„ŒíŠ¸
     UPROPERTY(Blueprintable, VisibleAnywhere, Category = "Components")
     TObjectPtr<UStaticMeshComponent> ProjectileMesh;
 
@@ -47,8 +47,11 @@ protected:
     void CheckMovedDistance();
 
 protected:
-    // Åõ»çÃ¼ Áßº¹ Ãæµ¹Ã³¸® ¹æÁö¿ë º¯¼ö
+    // íˆ¬ì‚¬ì²´ ì¤‘ë³µ ì¶©ëŒì²˜ë¦¬ ë°©ì§€ìš© ë³€ìˆ˜
     bool bHasHit = false;
+
+    // ì¶©ëŒ ì‹œì ì˜ Hit ì •ë³´ë¥¼ ë„˜ê²¨ë°›ì•„ ì´í™íŠ¸ë¥¼ ìŠ¤í°í•˜ëŠ” í›…
+    virtual void SpawnHitEffect() {}
 
 public:
     UFUNCTION()

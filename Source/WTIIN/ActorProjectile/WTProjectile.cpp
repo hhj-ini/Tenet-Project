@@ -117,6 +117,8 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
     }
     bHasHit = true;
 
+    SpawnHitEffect(); // 피격 이펙트 재생
+
     if (GetNetMode() != ENetMode::NM_Client)
     {
         UE_LOG(LogTemp, Warning, TEXT("Projectile OnHit called: HitComp=%s, OtherActor=%s, OtherComp=%s, NormalImpulse=%s, Hit.Location=%s"),

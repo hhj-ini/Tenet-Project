@@ -4,6 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "ActorProjectile/WTProjectile.h"
+
+// Niagara
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+
 #include "WTProjectileSig.generated.h"
 
 /**
@@ -25,18 +30,18 @@ public:
 protected: 
 	FVector StartLocation;
 
-	// ÃÖÁ¾ ¸ñÇ¥ À§Ä¡ (ÇÃ·¹ÀÌ¾î ÄÁÆ®·Ñ·¯ÀÇ GetFinalAttackIndicatorLocation() °á°ú)
+	// ìµœì¢… ëª©í‘œ ìœ„ì¹˜ (í”Œë ˆì´ì–´ ì»¨íŠ¸ë¡¤ëŸ¬ì˜ GetFinalAttackIndicatorLocation() ê²°ê³¼)
 	UPROPERTY(Replicated);
 	FVector TargetLocation;
 
-	// FlightTime µ¿¾È ÀÌµ¿ÇÏµµ·Ï ÇÒ ºñÇà ½Ã°£ (ÃÊ ´ÜÀ§, ÇÊ¿ä¿¡ µû¶ó Á¶Á¤)
+	// FlightTime ë™ì•ˆ ì´ë™í•˜ë„ë¡ í•  ë¹„í–‰ ì‹œê°„ (ì´ˆ ë‹¨ìœ„, í•„ìš”ì— ë”°ë¼ ì¡°ì •)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 	float FlightTime;
 
-	// ÃÊ±â ¼Óµµ (BeginPlay¿¡¼­ °è»ê)
+	// ì´ˆê¸° ì†ë„ (BeginPlayì—ì„œ ê³„ì‚°)
 	FVector InitialVelocity;
 
-	// Áß·Â °ª (Unreal ´ÜÀ§: cm/s©÷, ±âº»°ª -980)
+	// ì¤‘ë ¥ ê°’ (Unreal ë‹¨ìœ„: cm/sÂ², ê¸°ë³¸ê°’ -980)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Projectile")
 	FVector Gravity;
 
@@ -46,13 +51,13 @@ protected:
 	float TotalDistance = 0.f;
 
 protected:
-	// DoT Area¸¦ »ı¼ºÇÏ´Â ÇÔ¼ö
+	// DoT Areaë¥¼ ìƒì„±í•˜ëŠ” í•¨ìˆ˜
 	void SpawnDamageArea();
 
 	UFUNCTION()
 	void OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
-	// ¸ğµç ÀÎ½ºÅÏ½º°¡ °øÀ¯ÇÏ´Â Ä³½ÃµÈ ¸ÓÆ¼¸®¾ó (Ã¹ ¹øÂ° »ı¼º ½Ã ·Îµå)
+	// ëª¨ë“  ì¸ìŠ¤í„´ìŠ¤ê°€ ê³µìœ í•˜ëŠ” ìºì‹œëœ ë¨¸í‹°ë¦¬ì–¼ (ì²« ë²ˆì§¸ ìƒì„± ì‹œ ë¡œë“œ)
 	static UMaterialInstance* StaticCachedBaseMaterial;
 
 public:
@@ -61,4 +66,14 @@ public:
 private:
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastRPCSpawnArea();
+
+protected:
+	// ë°œì‚¬ ì‹œ ì í™”í•  Niagara ì»´í¬ë„ŒíŠ¸
+	UPROPERTY(VisibleAnywhere, Category = "VFX")
+	UNiagaraComponent* FireEffectComponent;
+
+	UPROPERTY(VisibleAnywhere, Category = "VFX")
+	UNiagaraSystem* HitEffect;
+
+	virtual void SpawnHitEffect() override;
 };

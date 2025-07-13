@@ -30,7 +30,7 @@ protected:
 	UNiagaraComponent* FireEffectComponent;
 
 	UPROPERTY(VisibleAnywhere, Category = "VFX")
-	UNiagaraSystem* DeathEffect;
+	UNiagaraSystem* HitEffect;
 	
-	virtual void Destroyed() override;
+	virtual void SpawnHitEffect() override;
 };

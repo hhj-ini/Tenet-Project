@@ -5,7 +5,8 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
 
-#define RICO_NIAGARA TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Fire/NS_Projectile_Fire.NS_Projectile_Fire")
+#define RICO_NIAGARA TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile11.NS_Projectile11")
+#define RICO_NIAGARA_HIT TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile_Hit11.NS_Projectile_Hit11")
 
 AWTProjectileRico::AWTProjectileRico()
 {
@@ -20,10 +21,16 @@ AWTProjectileRico::AWTProjectileRico()
     FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
 
     // 시스템 에셋 로드
-    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(RICO_NIAGARA);
-    if (FireSys.Succeeded())
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagaraRef(RICO_NIAGARA);
+    if (NiagaraRef.Succeeded())
     {
-        FireEffectComponent->SetAsset(FireSys.Object);
+        FireEffectComponent->SetAsset(NiagaraRef.Object);
+    }
+
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> HitEffectRef(RICO_NIAGARA_HIT);
+    if (HitEffectRef.Succeeded())
+    {
+        HitEffect = HitEffectRef.Object;
     }
 }
 
@@ -35,5 +42,18 @@ void AWTProjectileRico::BeginPlay()
     if (FireEffectComponent && FireEffectComponent->GetAsset())
     {
         FireEffectComponent->Activate(true);
+    }
+}
+
+void AWTProjectileRico::SpawnHitEffect()
+{
+    if (HitEffect)
+    {
+        UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+            this,
+            HitEffect,
+            GetActorLocation(),  
+            GetActorRotation()   
+        );
     }
 }

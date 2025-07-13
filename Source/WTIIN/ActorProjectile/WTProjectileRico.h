@@ -29,4 +29,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "VFX")
 	UNiagaraComponent* FireEffectComponent;
 
+	UPROPERTY(VisibleAnywhere, Category = "VFX")
+	UNiagaraSystem* HitEffect;
+
+	virtual void SpawnHitEffect() override;
 };

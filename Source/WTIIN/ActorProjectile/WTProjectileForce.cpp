@@ -22,17 +22,16 @@ AWTProjectileForce::AWTProjectileForce()
     FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
 
     // 시스템 에셋 로드
-
     static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagaraRef(FORCE_NAIAGARA);
     if (NiagaraRef.Succeeded())
     {
         FireEffectComponent->SetAsset(NiagaraRef.Object);
     }
 
-    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> DeathEffectRef(FORCE_NAIAGARA_HIT);
-    if (DeathEffectRef.Succeeded())
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> HitEffectRef(FORCE_NAIAGARA_HIT);
+    if (HitEffectRef.Succeeded())
     {
-        DeathEffect = DeathEffectRef.Object;
+        HitEffect = HitEffectRef.Object;
     }
 }
 
@@ -47,18 +46,15 @@ void AWTProjectileForce::BeginPlay()
     }
 }
 
-void AWTProjectileForce::Destroyed()
+void AWTProjectileForce::SpawnHitEffect()
 {
-    Super::Destroyed();
-
-    // 파괴 직전에 이펙트 스폰
-    if (DeathEffect)
+    if (HitEffect)
     {
         UNiagaraFunctionLibrary::SpawnSystemAtLocation(
-            GetWorld(),
-            DeathEffect,
-            GetActorLocation(),
-            GetActorRotation()
+            this,
+            HitEffect,
+            GetActorLocation(),  
+            GetActorRotation()  
         );
     }
 }
