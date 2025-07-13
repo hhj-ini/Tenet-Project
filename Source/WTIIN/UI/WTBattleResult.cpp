@@ -13,6 +13,7 @@
 #include "WTIIN.h"
 #include "Game/WTPlayerState.h"
 #include "UI/WTLoadingBeforeIngame.h"
+#include "Components/HorizontalBox.h"
 
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
@@ -41,6 +42,13 @@ void UWTBattleResult::NativeConstruct()
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy1.RT_Enemy1"));
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2"));
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3"));
+
+	AllyResultArr.Add(AllyPlayer1);
+	AllyResultArr.Add(AllyPlayer2);
+
+	EnemyResultArr.Add(EnemyPlayer1);
+	EnemyResultArr.Add(EnemyPlayer2);
+	EnemyResultArr.Add(EnemyPlayer3);
 
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, AllyRTPaths.Num(), EnemyRTPaths.Num());
 }
@@ -284,14 +292,68 @@ void UWTBattleResult::SetTextDealAmount(int32 Value)
 	}
 }
 
-void UWTBattleResult::SetOtherPlayerResult(ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage)
+void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage)
 {
+	AWTPlayerState* OwningState = GetOwningPlayerState<AWTPlayerState>();
+	if (!OwningState) // nullptr 체크
+	{
+		UE_LOG(LogWTBattleResult, Error, TEXT("SetCharacterArray: OwningState is nullptr!"));
+		return; // 또는 적절한 에러 처리
+	}
 
+	uint8 OwningTeam = OwningState->GetTeam();
+
+	if (OwningTeam == InTeam)
+	{	// AllyChar 로 처리
+		uint8 CharOrder = AllyCharacterType.Find(InCharType) - 1;
+
+		UWidget* KillText = AllyResultArr[CharOrder]->GetChildAt(0);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(KillText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InKill)));
+		}
+
+		UWidget* DeathText = AllyResultArr[CharOrder]->GetChildAt(1);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(DeathText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InDeath)));
+		}
+
+		UWidget* DamageText = AllyResultArr[CharOrder]->GetChildAt(2);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(DamageText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
+		}
+	}
+	else
+	{	// EnemyChar 로 처리
+		uint8 CharOrder = EnemyCharacterType.Find(InCharType);
+
+		UWidget* KillText = EnemyResultArr[CharOrder]->GetChildAt(0);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(KillText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InKill)));
+		}
+
+		UWidget* DeathText = EnemyResultArr[CharOrder]->GetChildAt(1);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(DeathText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InDeath)));
+		}
+
+		UWidget* DamageText = EnemyResultArr[CharOrder]->GetChildAt(2);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(DamageText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
+		}
+	}
 }
 
 void UWTBattleResult::SetMyResult(FString InNickName, int32 InKill, int32 InDeath, int32 InDamage)
 {
-
+	SetTextKill(InKill);
+	SetTextDeath(InDeath);
+	SetTextDealAmount(InDamage);
 }
 
 void UWTBattleResult::MappingMaterialToImage()

@@ -171,7 +171,7 @@ void AWTPlayerState::SetPlayInfoRepCondition()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 
-	ResultInfo.DamageAmount = 100;	// 테스트용
+	//ResultInfo.DamageAmount = 100;	// 테스트용
 	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, ResultInfo, COND_None);
 }
 
@@ -191,7 +191,7 @@ void AWTPlayerState::OnRep_ResultInfo()
 	}
 	else
 	{
-		//WTController->WTBattleResultWidget->SetOtherPlayerResult()
+		WTController->WTBattleResultWidget->SetOtherPlayerResult(Team, Character, PlayerName, ResultInfo.KillCount, ResultInfo.DeathCount, ResultInfo.DamageAmount);
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Not Local"), Log_GetFuncName);
 	}
 }

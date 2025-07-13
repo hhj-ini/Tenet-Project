@@ -36,7 +36,7 @@ public:
 	void SetTextKill(int32 Value);
 	void SetTextDeath(int32 Value);
 	void SetTextDealAmount(int32 Value);
-	void SetOtherPlayerResult(ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage);
+	void SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage);
 	void SetMyResult(FString InNickName, int32 InKill, int32 InDeath, int32 InDamage);
 private:
 	UFUNCTION()
@@ -91,19 +91,25 @@ public:
 
 private:
 	UPROPERTY(meta = (BindWidget))
-	UHorizontalBox* AllyPlayer1;
+	UHorizontalBox* AllyPlayer1;	// AllyCharacter2에 해당
 
 	UPROPERTY(meta = (BindWidget))
-	UHorizontalBox* AllyPlayer2;
+	UHorizontalBox* AllyPlayer2;	// AllyCharacter3에 해당
 
 	UPROPERTY(meta = (BindWidget))
-	UHorizontalBox* EnemyPlayer1;
+	UHorizontalBox* EnemyPlayer1;	// EnemyCharacter1에 해당
 
 	UPROPERTY(meta = (BindWidget))
-	UHorizontalBox* EnemyPlayer2;
+	UHorizontalBox* EnemyPlayer2;	// EnemyCharacter2에 해당
 
 	UPROPERTY(meta = (BindWidget))
-	UHorizontalBox* EnemyPlayer3;
+	UHorizontalBox* EnemyPlayer3;	// EnemyCharacter3에 해당
+
+	UPROPERTY()
+	TArray<UHorizontalBox*> AllyResultArr;
+
+	UPROPERTY()
+	TArray<UHorizontalBox*> EnemyResultArr;
 
 private:
 	UPROPERTY(meta = (BindWidget))
