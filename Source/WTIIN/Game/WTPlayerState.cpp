@@ -155,6 +155,31 @@ TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()
 	return Result;
 }
 
+void AWTPlayerState::SetPlayResult()
+{
+	if (!GetWorld())
+	{
+		return;
+	}
+
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
+	if (!WTController)
+	{
+		return;
+	}
+
+	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+	{
+		if (WTPS == this)
+		{
+			continue;
+		}
+		WTController->WTBattleResultWidget->SetOtherPlayerResult(WTPS->Team, WTPS->Character, WTPS->PlayerName, WTPS->ResultInfo.KillCount, WTPS->ResultInfo.DeathCount, WTPS->ResultInfo.DamageAmount);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Team: %d, Character: %d, Kill: %d, Death: %d, Damage: %d"), Log_GetFuncName, WTPS->Team, WTPS->Character, WTPS->ResultInfo.KillCount, WTPS->ResultInfo.DeathCount, WTPS->ResultInfo.DamageAmount);
+	}
+}
+
 void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -192,6 +217,6 @@ void AWTPlayerState::OnRep_ResultInfo()
 	else
 	{
 		WTController->WTBattleResultWidget->SetOtherPlayerResult(Team, Character, PlayerName, ResultInfo.KillCount, ResultInfo.DeathCount, ResultInfo.DamageAmount);
-		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Not Local"), Log_GetFuncName);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Team: %d, Character: %d, Kill: %d, Death: %d, Damage: %d"), Log_GetFuncName, Team, Character, ResultInfo.KillCount, ResultInfo.DeathCount, ResultInfo.DamageAmount);
 	}
 }

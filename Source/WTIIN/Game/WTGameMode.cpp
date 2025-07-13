@@ -102,13 +102,13 @@ void AWTGameMode::GameTimerUpdate()
 
 		if (WTGameState->RemainingTime <= 0.0f)
 		{	// 게임 종료
+			GetWorldTimerManager().ClearTimer(InGameTimerHandle);
+			WTGameState->RemainingTime = 0.0f;
+
 			for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
 			{
 				WTPS->SetPlayInfoRepCondition();
 			}
-			
-			GetWorldTimerManager().ClearTimer(InGameTimerHandle);
-			WTGameState->RemainingTime = 0.0f;
 		}
 	}
 }

@@ -297,7 +297,7 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 	AWTPlayerState* OwningState = GetOwningPlayerState<AWTPlayerState>();
 	if (!OwningState) // nullptr 체크
 	{
-		UE_LOG(LogWTBattleResult, Error, TEXT("SetCharacterArray: OwningState is nullptr!"));
+		UE_LOG(LogWTBattleResult, Error, TEXT("SetOtherPlayerResult: OwningState is nullptr!"));
 		return; // 또는 적절한 에러 처리
 	}
 
@@ -305,21 +305,28 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 
 	if (OwningTeam == InTeam)
 	{	// AllyChar 로 처리
-		uint8 CharOrder = AllyCharacterType.Find(InCharType) - 1;
-
-		UWidget* KillText = AllyResultArr[CharOrder]->GetChildAt(0);
+		int32 CharOrder = AllyCharacterType.Find(InCharType);
+		if (-1 == CharOrder)
+		{
+			FTimerHandle ResultHandle;
+			GetWorld()->GetTimerManager().SetTimer(ResultHandle, [=, this]()
+				{
+					this->SetOtherPlayerResult(InTeam, InCharType, InNickname, InKill, InDeath, InDamage);
+				}, 0.1f, false);
+		}
+		UWidget* KillText = AllyResultArr[CharOrder - 1]->GetChildAt(0);
 		if (UTextBlock* TextBlock = Cast<UTextBlock>(KillText))
 		{
 			TextBlock->SetText(FText::FromString(FString::FromInt(InKill)));
 		}
 
-		UWidget* DeathText = AllyResultArr[CharOrder]->GetChildAt(1);
+		UWidget* DeathText = AllyResultArr[CharOrder - 1]->GetChildAt(1);
 		if (UTextBlock* TextBlock = Cast<UTextBlock>(DeathText))
 		{
 			TextBlock->SetText(FText::FromString(FString::FromInt(InDeath)));
 		}
 
-		UWidget* DamageText = AllyResultArr[CharOrder]->GetChildAt(2);
+		UWidget* DamageText = AllyResultArr[CharOrder - 1]->GetChildAt(2);
 		if (UTextBlock* TextBlock = Cast<UTextBlock>(DamageText))
 		{
 			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
@@ -327,8 +334,15 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 	}
 	else
 	{	// EnemyChar 로 처리
-		uint8 CharOrder = EnemyCharacterType.Find(InCharType);
-
+		int32 CharOrder = EnemyCharacterType.Find(InCharType);
+		if (-1 == CharOrder)
+		{
+			FTimerHandle ResultHandle;
+			GetWorld()->GetTimerManager().SetTimer(ResultHandle, [=, this]()
+				{
+					this->SetOtherPlayerResult(InTeam, InCharType, InNickname, InKill, InDeath, InDamage);
+				}, 0.1f, false);
+		}
 		UWidget* KillText = EnemyResultArr[CharOrder]->GetChildAt(0);
 		if (UTextBlock* TextBlock = Cast<UTextBlock>(KillText))
 		{
