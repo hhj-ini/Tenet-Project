@@ -10,6 +10,7 @@
 class UButton;
 class UImage;
 class UTextBlock;
+class UHorizontalBox;
 class AWTCharacterPreviewActor;
 
 DECLARE_DELEGATE(FOnNextButtonClick);
@@ -90,6 +91,22 @@ public:
 
 private:
 	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* AllyPlayer1;
+
+	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* AllyPlayer2;
+
+	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* EnemyPlayer1;
+
+	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* EnemyPlayer2;
+
+	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* EnemyPlayer3;
+
+private:
+	UPROPERTY(meta = (BindWidget))
 	UImage* AllyCharacter1;
 
 	UPROPERTY(meta = (BindWidget))
@@ -116,6 +133,9 @@ private:
 
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* ToNextCharSpace;
+
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* ToNextPlayResult;
 
 // Delegate Section
 public:

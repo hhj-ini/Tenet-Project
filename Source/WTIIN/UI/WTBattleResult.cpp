@@ -55,6 +55,7 @@ void UWTBattleResult::OnNextButtonClicked()
 #endif
 		if (ToNext) PlayAnimation(ToNext);
 		if (ToNextCharSpace) PlayAnimation(ToNextCharSpace);
+		if (ToNextCharSpace) PlayAnimation(ToNextPlayResult);
 		if (ReplayButton) ReplayButton->SetVisibility(ESlateVisibility::Visible);
 		if (TextKill) TextKill->SetVisibility(ESlateVisibility::Visible);
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
