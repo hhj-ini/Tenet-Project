@@ -65,7 +65,6 @@ void AWTBushCluster::PostInitializeComponents()
 void AWTBushCluster::BuildInstances()
 {
     // ClusterVolume 내부를 구성해주는 함수
-
     BushInstances->ClearInstances();
     InstancePositions.Empty();
     InstanceOpacities.Empty();
@@ -183,6 +182,8 @@ void AWTBushCluster::OnClusterEndOverlap(UPrimitiveComponent*, AActor* OtherActo
 
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
+        Char->SetCharOpacity(1.0f);
+
         // 1) 기존 로직: OverlappingCharacters 에서 제거
         OverlappingCharacters.Remove(Char);
 
@@ -406,12 +407,17 @@ void AWTBushCluster::ManageProcessedCharacters()
     AWTCharacterBase* Self = PC ? Cast<AWTCharacterBase>(PC->GetPawn()) : nullptr;
     uint8 ViewerTeam = Self ? Self->GetTeam() : 0;
 
-    // 3) 기존 “완전 오버랩” 감지 & ApplyEnter/Exit
+    // 3) "완전 오버랩" 감지 & ApplyEnter/Exit 처리
     for (int32 i = OverlappingCharacters.Num() - 1; i >= 0; --i)
     {
         AWTCharacterBase* Char = OverlappingCharacters[i].Get();
-        if (!Char) { OverlappingCharacters.RemoveAt(i); continue; }
+        if (!Char)
+        {
+            OverlappingCharacters.RemoveAt(i);
+            continue;
+        }
 
+        // 완전 오버랩 검사
         bool bInside = IsCapsuleFullyInside(Char);
         bool bProcessed = ProcessedCharacters.Contains(Char);
 

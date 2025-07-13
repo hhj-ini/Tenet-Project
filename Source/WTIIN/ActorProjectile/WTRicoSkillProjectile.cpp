@@ -7,7 +7,8 @@
 #include "Character/WTCharacterBase.h"
 #include "CharacterStat/WTRewindComponent.h"
 
-#define FIRE_SYSTEM_PATH_RICO_SKILL TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Arcade/NS_Projectile_Arcade.NS_Projectile_Arcade")
+#define RICO_SKILL_NIAGARA TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Arcade/NS_Projectile_Arcade.NS_Projectile_Arcade")
+
 
 AWTRicoSkillProjectile::AWTRicoSkillProjectile()
 {
@@ -27,7 +28,7 @@ AWTRicoSkillProjectile::AWTRicoSkillProjectile()
 	FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
 
 	// 시스템 에셋 로드
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(FIRE_SYSTEM_PATH_RICO_SKILL);
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(RICO_SKILL_NIAGARA);
 	if (FireSys.Succeeded())
 	{
 		FireEffectComponent->SetAsset(FireSys.Object);
