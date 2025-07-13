@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "WTInput.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInputWidgetRemoved);
 /**
  * 
  */
@@ -29,4 +30,9 @@ public:
 	
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* WarningText;
+
+	virtual void RemoveFromParent() override;
+
+	UPROPERTY()
+	FOnInputWidgetRemoved OnInputWidgetRemoved;
 };

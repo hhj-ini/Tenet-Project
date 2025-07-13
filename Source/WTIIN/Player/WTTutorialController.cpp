@@ -5,9 +5,8 @@
 #include "UI/WTTutorialScript.h"
 #include "WTEnum.h"
 #include "Game/WTTutorialGamemode.h"
-#include "Game/WTPlayerState.h"
 #include "UI/WTLoadingBeforeIngame.h"
-#include "Character/WTCharacterPlayer.h"
+#include "Kismet/GameplayStatics.h"
 
 AWTTutorialController::AWTTutorialController()
 {
@@ -43,7 +42,7 @@ void AWTTutorialController::BeginPlay()
 				if (ScriptWidget)
 				{
 					ScriptWidget->AddToViewport();
-					ScriptWidget->AddScript(ETutorialStatus::MoveForward);
+					ScriptWidget->AddScript(ETutorialStatus::InputName);
 					SetControllerInput(false);
 				}
 
@@ -67,19 +66,5 @@ void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Invalid Widget"));
-	}
-}
-
-void AWTTutorialController::RotateCamera()
-{
-	AWTCharacterPlayer* WTPlayer = Cast<AWTCharacterPlayer>(GetPawn());
-	if (WTPlayer)
-	{
-		FRotator NewRotation = WTPlayer->GetActorRotation();
-		NewRotation.Yaw = 180.f;
-		WTPlayer->SetActorRotation(NewRotation);
-		SetControlRotation(NewRotation);
-
-		WTPlayer->SetCharacterControl(WTPlayer->CurrentCharacterControlType);
 	}
 }

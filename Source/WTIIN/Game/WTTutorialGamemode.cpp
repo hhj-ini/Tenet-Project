@@ -12,6 +12,7 @@
 #include "Game/WTPlayerState.h"
 #include "Engine/TriggerBox.h"
 #include "EngineUtils.h"
+#include "UI/WTInput.h"
 
 AWTTutorialGamemode::AWTTutorialGamemode()
 {
@@ -104,6 +105,22 @@ void AWTTutorialGamemode::OnTutorialEnemyCharacterDied(AWTTutorialEnemyCharacter
 	{
 		GetPC()->ChangeStatus(ETutorialStatus::UseSkill);
 		UE_LOG(LogTemp, Warning, TEXT("Current Status - UseSkill"));
+	}
+}
+
+void AWTTutorialGamemode::RegisterInputWidget(UWTInput* InputWidget)
+{
+	if (InputWidget)
+	{
+		InputWidget->OnInputWidgetRemoved.AddDynamic(this, &AWTTutorialGamemode::HandleInputWidgetClosed);
+	}
+}
+
+void AWTTutorialGamemode::HandleInputWidgetClosed()
+{
+	if (CurrentStatus == ETutorialStatus::InputName)
+	{
+		GetPC()->ChangeStatus(ETutorialStatus::MoveForward);
 	}
 }
 

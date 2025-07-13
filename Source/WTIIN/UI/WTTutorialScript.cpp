@@ -13,13 +13,9 @@
 
 void UWTTutorialScript::NativeConstruct()
 {
-	static ConstructorHelpers::FClassFinder<UWTInput> WTInputClassRef(TEXT("/Game/WTIIN/UI/WBP_Input.WBP_Input"));
-	if (WTInputClassRef.Succeeded())
-	{
-		WTInputClass = WTInputClassRef.Class;
-	}
+	WTInputClass = StaticLoadClass(UUserWidget::StaticClass(), nullptr, TEXT("/Game/WTIIN/UI/WBP_Input.WBP_Input_C"));
 
-	APlayerController* PC = GetOwningPlayer();
+	APlayerController* PC = GetOwningPlayer();  
 	if (PC)
 	{
 		AWTTutorialController* WTPC = Cast<AWTTutorialController>(PC);
@@ -31,20 +27,28 @@ void UWTTutorialScript::UpdateScript()
 {
 	FString Script;
 
-	AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(UGameplayStatics::GetGameMode(GetWorld()));
+	// AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(UGameplayStatics::GetGameMode(GetWorld()));
+	AGameModeBase* CurrentGameMode = GetWorld()->GetAuthGameMode();
+	AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(CurrentGameMode);
 
 	if (ScriptQueue.IsEmpty())
 	{
-		if (GM && GM->CurrentStatus == ETutorialStatus::InputName)
+		if (GM)
 		{
-			if (WTInputClass)
+			if (GM->CurrentStatus == ETutorialStatus::InputName && WTInputClass)
 			{
 				UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
 				if (InputWidget)
 				{
 					InputWidget->AddToViewport();
+					GM->RegisterInputWidget(InputWidget);
+					UE_LOG(LogTemp, Warning, TEXT("InputWidget Added And Registered"));
 				}
 			}
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("TutorialScript - Invalid GM"));
 		}
 
 		RemoveFromParent();
