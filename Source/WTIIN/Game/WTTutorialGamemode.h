@@ -29,6 +29,8 @@ public:
 	UFUNCTION()
 	void RegisterInputWidget(class UWTInput* InputWidget);
 
+	void ChangeStatus(ETutorialStatus Status);
+
 private:
 	UFUNCTION()
 	void OnTriggerBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);
@@ -38,6 +40,9 @@ private:
 
 	UFUNCTION()
 	void OnTutorialEnemyCharacterDied(class AWTTutorialEnemyCharacter* InDeadCharacter);
+
+	UFUNCTION()
+	void OnTutorialBARestored(AActor* RestoredActor);
 
 	UPROPERTY()
 	TArray<class AWTBreakableBlockActor*> BreakableActors;
@@ -53,6 +58,5 @@ private:
 
 	void SpawnTutorialEnemyCharacter();
 
-	void ChangeStatus(ETutorialStatus Status);
 	class AWTTutorialController* GetPC();
 };

@@ -415,6 +415,8 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
         {
             UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
         }
+
+        OnTargetActorRestored.Broadcast(this);
     }
 
     // 렌더링, 충돌 영역 갱신 (필수)

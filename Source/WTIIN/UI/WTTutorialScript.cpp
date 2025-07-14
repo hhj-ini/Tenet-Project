@@ -31,18 +31,24 @@ void UWTTutorialScript::UpdateScript()
 	AGameModeBase* CurrentGameMode = GetWorld()->GetAuthGameMode();
 	AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(CurrentGameMode);
 
+	FString CurrentStatusString = UEnum::GetValueAsString(GM->CurrentStatus);
+	UE_LOG(LogTemp, Warning, TEXT("현재 튜토리얼 상태: %s"), *CurrentStatusString);
+
 	if (ScriptQueue.IsEmpty())
 	{
 		if (GM)
 		{
-			if (GM->CurrentStatus == ETutorialStatus::InputName && WTInputClass)
+			if (GM->CurrentStatus == ETutorialStatus::InputName)
 			{
-				UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
-				if (InputWidget)
+				if (WTInputClass)
 				{
-					InputWidget->AddToViewport();
-					GM->RegisterInputWidget(InputWidget);
-					UE_LOG(LogTemp, Warning, TEXT("InputWidget Added And Registered"));
+					UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
+					if (InputWidget)
+					{
+						InputWidget->AddToViewport();
+						GM->RegisterInputWidget(InputWidget);
+						UE_LOG(LogTemp, Warning, TEXT("InputWidget Added And Registered"));
+					}
 				}
 			}
 		}

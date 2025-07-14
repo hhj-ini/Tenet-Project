@@ -16,4 +16,9 @@ void AWTTutorialEnemyCharacter::SetDead()
 {
 	Super::SetDead();
 	OnTutorialEnemyDied.Broadcast(this);
+	UE_LOG(LogTemp, Warning, TEXT("SetDead - OnTutorialEnemyDied.Broadcast"));
+}
+
+void AWTTutorialEnemyCharacter::OnRespawnTimeExpired()
+{
 }
