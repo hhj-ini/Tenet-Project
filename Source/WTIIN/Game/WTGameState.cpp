@@ -56,7 +56,7 @@ void AWTGameState::OnRep_RemainingTime()
 {
 	if (RemainingTime <= 0.f)
 	{
-		// 1) ÄÁÆ®·Ñ·¯ & ·ÎÄÃ ¿©ºÎ Ã¼Å©
+		// 1) ì»¨íŠ¸ë¡¤ëŸ¬ & ë¡œì»¬ ì—¬ë¶€ ì²´í¬
 		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 		IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC);
 		if (!WTPC)
@@ -64,7 +64,7 @@ void AWTGameState::OnRep_RemainingTime()
 			return;
 		}
 
-		// 2) PlayerState°¡ ¹İµå½Ã Á¸ÀçÇÏ´ÂÁö È®ÀÎ
+		// 2) PlayerStateê°€ ë°˜ë“œì‹œ ì¡´ì¬í•˜ëŠ”ì§€ í™•ì¸
 		AWTPlayerState* PS = Cast<AWTPlayerState>(PC->PlayerState);
 		if (!PS)
 		{
@@ -72,11 +72,11 @@ void AWTGameState::OnRep_RemainingTime()
 			return;
 		}
 
-		// 3) ¾ÈÀüÇÏ°Ô ÆÀ Á¤º¸ ÀĞ¾î¿À±â
+		// 3) ì•ˆì „í•˜ê²Œ íŒ€ ì •ë³´ ì½ì–´ì˜¤ê¸°
 		uint8 PersonalTeam = PS->GetTeam();
 		bool PersonalResult = GetGameResult(PersonalTeam);
 
-		// 4) °á°ú UI È£Ãâ
+		// 4) ê²°ê³¼ UI í˜¸ì¶œ
 		WTPC->ShowResultWidget(PersonalResult);
 	}
 }
@@ -104,7 +104,7 @@ void AWTGameState::OnRep_BlueTeamScore()
 	IWTPlayerControllerInterface* WTController = Cast<IWTPlayerControllerInterface>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
 	if (WTController)
 	{
-		WTController->UpdateTeamScore(RedTeamScore, 1);
+		WTController->UpdateTeamScore(BlueTeamScore, 1);
 	}
 }
 

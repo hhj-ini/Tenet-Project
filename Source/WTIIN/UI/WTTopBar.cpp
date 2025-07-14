@@ -7,7 +7,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Interface/WTPlayerStateInterface.h"
 
-// Ä³¸¯ÅÍ Àü¿ª ¹è¿­À» ¸¸µé±â À§ÇÔ
+// ìºë¦­í„° ì „ì—­ ë°°ì—´ì„ ë§Œë“¤ê¸° ìœ„í•¨
 #include "Character/WTCharacterBase.h"
 #include "CharacterPlayable/WTCharacterSig.h"
 #include "CharacterPlayable/WTCharacterSley.h"
@@ -18,13 +18,13 @@
 #include "CharacterPlayable/WTCharacterMad.h"
 
 TArray<TSubclassOf<AWTCharacterBase>> CharacterClasses = {
-	AWTCharacterSig::StaticClass(),   // 1¹ø
-	AWTCharacterSley::StaticClass(),   // 2¹ø
-	AWTCharacterTabi::StaticClass(),   // 3¹ø
-	AWTCharacterRico::StaticClass(),   // 4¹ø
-	AWTCharacterDescent::StaticClass(),// 5¹ø
-	AWTCharacterForce::StaticClass(),  // 6¹ø
-	AWTCharacterMad::StaticClass()     // 7¹ø
+	AWTCharacterSig::StaticClass(),   // 1ë²ˆ
+	AWTCharacterSley::StaticClass(),   // 2ë²ˆ
+	AWTCharacterTabi::StaticClass(),   // 3ë²ˆ
+	AWTCharacterRico::StaticClass(),   // 4ë²ˆ
+	AWTCharacterDescent::StaticClass(),// 5ë²ˆ
+	AWTCharacterForce::StaticClass(),  // 6ë²ˆ
+	AWTCharacterMad::StaticClass()     // 7ë²ˆ
 };
 
 
@@ -70,17 +70,17 @@ void UWTTopBar::SetTeamScore(uint8 InNewTeamScore, uint8 InTeamInfo)
 
 void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap)
 {
-	TArray<ECharacterType> RedCharacterInfoArr;	// ÆÀº° Ä³¸¯ÅÍ Á¤º¸ ÀúÀå ¹è¿­.
-	TArray<ECharacterType> BlueCharacterInfoArr;	// ÆÀº° Ä³¸¯ÅÍ Á¤º¸ ÀúÀå ¹è¿­.
+	TArray<ECharacterType> RedCharacterInfoArr;	// íŒ€ë³„ ìºë¦­í„° ì •ë³´ ì €ì¥ ë°°ì—´.
+	TArray<ECharacterType> BlueCharacterInfoArr;	// íŒ€ë³„ ìºë¦­í„° ì •ë³´ ì €ì¥ ë°°ì—´.
 
 	for (const TPair<uint8, ECharacterType>& Pair : InCharTeamInfoMap)
 	{
 		if (0 == Pair.Key)
-		{	// ·ÎÄÃ ÇÃ·¹ÀÌ¾î¿Í °°Àº ÆÀÀÌ¶ó¸é Ally ¿¡ add
+		{	// ë¡œì»¬ í”Œë ˆì´ì–´ì™€ ê°™ì€ íŒ€ì´ë¼ë©´ Ally ì— add
 			RedCharacterInfoArr.Add(Pair.Value);
 		}
 		else
-		{	// ·ÎÄÃ ÇÃ·¹ÀÌ¾î¿Í °°Àº ÆÀÀÌ ¾Æ´Ï¶ó¸é enemy ¿¡ add
+		{	// ë¡œì»¬ í”Œë ˆì´ì–´ì™€ ê°™ì€ íŒ€ì´ ì•„ë‹ˆë¼ë©´ enemy ì— add
 			BlueCharacterInfoArr.Add(Pair.Value);
 		}
 	}
@@ -95,7 +95,7 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 		TPair<ECharacterType, FString>(ECharacterType::Mad, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Mad1.Mad1'"))
 	};
 
-	// ¸ğµç ÀÌ¹ÌÁö ÃÊ±âÈ­ - ¸ÅÄ¡ ¸ŞÀÌÅ· ºÙ¾î¼­ ÃÊ±â Ä³¸¯ÅÍ ¾ÈÁ¤µÇ¸é »èÁ¦ÇØµµ µÊ
+	// ëª¨ë“  ì´ë¯¸ì§€ ì´ˆê¸°í™” - ë§¤ì¹˜ ë©”ì´í‚¹ ë¶™ì–´ì„œ ì´ˆê¸° ìºë¦­í„° ì•ˆì •ë˜ë©´ ì‚­ì œí•´ë„ ë¨
 
 	for (auto i = 0; i < RedTeamGridPanel->GetChildrenCount(); ++i)
 	{
@@ -103,7 +103,7 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 		if (UImage* Image = Cast<UImage>(Child))
 		{
 			FSlateBrush NewBrush;
-			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // ¾ËÆÄ°ª 0.0f (Åõ¸íÇÏ°Ô ¼³Á¤)
+			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // ì•ŒíŒŒê°’ 0.0f (íˆ¬ëª…í•˜ê²Œ ì„¤ì •)
 			Image->SetBrush(NewBrush);
 		}
 	}
@@ -114,7 +114,7 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 		if (UImage* Image = Cast<UImage>(Child))
 		{
 			FSlateBrush NewBrush;
-			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // ¾ËÆÄ°ª 0.0f (Åõ¸íÇÏ°Ô ¼³Á¤)
+			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // ì•ŒíŒŒê°’ 0.0f (íˆ¬ëª…í•˜ê²Œ ì„¤ì •)
 			Image->SetBrush(NewBrush);
 		}
 	}
@@ -135,7 +135,7 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
-			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 1.0f));	// Åõ¸íÈ­ Ãë¼Ò
+			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 1.0f));	// íˆ¬ëª…í™” ì·¨ì†Œ
 			Image->SetBrush(NewBrush);
 		}
 	}
@@ -155,7 +155,7 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 
 			FSlateBrush NewBrush;
 			NewBrush.SetResourceObject(NewTexture);
-			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 1.0f));	// Åõ¸íÈ­ Ãë¼Ò
+			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 1.0f));	// íˆ¬ëª…í™” ì·¨ì†Œ
 			Image->SetBrush(NewBrush);
 		}
 	}

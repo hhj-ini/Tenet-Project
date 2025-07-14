@@ -10,6 +10,7 @@
 class UButton;
 class UImage;
 class UTextBlock;
+class UHorizontalBox;
 class AWTCharacterPreviewActor;
 
 DECLARE_DELEGATE(FOnNextButtonClick);
@@ -34,9 +35,9 @@ public:
 
 	void SetTextKill(int32 Value);
 	void SetTextDeath(int32 Value);
-	void SetTextAssist(int32 Value);
-	void SetTextHeal(int32 Value);
-
+	void SetTextDealAmount(int32 Value);
+	void SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage);
+	void SetMyResult(FString InNickName, int32 InKill, int32 InDeath, int32 InDamage);
 private:
 	UFUNCTION()
 	void OnNextButtonClicked();
@@ -78,9 +79,6 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* ImageResultText;
 
-	UPROPERTY(meta = (BindWidget))
-	UImage* ImageScoreboard;
-
 public:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* TextKill;
@@ -89,10 +87,54 @@ public:
 	UTextBlock* TextDeath;
 
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* TextAssist;
+	UTextBlock* TextDealAmount;
+
+private:
+	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* AllyPlayer1;	// AllyCharacter2에 해당
 
 	UPROPERTY(meta = (BindWidget))
-	UTextBlock* TextHeal;
+	UHorizontalBox* AllyPlayer2;	// AllyCharacter3에 해당
+
+	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* EnemyPlayer1;	// EnemyCharacter1에 해당
+
+	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* EnemyPlayer2;	// EnemyCharacter2에 해당
+
+	UPROPERTY(meta = (BindWidget))
+	UHorizontalBox* EnemyPlayer3;	// EnemyCharacter3에 해당
+
+	UPROPERTY()
+	TArray<UHorizontalBox*> AllyResultArr;
+
+	UPROPERTY()
+	TArray<UHorizontalBox*> EnemyResultArr;
+
+private:
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* MyNicknameText;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* AllyNicknameText1;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* AllyNicknameText2;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* EnemyNicknameText1;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* EnemyNicknameText2;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* EnemyNicknameText3;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextBlock>> AllyNicknameArr;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextBlock>> EnemyNicknameArr;
 
 private:
 	UPROPERTY(meta = (BindWidget))
@@ -119,6 +161,12 @@ private:
 private:
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* ToNext;
+
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* ToNextCharSpace;
+
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* ToNextPlayResult;
 
 // Delegate Section
 public:

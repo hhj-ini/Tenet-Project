@@ -9,6 +9,21 @@
 #include "WTPlayerState.generated.h"
 
 
+USTRUCT()
+struct FPlayerResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	uint8 KillCount;
+
+	UPROPERTY()
+	uint8 DeathCount;
+
+	UPROPERTY()
+	uint16 DamageAmount;
+};
+
 /**
  * 
  */
@@ -39,9 +54,16 @@ public:
 
 // Nickname Section
 public:
+	UPROPERTY(Replicated)
 	FString PlayerName;
 	void SetPlayerName(const FString& InName) { PlayerName = InName; }
 	FString GetPlayerName() const { return PlayerName; }
+
+private:
+	void LoadNickname();
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCSetPlayerNickname(const FString& InName);
 
 // Team Section
 private:
@@ -65,6 +87,8 @@ public:
 
 	TMultiMap<uint8, ECharacterType> GetTeamCharPairMap();
 
+	void SetPlayResult();
+
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_CharacterConfirmedFlag)
 	uint8 CharacterConfirmedFlag : 1;
@@ -76,23 +100,10 @@ private:
 public:
 	void SetPlayInfoRepCondition();
 
-	UPROPERTY(ReplicatedUsing = OnRep_KillCount)
-	uint8 KillCount;
-
-	UPROPERTY(ReplicatedUsing = OnRep_DeathCount)
-	uint8 DeathCount;
-
-	UPROPERTY(ReplicatedUsing = OnRep_DamageAmount)
-	float DamageAmount;
+	UPROPERTY(ReplicatedUsing = OnRep_ResultInfo)
+	FPlayerResult ResultInfo;
 
 private:
 	UFUNCTION()
-	void OnRep_KillCount();
-
-	UFUNCTION()
-	void OnRep_DeathCount();
-
-	UFUNCTION()
-	void OnRep_DamageAmount();
-
+	void OnRep_ResultInfo();
 };

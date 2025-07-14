@@ -36,7 +36,7 @@ struct SC_LOGIN_OK_PKT : PKT_HEADER
 	{
 		nID = LOGIN_SUCCESS_PKT_SC;
 		nSize = sizeof(SC_LOGIN_OK_PKT);
-		bConnectSuccess = false;	// ¼º°øÇÏ¸é true ·Î ¹Ù²ã¼­ Å¬¶óÀÌ¾ğÆ®¿¡ º¸³»±â.
+		bConnectSuccess = false;	// ì„±ê³µí•˜ë©´ true ë¡œ ë°”ê¿”ì„œ í´ë¼ì´ì–¸íŠ¸ì— ë³´ë‚´ê¸°.
 	}
 
 	bool bConnectSuccess;

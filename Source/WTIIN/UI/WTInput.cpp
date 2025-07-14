@@ -47,7 +47,9 @@ void UWTInput::OnButtonClicked()
 
 	UWTSaveInfo* SaveGame = Cast<UWTSaveInfo>(UGameplayStatics::CreateSaveGameObject(UWTSaveInfo::StaticClass()));
 	SaveGame->PlayerName = UserInput;
+
 	bool bSuccess = UGameplayStatics::SaveGameToSlot(SaveGame, TEXT("WTLocalSave"), 0);
+
 	if (bSuccess)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("User Name Saved: %s"), *UserInput);

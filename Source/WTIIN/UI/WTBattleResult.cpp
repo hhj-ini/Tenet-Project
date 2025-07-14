@@ -13,6 +13,7 @@
 #include "WTIIN.h"
 #include "Game/WTPlayerState.h"
 #include "UI/WTLoadingBeforeIngame.h"
+#include "Components/HorizontalBox.h"
 
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
@@ -42,6 +43,20 @@ void UWTBattleResult::NativeConstruct()
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy2.RT_Enemy2"));
 	EnemyRTPaths.Add(TEXT("/Game/WTIIN/UI/Resource/BattleResult/RenderTexture/RT_Enemy3.RT_Enemy3"));
 
+	AllyResultArr.Add(AllyPlayer1);
+	AllyResultArr.Add(AllyPlayer2);
+
+	EnemyResultArr.Add(EnemyPlayer1);
+	EnemyResultArr.Add(EnemyPlayer2);
+	EnemyResultArr.Add(EnemyPlayer3);
+
+	AllyNicknameArr.Add(AllyNicknameText1);
+	AllyNicknameArr.Add(AllyNicknameText2);
+
+	EnemyNicknameArr.Add(EnemyNicknameText1);
+	EnemyNicknameArr.Add(EnemyNicknameText2);
+	EnemyNicknameArr.Add(EnemyNicknameText3);
+
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, AllyRTPaths.Num(), EnemyRTPaths.Num());
 }
 
@@ -54,12 +69,12 @@ void UWTBattleResult::OnNextButtonClicked()
 		GetOwningPlayer()->ConsoleCommand(TEXT("disconnect"));	// 콘솔 명령어로 접속을 종료.
 #endif
 		if (ToNext) PlayAnimation(ToNext);
+		if (ToNextCharSpace) PlayAnimation(ToNextCharSpace);
+		if (ToNextCharSpace) PlayAnimation(ToNextPlayResult);
 		if (ReplayButton) ReplayButton->SetVisibility(ESlateVisibility::Visible);
-		if (ImageScoreboard) ImageScoreboard->SetVisibility(ESlateVisibility::Visible);
 		if (TextKill) TextKill->SetVisibility(ESlateVisibility::Visible);
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
-		if (TextAssist) TextAssist->SetVisibility(ESlateVisibility::Visible);
-		if (TextHeal) TextHeal->SetVisibility(ESlateVisibility::Visible);
+		if (TextDealAmount) TextDealAmount->SetVisibility(ESlateVisibility::Visible);
 		bIsNextPage = true;
 	}
 	else
@@ -210,15 +225,15 @@ void UWTBattleResult::SetBattleResult(bool Result)
 	if (Result)
 	{
 		// 승리했을 때
-		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win_background.win_background");
-		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win_banner.win_banner");
+		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/WinDotBackground.WinDotBackground");
+		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/WinDotBanner.WinDotBanner");
 		TextPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/win.win");
 	}
 	else
 	{
 		// 패배했을 때
-		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/defeat_background.defeat_background");
-		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/defeat_banner.defeat_banner");
+		BackgroundPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/DefeatDotBackground.DefeatDotBackground");
+		BannerPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/DefeatDotBanner.DefeatDotBanner");
 		TextPath = TEXT("/Game/WTIIN/UI/Resource/BattleResult/lose.lose");
 	}
 
@@ -276,19 +291,107 @@ void UWTBattleResult::SetTextDeath(int32 Value)
 	}
 }
 
-void UWTBattleResult::SetTextAssist(int32 Value)
+void UWTBattleResult::SetTextDealAmount(int32 Value)
 {
-	if (TextAssist)
+	if (TextDealAmount)
 	{
-		TextAssist->SetText(FText::AsNumber(Value));
+		TextDealAmount->SetText(FText::AsNumber(Value));
 	}
 }
 
-void UWTBattleResult::SetTextHeal(int32 Value)
+void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage)
 {
-	if (TextHeal)
+	AWTPlayerState* OwningState = GetOwningPlayerState<AWTPlayerState>();
+	if (!OwningState) // nullptr 체크
 	{
-		TextHeal->SetText(FText::AsNumber(Value));
+		UE_LOG(LogWTBattleResult, Error, TEXT("SetOtherPlayerResult: OwningState is nullptr!"));
+		return; // 또는 적절한 에러 처리
+	}
+
+	uint8 OwningTeam = OwningState->GetTeam();
+
+	if (OwningTeam == InTeam)
+	{	// AllyChar 로 처리
+		int32 CharOrder = AllyCharacterType.Find(InCharType);
+		if (-1 == CharOrder)
+		{
+			FTimerHandle ResultHandle;
+			GetWorld()->GetTimerManager().SetTimer(ResultHandle, [=, this]()
+				{
+					this->SetOtherPlayerResult(InTeam, InCharType, InNickname, InKill, InDeath, InDamage);
+				}, 0.1f, false);
+			return;
+		}
+		UWidget* KillText = AllyResultArr[CharOrder - 1]->GetChildAt(0);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(KillText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InKill)));
+		}
+
+		UWidget* DeathText = AllyResultArr[CharOrder - 1]->GetChildAt(1);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(DeathText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InDeath)));
+		}
+
+		UWidget* DamageText = AllyResultArr[CharOrder - 1]->GetChildAt(2);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(DamageText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
+		}
+
+		UWidget* NicknameText = AllyNicknameArr[CharOrder - 1];
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(NicknameText))
+		{
+			TextBlock->SetText(FText::FromString(InNickname));
+		}
+	}
+	else
+	{	// EnemyChar 로 처리
+		int32 CharOrder = EnemyCharacterType.Find(InCharType);
+		if (-1 == CharOrder)
+		{
+			FTimerHandle ResultHandle;
+			GetWorld()->GetTimerManager().SetTimer(ResultHandle, [=, this]()
+				{
+					this->SetOtherPlayerResult(InTeam, InCharType, InNickname, InKill, InDeath, InDamage);
+				}, 0.1f, false);
+			return;
+		}
+		UWidget* KillText = EnemyResultArr[CharOrder]->GetChildAt(0);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(KillText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InKill)));
+		}
+
+		UWidget* DeathText = EnemyResultArr[CharOrder]->GetChildAt(1);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(DeathText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InDeath)));
+		}
+
+		UWidget* DamageText = EnemyResultArr[CharOrder]->GetChildAt(2);
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(DamageText))
+		{
+			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
+		}
+
+		UWidget* NicknameText = EnemyNicknameArr[CharOrder];
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(NicknameText))
+		{
+			TextBlock->SetText(FText::FromString(InNickname));
+		}
+	}
+}
+
+void UWTBattleResult::SetMyResult(FString InNickName, int32 InKill, int32 InDeath, int32 InDamage)
+{
+	SetTextKill(InKill);
+	SetTextDeath(InDeath);
+	SetTextDealAmount(InDamage);
+	if (MyNicknameText)
+	{
+		MyNicknameText->SetText(FText::FromString(InNickName));
 	}
 }
 

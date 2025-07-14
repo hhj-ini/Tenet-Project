@@ -27,6 +27,7 @@
 #include "UI/WTBattleResult.h"
 #include "Game/WTPlayerState.h"
 #include "UI/WTReadyTimerWidget.h"
+#include "Kismet/GameplayStatics.h"
 
 AWTPlayerController::AWTPlayerController()
 {
