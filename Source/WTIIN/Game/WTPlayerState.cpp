@@ -202,6 +202,7 @@ void AWTPlayerState::SetPlayInfoRepCondition()
 
 void AWTPlayerState::OnRep_ResultInfo()
 {
+	PlayerName = FString::Printf(TEXT("Player%d"), PlayerIndex);	// 임시
 	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
 	if (!WTController)

@@ -113,6 +113,31 @@ private:
 
 private:
 	UPROPERTY(meta = (BindWidget))
+	UTextBlock* MyNicknameText;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* AllyNicknameText1;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* AllyNicknameText2;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* EnemyNicknameText1;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* EnemyNicknameText2;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* EnemyNicknameText3;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextBlock>> AllyNicknameArr;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextBlock>> EnemyNicknameArr;
+
+private:
+	UPROPERTY(meta = (BindWidget))
 	UImage* AllyCharacter1;
 
 	UPROPERTY(meta = (BindWidget))

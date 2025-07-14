@@ -50,6 +50,13 @@ void UWTBattleResult::NativeConstruct()
 	EnemyResultArr.Add(EnemyPlayer2);
 	EnemyResultArr.Add(EnemyPlayer3);
 
+	AllyNicknameArr.Add(AllyNicknameText1);
+	AllyNicknameArr.Add(AllyNicknameText2);
+
+	EnemyNicknameArr.Add(EnemyNicknameText1);
+	EnemyNicknameArr.Add(EnemyNicknameText2);
+	EnemyNicknameArr.Add(EnemyNicknameText3);
+
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, AllyRTPaths.Num(), EnemyRTPaths.Num());
 }
 
@@ -313,6 +320,7 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 				{
 					this->SetOtherPlayerResult(InTeam, InCharType, InNickname, InKill, InDeath, InDamage);
 				}, 0.1f, false);
+			return;
 		}
 		UWidget* KillText = AllyResultArr[CharOrder - 1]->GetChildAt(0);
 		if (UTextBlock* TextBlock = Cast<UTextBlock>(KillText))
@@ -331,6 +339,12 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 		{
 			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
 		}
+
+		UWidget* NicknameText = AllyNicknameArr[CharOrder - 1];
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(NicknameText))
+		{
+			TextBlock->SetText(FText::FromString(InNickname));
+		}
 	}
 	else
 	{	// EnemyChar 로 처리
@@ -342,6 +356,7 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 				{
 					this->SetOtherPlayerResult(InTeam, InCharType, InNickname, InKill, InDeath, InDamage);
 				}, 0.1f, false);
+			return;
 		}
 		UWidget* KillText = EnemyResultArr[CharOrder]->GetChildAt(0);
 		if (UTextBlock* TextBlock = Cast<UTextBlock>(KillText))
@@ -360,6 +375,12 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 		{
 			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
 		}
+
+		UWidget* NicknameText = EnemyNicknameArr[CharOrder];
+		if (UTextBlock* TextBlock = Cast<UTextBlock>(NicknameText))
+		{
+			TextBlock->SetText(FText::FromString(InNickname));
+		}
 	}
 }
 
@@ -368,6 +389,10 @@ void UWTBattleResult::SetMyResult(FString InNickName, int32 InKill, int32 InDeat
 	SetTextKill(InKill);
 	SetTextDeath(InDeath);
 	SetTextDealAmount(InDamage);
+	if (MyNicknameText)
+	{
+		MyNicknameText->SetText(FText::FromString(InNickName));
+	}
 }
 
 void UWTBattleResult::MappingMaterialToImage()

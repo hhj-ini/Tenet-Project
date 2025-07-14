@@ -94,7 +94,6 @@ public:
 	void SetPlayInfoRepCondition();
 
 	UPROPERTY(ReplicatedUsing = OnRep_ResultInfo)
-	//TArray<int32> PlayerResult;	// kill, death, damage 순
 	FPlayerResult ResultInfo;
 
 private:
