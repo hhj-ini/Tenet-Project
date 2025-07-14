@@ -54,9 +54,16 @@ public:
 
 // Nickname Section
 public:
+	UPROPERTY(Replicated)
 	FString PlayerName;
 	void SetPlayerName(const FString& InName) { PlayerName = InName; }
 	FString GetPlayerName() const { return PlayerName; }
+
+private:
+	void LoadNickname();
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCSetPlayerNickname(const FString& InName);
 
 // Team Section
 private:
