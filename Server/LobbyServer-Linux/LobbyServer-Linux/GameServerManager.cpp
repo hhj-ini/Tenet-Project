@@ -121,10 +121,17 @@ pid_t GameServerManager::SpawnServerProcess(int Port)
 	{
 		std::string portStr = std::to_string(Port);
 		
-		const char* WTServerPath = "C:\\Users\\WhaleTek_MK2\\Desktop\\WTIIN\\tenet-project\\Packed\\WindowsServer\\WTIINServer.exe";	// 서버 실행파일 경로 수정필요
-		char* args[] = { const_cast<char*>(WTServerPath), const_cast<char*>(" -log"), const_cast<char*>(" -port"), const_cast<char*>(portStr.c_str()), nullptr };
+		const char* WTServerPath = "/home/hhz/LinuxServer/WTIINServer.sh";	// 서버 실행파일 경로 수정필요
+		const char* shell = "/bin/bash";
+		char* args[] = { 
+			const_cast<char*>("shell"),
+			const_cast<char*>(WTServerPath), 
+			const_cast<char*>("-log"), 
+			const_cast<char*>("-port"), 
+			const_cast<char*>(portStr.c_str()), 
+			nullptr};
 
-		execv(WTServerPath, args);
+		execv(shell, args);
 		// execv 성공 시 대체되어 아래 코드 실행되지 않음.
 		std::cerr << "execv() failed" << std::endl;
 		_exit(EXIT_FAILURE);
