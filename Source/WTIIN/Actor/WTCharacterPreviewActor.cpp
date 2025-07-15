@@ -35,7 +35,6 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	SpotLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("SpotLight"));
 	SpotLight->SetupAttachment(CameraPosition);
-	SpotLight->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
 	SpotLight->SetIntensity(3000.f);
 	SpotLight->SetMobility(EComponentMobility::Stationary);
 	SpotLight->SetCastShadows(false);
