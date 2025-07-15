@@ -31,8 +31,6 @@ public:
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* WarningText;
 
-	virtual void RemoveFromParent() override;
-
 	UPROPERTY()
 	FOnInputWidgetRemoved OnInputWidgetRemoved;
 };

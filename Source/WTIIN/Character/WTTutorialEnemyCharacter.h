@@ -27,4 +27,7 @@ public:
 	FOnTutorialEnemyDiedSignature OnTutorialEnemyDied;
 
 	void SetDead() override;
+	
+	void OnRespawnTimeExpired() override; // 부활 하지 않도록 기능 삭제
+
 };

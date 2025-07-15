@@ -6,7 +6,8 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
 
-#define DESCENT_NIAGARA TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Nature/NS_Projectile_Nature.NS_Projectile_Nature")
+#define DESCENT_NIAGARA TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile12.NS_Projectile12")
+#define DESCENT_NIAGARA_HIT TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile_Hit12.NS_Projectile_Hit12")
 
 AWTProjectileDescent::AWTProjectileDescent()
 {
@@ -22,10 +23,16 @@ AWTProjectileDescent::AWTProjectileDescent()
     FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
 
     // 시스템 에셋 로드
-    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(DESCENT_NIAGARA);
-    if (FireSys.Succeeded())
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagaraRef(DESCENT_NIAGARA);
+    if (NiagaraRef.Succeeded())
     {
-        FireEffectComponent->SetAsset(FireSys.Object);
+        FireEffectComponent->SetAsset(NiagaraRef.Object);
+    }
+
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> HitEffectRef(DESCENT_NIAGARA_HIT);
+    if (HitEffectRef.Succeeded())
+    {
+        HitEffect = HitEffectRef.Object;
     }
 }
 
@@ -70,4 +77,17 @@ void AWTProjectileDescent::Tick(float DeltaTime)
     SetActorLocation(NewLocation, true);
 
     CheckMovedDistance();
+}
+
+void AWTProjectileDescent::SpawnHitEffect()
+{
+    if (HitEffect)
+    {
+        UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+            this,
+            HitEffect,
+            GetActorLocation(),
+            GetActorRotation()
+        );
+    }
 }

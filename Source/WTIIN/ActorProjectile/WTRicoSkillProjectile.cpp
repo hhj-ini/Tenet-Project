@@ -6,8 +6,11 @@
 #include "Actor/WTBreakableBlockActor.h"
 #include "Character/WTCharacterBase.h"
 #include "CharacterStat/WTRewindComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 
 #define RICO_SKILL_NIAGARA TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Arcade/NS_Projectile_Arcade.NS_Projectile_Arcade")
+#define RICO_SKILL_NIAGARA_HIT TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile_Hit7.NS_Projectile_Hit7")
 
 
 AWTRicoSkillProjectile::AWTRicoSkillProjectile()
@@ -28,10 +31,16 @@ AWTRicoSkillProjectile::AWTRicoSkillProjectile()
 	FireEffectComponent->bAutoActivate = false;  // BeginPlay에서 활성화
 
 	// 시스템 에셋 로드
-	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> FireSys(RICO_SKILL_NIAGARA);
-	if (FireSys.Succeeded())
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagaraRef(RICO_SKILL_NIAGARA);
+	if (NiagaraRef.Succeeded())
 	{
-		FireEffectComponent->SetAsset(FireSys.Object);
+		FireEffectComponent->SetAsset(NiagaraRef.Object);
+	}
+
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> HitEffectRef(RICO_SKILL_NIAGARA_HIT);
+	if (HitEffectRef.Succeeded())
+	{
+		HitEffect = HitEffectRef.Object;
 	}
 }
 
@@ -55,6 +64,8 @@ void AWTRicoSkillProjectile::OnHitRico(UPrimitiveComponent* HitComp, AActor* Oth
     bHasHit = true;
 
     UE_LOG(LogTemp, Log, TEXT("OnHit RicoSkillProjectile"));
+
+	SpawnHitEffect();
 
 	if (GetNetMode() != ENetMode::NM_Client)
 	{
@@ -106,9 +117,21 @@ void AWTRicoSkillProjectile::OnHitRico(UPrimitiveComponent* HitComp, AActor* Oth
 				}), 0.1f, false);
 			// 네트워크 레이턴시 고려해서 0.1 초 후에 서버에서 destroy 실행.
 		}
-	}
+	}   
+}
 
-    
+
+void AWTRicoSkillProjectile::SpawnHitEffect()
+{
+	if (HitEffect)
+	{
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+			this,
+			HitEffect,
+			GetActorLocation(),
+			GetActorRotation()             
+		);
+	}
 }
 
 EWTSkillType AWTRicoSkillProjectile::GetSkillType()

@@ -134,6 +134,40 @@ void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 	}
 }
 
+void AWTCharacterPreviewActor::SetIdle()
+{
+	FString CharacterName;
+	switch (MyCharacterType)
+	{
+	case ECharacterType::Descent: CharacterName = TEXT("Descent"); break;
+	case ECharacterType::Rico:    CharacterName = TEXT("Rico");    break;
+	case ECharacterType::Mad:     CharacterName = TEXT("Mad");     break;
+	case ECharacterType::Sley:    CharacterName = TEXT("Sley");    break;
+	case ECharacterType::Sig:     CharacterName = TEXT("Sig");     break;
+	case ECharacterType::Tabi:    CharacterName = TEXT("Tabi");    break;
+	case ECharacterType::Force:   CharacterName = TEXT("Force");   break;
+	default: return;
+	}
+
+	FString Idle = TEXT("Idle");
+	const FString AssetPath = FString::Printf(
+		TEXT("/Game/WTIIN/Animation/%s/%s%s.%s%s"),
+		*CharacterName, *CharacterName, *Idle, *CharacterName, *Idle
+	);
+
+	UAnimSequence* ResultAnim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
+	if (ResultAnim)
+	{
+		AnimationToPlay = ResultAnim;
+		SkeletalMesh->PlayAnimation(ResultAnim, true);
+		UE_LOG(LogTemp, Warning, TEXT("Load Idle Animation Successed"));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Load Idle Animation Failed"));
+	}
+}
+
 // Called every frame
 void AWTCharacterPreviewActor::Tick(float DeltaTime)
 {

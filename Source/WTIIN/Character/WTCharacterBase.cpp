@@ -244,6 +244,9 @@ void AWTCharacterBase::BeginPlay()
 		}
 	}
 
+	CharColorMat = GetMesh()->CreateDynamicMaterialInstance(0);
+	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Black);
+
 	UpdateIndicatorColors();
 	InitializeOpacityMaterial();
 
@@ -623,8 +626,26 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	}	
 
 	Stat->ApplyDamage(DamageAmount);
+	MulticastFlashCharRed();
 	
 	return ReturnDamage;
+}
+
+void AWTCharacterBase::FlashCharRed()
+{
+	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Red);
+	// 기존 타이머 클리어
+	GetWorldTimerManager().ClearTimer(ColorRestoreTimerHandle);
+	// 0.5초 뒤 복구
+	GetWorldTimerManager().SetTimer(
+		ColorRestoreTimerHandle,
+		this, &AWTCharacterBase::RestoreCharColor,
+		0.3f, false);
+}
+
+void AWTCharacterBase::RestoreCharColor()
+{
+	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor(0.f, 0.f, 0.f));
 }
 
 //========================================================================================================================
@@ -1752,4 +1773,10 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 				
 			}), 10.0f, false);
 	}
+}
+
+void AWTCharacterBase::MulticastFlashCharRed_Implementation()
+{
+	// 네트워크 상 모든 클라이언트에서 FlashCharRed() 호출
+	FlashCharRed();
 }
