@@ -11,7 +11,7 @@
 AWTProjectileRico::AWTProjectileRico()
 {
     // 속도 설정
-    ProjectileSpeed = 500.0f; // 5 m/s
+    ProjectileSpeed = 800.0f; // 5 m/s
     
     ProjectileMesh->SetVisibility(false);
 

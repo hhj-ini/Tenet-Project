@@ -31,6 +31,14 @@ AWTProjectileSig::AWTProjectileSig()
 		UE_LOG(LogTemp, Log, TEXT("AWTProjectileSig End"));
 	}
 
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> DefaultMesh(TEXT("/Game/WTIIN/Model/Sig/Weapon/Sig_weapon.Sig_weapon"));
+	if (DefaultMesh.Succeeded())
+	{
+		ProjectileMesh->SetStaticMesh(DefaultMesh.Object);
+		ProjectileMesh->SetRelativeRotation(FRotator(0, 90, -70));
+		ProjectileMesh->SetRelativeScale3D(FVector(0.3f));
+	}
+
 	// 컴포넌트 생성
 	FireEffectComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("FireEffect"));
 	FireEffectComponent->SetupAttachment(RootComponent);
