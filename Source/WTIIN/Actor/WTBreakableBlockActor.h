@@ -6,6 +6,7 @@
 #include "WTBreakableBlockActor.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTargetActorDestroyedSignature, AActor*, DestroyedActor);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTargetActorRestoredSignature, AActor*, RestoredActor);
 
 class UGeometryCollection;
 
@@ -55,6 +56,9 @@ public:
 public:
 	UPROPERTY()
 	FOnTargetActorDestroyedSignature OnTargetActorDestroyed;
+
+	UPROPERTY()
+	FOnTargetActorRestoredSignature OnTargetActorRestored;
 
 protected:
 	virtual void BeginPlay() override;

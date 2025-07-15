@@ -54,9 +54,16 @@ public:
 
 // Nickname Section
 public:
+	UPROPERTY(Replicated)
 	FString PlayerName;
 	void SetPlayerName(const FString& InName) { PlayerName = InName; }
 	FString GetPlayerName() const { return PlayerName; }
+
+private:
+	void LoadNickname();
+
+	UFUNCTION(Server, Reliable)
+	void ServerRPCSetPlayerNickname(const FString& InName);
 
 // Team Section
 private:
@@ -80,6 +87,8 @@ public:
 
 	TMultiMap<uint8, ECharacterType> GetTeamCharPairMap();
 
+	void SetPlayResult();
+
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_CharacterConfirmedFlag)
 	uint8 CharacterConfirmedFlag : 1;
@@ -92,7 +101,6 @@ public:
 	void SetPlayInfoRepCondition();
 
 	UPROPERTY(ReplicatedUsing = OnRep_ResultInfo)
-	//TArray<int32> PlayerResult;	// kill, death, damage 순
 	FPlayerResult ResultInfo;
 
 private:

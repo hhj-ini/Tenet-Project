@@ -206,8 +206,6 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 	// 아군 팀이 캐릭터 선택했을 때 초상화 변경
 	UTexture2D** FoundPortrait = CharacterPortraitMap.Find(Character);
 
-
-
 	if (!FoundPortrait || !(*FoundPortrait)) return;
 
 	UImage* TargetImage = nullptr;

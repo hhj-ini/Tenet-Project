@@ -14,6 +14,7 @@
 #include "UI/WTBattleResult.h"
 #include "Kismet/GameplayStatics.h"
 #include "Game/WTGameState.h"
+#include "GameData/WTSaveInfo.h"
 
 AWTPlayerState::AWTPlayerState()
 {
@@ -28,29 +29,38 @@ void AWTPlayerState::BeginPlay()
 	Super::BeginPlay();
 #if WITH_EDITOR
 #else
-	AWTGameState* WTGS = GetWorld() ? GetWorld()->GetGameState<AWTGameState>() : nullptr;
-	if (WTGS)
+	if (GetNetMode() == NM_Client)
 	{
-		WTGS->NotifyPlayerJoined(this);
+		AWTGameState* WTGS = GetWorld() ? GetWorld()->GetGameState<AWTGameState>() : nullptr;
+		if (WTGS)
+		{
+			WTGS->NotifyPlayerJoined(this);
+		}
 	}
 #endif
+
+	if (GetNetMode() == NM_Client)
+	{
+		LoadNickname();
+	}
 }
 
 void AWTPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-
+	DOREPLIFETIME_CONDITION(AWTPlayerState, PlayerName, COND_Dynamic);
 	DOREPLIFETIME(AWTPlayerState, Team);
 	DOREPLIFETIME(AWTPlayerState, PlayerIndex);
 	DOREPLIFETIME(AWTPlayerState, Character);
 	DOREPLIFETIME(AWTPlayerState, CharacterConfirmedFlag);
 	DOREPLIFETIME_CONDITION(AWTPlayerState, ResultInfo, COND_Dynamic);
+	
 }
 
 void AWTPlayerState::GetReplicatedCustomConditionState(FCustomPropertyConditionState& OutActiveState) const
 {
 	Super::GetReplicatedCustomConditionState(OutActiveState);
-	
+	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, PlayerName, COND_SkipOwner);
 	DOREPDYNAMICCONDITION_INITCONDITION_FAST(AWTPlayerState, ResultInfo, COND_Never);
 }
 
@@ -72,6 +82,33 @@ void AWTPlayerState::SetPlayerIndex(uint8 InNewIndex)
 uint8 AWTPlayerState::GetPlayerIndex() const
 {
 	return PlayerIndex;
+}
+
+void AWTPlayerState::LoadNickname()
+{
+	if (UGameplayStatics::DoesSaveGameExist(TEXT("PlayerSaveSlot"), 0))
+	{
+		USaveGame* LoadedGame = UGameplayStatics::LoadGameFromSlot(TEXT("PlayerSaveSlot"), 0);
+
+		UWTSaveInfo* WTSave = Cast<UWTSaveInfo>(LoadedGame);
+		if (WTSave)
+		{
+			PlayerName = WTSave->PlayerName;
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("SaveGame Doesn't exist"));
+		int32 RandInt = FMath::RandRange(333, 666);
+		PlayerName = FString::Printf(TEXT("Player%d"), RandInt);
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("PlayerName : %s"), *PlayerName);
+}
+
+void AWTPlayerState::ServerRPCSetPlayerNickname_Implementation(const FString& InName)
+{
+	PlayerName = InName;
 }
 
 void AWTPlayerState::OnRep_Team()
@@ -155,6 +192,31 @@ TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()
 	return Result;
 }
 
+void AWTPlayerState::SetPlayResult()
+{
+	if (!GetWorld())
+	{
+		return;
+	}
+
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
+	if (!WTController)
+	{
+		return;
+	}
+
+	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+	{
+		if (WTPS == this)
+		{
+			continue;
+		}
+		WTController->WTBattleResultWidget->SetOtherPlayerResult(WTPS->Team, WTPS->Character, WTPS->PlayerName, WTPS->ResultInfo.KillCount, WTPS->ResultInfo.DeathCount, WTPS->ResultInfo.DamageAmount);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Team: %d, Character: %d, Kill: %d, Death: %d, Damage: %d"), Log_GetFuncName, WTPS->Team, WTPS->Character, WTPS->ResultInfo.KillCount, WTPS->ResultInfo.DeathCount, WTPS->ResultInfo.DamageAmount);
+	}
+}
+
 void AWTPlayerState::OnRep_CharacterConfirmedFlag()
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
@@ -171,12 +233,14 @@ void AWTPlayerState::SetPlayInfoRepCondition()
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 
-	ResultInfo.DamageAmount = 100;	// 테스트용
+	//ResultInfo.DamageAmount = 100;	// 테스트용
+	
 	DOREPDYNAMICCONDITION_SETCONDITION_FAST(AWTPlayerState, ResultInfo, COND_None);
 }
 
 void AWTPlayerState::OnRep_ResultInfo()
 {
+	//PlayerName = FString::Printf(TEXT("Player%d"), PlayerIndex);	// 임시
 	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	AWTPlayerController* WTController = Cast<AWTPlayerController>(PC);
 	if (!WTController)
@@ -191,7 +255,7 @@ void AWTPlayerState::OnRep_ResultInfo()
 	}
 	else
 	{
-		//WTController->WTBattleResultWidget->SetOtherPlayerResult()
-		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Not Local"), Log_GetFuncName);
+		WTController->WTBattleResultWidget->SetOtherPlayerResult(Team, Character, PlayerName, ResultInfo.KillCount, ResultInfo.DeathCount, ResultInfo.DamageAmount);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - Team: %d, Character: %d, Kill: %d, Death: %d, Damage: %d"), Log_GetFuncName, Team, Character, ResultInfo.KillCount, ResultInfo.DeathCount, ResultInfo.DamageAmount);
 	}
 }

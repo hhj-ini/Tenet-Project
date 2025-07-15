@@ -61,6 +61,7 @@ void AWTTutorialGamemode::BeginPlay()
 		{
 			BreakableActors.Add(BA);
 			BA->OnTargetActorDestroyed.AddDynamic(this, &AWTTutorialGamemode::OnTutorialBADestroyed);
+			BA->OnTargetActorRestored.AddDynamic(this, &AWTTutorialGamemode::OnTutorialBARestored);
 		}
 	}
 
@@ -94,7 +95,7 @@ void AWTTutorialGamemode::OnTutorialBADestroyed(AActor* DestroyedActor)
 	UE_LOG(LogTemp, Warning, TEXT("AWTTutorialGamemode::OnTutorialBADestroyed Called"));
 	if (CurrentStatus == ETutorialStatus::AttackBA)
 	{
-		GetPC()->ChangeStatus(ETutorialStatus::AttackNPC);
+		ChangeStatus(ETutorialStatus::AttackNPC);
 		UE_LOG(LogTemp, Warning, TEXT("Current Status - AttackNPC"));
 	}
 }
@@ -103,8 +104,17 @@ void AWTTutorialGamemode::OnTutorialEnemyCharacterDied(AWTTutorialEnemyCharacter
 {
 	if (CurrentStatus == ETutorialStatus::AttackNPC)
 	{
-		GetPC()->ChangeStatus(ETutorialStatus::UseSkill);
+		ChangeStatus(ETutorialStatus::UseSkill);
 		UE_LOG(LogTemp, Warning, TEXT("Current Status - UseSkill"));
+	}
+}
+
+void AWTTutorialGamemode::OnTutorialBARestored(AActor* RestoredActor)
+{
+	if (CurrentStatus == ETutorialStatus::UseSkill)
+	{
+		ChangeStatus(ETutorialStatus::End);
+		UE_LOG(LogTemp, Warning, TEXT("Current Status - End"));
 	}
 }
 

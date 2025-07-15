@@ -7,6 +7,8 @@
 #include "Components/TextBlock.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameData/WTSaveInfo.h"
+#include "Game/WTTutorialGamemode.h"
+#include "Player/WTTutorialController.h"
 
 void UWTInput::NativeConstruct()
 {
@@ -51,16 +53,18 @@ void UWTInput::OnButtonClicked()
 	if (bSuccess)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("User Name Saved: %s"), *UserInput);
+
+		AGameModeBase* CurrentGameMode = GetWorld()->GetAuthGameMode();
+		AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(CurrentGameMode);
+		if (GM)
+		{
+			GM->ChangeStatus(ETutorialStatus::MoveForward);
+		}
+
 		RemoveFromParent();
 	}
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Failed to Save User Name"));
 	}
-}
-
-void UWTInput::RemoveFromParent()
-{
-	OnInputWidgetRemoved.Broadcast();
-	Super::RemoveFromParent();
 }

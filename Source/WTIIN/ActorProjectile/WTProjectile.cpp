@@ -163,7 +163,7 @@ void AWTProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor,
         {
             //UGameplayStatics::ApplyDamage(OtherActor, ProjDamage, CauserController, ProjectileOwner, UDamageType::StaticClass());
             FVector AttackDir = (OtherActor->GetActorLocation() - GetActorLocation()).GetSafeNormal();
-            UGameplayStatics::ApplyPointDamage(OtherActor, ProjDamage, AttackDir, Hit, CauserController, this, UDamageType::StaticClass());
+            UGameplayStatics::ApplyPointDamage(OtherActor, ProjDamage, AttackDir, Hit, CauserController, ProjectileOwner, UDamageType::StaticClass());
         }
 
         UE_LOG(LogTemp, Warning, TEXT("Projectile is being destroyed after OnHit"));
