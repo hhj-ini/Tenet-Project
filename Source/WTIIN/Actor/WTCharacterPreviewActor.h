@@ -28,6 +28,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetBattleResult(bool Result);
 
+	UFUNCTION()
+	void SetIdle();
+
 	UPROPERTY(VisibleAnywhere)
 	class USceneCaptureComponent2D* SceneCapture;
 

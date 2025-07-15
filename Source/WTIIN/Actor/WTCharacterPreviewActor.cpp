@@ -35,6 +35,7 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 
 	SpotLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("SpotLight"));
 	SpotLight->SetupAttachment(CameraPosition);
+	SpotLight->SetRelativeLocation(FVector(0.f, 0.f, 50.f));
 	SpotLight->SetIntensity(3000.f);
 	SpotLight->SetMobility(EComponentMobility::Stationary);
 	SpotLight->SetCastShadows(false);
@@ -131,6 +132,40 @@ void AWTCharacterPreviewActor::SetBattleResult(bool Result)
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Load Animation Failed"));
+	}
+}
+
+void AWTCharacterPreviewActor::SetIdle()
+{
+	FString CharacterName;
+	switch (MyCharacterType)
+	{
+	case ECharacterType::Descent: CharacterName = TEXT("Descent"); break;
+	case ECharacterType::Rico:    CharacterName = TEXT("Rico");    break;
+	case ECharacterType::Mad:     CharacterName = TEXT("Mad");     break;
+	case ECharacterType::Sley:    CharacterName = TEXT("Sley");    break;
+	case ECharacterType::Sig:     CharacterName = TEXT("Sig");     break;
+	case ECharacterType::Tabi:    CharacterName = TEXT("Tabi");    break;
+	case ECharacterType::Force:   CharacterName = TEXT("Force");   break;
+	default: return;
+	}
+
+	FString Idle = TEXT("Idle");
+	const FString AssetPath = FString::Printf(
+		TEXT("/Game/WTIIN/Animation/%s/%s%s.%s%s"),
+		*CharacterName, *CharacterName, *Idle, *CharacterName, *Idle
+	);
+
+	UAnimSequence* ResultAnim = LoadObject<UAnimSequence>(nullptr, *AssetPath);
+	if (ResultAnim)
+	{
+		AnimationToPlay = ResultAnim;
+		SkeletalMesh->PlayAnimation(ResultAnim, true);
+		UE_LOG(LogTemp, Warning, TEXT("Load Idle Animation Successed"));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Load Idle Animation Failed"));
 	}
 }
 

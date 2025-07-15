@@ -7,6 +7,7 @@
 #include "Components/SceneCaptureComponent2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Components/Image.h"
+#include "Components/TextBlock.h"
 #include "WTEnum.h"
 
 void UWTMainMenu::NativeConstruct()
@@ -16,6 +17,7 @@ void UWTMainMenu::NativeConstruct()
 	if (PlayButton) PlayButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnPlayButtonClicked);
 
 	InitPreviewActor();
+	SetScriptText();
 }
 
 void UWTMainMenu::OnTutorialButtonClicked()
@@ -38,7 +40,6 @@ ECharacterType UWTMainMenu::GetRandomCharacterType()
 		ECharacterType::Rico,
 		ECharacterType::Mad,
 		ECharacterType::Sley,
-		ECharacterType::Sig,
 		ECharacterType::Tabi,
 		ECharacterType::Force
 	};
@@ -48,7 +49,7 @@ ECharacterType UWTMainMenu::GetRandomCharacterType()
 }
 
 void UWTMainMenu::InitPreviewActor()
-{
+{ 
 	FVector Location = FVector(300.f, 0.f, 0.f);
 	FRotator Rotation = FRotator(0.f, 0.f, 180.f);
 
@@ -56,7 +57,7 @@ void UWTMainMenu::InitPreviewActor()
 	if (PreviewActor)
 	{
 		PreviewActor->SetPreviewCharacter(GetRandomCharacterType());
-		// Todo : Idle 애니메이션 로드 추가
+		PreviewActor->SetIdle();
 
 		UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, TEXT("/Game/WTIIN/Level/MainMenu/RT_MainMenu.RT_MainMenu"));
 		if (!RT) return;
@@ -81,5 +82,51 @@ void UWTMainMenu::InitPreviewActor()
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Failed to spawn preview actor -- WTMainMenu"));
+	}
+}
+
+void UWTMainMenu::SetScriptText()
+{
+	ScriptText->SetText(GetRandomScript(PreviewActor->MyCharacterType));
+}
+
+FText UWTMainMenu::GetRandomScript(ECharacterType CharacterType)
+{
+	TArray<FText> Scripts;
+
+	switch (CharacterType)
+	{
+	case ECharacterType::Descent:
+		Scripts.Add(FText::FromString(TEXT("")));
+		Scripts.Add(FText::FromString(TEXT("")));
+		break;
+
+	case ECharacterType::Rico:
+		Scripts.Add(FText::FromString(TEXT("시간 역행은 우리 엄마한테 물려받은 능력이야.")));
+		Scripts.Add(FText::FromString(TEXT("시간을 되돌릴 때는 주변의 블록을 항상 조심해!")));
+		break;
+
+	case ECharacterType::Mad:
+		Scripts.Add(FText::FromString(TEXT("")));
+		Scripts.Add(FText::FromString(TEXT("")));
+		break;
+
+	case ECharacterType::Sley:
+		Scripts.Add(FText::FromString(TEXT("")));
+		Scripts.Add(FText::FromString(TEXT("")));
+		break;
+
+	case ECharacterType::Tabi:
+		Scripts.Add(FText::FromString(TEXT("점심... 뭐 먹을 거에요? 배고파요...")));
+		Scripts.Add(FText::FromString(TEXT("")));
+		break;
+
+	case ECharacterType::Force:
+		Scripts.Add(FText::FromString(TEXT("")));
+		Scripts.Add(FText::FromString(TEXT("")));
+		break;
+
+	default:
+		break;
 	}
 }

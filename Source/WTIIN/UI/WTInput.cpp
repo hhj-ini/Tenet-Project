@@ -68,10 +68,3 @@ void UWTInput::OnButtonClicked()
 		UE_LOG(LogTemp, Warning, TEXT("Failed to Save User Name"));
 	}
 }
-
-void UWTInput::RemoveFromParent()
-{
-	// OnInputWidgetRemoved.Broadcast();
-
-	Super::RemoveFromParent();
-}

@@ -9,6 +9,7 @@
 
 class UButton;
 class UImage;
+class UTextBlock;
 class AWTCharacterPreviewActor;
 /**
  * 
@@ -47,8 +48,13 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* CharacterImage;
 
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* ScriptText;
+
 private:
 	ECharacterType GetRandomCharacterType();
 
 	void InitPreviewActor();
+	void SetScriptText();
+	FText GetRandomScript(ECharacterType CharacterType);
 };
