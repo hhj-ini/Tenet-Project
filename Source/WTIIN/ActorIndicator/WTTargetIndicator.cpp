@@ -44,6 +44,7 @@ AWTTargetIndicator::AWTTargetIndicator()
 
 	static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> MIndicator(TEXT(
 		"/Game/WTIIN/MaterialLibrary/MI_AttackIndicator.MI_AttackIndicator"));
+
 	if (MIndicator.Succeeded())
 	{
 		SphereComponent->SetMaterial(0, MIndicator.Object);
