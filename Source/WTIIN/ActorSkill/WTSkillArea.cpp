@@ -8,15 +8,17 @@
 #include "Engine/Engine.h"
 #include "Components/PrimitiveComponent.h"
 #include "Physics/WTCollision.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 
-// ¸ğµç È¿°ú ½ºÅ³µé
+// ëª¨ë“  íš¨ê³¼ ìŠ¤í‚¬ë“¤
 #include "ActorSkill/WTFreezeSkillEffect.h"
 #include "ActorSkill/WTProjectileSpeedSkillEffect.h"
 #include "ActorSkill/WTRegressionSkillEffect.h"
 #include "ActorSkill/WTResurrectionSkillEffect.h"
 #include "ActorSkill/WTSigAttackEffect.h"
 
-#include "WTIIN.h"	// ·Î±× È®ÀÎ¿ë
+#include "WTIIN.h"	// ë¡œê·¸ í™•ì¸ìš©
 
 #include "Player/WTPlayerController.h"
 
@@ -27,21 +29,21 @@ AWTSkillArea::AWTSkillArea()
 	CollisionComponent = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionComponent"));
 	CollisionComponent->InitSphereRadius(300.f);
 	CollisionComponent->SetCollisionProfileName(CPROFILE_WTSKILLAREA);
-
 	RootComponent = CollisionComponent;
-
-	// Collision Component
 	CollisionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapBegin);
 	CollisionComponent->OnComponentEndOverlap.AddDynamic(this, &AWTSkillArea::OnOverlapEnd);
-	// »ı¼ºÀÚ¿¡¼­ Collision ²ô±â - Áö¿¬ °¨Áö¸¦ À§ÇÔ
+	
+	// ìƒì„±ìì—ì„œ Collision ë„ê¸° - ì§€ì—° ê°ì§€ë¥¼ ìœ„í•¨
 	CollisionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
+	// Visual Sphere (Server ì œì™¸)
 	if (GetNetMode() != ENetMode::NM_DedicatedServer)
 	{
 		// Basic Mesh Setting
 		BaseVisualComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BaseVisualComponent"));
 		BaseVisualComponent->SetupAttachment(RootComponent);
 		BaseVisualComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		BaseVisualComponent->SetVisibility(false);
 		static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 		if (SphereMesh.Succeeded())
 		{
@@ -49,7 +51,7 @@ AWTSkillArea::AWTSkillArea()
 		}
 	}
 
-	// Àü¿ªÀûÀ¸·Î ¸ğµç È¿°ú Å¬·¡½º¸¦ µî·Ï
+	// ì „ì—­ì ìœ¼ë¡œ ëª¨ë“  íš¨ê³¼ í´ë˜ìŠ¤ë¥¼ ë“±ë¡
 	if (SkillEffectClasses.Num() == 0)
 	{
 		SkillEffectClasses.Add(UWTFreezeSkillEffect::StaticClass());
@@ -59,8 +61,19 @@ AWTSkillArea::AWTSkillArea()
 		SkillEffectClasses.Add(UWTSigAttackEffect::StaticClass());
 	}
 
-	// ¸ÓÅÍ¸®¾ó ÀÎ½ºÅÏ½º µî·Ï
+	// ë¨¸í„°ë¦¬ì–¼ ì¸ìŠ¤í„´ìŠ¤ ë“±ë¡
 	static ConstructorHelpers::FObjectFinder<UMaterialInstance> SkillAreaMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_SkillArea"));
+
+	// Niagara System ë¡œë“œ
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagaraSys(TEXT("/Game/WTIIN/Shield/Effects/NS_Shield.NS_Shield"));
+	if (NiagaraSys.Succeeded())
+	{
+		SkillNiagaraSystem = NiagaraSys.Object;
+	}
+	SkillNiagaraComponent = CreateDefaultSubobject<UNiagaraComponent>(TEXT("SkillNiagaraComponent"));
+	SkillNiagaraComponent->SetupAttachment(RootComponent);
+	SkillNiagaraComponent->SetAsset(SkillNiagaraSystem);
+	SkillNiagaraComponent->bAutoActivate = false;
 
 	// Default Settings
 	SkillRadius = 300.f;
@@ -73,7 +86,7 @@ void AWTSkillArea::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// ¿µ¿ª »ı¼º ÈÄ ÂªÀº Áö¿¬À» ÁØ µÚ °ãÄ¡´Â ¾×ÅÍµéÀ» Ã¼Å©ÇÕ´Ï´Ù.
+	// ì˜ì—­ ìƒì„± í›„ ì§§ì€ ì§€ì—°ì„ ì¤€ ë’¤ ê²¹ì¹˜ëŠ” ì•¡í„°ë“¤ì„ ì²´í¬í•©ë‹ˆë‹¤.
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
 		FTimerHandle DelayHandle;
@@ -84,7 +97,7 @@ void AWTSkillArea::BeginPlay()
 
 				for (AActor* Actor : OverlappingActors)
 				{
-					// ½ºÅ³ »ç¿ëÀÚ´Â È¿°ú Àû¿ë ´ë»ó¿¡¼­ Á¦¿Ü
+					// ìŠ¤í‚¬ ì‚¬ìš©ìëŠ” íš¨ê³¼ ì ìš© ëŒ€ìƒì—ì„œ ì œì™¸
 					if (Actor && Actor != SkillOwner)
 					{
 						DetectedActors.Add(Actor);
@@ -110,7 +123,7 @@ void AWTSkillArea::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	// ¿µ¿ª¿¡ ÀÖ´Â ¸ğµç ¾×ÅÍ¿¡ ´ëÇØ, µî·ÏµÈ ¸ğµç È¿°ú¸¦ ¸Å ÇÁ·¹ÀÓ ½ÇÇà
+	// ì˜ì—­ì— ìˆëŠ” ëª¨ë“  ì•¡í„°ì— ëŒ€í•´, ë“±ë¡ëœ ëª¨ë“  íš¨ê³¼ë¥¼ ë§¤ í”„ë ˆì„ ì‹¤í–‰
 	for (AActor* Actor : DetectedActors)
 	{
 		for (UWTSkillStatusEffect* Effect : SkillEffects)
@@ -172,8 +185,9 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	SkillRadius = InSkillRadius;
 	LifeTime = InLifeTime;
 	EffectType = InEffectType;
+
 	UE_LOG(LogTemp, Log, TEXT("InitializeSkillArea - Effect Type: %s"), *EffectType.ToString());
-	// Áö¿¬ °¨Áö¸¦ À§ÇØ Collision Å°±â
+	// ì§€ì—° ê°ì§€ë¥¼ ìœ„í•´ Collision í‚¤ê¸°
 	CollisionComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 
 	SetLifeSpan(LifeTime);
@@ -183,13 +197,13 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	{
 		CollisionComponent->SetSphereRadius(SkillRadius);
 
-		// SkillEffectClasses¿¡ ¹Ì¸® ÀúÀåµÈ ¸ğµç È¿°ú Å¬·¡½º Áß¿¡¼­ ¿øÇÏ´Â È¿°ú¸¦ Ã£À½.
+		// SkillEffectClassesì— ë¯¸ë¦¬ ì €ì¥ëœ ëª¨ë“  íš¨ê³¼ í´ë˜ìŠ¤ ì¤‘ì—ì„œ ì›í•˜ëŠ” íš¨ê³¼ë¥¼ ì°¾ìŒ.
 		TSubclassOf<UWTSkillStatusEffect> SelectedEffectClass = nullptr;
 		for (TSubclassOf<UWTSkillStatusEffect> EffectClass : SkillEffectClasses)
 		{
 			if (EffectClass)
 			{
-				// GetDefaultObject()¸¦ ÅëÇØ ±âº» °´Ã¼¿¡¼­ È¿°ú Å¸ÀÔÀ» ¾òÀ½
+				// GetDefaultObject()ë¥¼ í†µí•´ ê¸°ë³¸ ê°ì²´ì—ì„œ íš¨ê³¼ íƒ€ì…ì„ ì–»ìŒ
 				UWTSkillStatusEffect* DefaultEffect = EffectClass.GetDefaultObject();
 				if (DefaultEffect && DefaultEffect->GetEffectType() == InEffectType)
 				{
@@ -199,14 +213,14 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 			}
 		}
 
-		// ¸¸¾à ¿øÇÏ´Â È¿°ú°¡ ¾ø´Ù¸é ±âº» È¿°ú(¿¹: Freeze)¸¦ »ç¿ë
+		// ë§Œì•½ ì›í•˜ëŠ” íš¨ê³¼ê°€ ì—†ë‹¤ë©´ ê¸°ë³¸ íš¨ê³¼(ì˜ˆ: Freeze)ë¥¼ ì‚¬ìš©
 		if (!SelectedEffectClass)
 		{
 			UE_LOG(LogTemp, Log, TEXT("Can't find correct SkillEffect Name!"));
 			SelectedEffectClass = UWTFreezeSkillEffect::StaticClass();
 		}
 
-		// ¼±ÅÃµÈ È¿°ú Å¬·¡½º·Î ÀÎ½ºÅÏ½º »ı¼º
+		// ì„ íƒëœ íš¨ê³¼ í´ë˜ìŠ¤ë¡œ ì¸ìŠ¤í„´ìŠ¤ ìƒì„±
 		UWTSkillStatusEffect* EffectInstance = NewObject<UWTSkillStatusEffect>(this, SelectedEffectClass);
 		if (EffectInstance)
 		{
@@ -223,9 +237,9 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	{
 		if (BaseMaterial)
 		{
-			// 1) Å©±â Á¶Àı
+			// 1) í¬ê¸° ì¡°ì ˆ
 			BaseVisualComponent->SetWorldScale3D(FVector(ScaleFactor));
-			// 2) ¸ÓÅÍ¸®¾ó ÀÎ½ºÅÏ½º »ı¼º & ¼¼ÆÃ
+			// 2) ë¨¸í„°ë¦¬ì–¼ ì¸ìŠ¤í„´ìŠ¤ ìƒì„± & ì„¸íŒ…
 			DynamicMaterial = UMaterialInstanceDynamic::Create(BaseMaterial, this);
 			BaseVisualComponent->SetMaterial(0, DynamicMaterial);
 
@@ -236,15 +250,25 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 			{ FName("Regression"),		FLinearColor::Red       },
 			{ FName("Resurrection"),	FLinearColor::Yellow    },
 			{ FName("ProjectileSpeed"), LightGreen				},
-			// Freeze Àº ¸Ê¿¡ ¾øÀ¸¹Ç·Î ±âº» ¸ÓÆ¼¸®¾ó »ö À¯Áö
+			// Freeze ì€ ë§µì— ì—†ìœ¼ë¯€ë¡œ ê¸°ë³¸ ë¨¸í‹°ë¦¬ì–¼ ìƒ‰ ìœ ì§€
 			};
 
-			// 3) ÇØ´ç Å¸ÀÔÀÌ ¸ÅÇÎ¿¡ ÀÖÀ¸¸é BaseColor ÆÄ¶ó¹ÌÅÍ¸¸ ¼³Á¤
+			// 3) í•´ë‹¹ íƒ€ì…ì´ ë§¤í•‘ì— ìˆìœ¼ë©´ BaseColor íŒŒë¼ë¯¸í„°ë§Œ ì„¤ì •
 			if (const FLinearColor* FoundColor = ColorMap.Find(EffectType))
 			{
 				DynamicMaterial->SetVectorParameterValue(FName("BaseColor"), *FoundColor);
 			}
 		}
+
+		// Niagara User Parameters ì„¤ì •
+		if (SkillNiagaraComponent)
+		{
+			SkillNiagaraComponent->SetVariableLinearColor(FName("SphereColor1"), SphereColor1);
+			SkillNiagaraComponent->SetVariableLinearColor(FName("SphereColor2"), SphereColor2);
+			SkillNiagaraComponent->SetVariableFloat(FName("SphereSize"), SkillRadius);
+			SkillNiagaraComponent->Activate(true);
+		}
+
 	}
 
 }
@@ -253,7 +277,7 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
 	bool bFromSweep, const FHitResult& SweepResult)
 {
-	// ½ºÅ³ »ç¿ëÀÚ´Â Á¦¿ÜÇÕ´Ï´Ù.
+	// ìŠ¤í‚¬ ì‚¬ìš©ìëŠ” ì œì™¸í•©ë‹ˆë‹¤.
 	if (OtherActor == GetOwner())
 	{
 		return;
@@ -263,7 +287,7 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 	{
 		DetectedActors.Add(OtherActor);
 
-		// ¿µ¿ª¿¡ µé¾î¿Â ´ë»ó¿¡ ´ëÇØ ¸ğµç È¿°ú¸¦ Àû¿ëÇÕ´Ï´Ù.
+		// ì˜ì—­ì— ë“¤ì–´ì˜¨ ëŒ€ìƒì— ëŒ€í•´ ëª¨ë“  íš¨ê³¼ë¥¼ ì ìš©í•©ë‹ˆë‹¤.
 		for (UWTSkillStatusEffect* Effect : SkillEffects)
 		{
 			if (Effect)
@@ -310,7 +334,7 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 {
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{		
-		// ½ºÅ³ »ç¿ëÀÚ´Â Á¦°Å ½Ã¿¡µµ ¹«½ÃÇÕ´Ï´Ù.
+		// ìŠ¤í‚¬ ì‚¬ìš©ìëŠ” ì œê±° ì‹œì—ë„ ë¬´ì‹œí•©ë‹ˆë‹¤.
 		if (OtherActor == SkillOwner)
 		{
 			return;
@@ -318,7 +342,7 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 
 		DetectedActors.Remove(OtherActor);
 
-		// ¿µ¿ªÀ» ¹ş¾î³ª´Â ´ë»ó¿¡ ´ëÇØ ¸ğµç È¿°ú¸¦ Á¦°ÅÇÕ´Ï´Ù.
+		// ì˜ì—­ì„ ë²—ì–´ë‚˜ëŠ” ëŒ€ìƒì— ëŒ€í•´ ëª¨ë“  íš¨ê³¼ë¥¼ ì œê±°í•©ë‹ˆë‹¤.
 		for (UWTSkillStatusEffect* Effect : SkillEffects)
 		{
 			if (Effect)
