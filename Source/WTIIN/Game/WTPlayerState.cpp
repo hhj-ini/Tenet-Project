@@ -86,9 +86,9 @@ uint8 AWTPlayerState::GetPlayerIndex() const
 
 void AWTPlayerState::LoadNickname()
 {
-	if (UGameplayStatics::DoesSaveGameExist(TEXT("PlayerSaveSlot"), 0))
+	if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
 	{
-		USaveGame* LoadedGame = UGameplayStatics::LoadGameFromSlot(TEXT("PlayerSaveSlot"), 0);
+		USaveGame* LoadedGame = UGameplayStatics::LoadGameFromSlot(TEXT("WTLocalSave"), 0);
 
 		UWTSaveInfo* WTSave = Cast<UWTSaveInfo>(LoadedGame);
 		if (WTSave)
