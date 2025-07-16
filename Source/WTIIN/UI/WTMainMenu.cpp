@@ -24,6 +24,7 @@ void UWTMainMenu::NativeConstruct()
 
 void UWTMainMenu::OnTutorialButtonClicked()
 {
+
 }
 
 void UWTMainMenu::OnPracticeButtonClicked()

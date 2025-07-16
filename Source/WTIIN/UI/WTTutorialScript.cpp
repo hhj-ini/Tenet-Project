@@ -51,6 +51,10 @@ void UWTTutorialScript::UpdateScript()
 					}
 				}
 			}
+			if (GM->CurrentStatus == ETutorialStatus::End)
+			{
+				GM->OpenMainMenu();
+			}
 		}
 		else
 		{
