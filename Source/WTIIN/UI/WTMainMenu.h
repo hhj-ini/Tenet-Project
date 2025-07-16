@@ -60,9 +60,11 @@ private:
 private:
 	ECharacterType GetRandomCharacterType();
 
+	UFUNCTION(BlueprintCallable)
+	void SetPlayerName(FText Name);
+
 	void InitPreviewActor();
 	void SetScriptText();
-	void SetPlayerName();
 	FText GetRandomScript(ECharacterType CharacterType);
 	FText GetCharacterName();
 };

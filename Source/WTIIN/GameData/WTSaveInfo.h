@@ -15,6 +15,9 @@ class WTIIN_API UWTSaveInfo : public USaveGame
 	GENERATED_BODY()
 	
 public:
+	UFUNCTION(BlueprintCallable)
+	FText GetPlayerName();
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
 	FString PlayerName;
 };

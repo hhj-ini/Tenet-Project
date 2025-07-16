@@ -19,7 +19,7 @@ void UWTMainMenu::NativeConstruct()
 
 	InitPreviewActor();
 	SetScriptText();
-	SetPlayerName();
+	// SetPlayerName();
 }
 
 void UWTMainMenu::OnTutorialButtonClicked()
@@ -93,21 +93,23 @@ void UWTMainMenu::SetScriptText()
 	ScriptText->SetText(GetRandomScript(PreviewActor->MyCharacterType));
 }
 
-void UWTMainMenu::SetPlayerName()
+void UWTMainMenu::SetPlayerName(FText Name)
 {
-	APlayerController* PC = GetOwningPlayer();
-	if (!PC) return;
+	//APlayerController* PC = GetOwningPlayer();
+	//if (!PC) return;
 
-	AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->PlayerState);
-	if (WTPS)
-	{
-		PlayerNameText->SetText(FText::FromString(WTPS->GetPlayerName()));
-		UE_LOG(LogTemp, Warning, TEXT("PlayerNameSet: %s"), *WTPS->GetPlayerName());
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Invalid WTPlayerState"));
-	}
+	//AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->PlayerState);
+	//if (WTPS)
+	//{
+	//	PlayerNameText->SetText(FText::FromString(WTPS->GetPlayerName()));
+	//	UE_LOG(LogTemp, Warning, TEXT("PlayerNameSet: %s"), *WTPS->GetPlayerName());
+	//}
+	//else
+	//{
+	//	UE_LOG(LogTemp, Warning, TEXT("Invalid WTPlayerState"));
+	//}
+
+	PlayerNameText->SetText(Name);
 }
 
 FText UWTMainMenu::GetRandomScript(ECharacterType CharacterType)
