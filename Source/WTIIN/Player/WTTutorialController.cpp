@@ -7,6 +7,7 @@
 #include "Game/WTTutorialGamemode.h"
 #include "UI/WTLoadingBeforeIngame.h"
 #include "Kismet/GameplayStatics.h"
+#include "Character/WTCharacterPlayer.h"
 
 AWTTutorialController::AWTTutorialController()
 {
@@ -50,6 +51,7 @@ void AWTTutorialController::BeginPlay()
 			}
 			}), 3.0f, false);
 	}
+	RotateCamera();
 }
 
 void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
@@ -66,5 +68,15 @@ void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Invalid Widget"));
+	}
+}
+
+void AWTTutorialController::RotateCamera()
+{
+	AWTCharacterPlayer* WTPlayer = Cast<AWTCharacterPlayer>(GetPawn());
+	if (WTPlayer)
+	{
+		WTPlayer->SetInvertInput(true);
+		WTPlayer->SetCharacterControl(WTPlayer->CurrentCharacterControlType);
 	}
 }

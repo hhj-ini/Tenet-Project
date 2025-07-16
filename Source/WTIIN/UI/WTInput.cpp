@@ -32,13 +32,13 @@ void UWTInput::OnButtonClicked()
 	const FString UserInput = PlayerNameText->GetText().ToString().TrimStartAndEnd();
 
 	FString Warning = TEXT("");
-	if (UserInput.IsEmpty() || UserInput.Len() < 4)
+	if (UserInput.IsEmpty() || UserInput.Len() < 2)
 	{
 		Warning = TEXT("닉네임은 2글자 이상이어야 합니다.");
 		WarningText->SetText(FText::FromString(Warning));
 		return;
 	}
-	else if (UserInput.Len() > 12)
+	else if (UserInput.Len() > 6)
 	{
 		Warning = TEXT("닉네임은 6글자 이하여야 합니다.");
 		WarningText->SetText(FText::FromString(Warning));

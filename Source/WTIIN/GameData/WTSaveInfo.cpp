@@ -2,3 +2,8 @@
 
 
 #include "GameData/WTSaveInfo.h"
+
+FText UWTSaveInfo::GetPlayerName()
+{
+	return FText::FromString(PlayerName);
+}
