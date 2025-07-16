@@ -99,13 +99,13 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 	}
 	
 	TMap<ECharacterType,FString> CharTexMap = {
-		TPair<ECharacterType, FString>(ECharacterType::Sig, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Sig1.Sig1'")),
-		TPair<ECharacterType, FString>(ECharacterType::Sley, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Sley1.Sley1'")),
-		TPair<ECharacterType, FString>(ECharacterType::Tabi, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Tabi1.Tabi1'")),
-		TPair<ECharacterType, FString>(ECharacterType::Rico, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Rico1.Rico1'")),
-		TPair<ECharacterType, FString>(ECharacterType::Descent, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Descent1.Descent1'")),
-		TPair<ECharacterType, FString>(ECharacterType::Force, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Force1.Force1'")),
-		TPair<ECharacterType, FString>(ECharacterType::Mad, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/MainMenu/Characters/Mad1.Mad1'"))
+		TPair<ECharacterType, FString>(ECharacterType::Sig, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/sig_original.sig_original'")),
+		TPair<ECharacterType, FString>(ECharacterType::Sley, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/Sley_Flip.Sley_Flip'")),
+		TPair<ECharacterType, FString>(ECharacterType::Tabi, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/tabi_original.tabi_original'")),
+		TPair<ECharacterType, FString>(ECharacterType::Rico, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/rico_original.rico_original'")),
+		TPair<ECharacterType, FString>(ECharacterType::Descent, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/descent_original.descent_original'")),
+		TPair<ECharacterType, FString>(ECharacterType::Force, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/Force_Flip.Force_Flip'")),
+		TPair<ECharacterType, FString>(ECharacterType::Mad, TEXT("/Script/Engine.Texture2D'/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/mad_original.mad_original'"))
 	};
 
 	// 모든 이미지 초기화 - 매치 메이킹 붙어서 초기 캐릭터 안정되면 삭제해도 됨
