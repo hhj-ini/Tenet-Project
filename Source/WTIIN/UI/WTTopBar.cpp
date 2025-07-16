@@ -67,11 +67,23 @@ void UWTTopBar::SetTeamScore(uint8 InNewTeamScore, uint8 InTeamInfo)
 	}
 }
 
-void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap)
+void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, TPair<ECharacterType, FString>> InCharTeamInfoMap)
 {
-	TArray<ECharacterType> RedCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
-	TArray<ECharacterType> BlueCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
+	TArray<TPair<ECharacterType, FString>> RedCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
+	TArray<TPair<ECharacterType, FString>> BlueCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
 
+	if (RedNicknameArr.IsEmpty())
+	{
+		RedNicknameArr.Add(RedNickname1);
+		RedNicknameArr.Add(RedNickname2);
+		RedNicknameArr.Add(RedNickname3);
+	}
+	if (BlueNicknameArr.IsEmpty())
+	{
+		BlueNicknameArr.Add(BlueNickname3);
+		BlueNicknameArr.Add(BlueNickname2);
+		BlueNicknameArr.Add(BlueNickname1);
+	}
 
 	if (RedTeamImageArray.IsEmpty())
 	{
@@ -86,7 +98,7 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 		BlueTeamImageArray.Add(BluePlayer1);
 	}
 
-	for (const TPair<uint8, ECharacterType>& Pair : InCharTeamInfoMap)
+	for (const TPair<uint8, TPair<ECharacterType, FString>>& Pair : InCharTeamInfoMap)
 	{
 		if (0 == Pair.Key)
 		{	// 로컬 플레이어와 같은 팀이라면 Ally 에 add
@@ -129,7 +141,7 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 
 	for (auto i = 0; i < RedCharacterInfoArr.Num(); ++i)
 	{
-		ECharacterType Index = RedCharacterInfoArr[i];
+		ECharacterType Index = RedCharacterInfoArr[i].Key;
 		if (Index == ECharacterType::None)
 		{
 			continue;
@@ -149,11 +161,16 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 1.0f));	// 투명화 취소
 			Image->SetBrush(NewBrush);
 		}
+
+		if (UTextBlock* Text = RedNicknameArr[i])
+		{
+			Text->SetText(FText::FromString(RedCharacterInfoArr[i].Value));
+		}
 	}
 
 	for (auto i = 0; i < BlueCharacterInfoArr.Num(); ++i)
 	{
-		ECharacterType Index = BlueCharacterInfoArr[i];
+		ECharacterType Index = BlueCharacterInfoArr[i].Key;
 		if (Index == ECharacterType::None)
 		{
 			continue;
@@ -172,6 +189,11 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 			NewBrush.SetResourceObject(NewTexture);
 			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 1.0f));	// 투명화 취소
 			Image->SetBrush(NewBrush);
+		}
+
+		if (UTextBlock* Text = BlueNicknameArr[i])
+		{
+			Text->SetText(FText::FromString(BlueCharacterInfoArr[i].Value));
 		}
 	}
 }

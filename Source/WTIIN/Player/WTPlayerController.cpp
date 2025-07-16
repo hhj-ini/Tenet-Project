@@ -356,7 +356,7 @@ void AWTPlayerController::SetTopBarImage()
 		{
 			return;
 		}
-		WTTopBarWidget->SetCharacterImage(WTPS->GetTeamCharPairMap());
+		WTTopBarWidget->SetCharacterImage(WTPS->GetTeamCharNickMap());
 		UE_LOG(LogTemp, Log, TEXT("SetTopBarImage()"));
 	}
 }

@@ -87,7 +87,7 @@ public:
 public:
 	void SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum);
 
-	void SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap);
+	void SetCharacterImage(const TMultiMap<uint8, TPair<ECharacterType, FString>> InCharTeamInfoMap);
 
 // Anim Section
 	UPROPERTY(meta = (BindWidgetAnim), Transient)

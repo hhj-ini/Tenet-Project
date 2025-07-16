@@ -174,6 +174,25 @@ void AWTPlayerState::OnRep_CharacterType()
 	}
 }
 
+TMultiMap<uint8, TPair<ECharacterType, FString>> AWTPlayerState::GetTeamCharNickMap()
+{
+	TMultiMap<uint8, TPair<ECharacterType, FString>> Result;
+
+	if (!GetWorld())
+	{
+		return Result;
+	}
+
+	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+	{
+		TPair<ECharacterType, FString> PlayerInfoPair(WTPS->Character, WTPS->PlayerName);
+		Result.Add(WTPS->Team, PlayerInfoPair);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, WTPS->Team, WTPS->Character);
+	}
+
+	return Result;
+}
+
 TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()
 {
 	TMultiMap<uint8, ECharacterType> Result;

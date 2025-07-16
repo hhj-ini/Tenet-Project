@@ -85,6 +85,7 @@ public:
 	UFUNCTION()
 	void OnRep_CharacterType();
 
+	TMultiMap<uint8, TPair<ECharacterType, FString>> GetTeamCharNickMap();
 	TMultiMap<uint8, ECharacterType> GetTeamCharPairMap();
 
 	void SetPlayResult();
