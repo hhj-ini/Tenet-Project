@@ -298,9 +298,6 @@ private:
 	UFUNCTION()
 	void RestoreCharColor();
 
-	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastFlashCharRed();
-
 public:
 	void FlashCharRed();
 

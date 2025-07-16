@@ -16,6 +16,8 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FOnEnergyChangedDelegate, float /*CurrentEne
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnStatChangedDelegate, const FWTCharacterBaseStat& /*BaseStat*/, const FWTCharacterBaseStat& /*ModifierStat*/);
 
+DECLARE_MULTICAST_DELEGATE(FOnLoseHpDelegate);
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class WTIIN_API UWTCharacterStatComponent : public UActorComponent
 {
@@ -29,7 +31,7 @@ public:
 protected:
 	virtual void InitializeComponent() override;
 
-	// ¸®ÇÃ¸®ÄÉÀÌ¼Ç µî·Ï ÇÔ¼ö
+	// ë¦¬í”Œë¦¬ì¼€ì´ì…˜ ë“±ë¡ í•¨ìˆ˜
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 // Hp Section
@@ -39,8 +41,9 @@ public:
 	FOnEnergyZeroDelegate OnEnergyZero;
 	FOnEnergyChangedDelegate OnEnergyChanged;
 	FOnStatChangedDelegate OnStatChanged;
+	FOnLoseHpDelegate OnHpLost;
 
-	// ½ºÅİ ¼³Á¤ ¹× Á¢±Ù ÇÔ¼ö
+	// ìŠ¤í…Ÿ ì„¤ì • ë° ì ‘ê·¼ í•¨ìˆ˜
 	FORCEINLINE void SetBaseStat(const FWTCharacterBaseStat& InBaseStat) { BaseStat = InBaseStat; OnStatChanged.Broadcast(GetBaseStat(), GetModifierStat()); }
 	FORCEINLINE void SetModifierStat(const FWTCharacterBaseStat& InModifierStat) { ModifierStat = InModifierStat; OnStatChanged.Broadcast(GetBaseStat(), GetModifierStat()); }
 	void SetCharacter(FName CharName);
@@ -63,39 +66,43 @@ public:
 
 protected:
 
-	// Ä³¸¯ÅÍ ½Äº°ÀÚ (DataTableÀÇ Row Key·Î »ç¿ë)
+	// ìºë¦­í„° ì‹ë³„ì (DataTableì˜ Row Keyë¡œ ì‚¬ìš©)
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat)
 	FName CharacterName;
 
-	// ÇöÀç Ã¼·Â ¹× ¿¡³ÊÁö
+	// ì´ì „ ì²´ë ¥
+	UPROPERTY()
+	float PreviousHp;
+
+	// í˜„ì¬ ì²´ë ¥ ë° ì—ë„ˆì§€
 	UPROPERTY(Transient, ReplicatedUsing = OnRep_CurrentHp, VisibleInstanceOnly, Category = Stat)
 	float CurrentHp;
 
 	UPROPERTY(Transient, ReplicatedUsing = OnRep_CurrentEnergy, VisibleInstanceOnly, Category = Stat)
 	float CurrentEnergy;
 
-	// °ø°İ »ç°Å¸® ½ºÅİ
+	// ê³µê²© ì‚¬ê±°ë¦¬ ìŠ¤í…Ÿ
 	UPROPERTY(VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	float AttackRange;
 
-	// ±âº» ½ºÅİ°ú ¼öÁ¤ ½ºÅİ (½Ì±ÛÅæ¿¡¼­ ºÒ·¯¿Â µ¥ÀÌÅÍ¸¦ ±â¹İÀ¸·Î ÃÊ±âÈ­)
+	// ê¸°ë³¸ ìŠ¤í…Ÿê³¼ ìˆ˜ì • ìŠ¤í…Ÿ (ì‹±ê¸€í†¤ì—ì„œ ë¶ˆëŸ¬ì˜¨ ë°ì´í„°ë¥¼ ê¸°ë°˜ìœ¼ë¡œ ì´ˆê¸°í™”)
 	UPROPERTY(Transient, ReplicatedUsing = OnRep_BaseStat, VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	FWTCharacterBaseStat BaseStat;
 
 	UPROPERTY(Transient, /* ReplicatedUsing = OnRep_ModifierStat, */ VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	FWTCharacterBaseStat ModifierStat;
-	// °ÔÀÓ ÁøÇà Áß ½ºÅÈ º¯°æµÉ ÀÏ ÀÖÀ¸¸é ÁÖ¼® ³»¿ë ±¸Çö ÇÊ¿ä
+	// ê²Œì„ ì§„í–‰ ì¤‘ ìŠ¤íƒ¯ ë³€ê²½ë  ì¼ ìˆìœ¼ë©´ ì£¼ì„ ë‚´ìš© êµ¬í˜„ í•„ìš”
 
 	FTimerHandle EnergyRecoveryTimerHandle;
 	FTimerHandle HpRecoveryTimerHandle;
 
-// Stat Replication Section / ½ºÅİ ¸®ÇÃ¸®ÄÉÀÌ¼Ç ¼½¼Ç
+// Stat Replication Section / ìŠ¤í…Ÿ ë¦¬í”Œë¦¬ì¼€ì´ì…˜ ì„¹ì…˜
 protected:
 	UFUNCTION()
 	void OnRep_BaseStat();
 
 
-	// °ÔÀÓ ÁøÇà Áß ½ºÅÈ º¯°æµÉ ÀÏ ÀÖÀ¸¸é ÁÖ¼® ³»¿ë ±¸Çö ÇÊ¿ä. (¹öÇÁ³ª °ÔÀÓ Áß ¾ÆÀÌÅÛ È¹µæ °¡´ÉÇÑ ½Ã½ºÅÛ »ı±ä´Ù¸é ..)
+	// ê²Œì„ ì§„í–‰ ì¤‘ ìŠ¤íƒ¯ ë³€ê²½ë  ì¼ ìˆìœ¼ë©´ ì£¼ì„ ë‚´ìš© êµ¬í˜„ í•„ìš”. (ë²„í”„ë‚˜ ê²Œì„ ì¤‘ ì•„ì´í…œ íšë“ ê°€ëŠ¥í•œ ì‹œìŠ¤í…œ ìƒê¸´ë‹¤ë©´ ..)
 	//UFUNCTION()
 	//void OnRep_ModifierStat();
 

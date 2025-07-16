@@ -188,6 +188,8 @@ AWTCharacterBase::AWTCharacterBase()
 	bCanAttack = true;
 	bCanSkill = true;
 	bIsKnockback = false;
+
+	Stat->OnHpLost.AddUObject(this, &AWTCharacterBase::FlashCharRed);
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -626,7 +628,6 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	}	
 
 	Stat->ApplyDamage(DamageAmount);
-	MulticastFlashCharRed();
 	
 	return ReturnDamage;
 }
@@ -1773,10 +1774,4 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 				
 			}), 10.0f, false);
 	}
-}
-
-void AWTCharacterBase::MulticastFlashCharRed_Implementation()
-{
-	// 네트워크 상 모든 클라이언트에서 FlashCharRed() 호출
-	FlashCharRed();
 }
