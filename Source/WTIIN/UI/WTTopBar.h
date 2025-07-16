@@ -17,7 +17,7 @@ UCLASS()
 class WTIIN_API UWTTopBar : public UUserWidget
 {
 	GENERATED_BODY()
-	
+
 public:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* TimerText;
@@ -43,8 +43,8 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* RedPlayer3;
 
-	UPROPERTY(meta = (BindWidget))
-	UUniformGridPanel* RedTeamGridPanel;
+	UPROPERTY()
+	TArray<TObjectPtr<UImage>> RedTeamImageArray;
 
 // Blue team player image 
 
@@ -55,8 +55,8 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* BluePlayer3;
 
-	UPROPERTY(meta = (BindWidget))
-	UUniformGridPanel* BlueTeamGridPanel;
+	UPROPERTY()
+	TArray<TObjectPtr<UImage>> BlueTeamImageArray;
 
 public:
 	void SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum);

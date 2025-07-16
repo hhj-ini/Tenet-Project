@@ -27,7 +27,6 @@ TArray<TSubclassOf<AWTCharacterBase>> CharacterClasses = {
 	AWTCharacterMad::StaticClass()     // 7번
 };
 
-
 void UWTTopBar::SetTimerText(FText NewText)
 {
 	if (TimerText)
@@ -73,6 +72,20 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 	TArray<ECharacterType> RedCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
 	TArray<ECharacterType> BlueCharacterInfoArr;	// 팀별 캐릭터 정보 저장 배열.
 
+
+	if (RedTeamImageArray.IsEmpty())
+	{
+		RedTeamImageArray.Add(RedPlayer1);
+		RedTeamImageArray.Add(RedPlayer2);
+		RedTeamImageArray.Add(RedPlayer3);
+	}
+	if (BlueTeamImageArray.IsEmpty())
+	{
+		BlueTeamImageArray.Add(BluePlayer3);
+		BlueTeamImageArray.Add(BluePlayer2);
+		BlueTeamImageArray.Add(BluePlayer1);
+	}
+
 	for (const TPair<uint8, ECharacterType>& Pair : InCharTeamInfoMap)
 	{
 		if (0 == Pair.Key)
@@ -97,39 +110,37 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 
 	// 모든 이미지 초기화 - 매치 메이킹 붙어서 초기 캐릭터 안정되면 삭제해도 됨
 
-	for (auto i = 0; i < RedTeamGridPanel->GetChildrenCount(); ++i)
+	for (UImage* Image : RedTeamImageArray)
 	{
-		UWidget* Child = RedTeamGridPanel->GetChildAt(i);
-		if (UImage* Image = Cast<UImage>(Child))
-		{
-			FSlateBrush NewBrush;
-			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // 알파값 0.0f (투명하게 설정)
-			Image->SetBrush(NewBrush);
-		}
+		FSlateBrush NewBrush;
+		NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // 알파값 0.0f (투명하게 설정)
+		Image->SetBrush(NewBrush);
 	}
 
-	for (auto i = 0; i < BlueTeamGridPanel->GetChildrenCount(); ++i)
+	for (UImage* Image : BlueTeamImageArray)
 	{
-		UWidget* Child = BlueTeamGridPanel->GetChildAt(i);
-		if (UImage* Image = Cast<UImage>(Child))
-		{
-			FSlateBrush NewBrush;
-			NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // 알파값 0.0f (투명하게 설정)
-			Image->SetBrush(NewBrush);
-		}
+		FSlateBrush NewBrush;
+		NewBrush.TintColor = FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.0f)); // 알파값 0.0f (투명하게 설정)
+		Image->SetBrush(NewBrush);
 	}
+
 
 	// ========================================================================
 
 	for (auto i = 0; i < RedCharacterInfoArr.Num(); ++i)
 	{
-		UWidget* Child = RedTeamGridPanel->GetChildAt(i);	
 		ECharacterType Index = RedCharacterInfoArr[i];
 		if (Index == ECharacterType::None)
 		{
 			continue;
 		}
-		if (UImage* Image = Cast<UImage>(Child))
+
+		if (RedTeamImageArray.Num() - 1 < i)
+		{
+			continue;
+		}
+
+		if (UImage* Image = RedTeamImageArray[i])
 		{
 			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, **CharTexMap.Find(Index));
 
@@ -139,17 +150,21 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 			Image->SetBrush(NewBrush);
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("Red Player Num : %d"), RedCharacterInfoArr.Num());
+
 	for (auto i = 0; i < BlueCharacterInfoArr.Num(); ++i)
 	{
-		int32 PanelNum = BlueTeamGridPanel->GetChildrenCount() - 1;
-		UWidget* Child = BlueTeamGridPanel->GetChildAt(PanelNum - i);
 		ECharacterType Index = BlueCharacterInfoArr[i];
 		if (Index == ECharacterType::None)
 		{
 			continue;
 		}
-		if (UImage* Image = Cast<UImage>(Child))
+
+		if (BlueTeamImageArray.Num() - 1 < i)
+		{
+			continue;
+		}
+
+		if (UImage* Image = BlueTeamImageArray[i])
 		{
 			UTexture2D* NewTexture = LoadObject<UTexture2D>(nullptr, **CharTexMap.Find(Index));
 
@@ -159,5 +174,4 @@ void UWTTopBar::SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharT
 			Image->SetBrush(NewBrush);
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("Blue Player Num : %d"), BlueCharacterInfoArr.Num());
 }
