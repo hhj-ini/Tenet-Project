@@ -51,10 +51,18 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* ScriptText;
 
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* CharacterNameText;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* PlayerNameText;
+
 private:
 	ECharacterType GetRandomCharacterType();
 
 	void InitPreviewActor();
 	void SetScriptText();
+	void SetPlayerName();
 	FText GetRandomScript(ECharacterType CharacterType);
+	FText GetCharacterName();
 };
