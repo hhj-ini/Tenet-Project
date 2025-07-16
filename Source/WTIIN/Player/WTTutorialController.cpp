@@ -76,11 +76,12 @@ void AWTTutorialController::RotateCamera()
 	AWTCharacterPlayer* WTPlayer = Cast<AWTCharacterPlayer>(GetPawn());
 	if (WTPlayer)
 	{
-		FRotator NewRotation = WTPlayer->GetActorRotation();
-		NewRotation.Yaw = 180.f;
-		WTPlayer->SetActorRotation(NewRotation);
-		SetControlRotation(NewRotation);
+		//FRotator NewRotation = WTPlayer->GetActorRotation();
+		//NewRotation.Yaw = 180.f;
+		//WTPlayer->SetActorRotation(NewRotation);
+		//SetControlRotation(NewRotation);
 
+		WTPlayer->SetInvertInput(true);
 		WTPlayer->SetCharacterControl(WTPlayer->CurrentCharacterControlType);
 	}
 }
