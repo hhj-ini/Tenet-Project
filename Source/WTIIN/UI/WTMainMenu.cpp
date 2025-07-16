@@ -9,6 +9,7 @@
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Game/WTPlayerState.h"
+#include "Kismet/GameplayStatics.h"
 #include "WTEnum.h"
 
 void UWTMainMenu::NativeConstruct()
@@ -24,16 +25,17 @@ void UWTMainMenu::NativeConstruct()
 
 void UWTMainMenu::OnTutorialButtonClicked()
 {
-
+	UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
 }
 
 void UWTMainMenu::OnPracticeButtonClicked()
 {
+
 }
 
 void UWTMainMenu::OnPlayButtonClicked()
 {
-	RemoveFromParent();
+	
 }
 
 ECharacterType UWTMainMenu::GetRandomCharacterType()
