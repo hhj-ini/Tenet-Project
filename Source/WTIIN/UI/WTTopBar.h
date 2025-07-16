@@ -58,6 +58,32 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UImage>> BlueTeamImageArray;
 
+// Nickname Section
+public:
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* RedNickname1;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* RedNickname2;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* RedNickname3;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextBlock>> RedNicknameArr;
+	
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BlueNickname1;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BlueNickname2;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BlueNickname3;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextBlock>> BlueNicknameArr;
+
 public:
 	void SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum);
 
