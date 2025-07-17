@@ -257,6 +257,7 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 			if (const FLinearColor* FoundColor = ColorMap.Find(EffectType))
 			{
 				DynamicMaterial->SetVectorParameterValue(FName("BaseColor"), *FoundColor);
+				SphereColor1 = *FoundColor;
 			}
 		}
 
@@ -266,11 +267,10 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 			SkillNiagaraComponent->SetVariableLinearColor(FName("SphereColor1"), SphereColor1);
 			SkillNiagaraComponent->SetVariableLinearColor(FName("SphereColor2"), SphereColor2);
 			SkillNiagaraComponent->SetVariableFloat(FName("SphereSize"), SkillRadius);
+			SkillNiagaraComponent->SetVariableFloat(FName("SphereLifeTime"), LifeTime);
 			SkillNiagaraComponent->Activate(true);
 		}
-
 	}
-
 }
 
 void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,

@@ -41,13 +41,16 @@ protected:
 
 	// 사용자 설정 파라미터 (Niagara VFX)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
-	FLinearColor SphereColor1 = FLinearColor::White;
+	FLinearColor SphereColor1 = FLinearColor::Red;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
-	FLinearColor SphereColor2 = FLinearColor::White;
+	FLinearColor SphereColor2 = FLinearColor::Red;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
 	float SphereSize = 1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
+	float SphereLifeTime = 1.0f;
 
 	// Niagara 에셋 & 컴포넌트
 	UPROPERTY(EditDefaultsOnly, Category = "Skill|VFX")
