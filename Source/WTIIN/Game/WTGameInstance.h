@@ -4,7 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
+#if !UE_SERVER
 #include "Backend/LobbyClient.h"
+#endif
 
 #include "WTGameInstance.generated.h"
 
@@ -18,6 +20,7 @@ class WTIIN_API UWTGameInstance : public UGameInstance
 	GENERATED_BODY()
 	
 public:
+
 	virtual void Init() override;
 	virtual void Shutdown() override;
 

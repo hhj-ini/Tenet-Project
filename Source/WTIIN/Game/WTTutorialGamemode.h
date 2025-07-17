@@ -31,6 +31,8 @@ public:
 
 	void ChangeStatus(ETutorialStatus Status);
 
+	void OpenMainMenu();
+
 private:
 	UFUNCTION()
 	void OnTriggerBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);

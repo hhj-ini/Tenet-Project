@@ -8,6 +8,8 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "Game/WTPlayerState.h"
+#include "Kismet/GameplayStatics.h"
 #include "WTEnum.h"
 
 void UWTMainMenu::NativeConstruct()
@@ -18,19 +20,22 @@ void UWTMainMenu::NativeConstruct()
 
 	InitPreviewActor();
 	SetScriptText();
+	// SetPlayerName();
 }
 
 void UWTMainMenu::OnTutorialButtonClicked()
 {
+	UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
 }
 
 void UWTMainMenu::OnPracticeButtonClicked()
 {
+
 }
 
 void UWTMainMenu::OnPlayButtonClicked()
 {
-	RemoveFromParent();
+	
 }
 
 ECharacterType UWTMainMenu::GetRandomCharacterType()
@@ -87,7 +92,27 @@ void UWTMainMenu::InitPreviewActor()
 
 void UWTMainMenu::SetScriptText()
 {
+	CharacterNameText->SetText(GetCharacterName());
 	ScriptText->SetText(GetRandomScript(PreviewActor->MyCharacterType));
+}
+
+void UWTMainMenu::SetPlayerName(FText Name)
+{
+	//APlayerController* PC = GetOwningPlayer();
+	//if (!PC) return;
+
+	//AWTPlayerState* WTPS = Cast<AWTPlayerState>(PC->PlayerState);
+	//if (WTPS)
+	//{
+	//	PlayerNameText->SetText(FText::FromString(WTPS->GetPlayerName()));
+	//	UE_LOG(LogTemp, Warning, TEXT("PlayerNameSet: %s"), *WTPS->GetPlayerName());
+	//}
+	//else
+	//{
+	//	UE_LOG(LogTemp, Warning, TEXT("Invalid WTPlayerState"));
+	//}
+
+	PlayerNameText->SetText(Name);
 }
 
 FText UWTMainMenu::GetRandomScript(ECharacterType CharacterType)
@@ -117,7 +142,7 @@ FText UWTMainMenu::GetRandomScript(ECharacterType CharacterType)
 		break;
 
 	case ECharacterType::Tabi:
-		Scripts.Add(FText::FromString(TEXT("음... 너는 혹시 디샌트가\n뭐 좋아하는지 아냐?\n그냥 궁금해서!")));
+		Scripts.Add(FText::FromString(TEXT("음... 너는 혹시 디센트가\n뭐 좋아하는지 아냐?\n그냥 궁금해서!")));
 		Scripts.Add(FText::FromString(TEXT("야, 빨리 싸우러 가자!\n오늘 에너지 최고야!")));
 		break;
 
@@ -136,4 +161,41 @@ FText UWTMainMenu::GetRandomScript(ECharacterType CharacterType)
 		return Scripts[Index];
 	}
 	return FText::FromString(TEXT("Error"));
+}
+
+FText UWTMainMenu::GetCharacterName()
+{
+	FString Name;
+
+	switch (PreviewActor->MyCharacterType)
+	{
+	case ECharacterType::Descent:
+		Name = TEXT("디센트");
+		break;
+
+	case ECharacterType::Rico:
+		Name = TEXT("리코");
+		break;
+
+	case ECharacterType::Mad:
+		Name = TEXT("매드");
+		break;
+
+	case ECharacterType::Sley:
+		Name = TEXT("슬리");
+		break;
+
+	case ECharacterType::Tabi:
+		Name = TEXT("타비");
+		break;
+
+	case ECharacterType::Force:
+		Name = TEXT("포스");
+		break;
+
+	default:
+		break;
+	}
+
+	return FText::FromString(Name);
 }

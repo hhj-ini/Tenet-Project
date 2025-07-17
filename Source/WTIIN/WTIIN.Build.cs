@@ -13,11 +13,14 @@ public class WTIIN : ModuleRules
 
         PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Slate", 
 															"SlateCore", "UMG", "NavigationSystem", "AIModule", "GameplayTasks", 
-															"Chaos", "ChaosSolverEngine", "ChaosCore", "GeometryCollectionEngine", "FieldSystemEngine", "Boost", "NetCore", "Niagara"});
+															"Chaos", "ChaosSolverEngine", "ChaosCore", "GeometryCollectionEngine", "FieldSystemEngine", "NetCore", "Niagara"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
-
-        PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "../../Server/LobbyServer/LobbyServer"));
+        if (Target.Type != TargetType.Server)
+        {
+            PublicDependencyModuleNames.Add("Boost");
+            PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "../../Server/LobbyServer/LobbyServer"));
+        }
 
         PublicDefinitions.Add("WITH_CUSTOM_REPLICATION_CONDITIONS=1");
 
@@ -28,5 +31,7 @@ public class WTIIN : ModuleRules
         // PrivateDependencyModuleNames.Add("OnlineSubsystem");
 
         // To include OnlineSubsystemSteam, add it to the plugins section in your uproject file with the Enabled attribute set to true
+
+        
     }
 }

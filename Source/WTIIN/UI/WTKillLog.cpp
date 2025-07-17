@@ -110,7 +110,7 @@ UTexture2D* UWTKillLog::LoadCharacterImage(ECharacterType Character)
 		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/mad_original.mad_original");
 		break;
 	case ECharacterType::Sley:
-		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/sley_original.sley_original");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/Sley_Flip.Sley_Flip");
 		break;
 	case ECharacterType::Sig:
 		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/sig_original.sig_original");
@@ -119,7 +119,7 @@ UTexture2D* UWTKillLog::LoadCharacterImage(ECharacterType Character)
 		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/tabi_original.tabi_original");
 		break;
 	case ECharacterType::Force:
-		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/force_original.force_original");
+		Path = TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/Force_Flip.Force_Flip");
 		break;
 	default: break;
 	}

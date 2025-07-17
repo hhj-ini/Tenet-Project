@@ -49,7 +49,6 @@ void AWTCharacterPreviewActor::BeginPlay()
 	{
 		SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
 		SceneCapture->ShowOnlyActors.Add(this);
-		UE_LOG(LogTemp, Warning, TEXT("ShowOnlyActors.Add(this)"));
 		UE_LOG(LogTemp, Log, TEXT("Current PrimitiveRenderMode: %s"), *UEnum::GetValueAsString(TEXT("Engine.ESceneCapturePrimitiveRenderMode"), SceneCapture->PrimitiveRenderMode));
 
 		if (SceneCapture->TextureTarget)
@@ -160,11 +159,6 @@ void AWTCharacterPreviewActor::SetIdle()
 	{
 		AnimationToPlay = ResultAnim;
 		SkeletalMesh->PlayAnimation(ResultAnim, true);
-		UE_LOG(LogTemp, Warning, TEXT("Load Idle Animation Successed"));
-	}
-	else
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Load Idle Animation Failed"));
 	}
 }
 

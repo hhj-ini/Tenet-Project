@@ -86,9 +86,9 @@ uint8 AWTPlayerState::GetPlayerIndex() const
 
 void AWTPlayerState::LoadNickname()
 {
-	if (UGameplayStatics::DoesSaveGameExist(TEXT("PlayerSaveSlot"), 0))
+	if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
 	{
-		USaveGame* LoadedGame = UGameplayStatics::LoadGameFromSlot(TEXT("PlayerSaveSlot"), 0);
+		USaveGame* LoadedGame = UGameplayStatics::LoadGameFromSlot(TEXT("WTLocalSave"), 0);
 
 		UWTSaveInfo* WTSave = Cast<UWTSaveInfo>(LoadedGame);
 		if (WTSave)
@@ -172,6 +172,25 @@ void AWTPlayerState::OnRep_CharacterType()
 	{
 		WTController->SetTopBarImage();
 	}
+}
+
+TMultiMap<uint8, TPair<ECharacterType, FString>> AWTPlayerState::GetTeamCharNickMap()
+{
+	TMultiMap<uint8, TPair<ECharacterType, FString>> Result;
+
+	if (!GetWorld())
+	{
+		return Result;
+	}
+
+	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+	{
+		TPair<ECharacterType, FString> PlayerInfoPair(WTPS->Character, WTPS->PlayerName);
+		Result.Add(WTPS->Team, PlayerInfoPair);
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d, %d"), Log_GetFuncName, WTPS->Team, WTPS->Character);
+	}
+
+	return Result;
 }
 
 TMultiMap<uint8, ECharacterType> AWTPlayerState::GetTeamCharPairMap()

@@ -116,3 +116,7 @@ x64/Release/
 !Server/
 !Server/LobbyServer/**.sln
 !Server/LobbyServer/LobbyServer/**.vcxproj
+!Server/LobbyServer-Linux/**.sln
+!Server/LobbyServer-Linux/LobbyServer-Linux/**.vcxproj
+!Server/DummyClient/**.sln
+!Server/DummyClient/DummyClient/**.vcxproj

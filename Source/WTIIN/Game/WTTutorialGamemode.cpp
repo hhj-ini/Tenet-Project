@@ -164,6 +164,11 @@ void AWTTutorialGamemode::SpawnTutorialEnemyCharacter()
 	}
 }
 
+void AWTTutorialGamemode::OpenMainMenu()
+{
+	UGameplayStatics::OpenLevel(this, FName(TEXT("MainMenuLevel")), true);
+}
+
 void AWTTutorialGamemode::ChangeStatus(ETutorialStatus Status)
 {
 	CurrentStatus = Status;

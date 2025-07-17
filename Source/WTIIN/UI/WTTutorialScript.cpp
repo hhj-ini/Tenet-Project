@@ -40,16 +40,30 @@ void UWTTutorialScript::UpdateScript()
 		{
 			if (GM->CurrentStatus == ETutorialStatus::InputName)
 			{
-				if (WTInputClass)
+				// 이미 이름이 저장되어 있을 때
+				if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
 				{
-					UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
-					if (InputWidget)
+					RemoveFromParent();
+					GM->ChangeStatus(ETutorialStatus::MoveForward);
+				}
+				// 이름이 저장되어있지 않을 때
+				else
+				{
+					if (WTInputClass)
 					{
-						InputWidget->AddToViewport();
-						GM->RegisterInputWidget(InputWidget);
-						UE_LOG(LogTemp, Warning, TEXT("InputWidget Added And Registered"));
+						UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
+						if (InputWidget)
+						{
+							InputWidget->AddToViewport();
+							GM->RegisterInputWidget(InputWidget);
+							UE_LOG(LogTemp, Warning, TEXT("InputWidget Added And Registered"));
+						}
 					}
 				}
+			}
+			if (GM->CurrentStatus == ETutorialStatus::End)
+			{
+				GM->OpenMainMenu();
 			}
 		}
 		else
@@ -91,10 +105,19 @@ void UWTTutorialScript::AddScript(ETutorialStatus Status)
 	switch (Status)
 	{
 	case ETutorialStatus::InputName:
-		Script = TEXT("안녕~ 나는 리코야!");
-		ScriptQueue.Enqueue(Script);
-		Script = TEXT("네 이름은 뭐야?");
-		ScriptQueue.Enqueue(Script);
+		if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
+		{
+			Script = TEXT("다시 만났구나~");
+			ScriptQueue.Enqueue(Script);
+		}
+		else
+		{
+			Script = TEXT("안녕~ 나는 리코야!");
+			ScriptQueue.Enqueue(Script);
+			Script = TEXT("네 이름은 뭐야?");
+			ScriptQueue.Enqueue(Script);
+		}
+		
 		break;
 
 	case ETutorialStatus::MoveForward:

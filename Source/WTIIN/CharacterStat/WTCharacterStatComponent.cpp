@@ -12,7 +12,7 @@ UWTCharacterStatComponent::UWTCharacterStatComponent()
 {
 	bWantsInitializeComponent = true;
 
-	// ¸®ÇÃ¸®ÄÉÀÌ¼Ç ¼³Á¤ 
+	// ë¦¬í”Œë¦¬ì¼€ì´ì…˜ ì„¤ì • 
 	SetIsReplicatedByDefault(true);
 }
 
@@ -28,7 +28,7 @@ void UWTCharacterStatComponent::InitializeComponent()
 
 }
 
-// ¸®ÇÃ¸®ÄÉÀÌ¼Ç µî·Ï ÇÔ¼ö
+// ë¦¬í”Œë¦¬ì¼€ì´ì…˜ ë“±ë¡ í•¨ìˆ˜
 void UWTCharacterStatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -75,11 +75,11 @@ float UWTCharacterStatComponent::ApplyDamage(float InDamage)
 
 void UWTCharacterStatComponent::SetHp(float NewHp)
 {
-	// Ã¼·Â º¯°æÀº ¼­¹ö¿¡¼­¸¸
+	// ì²´ë ¥ ë³€ê²½ì€ ì„œë²„ì—ì„œë§Œ
 	if (GetOwner()->HasAuthority())
 	{	
 		CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
-		if (GetNetMode() == ENetMode::NM_Standalone)	// StandAlone ¸ğµå¿¡¼­ ½ÇÇàÇÒ ¶§´Â HP¹Ù ¾÷µ¥ÀÌÆ® ÇÏ°Ô ÇÔ. (µğ¹ö±ë¿ë)
+		if (GetNetMode() == ENetMode::NM_Standalone)	// StandAlone ëª¨ë“œì—ì„œ ì‹¤í–‰í•  ë•ŒëŠ” HPë°” ì—…ë°ì´íŠ¸ í•˜ê²Œ í•¨. (ë””ë²„ê¹…ìš©)
 		{
 			OnHpChanged.Broadcast(CurrentHp);
 		}
@@ -103,7 +103,7 @@ float UWTCharacterStatComponent::ConsumeEnergy(float EnergyCost)
 
 void UWTCharacterStatComponent::SetEnergy(float NewEnergy)
 {
-	// ¿¡³ÊÁö º¯°æÀº ¼­¹ö¿¡¼­¸¸
+	// ì—ë„ˆì§€ ë³€ê²½ì€ ì„œë²„ì—ì„œë§Œ
 	if (GetOwner()->HasAuthority())
 	{	
 		CurrentEnergy = FMath::Clamp<float>(NewEnergy, 0.0f, BaseStat.MaxEnergy);	
@@ -137,7 +137,7 @@ void UWTCharacterStatComponent::RegenerateHp()
 
 
 //========================================================================================================================
-// Stat Replicate Section / ½ºÅÈ ¸®ÇÃ¸®ÄÉÀÌÆ® ¼½¼Ç
+// Stat Replicate Section / ìŠ¤íƒ¯ ë¦¬í”Œë¦¬ì¼€ì´íŠ¸ ì„¹ì…˜
 //======================================================================================================================== 
 void UWTCharacterStatComponent::OnRep_BaseStat()
 {
@@ -147,11 +147,16 @@ void UWTCharacterStatComponent::OnRep_BaseStat()
 void UWTCharacterStatComponent::OnRep_CurrentHp()
 {
 	//UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+	if (PreviousHp > CurrentHp)
+	{	// ì²´ë ¥ ê°ì†Œë¼ë©´
+		OnHpLost.Broadcast();
+	}
 	OnHpChanged.Broadcast(CurrentHp);	
 	if (CurrentHp <= KINDA_SMALL_NUMBER)
 	{	
 		OnHpZero.Broadcast();
 	}
+	PreviousHp = CurrentHp;
 }
 
 void UWTCharacterStatComponent::OnRep_CurrentEnergy()
