@@ -108,6 +108,5 @@ void UWTGameInstance::SendLogin()
 		SendPkt.Init();
 		Client->PostSend(false, SendPkt.nSize, (char*)&SendPkt);
 	}
-
-}
 #endif
+}

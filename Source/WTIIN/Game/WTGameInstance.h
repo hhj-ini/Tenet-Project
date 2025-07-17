@@ -4,10 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
-#if !UE_SERVER
 #include "Backend/LobbyClient.h"
-#endif
-
 #include "WTGameInstance.generated.h"
 
 
