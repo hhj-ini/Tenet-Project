@@ -19,6 +19,8 @@ class WTIIN_API AWTTutorialEnemyCharacter : public AWTCharacterTabi
 public:
 	AWTTutorialEnemyCharacter();
 
+	void SetPracticeMode(bool Mode) { bIsPracticeMode = Mode; }
+
 protected:
 	virtual void BeginPlay() override;
 	
@@ -26,8 +28,14 @@ public:
 	UPROPERTY()
 	FOnTutorialEnemyDiedSignature OnTutorialEnemyDied;
 
-	void SetDead() override;
-	
+private:
+	FTimerHandle HandleHPTimerHandle;
+
+	uint8 bIsPracticeMode : 1;
+
 	void OnRespawnTimeExpired() override; // 부활 하지 않도록 기능 삭제
 
+	void SetDead() override;
+
+	void SetHPMax();
 };

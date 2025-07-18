@@ -55,6 +55,7 @@ public:
 	FORCEINLINE float GetCurrentHp() { return CurrentHp; }
 	FORCEINLINE float GetCurrentEnergy() { return CurrentEnergy; }
 	FORCEINLINE float GetAttackRange() const { return AttackRange; }
+	FORCEINLINE void SetCurrentHp(float HP) { CurrentHp = HP; }
 
 	float ApplyDamage(float InDamage);
 	float ConsumeEnergy(float EnergyCost);

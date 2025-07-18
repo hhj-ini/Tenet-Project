@@ -5,11 +5,17 @@
 
 AWTTutorialEnemyCharacter::AWTTutorialEnemyCharacter()
 {
+	bIsPracticeMode = false;
 }
 
 void AWTTutorialEnemyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (bIsPracticeMode)
+	{
+		GetWorldTimerManager().SetTimer(HandleHPTimerHandle, this, &AWTTutorialEnemyCharacter::SetHPMax, 1.f, true);
+	}
 }
 
 void AWTTutorialEnemyCharacter::SetDead()
@@ -21,4 +27,9 @@ void AWTTutorialEnemyCharacter::SetDead()
 
 void AWTTutorialEnemyCharacter::OnRespawnTimeExpired()
 {
+}
+
+void AWTTutorialEnemyCharacter::SetHPMax()
+{
+	Stat->SetCurrentHp(Stat->GetBaseStat().MaxHp);
 }
