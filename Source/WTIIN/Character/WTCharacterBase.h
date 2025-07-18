@@ -289,6 +289,18 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
 	class UWTRewindComponent* RewindComponent;
 
+// Hit Effect Section
+private:
+	UMaterialInstanceDynamic* CharColorMat;
+
+	FTimerHandle ColorRestoreTimerHandle;
+
+	UFUNCTION()
+	void RestoreCharColor();
+
+public:
+	void FlashCharRed();
+
 // UI Widget Section
 public:
 	/** OverlayBarWidget 포인터를 안전하게 꺼내거나, 바로 숨김/표시할 수 있는 함수 */
@@ -359,7 +371,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Indicator")
 	ULookDirectionIndicatorComponent* LookIndicator;
 
-// Slow Debuf manage Section
+// Slow Debuff manage Section
 public:
 	FTimerHandle SlowTimerHandle;
 

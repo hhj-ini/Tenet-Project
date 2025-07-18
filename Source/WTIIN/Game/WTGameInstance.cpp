@@ -2,7 +2,9 @@
 
 
 #include "Game/WTGameInstance.h"
+#if !UE_SERVER
 #include "Backend/LobbyClient.h"
+#endif
 #include "Kismet/GameplayStatics.h"
 #include "WTIIN.h"
 
@@ -28,6 +30,7 @@ void UWTGameInstance::Init()
 #endif
 }
 
+
 void UWTGameInstance::Shutdown()
 {
 	Super::Shutdown();
@@ -49,6 +52,7 @@ void UWTGameInstance::SendMatchingCancelPacket()
 	Client->SendMatchingCancelPacket();
 #endif
 }
+
 
 void UWTGameInstance::SendQuitGame()
 {

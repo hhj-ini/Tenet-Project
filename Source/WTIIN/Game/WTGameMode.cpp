@@ -127,7 +127,11 @@ void AWTGameMode::HandleStartingNewPlayer_Implementation(APlayerController* NewP
 	}
 
 	AWTPlayerController* WTPC = Cast<AWTPlayerController>(NewPlayer);
-	WTPC->DesiredCharacterIndex = CharacterCount + 1;
+	if (WTPC)
+	{
+		WTPC->DesiredCharacterIndex = CharacterCount + 1;
+	}
+	
 	RestartPlayer(NewPlayer);
 	FTransform StartTransform;
 	if (RedTeamStartArray.IsEmpty() || BlueTeamStartArray.IsEmpty())

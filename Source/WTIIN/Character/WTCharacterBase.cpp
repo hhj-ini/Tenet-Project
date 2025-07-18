@@ -188,6 +188,8 @@ AWTCharacterBase::AWTCharacterBase()
 	bCanAttack = true;
 	bCanSkill = true;
 	bIsKnockback = false;
+
+	Stat->OnHpLost.AddUObject(this, &AWTCharacterBase::FlashCharRed);
 }
 
 void AWTCharacterBase::PostInitializeComponents()
@@ -243,6 +245,9 @@ void AWTCharacterBase::BeginPlay()
 			bOverlayShown = true;
 		}
 	}
+
+	CharColorMat = GetMesh()->CreateDynamicMaterialInstance(0);
+	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Black);
 
 	UpdateIndicatorColors();
 	InitializeOpacityMaterial();
@@ -625,6 +630,23 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	Stat->ApplyDamage(DamageAmount);
 	
 	return ReturnDamage;
+}
+
+void AWTCharacterBase::FlashCharRed()
+{
+	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Red);
+	// 기존 타이머 클리어
+	GetWorldTimerManager().ClearTimer(ColorRestoreTimerHandle);
+	// 0.5초 뒤 복구
+	GetWorldTimerManager().SetTimer(
+		ColorRestoreTimerHandle,
+		this, &AWTCharacterBase::RestoreCharColor,
+		0.3f, false);
+}
+
+void AWTCharacterBase::RestoreCharColor()
+{
+	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor(0.f, 0.f, 0.f));
 }
 
 //========================================================================================================================

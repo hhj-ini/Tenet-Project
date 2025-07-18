@@ -17,7 +17,7 @@ UCLASS()
 class WTIIN_API UWTTopBar : public UUserWidget
 {
 	GENERATED_BODY()
-	
+
 public:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* TimerText;
@@ -43,8 +43,8 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* RedPlayer3;
 
-	UPROPERTY(meta = (BindWidget))
-	UUniformGridPanel* RedTeamGridPanel;
+	UPROPERTY()
+	TArray<TObjectPtr<UImage>> RedTeamImageArray;
 
 // Blue team player image 
 
@@ -55,13 +55,39 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* BluePlayer3;
 
+	UPROPERTY()
+	TArray<TObjectPtr<UImage>> BlueTeamImageArray;
+
+// Nickname Section
+public:
 	UPROPERTY(meta = (BindWidget))
-	UUniformGridPanel* BlueTeamGridPanel;
+	UTextBlock* RedNickname1;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* RedNickname2;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* RedNickname3;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextBlock>> RedNicknameArr;
+	
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BlueNickname1;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BlueNickname2;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* BlueNickname3;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UTextBlock>> BlueNicknameArr;
 
 public:
 	void SetTeamScore(uint8 RedTeamScoreNum, uint8 BlueTeamScoreNum);
 
-	void SetCharacterImage(const TMultiMap<uint8, ECharacterType> InCharTeamInfoMap);
+	void SetCharacterImage(const TMultiMap<uint8, TPair<ECharacterType, FString>> InCharTeamInfoMap);
 
 // Anim Section
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
