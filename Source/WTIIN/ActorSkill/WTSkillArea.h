@@ -3,6 +3,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "NiagaraSystem.h"
+#include "NiagaraComponent.h"
 #include "ActorSkill/WTSkillStatusEffect.h"
 #include "WTSkillArea.generated.h"
 
@@ -20,15 +22,14 @@ protected:
 	virtual void Tick(float DeltaTIme) override;
 
 public:
-	// InOwner, BaseMaterial, ¿µ¿ª ¹İÁö¸§, Áö¼Ó½Ã°£, ±×¸®°í È¿°ú Å¸ÀÔ(¹®ÀÚ¿­, µğÆúÆ®·Î "Freeze"¸¦ Àü´Ş)
+	// InOwner, BaseMaterial, ì˜ì—­ ë°˜ì§€ë¦„, ì§€ì†ì‹œê°„, ê·¸ë¦¬ê³  íš¨ê³¼ íƒ€ì…(ë¬¸ìì—´, ë””í´íŠ¸ë¡œ "Freeze"ë¥¼ ì „ë‹¬)
 	void InitializeSkillArea(AActor* InOwner, class UMaterialInstance* BaseMaterial, float InSkillRadius, float InLifeTime, FName InEffectType);
 
 	void SetSkillEffectClasses(const TArray<TSubclassOf<UWTSkillStatusEffect>>& NewClasses);
 
 protected:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Skill")
-	AActor* SkillOwner;
 
+	// ê¸°ë³¸ ì»´í¬ë„ŒíŠ¸
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Skill")
 	class USphereComponent* CollisionComponent;
 
@@ -38,17 +39,41 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Skill")
 	class UMaterialInstanceDynamic* DynamicMaterial;
 
+	// ì‚¬ìš©ì ì„¤ì • íŒŒë¼ë¯¸í„° (Niagara VFX)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
+	FLinearColor SphereColor1 = FLinearColor::Red;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
+	FLinearColor SphereColor2 = FLinearColor::Red;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
+	float SphereSize = 1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
+	float SphereLifeTime = 1.0f;
+
+	// Niagara ì—ì…‹ & ì»´í¬ë„ŒíŠ¸
+	UPROPERTY(EditDefaultsOnly, Category = "Skill|VFX")
+	UNiagaraSystem* SkillNiagaraSystem;
+
+	UPROPERTY(VisibleAnywhere, Category = "Skill|VFX")
+	UNiagaraComponent* SkillNiagaraComponent;
+
+	// ìŠ¤í‚¬ ë¡œì§
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Skill")
+	AActor* SkillOwner;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float SkillRadius;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	float LifeTime;
 
-	// Àü´Ş¹ŞÀº È¿°ú Å¸ÀÔ (Âü°í¿ë, È¿°ú ÀÎ½ºÅÏ½º »ı¼º ½Ã fallback ¿ëµµ·Î »ç¿ë)
+	// ì „ë‹¬ë°›ì€ íš¨ê³¼ íƒ€ì… (ì°¸ê³ ìš©, íš¨ê³¼ ì¸ìŠ¤í„´ìŠ¤ ìƒì„± ì‹œ fallback ìš©ë„ë¡œ ì‚¬ìš©)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Skill")
 	FName EffectType;
 
-	// ¿µ¿ª ³»¿¡¼­ °¨ÁöµÈ ¾×ÅÍµé
+	// ì˜ì—­ ë‚´ì—ì„œ ê°ì§€ëœ ì•¡í„°ë“¤
 	UPROPERTY()
 	TSet<AActor*> DetectedActors;
 
@@ -56,7 +81,7 @@ protected:
 	UPROPERTY()
 	int32 DetectionCount = 0;
 
-	// µğ¹ö±× ·Î±× Ãâ·Â ¿©ºÎ (¿¡µğÅÍ¿¡¼­ Á¶Àı °¡´É)
+	// ë””ë²„ê·¸ ë¡œê·¸ ì¶œë ¥ ì—¬ë¶€ (ì—ë””í„°ì—ì„œ ì¡°ì ˆ ê°€ëŠ¥)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	bool bDebugEnabled = true;
 
@@ -72,11 +97,11 @@ protected:
 	void OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
-	// Àû¿ëÇÒ È¿°ú Å¬·¡½ºµé. ºñ¾îÀÖÀ¸¸é µğÆúÆ®·Î Freeze È¿°ú°¡ »ç¿ëµÊ.
+	// ì ìš©í•  íš¨ê³¼ í´ë˜ìŠ¤ë“¤. ë¹„ì–´ìˆìœ¼ë©´ ë””í´íŠ¸ë¡œ Freeze íš¨ê³¼ê°€ ì‚¬ìš©ë¨.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Skill")
 	TArray<TSubclassOf<UWTSkillStatusEffect>> SkillEffectClasses;
 
-	// »ı¼ºµÈ È¿°ú ÀÎ½ºÅÏ½ºµé
+	// ìƒì„±ëœ íš¨ê³¼ ì¸ìŠ¤í„´ìŠ¤ë“¤
 	UPROPERTY()
 	TArray<UWTSkillStatusEffect*> SkillEffects;
 };
