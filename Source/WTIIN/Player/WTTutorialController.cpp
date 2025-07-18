@@ -43,8 +43,18 @@ void AWTTutorialController::BeginPlay()
 				if (ScriptWidget)
 				{
 					ScriptWidget->AddToViewport();
-					ScriptWidget->AddScript(ETutorialStatus::InputName);
+					// Save 파일이 있을 때
+					if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
+					{
+						ScriptWidget->AddScript(ETutorialStatus::MoveForward);
+					}
+					// Save 파일이 없을 때
+					else 
+					{
+						ScriptWidget->AddScript(ETutorialStatus::InputName);
+					}
 					SetControllerInput(false);
+
 				}
 
 				AddControllerToViewport();
@@ -60,10 +70,21 @@ void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 
 	if (ScriptWidget)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Next Script"));
+		if (ScriptWidget->IsInViewport()) ScriptWidget->RemoveFromParent();
 
 		ScriptWidget->AddScript(Status);
 		ScriptWidget->AddToViewport();
+		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Script Added and Script Widget added to viewport"));
+
+		if (ScriptWidget->IsInViewport())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Widget 'ScriptWidget' is currently IN the Viewport."));
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Widget 'ScriptWidget' is currently NOT in the Viewport."));
+		}
+
 	}
 	else
 	{

@@ -27,7 +27,6 @@ void UWTTutorialScript::UpdateScript()
 {
 	FString Script;
 
-	// AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(UGameplayStatics::GetGameMode(GetWorld()));
 	AGameModeBase* CurrentGameMode = GetWorld()->GetAuthGameMode();
 	AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(CurrentGameMode);
 
@@ -40,24 +39,14 @@ void UWTTutorialScript::UpdateScript()
 		{
 			if (GM->CurrentStatus == ETutorialStatus::InputName)
 			{
-				// 이미 이름이 저장되어 있을 때
-				if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
+				if (WTInputClass)
 				{
-					RemoveFromParent();
-					GM->ChangeStatus(ETutorialStatus::MoveForward);
-				}
-				// 이름이 저장되어있지 않을 때
-				else
-				{
-					if (WTInputClass)
+					UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
+					if (InputWidget)
 					{
-						UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
-						if (InputWidget)
-						{
-							InputWidget->AddToViewport();
-							GM->RegisterInputWidget(InputWidget);
-							UE_LOG(LogTemp, Warning, TEXT("InputWidget Added And Registered"));
-						}
+						InputWidget->AddToViewport();
+						GM->RegisterInputWidget(InputWidget);
+						UE_LOG(LogTemp, Warning, TEXT("InputWidget Added And Registered"));
 					}
 				}
 			}

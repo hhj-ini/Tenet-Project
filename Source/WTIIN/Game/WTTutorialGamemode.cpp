@@ -38,7 +38,14 @@ void AWTTutorialGamemode::BeginPlay()
 	Super::BeginPlay();
 
 	// 튜토리얼 상태 변경
-	CurrentStatus = ETutorialStatus::InputName;
+	if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
+	{
+		CurrentStatus = ETutorialStatus::MoveForward;
+	}
+	else
+	{
+		CurrentStatus = ETutorialStatus::InputName;
+	}
 
 	// TriggerBox 이벤트 바인딩
 	if (ATriggerBox* Trigger = *TActorIterator<ATriggerBox>(GetWorld()))
