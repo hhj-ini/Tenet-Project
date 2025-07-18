@@ -13,6 +13,7 @@ public:
 	struct GameSession {
 		int GameSessionId;
 		int Port;
+		short MapNum;
 		HANDLE ProcessHandle;
 		std::vector<ServerSession*> Players;
 	};
@@ -30,7 +31,7 @@ private:
 
 	void RemoveSession(int SessionId);		// 종료된 세션은 세션 리스트에서 삭제
 
-	HANDLE SpawnServerProcess(int Port);	// 서버 프로세스 생성
+	HANDLE SpawnServerProcess(int Port, int MapIndex);	// 서버 프로세스 생성
 
 	void ProcessWatcher(HANDLE ProcessHandle, int Port, int SessionId);	// 서버 프로세스 종료 관리
 	

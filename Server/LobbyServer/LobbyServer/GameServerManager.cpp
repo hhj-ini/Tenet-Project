@@ -32,7 +32,8 @@ GameServerManager::GameSession* GameServerManager::LaunchServer()
 		return nullptr;
 	}
 
-	HANDLE hProcess = SpawnServerProcess(PortNum);
+	int MapIndex = RandMap(dre);
+	HANDLE hProcess = SpawnServerProcess(PortNum, MapIndex);
 	if (!hProcess)
 	{
 		std::cout << "SpawnServerProcess failed - " << GetLastError() << std::endl;
@@ -41,6 +42,7 @@ GameServerManager::GameSession* GameServerManager::LaunchServer()
 	}
 
 	GS->Port = PortNum;
+	GS->MapNum = MapIndex;
 	GS->GameSessionId = AllocateAvailableSessionId();
 	GS->ProcessHandle = hProcess;
 	SessionList.insert(std::make_pair(GS->GameSessionId, GS));
@@ -101,10 +103,8 @@ void GameServerManager::RemoveSession(int SessionId)
 	std::cout << "Remove Complete. Sessoin ID: " << SessionId << std::endl;
 }
 
-HANDLE GameServerManager::SpawnServerProcess(int Port)
+HANDLE GameServerManager::SpawnServerProcess(int Port, int MapIndex)
 {
-	int MapIndex = RandMap(dre);
-
 	std::string MapName;
 	if (1 == MapIndex)
 	{
@@ -114,6 +114,7 @@ HANDLE GameServerManager::SpawnServerProcess(int Port)
 	{
 		MapName = "/Game/WTIIN/Level/Maps/Desert";
 	}
+	
 
 	std::stringstream ss;
 	// ss << "C:\\Users\\WhaleTek_MK2\\Desktop\\WTIIN\\tenet-project\\Packed\\20250719\\WindowsServer\\WTIINServer.exe " << MapName <<  " -log -port=" << Port;	// 데탑

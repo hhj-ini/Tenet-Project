@@ -212,7 +212,7 @@ void LobbyClient::ProcessPacket(const char* pData)
 		SC_MATCH_OK_PKT* pPacket = (SC_MATCH_OK_PKT*)pData;
 
 		int32 Port = pPacket->PortNumber;
-		UE_LOG(LogWTNetwork, Log, TEXT("Matching Result : %s / PORT : %d"), pPacket->bMatchSuccess ? TEXT("true") : TEXT("false"), Port);
+		UE_LOG(LogWTNetwork, Log, TEXT("Matching Result : %s / PORT : %d / Map : %d"), pPacket->bMatchSuccess ? TEXT("true") : TEXT("false"), Port, pPacket->MapNumber);
 		
 		FString IP = TEXT("127.0.0.1:");	// 윈도우
 

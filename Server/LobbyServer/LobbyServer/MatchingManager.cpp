@@ -17,7 +17,7 @@ void MatchingManager::ProcessMatching()
 		return;
 	}
 	int PortNum = GS->Port;
-
+	int MapNum = GS->MapNum;
 	std::lock_guard<std::mutex> guard(m_PlayerQueueLock);
 	if (PlayerQueue.size() != MAX_GAME_PLAYER_NUM)
 	{
@@ -34,6 +34,7 @@ void MatchingManager::ProcessMatching()
 		SendPkt.Init();
 		SendPkt.bMatchSuccess = true;
 		SendPkt.PortNumber = PortNum;
+		SendPkt.MapNumber = MapNum;
 		Player->PostSend(false, SendPkt.nSize, (char*)&SendPkt);
 		GS->Players.push_back(Player);
 		std::cout << "[" << i << "] Port Send. SessionID :" << Player->SessionID();
