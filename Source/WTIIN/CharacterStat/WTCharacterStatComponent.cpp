@@ -70,6 +70,12 @@ float UWTCharacterStatComponent::ApplyDamage(float InDamage)
 		OnHpZero.Broadcast();
 	}
 
+	if (IsNetMode(NM_Standalone))
+	{	// 튜토리얼 피격 시각 피드백
+		OnHpLost.Broadcast();
+		UE_LOG(LogTemp, Log, TEXT("Tutorial - OnHpLost"));
+	}
+
 	return ActualDamage;
 }
 
