@@ -77,6 +77,7 @@ void LobbyClient::SendMatchingRequestPacket()
 	CS_MATCH_PKT SendPkt;
 	SendPkt.Init();
 	PostSend(false, SendPkt.nSize, (char*)&SendPkt);
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 }
 
 void LobbyClient::SendMatchingCancelPacket()
