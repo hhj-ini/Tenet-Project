@@ -102,13 +102,7 @@ void AWTGameMode::GameTimerUpdate()
 
 		if (WTGameState->RemainingTime <= 0.0f)
 		{	// 게임 종료
-			GetWorldTimerManager().ClearTimer(InGameTimerHandle);
-			WTGameState->RemainingTime = 0.0f;
-
-			for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
-			{
-				WTPS->SetPlayInfoRepCondition();
-			}
+			GameOver(WTGameState);
 		}
 	}
 }
@@ -207,6 +201,17 @@ void AWTGameMode::SelectTimerUpdate()
 	}
 }
 
+void AWTGameMode::GameOver(AWTGameState* InGameState)
+{
+	GetWorldTimerManager().ClearTimer(InGameTimerHandle);
+	InGameState->RemainingTime = 0.0f;
+
+	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+	{
+		WTPS->SetPlayInfoRepCondition();
+	}
+}
+
 void AWTGameMode::SelectRandomCharacter()
 {
 	// 캐릭터를 선택하지 않은 플레이어들 랜덤 선택 처리
@@ -278,10 +283,23 @@ void AWTGameMode::OnPlayerKilled(AController* KillerController, AController* Dea
 		if (0 == KillerTeam)
 		{
 			++WTGameState->RedTeamScore;
+			
+			// 디버깅용
+			// WTGameState->RedTeamScore = 30;
+			// 디버깅용
+
+			if (DEATHMATCH_GOAL_KILL_COUNT <= WTGameState->RedTeamScore)
+			{
+				GameOver(WTGameState);
+			}
 		}
 		else
 		{
 			++WTGameState->BlueTeamScore;
+			if (DEATHMATCH_GOAL_KILL_COUNT <= WTGameState->BlueTeamScore)
+			{
+				GameOver(WTGameState);
+			}
 		}
 	}
 
