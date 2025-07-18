@@ -8,14 +8,24 @@ AWTTutorialEnemyCharacter::AWTTutorialEnemyCharacter()
 	bIsPracticeMode = false;
 }
 
-void AWTTutorialEnemyCharacter::BeginPlay()
+void AWTTutorialEnemyCharacter::SetPracticeMode(bool Mode)
 {
-	Super::BeginPlay();
-
-	if (bIsPracticeMode)
+	if (Mode)
 	{
 		GetWorldTimerManager().SetTimer(HandleHPTimerHandle, this, &AWTTutorialEnemyCharacter::SetHPMax, 1.f, true);
 	}
+	else
+	{
+		if (HandleHPTimerHandle.IsValid())
+		{
+			GetWorldTimerManager().ClearTimer(HandleHPTimerHandle);
+		}
+	}
+}
+
+void AWTTutorialEnemyCharacter::BeginPlay()
+{
+	Super::BeginPlay();
 }
 
 void AWTTutorialEnemyCharacter::SetDead()

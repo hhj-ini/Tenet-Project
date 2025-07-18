@@ -19,7 +19,7 @@ class WTIIN_API AWTTutorialEnemyCharacter : public AWTCharacterTabi
 public:
 	AWTTutorialEnemyCharacter();
 
-	void SetPracticeMode(bool Mode) { bIsPracticeMode = Mode; }
+	void SetPracticeMode(bool Mode);
 
 protected:
 	virtual void BeginPlay() override;
