@@ -4,6 +4,8 @@
 #include <mutex>
 #include <Windows.h>
 
+constexpr int MAX_MAP_NUM = 2;
+
 class ServerSession;
 
 class GameServerManager {
