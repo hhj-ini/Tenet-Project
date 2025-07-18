@@ -323,12 +323,7 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 	if (WTTopBarWidget)
 	{
 		WTTopBarWidget->SetTimerText(WTTopBarWidget->CreateTimerText(NewTime));
-
-		if (NewTime > 30.0f && NewTime <= 90.0f)
-		{
-			WTTopBarWidget->SetTimerTextColor(FLinearColor::Yellow);
-		}
-		else if (NewTime <= 30.0f)
+		if (NewTime <= 60.0f)
 		{
 			WTTopBarWidget->SetTimerTextColor(FLinearColor::Red);
 		}
