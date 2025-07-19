@@ -77,6 +77,7 @@ void LobbyClient::SendMatchingRequestPacket()
 	CS_MATCH_PKT SendPkt;
 	SendPkt.Init();
 	PostSend(false, SendPkt.nSize, (char*)&SendPkt);
+	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 }
 
 void LobbyClient::SendMatchingCancelPacket()
@@ -202,7 +203,7 @@ void LobbyClient::ProcessPacket(const char* pData)
 		SC_LOGIN_OK_PKT* pPacket = (SC_LOGIN_OK_PKT*)pData;
 
 		LoginOk();
-
+		
 		UE_LOG(LogWTNetwork, Log, TEXT("client login result : %s"), pPacket->bConnectSuccess ? TEXT("true") : TEXT("false"));
 		break;
 	}
@@ -211,11 +212,11 @@ void LobbyClient::ProcessPacket(const char* pData)
 		SC_MATCH_OK_PKT* pPacket = (SC_MATCH_OK_PKT*)pData;
 
 		int32 Port = pPacket->PortNumber;
-		UE_LOG(LogWTNetwork, Log, TEXT("Matching Result : %s / PORT : %d"), pPacket->bMatchSuccess ? TEXT("true") : TEXT("false"), Port);
+		UE_LOG(LogWTNetwork, Log, TEXT("Matching Result : %s / PORT : %d / Map : %d"), pPacket->bMatchSuccess ? TEXT("true") : TEXT("false"), Port, pPacket->MapNumber);
 		
-		//FString IP = TEXT("127.0.0.1:");	// 윈도우
+		FString IP = TEXT("127.0.0.1:");	// 윈도우
 
-		FString IP = TEXT("192.168.158.72:");	// 리눅스
+		//FString IP = TEXT("192.168.158.72:");	// 리눅스
 		FString PortStr = FString::FromInt(Port);
 
 		FString Address = IP + PortStr;

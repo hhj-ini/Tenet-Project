@@ -2,6 +2,9 @@
 
 
 #include "Character/WTTutorialEnemyCharacter.h"
+#include "Kismet/GameplayStatics.h"
+#include "UI/WTHpBarWidget.h"
+#include "UI/WTEnergyBarWidget.h"
 
 AWTTutorialEnemyCharacter::AWTTutorialEnemyCharacter()
 {
@@ -26,6 +29,31 @@ void AWTTutorialEnemyCharacter::SetPracticeMode(bool Mode)
 void AWTTutorialEnemyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// GetController() 대신 항상 로컬 PC를 가져옴
+	APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (LocalPC)
+	{
+		OverlayBar = CreateWidget<UOverlayBarWidget>(LocalPC, OverlayBarClass);
+		OverlayBar->AddToViewport(0);
+		
+		if (OverlayBar->HpBar)
+		{
+			OverlayBar->HpBar->SetMaxHp(Stat->GetTotalStat().MaxHp);
+			OverlayBar->HpBar->UpdateHpBar(Stat->GetCurrentHp());
+			Stat->OnHpChanged.AddUObject(OverlayBar->HpBar, &UWTHpBarWidget::UpdateHpBar);
+		}
+
+		if (OverlayBar->EnergyBar)
+		{
+			OverlayBar->EnergyBar->SetMaxEnergy(Stat->GetTotalStat().MaxEnergy);
+			OverlayBar->EnergyBar->UpdateEnergyBar(Stat->GetCurrentEnergy());
+			Stat->OnEnergyChanged.AddUObject(OverlayBar->EnergyBar, &UWTEnergyBarWidget::UpdateEnergyBar);
+		}
+	}
+
+	OverlayBar->SetVisibility(ESlateVisibility::Visible);
+	bOverlayShown = true;
 }
 
 void AWTTutorialEnemyCharacter::SetDead()

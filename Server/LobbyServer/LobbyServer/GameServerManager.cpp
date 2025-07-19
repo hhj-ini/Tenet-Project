@@ -2,6 +2,10 @@
 #include <iostream>
 #include <numeric>
 #include <sstream>
+#include <random>
+
+std::default_random_engine dre;
+std::uniform_int_distribution RandMap{ 1, MAX_MAP_NUM };
 
 GameServerManager::GameServerManager(int PortMin, int PortMax)	
 	: PortMin(PortMin), PortMax(PortMax)
@@ -28,7 +32,8 @@ GameServerManager::GameSession* GameServerManager::LaunchServer()
 		return nullptr;
 	}
 
-	HANDLE hProcess = SpawnServerProcess(PortNum);
+	int MapIndex = RandMap(dre);
+	HANDLE hProcess = SpawnServerProcess(PortNum, MapIndex);
 	if (!hProcess)
 	{
 		std::cout << "SpawnServerProcess failed - " << GetLastError() << std::endl;
@@ -37,6 +42,7 @@ GameServerManager::GameSession* GameServerManager::LaunchServer()
 	}
 
 	GS->Port = PortNum;
+	GS->MapNum = MapIndex;
 	GS->GameSessionId = AllocateAvailableSessionId();
 	GS->ProcessHandle = hProcess;
 	SessionList.insert(std::make_pair(GS->GameSessionId, GS));
@@ -97,10 +103,22 @@ void GameServerManager::RemoveSession(int SessionId)
 	std::cout << "Remove Complete. Sessoin ID: " << SessionId << std::endl;
 }
 
-HANDLE GameServerManager::SpawnServerProcess(int Port)
+HANDLE GameServerManager::SpawnServerProcess(int Port, int MapIndex)
 {
+	std::string MapName;
+	if (1 == MapIndex)
+	{
+		MapName = "/Game/WTIIN/Level/Maps/20250510";
+	}
+	else
+	{
+		MapName = "/Game/WTIIN/Level/Maps/Desert";
+	}
+	
+
 	std::stringstream ss;
-	ss << "C:\\Users\\WhaleTek_MK2\\Desktop\\WTIIN\\tenet-project\\Packed\\WindowsServer\\WTIINServer.exe -log -port=" << Port;
+	// ss << "C:\\Users\\WhaleTek_MK2\\Desktop\\WTIIN\\tenet-project\\Packed\\20250719\\WindowsServer\\WTIINServer.exe " << MapName <<  " -log -port=" << Port;	// 데탑
+	ss << "\"C:\\Users\\USER\\Documents\\Unreal Projects\\WT\\tenet-project\\Packed\\20250719\\WindowsServer\\WTIINServer.exe\" " << MapName << " -log -port=" << Port;		// 놑북
 	std::string command = ss.str();
 
 	STARTUPINFOA StartupInfo = { sizeof(StartupInfo) };

@@ -216,7 +216,7 @@ void AWTCharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (IsNetMode(NM_Client) && OverlayBarClass)
+	if ((IsNetMode(NM_Client)) && OverlayBarClass)
 	{
 		// GetController() 대신 항상 로컬 PC를 가져옴
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
@@ -340,7 +340,7 @@ void AWTCharacterBase::Destroyed()
 {
 	Super::Destroyed();
 
-	if (IsNetMode(NM_Client) && OverlayBarClass)
+	if ((IsNetMode(NM_Client)) && OverlayBarClass)
 	{
 		// GetController() 대신 항상 로컬 PC를 가져옴
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);

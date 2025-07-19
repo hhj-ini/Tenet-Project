@@ -1,6 +1,7 @@
 #include "MatchingManager.h"
 #include "Protocol.h"
 
+constexpr int MAX_GAME_PLAYER_NUM = 3;	// 원래는 6. 디버깅으로 잠시 3
 
 MatchingManager::MatchingManager()
 	: ServerManager(7000, 8000)
@@ -16,15 +17,15 @@ void MatchingManager::ProcessMatching()
 		return;
 	}
 	int PortNum = GS->Port;
-
+	int MapNum = GS->MapNum;
 	std::lock_guard<std::mutex> guard(m_PlayerQueueLock);
-	if (PlayerQueue.size() != 6)
+	if (PlayerQueue.size() != MAX_GAME_PLAYER_NUM)
 	{
-		std::cout << "Size of PlayerQueue is Not 6." << std::endl;
+		std::cout << "Size of PlayerQueue is Not " << MAX_GAME_PLAYER_NUM << std::endl;
 		return;
 	}
 
-	for (int i = 0; i < 6; ++i)
+	for (int i = 0; i < MAX_GAME_PLAYER_NUM; ++i)
 	{
 		ServerSession* Player = PlayerQueue.front();
 		PlayerQueue.pop_front();	
@@ -33,6 +34,7 @@ void MatchingManager::ProcessMatching()
 		SendPkt.Init();
 		SendPkt.bMatchSuccess = true;
 		SendPkt.PortNumber = PortNum;
+		SendPkt.MapNumber = MapNum;
 		Player->PostSend(false, SendPkt.nSize, (char*)&SendPkt);
 		GS->Players.push_back(Player);
 		std::cout << "[" << i << "] Port Send. SessionID :" << Player->SessionID();
@@ -74,7 +76,7 @@ void MatchingManager::InsertSessionIntoPlayerQueue(ServerSession* Session)
 		}
 		std::cout << std::endl;
 
-		if (PlayerQueue.size() >= 6)
+		if (PlayerQueue.size() >= MAX_GAME_PLAYER_NUM)
 		{
 			bShouldMatch = true;
 		}

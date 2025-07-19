@@ -8,6 +8,8 @@
 #include "WTEnum.h"
 #include "WTGameMode.generated.h"
 
+class AWTGameState;
+
 /**
  * 
  */
@@ -44,6 +46,8 @@ protected:
 	void SelectTimerUpdate();
 
 	FTimerHandle SelectTimerHandle;
+
+	void GameOver(AWTGameState* InGameState);
 private:
 	void SelectRandomCharacter();
 
