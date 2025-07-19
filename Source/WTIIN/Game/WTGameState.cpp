@@ -11,7 +11,7 @@
 #include "Game/WTPlayerState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Player/WTPlayerController.h"
-
+#include "WTIINNetwork.h"
 
 AWTGameState::AWTGameState() :RedTeamScore(0), BlueTeamScore(0), RedButtonState(0), BlueButtonState(0)
 {
@@ -40,7 +40,7 @@ void AWTGameState::NotifyPlayerJoined(APlayerState* InPlayerState)
 	{
 		JoinedPlayerArray.Add(InPlayerState);
 
-		if (JoinedPlayerArray.Num() >= 6)
+		if (JoinedPlayerArray.Num() >= MAX_GAME_PLAYER_NUM)
 		{
 			AWTPlayerController* WTController = Cast<AWTPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
 			if (WTController)
