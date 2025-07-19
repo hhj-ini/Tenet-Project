@@ -2,7 +2,41 @@
 
 
 #include "UI/WTMatchingWaitingWidget.h"
+#include "Components/Image.h"
+#include "Components/TextBlock.h"
+
+void UWTMatchingWaitingWidget::NativeConstruct()
+{
+	FMapInfo GrassGarden;
+	GrassGarden.MapName = TEXT("풀숲 정원");
+	GrassGarden.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/GrassGarden.GrassGarden");
+	MapInfoTable.Add(1, GrassGarden);
+
+	FMapInfo MineDesert;
+	MineDesert.MapName = TEXT("폐광 사막");
+	MineDesert.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/MineDesert.MineDesert");
+	MapInfoTable.Add(2, MineDesert);
+}
+
+void UWTMatchingWaitingWidget::OnMapDecide(const short InMapId)
+{
+	FMapInfo DecidedMapInfo = *MapInfoTable.Find(InMapId);
+
+	UTexture2D* MapInfoTexture = LoadObject<UTexture2D>(nullptr, *DecidedMapInfo.ImagePath);
+	if (MapInfoTexture)
+	{
+		FSlateBrush Brush;
+		Brush.SetResourceObject(MapInfoTexture);
+		if (DecidedMapImage)
+		{
+			DecidedMapImage->SetBrush(Brush);
+		}
+	}
+
+	if (DecidedMapText)
+	{
+		DecidedMapText->SetText(FText::FromString(DecidedMapInfo.MapName));
+	}
 
 
-
-
+}

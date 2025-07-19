@@ -64,9 +64,6 @@ public:
 private:
 	ECharacterType GetRandomCharacterType();
 
-	
-	
-
 	void InitPreviewActor();
 	void SetScriptText();
 	FText GetRandomScript(ECharacterType CharacterType);

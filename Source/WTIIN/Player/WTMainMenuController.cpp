@@ -6,6 +6,7 @@
 #include "Game/WTGameInstance.h"
 #include "GameData/WTSaveInfo.h"
 #include "UI/WTMainMenu.h"
+#include "UI/WTMatchingWaitingWidget.h"
 
 AWTMainMenuController::AWTMainMenuController()
 {
@@ -15,10 +16,25 @@ AWTMainMenuController::AWTMainMenuController()
 		WTMainMenuWidgetClass = MainMenuWidgetClassRef.Class;
 	}
 
-	static ConstructorHelpers::FClassFinder<UUserWidget> MatchWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_Loading.WBP_Loading_C"));
+	static ConstructorHelpers::FClassFinder<UWTMatchingWaitingWidget> MatchWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_Loading.WBP_Loading_C"));
 	if (MatchWidgetClassRef.Class)
 	{
 		WTMatchLoadingWidgetClass = MatchWidgetClassRef.Class;
+	}
+}
+
+void AWTMainMenuController::CreateMatchingWidget()
+{
+	WTMatchLoadingWidget = CreateWidget<UWTMatchingWaitingWidget>(this, WTMatchLoadingWidgetClass);
+	if (WTMatchLoadingWidget)
+	{
+		UE_LOG(LogTemp, Log, TEXT("CreateMatcingWidget"));
+		WTMatchLoadingWidget->AddToViewport();
+		UWTGameInstance* WTGI = Cast<UWTGameInstance>(GetGameInstance());
+		if (WTGI)
+		{
+			WTGI->SendMatchingPacket();
+		}
 	}
 }
 
@@ -57,4 +73,5 @@ void AWTMainMenuController::BeginPlay()
 void AWTMainMenuController::ShowDecidedMapImage(const short InMapId)
 {
 	UE_LOG(LogTemp, Log, TEXT("Map ID : %d"), InMapId);
+
 }
