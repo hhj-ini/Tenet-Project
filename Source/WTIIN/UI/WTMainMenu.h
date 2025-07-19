@@ -35,6 +35,9 @@ private:
 	UFUNCTION()
 	void OnPlayButtonClicked();
 
+	UFUNCTION()
+	void OnTextBoxButtonClicked();
+
 private:
 	UPROPERTY(meta = (BindWidget))
 	UButton* TutorialButton;
@@ -44,6 +47,9 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	UButton* PlayButton;
+
+	UPROPERTY(meta = (BindWidget))
+	UButton* TextBoxButton;
 
 	UPROPERTY(meta = (BindWidget))
 	UImage* CharacterImage;

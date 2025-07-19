@@ -17,10 +17,10 @@ void UWTMainMenu::NativeConstruct()
 	if (TutorialButton) TutorialButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnTutorialButtonClicked);
 	if (PracticeButton) PracticeButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnPracticeButtonClicked);
 	if (PlayButton) PlayButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnPlayButtonClicked);
+	if (TextBoxButton) TextBoxButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnTextBoxButtonClicked);
 
 	InitPreviewActor();
 	SetScriptText();
-	// SetPlayerName();
 }
 
 void UWTMainMenu::OnTutorialButtonClicked()
@@ -30,12 +30,21 @@ void UWTMainMenu::OnTutorialButtonClicked()
 
 void UWTMainMenu::OnPracticeButtonClicked()
 {
-
+	UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("Practice")));
 }
 
 void UWTMainMenu::OnPlayButtonClicked()
 {
 	
+}
+
+void UWTMainMenu::OnTextBoxButtonClicked()
+{
+	// 랜덤 캐릭터 세팅
+	PreviewActor->SetPreviewCharacter(GetRandomCharacterType());
+	PreviewActor->SetIdle();
+
+	SetScriptText();
 }
 
 ECharacterType UWTMainMenu::GetRandomCharacterType()
