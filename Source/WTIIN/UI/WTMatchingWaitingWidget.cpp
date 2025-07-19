@@ -38,5 +38,9 @@ void UWTMatchingWaitingWidget::OnMapDecide(const short InMapId)
 		DecidedMapText->SetText(FText::FromString(DecidedMapInfo.MapName));
 	}
 
-
+	FTimerHandle AnimHandle;
+	GetWorld()->GetTimerManager().SetTimer(AnimHandle, FTimerDelegate::CreateLambda([this] {
+		PlayAnimation(DecidedMap);
+		}), 2.0f, false);
+	
 }

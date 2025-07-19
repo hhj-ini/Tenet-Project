@@ -73,5 +73,8 @@ void AWTMainMenuController::BeginPlay()
 void AWTMainMenuController::ShowDecidedMapImage(const short InMapId)
 {
 	UE_LOG(LogTemp, Log, TEXT("Map ID : %d"), InMapId);
-
+	if (WTMatchLoadingWidget)
+	{
+		WTMatchLoadingWidget->OnMapDecide(InMapId);
+	}
 }
