@@ -223,7 +223,7 @@ void LobbyClient::ProcessPacket(const char* pData)
 
 		if (OnMatchSuccess)
 		{
-			OnMatchSuccess(Address);
+			OnMatchSuccess(Address, pPacket->MapNumber);
 		}
 		
 		break;

@@ -7,7 +7,7 @@
 #include "Backend/LobbyClient.h"
 #include "WTGameInstance.generated.h"
 
-
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnMatchSuccess, const short /*MapId*/);
 /**
  * 
  */
@@ -17,6 +17,7 @@ class WTIIN_API UWTGameInstance : public UGameInstance
 	GENERATED_BODY()
 	
 public:
+	FOnMatchSuccess OnMatchSuccess;
 
 	virtual void Init() override;
 	virtual void Shutdown() override;

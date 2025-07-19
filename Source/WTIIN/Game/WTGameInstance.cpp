@@ -15,14 +15,15 @@ void UWTGameInstance::Init()
 #if !UE_SERVER
 	SendLogin();
 
-	Client->OnMatchSuccess = [this](const FString& Address)
+	Client->OnMatchSuccess = [this](const FString& InAddress, const short InMapId)
 	{
-			AsyncTask(ENamedThreads::GameThread, [this, Address]()
+			AsyncTask(ENamedThreads::GameThread, [this, InAddress, InMapId]()
 				{
+					OnMatchSuccess.Broadcast(InMapId);
 					FTimerHandle OpenLevelHandle;
-					GetWorld()->GetTimerManager().SetTimer(OpenLevelHandle, FTimerDelegate::CreateLambda([this, Address]() {
+					GetWorld()->GetTimerManager().SetTimer(OpenLevelHandle, FTimerDelegate::CreateLambda([this, InAddress]() {
 						UE_LOG(LogWTNetwork, Log, TEXT("Connecting To Dediserver"));
-						GetFirstLocalPlayerController()->ClientTravel(Address, ETravelType::TRAVEL_Absolute);
+						GetFirstLocalPlayerController()->ClientTravel(InAddress, ETravelType::TRAVEL_Absolute);
 						//UGameplayStatics::OpenLevel(this, FName(*Address), true);
 						}), 3.0f, false);
 				});

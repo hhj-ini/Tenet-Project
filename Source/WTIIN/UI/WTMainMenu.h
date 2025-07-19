@@ -57,11 +57,15 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* PlayerNameText;
 
+public:
+	UFUNCTION(BlueprintCallable)
+	void SetPlayerName(FText Name);
+
 private:
 	ECharacterType GetRandomCharacterType();
 
-	UFUNCTION(BlueprintCallable)
-	void SetPlayerName(FText Name);
+	
+	
 
 	void InitPreviewActor();
 	void SetScriptText();
