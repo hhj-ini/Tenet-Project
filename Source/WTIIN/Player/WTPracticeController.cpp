@@ -6,6 +6,8 @@
 #include "Character/WTCharacterPlayer.h"
 #include "UI/WTLoadingBeforeIngame.h"
 #include "UI/WTSelectCharacter.h"
+#include "Game/WTPracticeGamemode.h"
+#include "Kismet/GameplayStatics.h"
 
 
 AWTPracticeController::AWTPracticeController()
@@ -81,6 +83,12 @@ void AWTPracticeController::AddSelectCharacterWidgetToViewport()
 
 void AWTPracticeController::OnSelectWidgetConfirmed()
 {
+	AWTPracticeGamemode* WTGM = Cast<AWTPracticeGamemode>(UGameplayStatics::GetGameMode(GetWorld()));
+	if (WTGM)
+	{
+		WTGM->ChangeCharacter(SelectCharacterWidget->GetSelectedCharacter());
+		SelectCharacterWidget->RemoveFromParent();
+	}
 }
 
 void AWTPracticeController::RotateCamera()

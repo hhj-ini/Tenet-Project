@@ -29,6 +29,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "UObject/SoftObjectPtr.h"
 
+#include "WTEnum.h"
 // 임시
 #include "Actor/WTBreakableBlockActor.h"
 
@@ -44,7 +45,6 @@ TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
 	AWTCharacterTabi::StaticClass(),   // 6번	
 	AWTCharacterForce::StaticClass(),  // 7번
 };
-
 
 AWTGameMode::AWTGameMode()
 {

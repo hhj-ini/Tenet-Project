@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "WTEnum.h"
 #include "WTPracticeGamemode.generated.h"
 
 /**
@@ -17,9 +18,16 @@ class WTIIN_API AWTPracticeGamemode : public AGameModeBase
 public:
 	AWTPracticeGamemode();
 	
-	void ChangeCharacter();
+	void ChangeCharacter(ECharacterType Type);
 
 protected:
 	virtual void BeginPlay() override;
 
+	// void RestartPlayer(AController* Controller, ECharacterType Type);
+
+	TSubclassOf<APawn> GetPawnClassToSpawn(ECharacterType Type);
+
+	FTransform FindPlayerStartTransform();
+
+	void SetPlayerSelectedCharacter(AController* NewPlayer, ECharacterType CharacterType);
 };

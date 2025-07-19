@@ -36,9 +36,9 @@ protected:
 	UWTSelectCharacter* SelectCharacterWidget;
 
 	void AddPracticeWidgetToViewport();
-	void RotateCamera();
 
 public:
+	void RotateCamera();
 	void AddSelectCharacterWidgetToViewport();
 	
 	UFUNCTION()
