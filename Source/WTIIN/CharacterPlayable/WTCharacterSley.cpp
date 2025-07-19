@@ -14,6 +14,8 @@
 #include "Character/WTCharacterBase.h"
 #include "Interface/WTPlayerControllerInterface.h"
 #include "Actor/WTBreakableBlockActor.h"
+#include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
 #include "Physics/WTCollision.h"
 #include "Interface/WTInteractableByAttack.h"
 
@@ -55,6 +57,19 @@ AWTCharacterSley::AWTCharacterSley()
         SkillTime = SkillActionMontage->GetPlayLength();
     }
 
+    // Niagara 시스템 로드
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagRef(
+        TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Wind/NS_Projectile_Wind.NS_Projectile_Wind")
+    );
+    if (NiagRef.Succeeded())
+    {
+        MeleeAttackEffect = NiagRef.Object;
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Failed to load Niagara attack effect for Tabi"));
+    }
+
     // 캐릭터 스텟 지정
     SelectedCharacter = FName("Sley");
 
@@ -89,6 +104,110 @@ EWTSkillType AWTCharacterSley::GetSkillType()
 void AWTCharacterSley::BeginPlay()
 {
     Super::BeginPlay();
+}
+
+void AWTCharacterSley::Tick(float DeltaTime)
+{
+    Super::Tick(DeltaTime);
+
+    // ActiveEffects 뒤에서부터 순회하며 이동 & 파괴 처리
+    for (int32 i = ActiveEffects.Num() - 1; i >= 0; --i)
+    {
+        FAttackEffectState& Eff = ActiveEffects[i];
+        if (!Eff.Component)
+        {
+            ActiveEffects.RemoveAt(i);
+            continue;
+        }
+
+        // 한 프레임 이동량
+        float Step = Eff.Speed * DeltaTime;
+
+        // 위치 갱신
+        FVector NewLoc = Eff.Component->GetComponentLocation() + Eff.Direction * Step;
+        Eff.Component->SetWorldLocation(NewLoc);
+
+        // 남은 거리 차감
+        Eff.RemainingDistance -= Step;
+        if (Eff.RemainingDistance <= 0.f)
+        {
+            // 다 쓰면 컴포넌트 제거
+            Eff.Component->DestroyComponent();
+            ActiveEffects.RemoveAt(i);
+        }
+    }
+}
+
+void AWTCharacterSley::Attack()
+{
+    Super::Attack();
+
+    // 타이머로 딜레이 주기
+    if (EffectDelay > 0.f)
+    {
+        GetWorld()->GetTimerManager().SetTimer(
+            AttackEffectTimerHandle,
+            this,
+            &AWTCharacterSley::SpawnAttackEffect,
+            EffectDelay,
+            false
+        );
+    }
+    else
+    {
+        SpawnAttackEffect();
+    }
+}
+
+void AWTCharacterSley::AttackWithDirection(float AttackAngleDegrees)
+{
+    Super::AttackWithDirection(AttackAngleDegrees);
+
+    // 타이머로 딜레이 주기
+    if (EffectDelay > 0.f)
+    {
+        GetWorld()->GetTimerManager().SetTimer(
+            AttackEffectTimerHandle,
+            this,
+            &AWTCharacterSley::SpawnAttackEffect,
+            EffectDelay,
+            false
+        );
+    }
+    else
+    {
+        SpawnAttackEffect();
+    }
+}
+
+void AWTCharacterSley::SpawnAttackEffect()
+{
+    if (!MeleeAttackEffect)
+        return;
+
+    // 스폰 위치 & 회전
+    FVector SpawnLoc = GetActorLocation() + GetActorForwardVector() * 200.f;
+    FRotator SpawnRot = GetActorRotation();
+
+    // Niagara 컴포넌트 생성(월드에 독립 실행)
+    UNiagaraComponent* Comp = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+        GetWorld(),
+        MeleeAttackEffect,
+        SpawnLoc,
+        SpawnRot
+    );
+
+    if (Comp)
+    {
+        // 상태 초기화 후 배열에 추가
+        FAttackEffectState NewState;
+        NewState.Component = Comp;
+        NewState.RemainingDistance = AttackEffectMoveDistance;
+        NewState.Speed = AttackEffectMoveSpeed;
+        NewState.Direction = GetActorForwardVector();
+
+        ActiveEffects.Add(MoveTemp(NewState));
+    }
 }
 
 //========================================================================================================================
