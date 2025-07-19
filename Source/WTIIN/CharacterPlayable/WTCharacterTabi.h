@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "Character/WTCharacterPlayerMelee.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "WTCharacterTabi.generated.h"
 
 UCLASS()
@@ -19,14 +21,30 @@ protected:
 
 protected:
 	virtual void Attack() override;
-
-	// ±ÙÁ¢ °ø°İ °ü·Ã ÆÄ¶ó¹ÌÅÍ¸¦ ÀçÁ¤ÀÇÇÏ¿© 3x3m ¹üÀ§ Àû¿ë
-	virtual float GetMeleeAttackBoxCenterOffset() const override { return 150.f; } // ¹Ú½º Áß½ÉÀ» 150 À¯´Ö Àü¹æÀ¸·Î ÀÌµ¿
-	virtual FVector GetMeleeAttackBoxHalfExtent() const override { return FVector(150.f, 150.f, 150.f); } // 3x3m ¹Ú½º (¹İÄ¡¼ö)
+	virtual void AttackWithDirection(float AttackAngleDegrees) override;
 
 protected:
-	// ½ºÅ³ ¿µ¿ª °ü·Ã ÆÄ¶ó¹ÌÅÍ ÀçÁ¤ÀÇ (¹İÁö¸§, Áö¼Ó½Ã°£, È¿°ú Å¸ÀÔ)
-	// ±âº» ¿µ¿ª ¹İÁö¸§ 400 (Áï, Áö¸§ 8m), Áö¼Ó½Ã°£ 6ÃÊ, È¿°ú Å¸ÀÔ "Freeze"
+	void SpawnAttackEffect();
+
+	// ì´í™íŠ¸ ìŠ¤í°ìš© íƒ€ì´ë¨¸ í•¸ë“¤ëŸ¬
+	FTimerHandle AttackEffectTimerHandle;
+
+	// ì´í™íŠ¸ ì¬ìƒ ë”œë ˆì´ (ì´ˆ)
+	UPROPERTY(EditDefaultsOnly, Category = VFX, meta = (ClampMin = "0", UIMin = "0"))
+	float EffectDelay = 0.2f;
+
+	// ê³µê²© ì´í™íŠ¸ (Niagara ì‹œìŠ¤í…œ)
+	UPROPERTY(EditDefaultsOnly, Category = VFX)
+	UNiagaraSystem * MeleeAttackEffect;
+
+protected:
+	// ê·¼ì ‘ ê³µê²© ê´€ë ¨ íŒŒë¼ë¯¸í„°ë¥¼ ì¬ì •ì˜í•˜ì—¬ 3x3m ë²”ìœ„ ì ìš©
+	virtual float GetMeleeAttackBoxCenterOffset() const override { return 150.f; } // ë°•ìŠ¤ ì¤‘ì‹¬ì„ 150 ìœ ë‹› ì „ë°©ìœ¼ë¡œ ì´ë™
+	virtual FVector GetMeleeAttackBoxHalfExtent() const override { return FVector(150.f, 150.f, 150.f); } // 3x3m ë°•ìŠ¤ (ë°˜ì¹˜ìˆ˜)
+
+protected:
+	// ìŠ¤í‚¬ ì˜ì—­ ê´€ë ¨ íŒŒë¼ë¯¸í„° ì¬ì •ì˜ (ë°˜ì§€ë¦„, ì§€ì†ì‹œê°„, íš¨ê³¼ íƒ€ì…)
+	// ê¸°ë³¸ ì˜ì—­ ë°˜ì§€ë¦„ 400 (ì¦‰, ì§€ë¦„ 8m), ì§€ì†ì‹œê°„ 6ì´ˆ, íš¨ê³¼ íƒ€ì… "Freeze"
 	virtual float GetSkillAreaRadius() const { return 400.f; }
 	virtual float GetSkillAreaLifeTime() const { return 6.f; }
 	virtual FName GetSkillAreaEffectType() const { return FName("Freeze"); }
