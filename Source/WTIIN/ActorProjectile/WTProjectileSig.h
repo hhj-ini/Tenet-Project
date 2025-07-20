@@ -54,6 +54,8 @@ protected:
 	// DoT Area를 생성하는 함수
 	void SpawnDamageArea();
 
+	void OnAreaEffectFinished(UNiagaraComponent* FinishedComponent);
+
 	UFUNCTION()
 	void OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
@@ -74,6 +76,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category = "VFX")
 	UNiagaraSystem* HitEffect;
+
+	UPROPERTY(EditDefaultsOnly, Category = "VFX")
+	UNiagaraSystem* AreaEffect;
 
 	virtual void SpawnHitEffect() override;
 };

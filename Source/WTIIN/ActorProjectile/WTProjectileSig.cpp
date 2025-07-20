@@ -56,6 +56,14 @@ AWTProjectileSig::AWTProjectileSig()
 	{
 		HitEffect = HitEffectRef.Object;
 	}
+
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> AreaEffectRef(
+		TEXT("/Game/WTIIN/Basic_VFX/Niagara/NS_Basic_5.NS_Basic_5")
+	);
+	if (AreaEffectRef.Succeeded())
+	{
+		AreaEffect = AreaEffectRef.Object;
+	}
 }
 
 void AWTProjectileSig::BeginPlay()
@@ -169,12 +177,53 @@ void AWTProjectileSig::SpawnDamageArea()
 	FRotator SpawnRotation = FRotator::ZeroRotator;
 
 	// 영역 액터 생성
-	AWTSkillArea* DamageArea = GetWorld()->SpawnActor<AWTSkillArea>(AWTSkillArea::StaticClass(), SpawnLocation, SpawnRotation, SpawnParams);
+	AWTSkillArea* DamageArea = GetWorld()->SpawnActor<AWTSkillArea>(
+		AWTSkillArea::StaticClass(),
+		SpawnLocation,
+		SpawnRotation,
+		SpawnParams
+	);
+
 	if (DamageArea)
 	{
 		// 영역 초기화: 반지름 300, 지속시간 1초, 효과 타입 "DoT"
-		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial, 150.f, 1.f, FName("DoT"));
+		DamageArea->InitializeSkillArea(GetOwner(), StaticCachedBaseMaterial, 150.f, 2.f, FName("DoT"));
+		DamageArea->SetActorHiddenInGame(true);
+
+		FVector EffectLocation = SpawnLocation + FVector(0.f, 0.f, 10.f);
+
+		if (AreaEffect)
+		{
+			// 1) 이펙트 스폰하면서 AutoDestroy=true
+			UNiagaraComponent* AreaVFXComp = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+				this,
+				AreaEffect,
+				EffectLocation,
+				FRotator::ZeroRotator,
+				FVector(2.f),     // 스케일
+				true,             // bAutoDestroy
+				true              // bAutoActivate
+			);
+
+			if (AreaVFXComp)
+			{
+				// 혹시 모를 안전장치
+				AreaVFXComp->SetAutoDestroy(true);
+
+				// 완료 시점에 호출될 델리게이트 바인드
+				AreaVFXComp->OnSystemFinished.AddDynamic(
+					this,
+					&AWTProjectileSig::OnAreaEffectFinished
+				);
+			}
+		}
 	}
+}
+
+void AWTProjectileSig::OnAreaEffectFinished(UNiagaraComponent* FinishedComponent)
+{
+	// 이펙트 재생 끝나면 컴포넌트 자체를 파괴
+	FinishedComponent->DestroyComponent();
 }
 
 void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor,
