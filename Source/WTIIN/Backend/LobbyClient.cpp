@@ -6,6 +6,12 @@
 #include "WTIIN.h"
 #include "Protocol.h"
 
+namespace boost
+{
+	void boost::throw_exception(std::exception const&) {}
+	// boost throw_exception 링커 에러를 피하기 위함.
+	// 언리얼에서는 예외가 비활성화 되어있음
+}
 
 LobbyClient::LobbyClient(boost::asio::io_context& io_context)
 	: m_IOContext(io_context), m_Socket(io_context)
