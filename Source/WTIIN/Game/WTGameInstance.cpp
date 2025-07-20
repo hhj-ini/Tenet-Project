@@ -15,16 +15,17 @@ void UWTGameInstance::Init()
 #if !UE_SERVER
 	SendLogin();
 
-	Client->OnMatchSuccess = [this](const FString& Address)
+	Client->OnMatchSuccess = [this](const FString& InAddress, const short InMapId)
 	{
-			AsyncTask(ENamedThreads::GameThread, [this, Address]()
+			AsyncTask(ENamedThreads::GameThread, [this, InAddress, InMapId]()
 				{
+					OnMatchSuccess.Broadcast(InMapId);
 					FTimerHandle OpenLevelHandle;
-					GetWorld()->GetTimerManager().SetTimer(OpenLevelHandle, FTimerDelegate::CreateLambda([this, Address]() {
+					GetWorld()->GetTimerManager().SetTimer(OpenLevelHandle, FTimerDelegate::CreateLambda([this, InAddress]() {
 						UE_LOG(LogWTNetwork, Log, TEXT("Connecting To Dediserver"));
-						GetFirstLocalPlayerController()->ClientTravel(Address, ETravelType::TRAVEL_Absolute);
+						GetFirstLocalPlayerController()->ClientTravel(InAddress, ETravelType::TRAVEL_Absolute);
 						//UGameplayStatics::OpenLevel(this, FName(*Address), true);
-						}), 3.0f, false);
+						}), 5.0f, false);
 				});
 	};
 #endif
@@ -90,9 +91,11 @@ void UWTGameInstance::SendLogin()
 
 	IOContext = std::make_shared<boost::asio::io_context>();
 
-	boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("127.0.0.1"), PORT);	// 윈도우
+	//boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("127.0.0.1"), PORT);	// 윈도우
 
 	//boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("192.168.158.72"), PORT);		// 우분투 리눅스
+
+	boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("3.38.137.49"), PORT);	// 윈도우 ec2
 
 	Client = std::make_unique<LobbyClient>(*IOContext);
 	Client->Connect(endpoint);

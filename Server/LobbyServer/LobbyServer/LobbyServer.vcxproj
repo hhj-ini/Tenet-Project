@@ -120,7 +120,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>"C:\UE\UnrealEngine\Engine\Source\ThirdParty\Boost\boost-1_82_0\include"</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>"C:\UE_release\UnrealEngine\Engine\Source\ThirdParty\Boost\boost-1_82_0\include" </AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -135,6 +136,7 @@
     <ClInclude Include="MatchingManager.h" />
     <ClInclude Include="Protocol.h" />
     <ClInclude Include="ServerSession.h" />
+    <ClInclude Include="WTIINNetwork.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="GameServerManager.cpp" />

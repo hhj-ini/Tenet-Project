@@ -1,7 +1,7 @@
 #include "MatchingManager.h"
 #include "Protocol.h"
+#include "WTIINNetwork.h"
 
-constexpr int MAX_GAME_PLAYER_NUM = 3;	// 원래는 6. 디버깅으로 잠시 3
 
 MatchingManager::MatchingManager()
 	: ServerManager(7000, 8000)

@@ -6,12 +6,13 @@ const unsigned short PORT = 31400;
 const int MAX_NAME_LEN = 7;
 const int MAX_RECEIVE_BUFFER_LEN = 512;
 
-
 const short LOGIN_PKT_CS = 1;
 const short LOGIN_SUCCESS_PKT_SC = 2;
 const short MATCH_REQUEST_CS = 3;
 const short MATCH_SUCCESS_SC = 4;
 const short MATCH_CANCEL_CS = 5;
+
+
 
 struct PKT_HEADER {
 	unsigned char nID;

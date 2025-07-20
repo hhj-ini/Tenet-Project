@@ -5,7 +5,29 @@
 #include "CoreMinimal.h"
 #include "Character/WTCharacterPlayerMelee.h"
 #include "Interface/WTRestoreBlockInterface.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "WTCharacterSley.generated.h"
+
+USTRUCT()
+struct FAttackEffectState
+{
+	GENERATED_BODY()
+
+	// 실제 Niagara 컴포넌트
+	UPROPERTY()
+	UNiagaraComponent* Component = nullptr;
+
+	// 남은 이동 거리
+	float RemainingDistance = 0.f;
+
+	// 초당 이동 속도
+	float Speed = 0.f;
+
+	// 이동 방향 (월드)
+	FVector Direction = FVector::ZeroVector;
+};
+
 
 /**
  * 
@@ -22,13 +44,42 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void Attack() override;
+	virtual void Tick(float DeltaTime) override;
+	virtual void AttackWithDirection(float AttackAngleDegrees) override;
+
+protected:
+	void SpawnAttackEffect();
+
+	// 이펙트 스폰용 타이머 핸들러
+	FTimerHandle AttackEffectTimerHandle;
+
+	// 이펙트 재생 딜레이 (초)
+	UPROPERTY(EditDefaultsOnly, Category = VFX, meta = (ClampMin = "0", UIMin = "0"))
+	float EffectDelay = 0.2f;
+
+	// 공격 이펙트 (Niagara 시스템)
+	UPROPERTY(EditDefaultsOnly, Category = VFX)
+	UNiagaraSystem* MeleeAttackEffect;
+
+	// 이펙트 이동 거리 (유닛)
+	UPROPERTY(EditDefaultsOnly, Category = VFX, meta = (ClampMin = "0.0"))
+	float AttackEffectMoveDistance = 200.f;
+
+	// 이펙트 이동 속도 (유닛/초)
+	UPROPERTY(EditDefaultsOnly, Category = VFX, meta = (ClampMin = "0.0"))
+	float AttackEffectMoveSpeed = 3000.f;
+
+private:
+	// 액티브 이펙트 상태 리스트
+	UPROPERTY()
+	TArray<FAttackEffectState> ActiveEffects;
 
 protected:
 	virtual void AttackHitCheck() override;
 
 	// 근접 공격에 디버프를 적용시킬 함수
 	void ApplySlowDebuffToTarget(AWTCharacterBase* Target, float SlowPercentage, float Duration);
-
 
 protected:
 	// Sley 돌진 스킬 구현

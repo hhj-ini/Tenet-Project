@@ -6,6 +6,8 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
 #include "Components/CapsuleComponent.h"
 
 AWTCharacterTabi::AWTCharacterTabi()
@@ -46,6 +48,19 @@ AWTCharacterTabi::AWTCharacterTabi()
 		SkillTime = SkillActionMontage->GetPlayLength();
 	}
 
+	// Niagara 시스템 로드
+	static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagRef(
+		TEXT("/Game/WTIIN/StylizedToonSlash01/Particles/Niagara/NS_ky_slash.NS_ky_slash")
+	);
+	if (NiagRef.Succeeded())
+	{
+		MeleeAttackEffect = NiagRef.Object;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Failed to load Niagara attack effect for Tabi"));
+	}
+
 	// 캐릭터 스텟 지정
 	SelectedCharacter = FName("Tabi");
 	 
@@ -65,4 +80,58 @@ void AWTCharacterTabi::BeginPlay()
 void AWTCharacterTabi::Attack()
 {
 	Super::Attack();
+
+	// 타이머로 딜레이 주기
+	if (EffectDelay > 0.f)
+	{
+		GetWorld()->GetTimerManager().SetTimer(
+			AttackEffectTimerHandle,
+			this,
+			&AWTCharacterTabi::SpawnAttackEffect,
+			EffectDelay,
+			false
+		);
+	}
+	else
+	{
+		SpawnAttackEffect();
+	}
+}
+
+void AWTCharacterTabi::AttackWithDirection(float AttackAngleDegrees)
+{
+	Super::AttackWithDirection(AttackAngleDegrees);
+
+	// 타이머로 딜레이 주기
+	if (EffectDelay > 0.f)
+	{
+		GetWorld()->GetTimerManager().SetTimer(
+			AttackEffectTimerHandle,
+			this,
+			&AWTCharacterTabi::SpawnAttackEffect,
+			EffectDelay,
+			false
+		);
+	}
+	else
+	{
+		SpawnAttackEffect();
+	}
+}
+
+void AWTCharacterTabi::SpawnAttackEffect()
+{
+	if (!MeleeAttackEffect) return;
+	
+	FVector SpawnLocation = GetActorLocation() + GetActorForwardVector() * 100.f;
+	FRotator SpawnRotation = GetActorRotation();
+	SpawnRotation.Roll += -90.f;
+	
+	// Niagara 시스템 스폰
+	UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+		GetWorld(),
+		MeleeAttackEffect,
+		SpawnLocation,
+		SpawnRotation
+	);
 }

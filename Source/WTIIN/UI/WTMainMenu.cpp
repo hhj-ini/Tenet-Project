@@ -11,13 +11,14 @@
 #include "Game/WTPlayerState.h"
 #include "Kismet/GameplayStatics.h"
 #include "WTEnum.h"
+#include "Player/WTMainMenuController.h"
 
 void UWTMainMenu::NativeConstruct()
 {
 	if (TutorialButton) TutorialButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnTutorialButtonClicked);
 	if (PracticeButton) PracticeButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnPracticeButtonClicked);
-	if (PlayButton) PlayButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnPlayButtonClicked);
 	if (TextBoxButton) TextBoxButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnTextBoxButtonClicked);
+	if (PlayButton) PlayButton->OnPressed.AddDynamic(this, &UWTMainMenu::OnPlayButtonClicked);
 
 	InitPreviewActor();
 	SetScriptText();
@@ -35,7 +36,12 @@ void UWTMainMenu::OnPracticeButtonClicked()
 
 void UWTMainMenu::OnPlayButtonClicked()
 {
-	
+	// 여기서 플레이어 컨트롤러 접근해서 매칭 대기 위젯 생성
+	AWTMainMenuController* MainMenuPC = Cast<AWTMainMenuController>(GetOwningPlayer());
+	if (MainMenuPC)
+	{
+		MainMenuPC->CreateMatchingWidget();
+	}
 }
 
 void UWTMainMenu::OnTextBoxButtonClicked()

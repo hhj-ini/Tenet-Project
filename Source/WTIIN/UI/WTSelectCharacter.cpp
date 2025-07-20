@@ -5,6 +5,7 @@
 #include "Components/Button.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
+#include "Animation/WidgetAnimation.h"
 #include "Game/WTPlayerState.h"
 #include "GameFramework/GameStateBase.h"
 #include "WTIIN.h"
@@ -20,70 +21,6 @@ void UWTSelectCharacter::NativeConstruct()
 	if (TabiButton) TabiButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnTabiButtonClicked);
 	if (ForceButton) ForceButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnForceButtonClicked);
 	if (CompleteButton) CompleteButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnCompleteButtonClicked);
-
-	// 기본 초상화 이미지 Load
-	UTexture2D* EnemyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemyNotSelected.C_EnemyNotSelected"));
-	if (EnemyNotSelectedTexture)
-	{
-		SelectStatePortraitMap.Add(ECharSelectType::EnemyNotSelected, EnemyNotSelectedTexture);
-	}
-
-	UTexture2D* EnemySelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_EnemySelected.C_EnemySelected"));
-	if (EnemySelectedTexture)
-	{
-		SelectStatePortraitMap.Add(ECharSelectType::EnemySelected, EnemySelectedTexture);
-	}
-
-	UTexture2D* AllyNotSelectedTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_NotSelected.C_NotSelected"));
-	if (AllyNotSelectedTexture)
-	{
-		SelectStatePortraitMap.Add(ECharSelectType::AllyNotSelected, AllyNotSelectedTexture);
-	}
-
-	// 캐릭터 초상화 Load
-	UTexture2D* DescentTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Descent.C_Descent"));
-	if (DescentTexture)
-	{
-		CharacterPortraitMap.Add(ECharacterType::Descent, DescentTexture);
-	}
-
-	UTexture2D* RicoTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Rico.C_Rico"));
-	if (RicoTexture)
-	{
-		CharacterPortraitMap.Add(ECharacterType::Rico, RicoTexture);
-	}
-
-	UTexture2D* MadTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Mad.C_Mad"));
-	if (MadTexture)
-	{
-		CharacterPortraitMap.Add(ECharacterType::Mad, MadTexture);
-	}
-
-	UTexture2D* SleyTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Sley.C_Sley"));
-	if (SleyTexture)
-	{
-		CharacterPortraitMap.Add(ECharacterType::Sley, SleyTexture);
-	}
-
-	UTexture2D* SigTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Sig.C_Sig"));
-	if (SigTexture)
-	{
-		CharacterPortraitMap.Add(ECharacterType::Sig, SigTexture);
-	}
-
-	UTexture2D* TabiTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Tabi.C_Tabi"));
-	if (TabiTexture)
-	{
-		CharacterPortraitMap.Add(ECharacterType::Tabi, TabiTexture);
-	}
-
-	UTexture2D* ForceTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/MainMenu/Characters/Circle/C_Force.C_Force"));
-	if (ForceTexture)
-	{
-		CharacterPortraitMap.Add(ECharacterType::Force, ForceTexture);
-	}
-
-
 
 	// 캐릭터 오버레이 Load
 	UTexture2D* DescentOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/descent_original.descent_original"));
@@ -176,15 +113,6 @@ void UWTSelectCharacter::NativeConstruct()
 		ReadyOverlayImage = ReadyTexture;
 	}	
 
-	// 팀 초상화를 모두 기본으로 변경
-	AllyCharacter1->SetBrushFromTexture(AllyNotSelectedTexture);
-	AllyCharacter2->SetBrushFromTexture(AllyNotSelectedTexture);
-	AllyCharacter3->SetBrushFromTexture(AllyNotSelectedTexture);
-
-	EnemyCharacter1->SetBrushFromTexture(EnemyNotSelectedTexture);
-	EnemyCharacter2->SetBrushFromTexture(EnemyNotSelectedTexture);
-	EnemyCharacter3->SetBrushFromTexture(EnemyNotSelectedTexture);
-
 	CurrentButtonState = 0;
 	SelectedCharacter = ECharacterType::None;
 }
@@ -204,44 +132,63 @@ void UWTSelectCharacter::EnableAllButtons()
 void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Character)
 {
 	// 아군 팀이 캐릭터 선택했을 때 초상화 변경
-	UTexture2D** FoundPortrait = CharacterPortraitMap.Find(Character);
+	UTexture2D* FoundPortrait = CharacterOverlayMap.Find(Character)->UnselectetdTexture;
 
-	if (!FoundPortrait || !(*FoundPortrait)) return;
+	if (!FoundPortrait) return;
 
 	UImage* TargetImage = nullptr;
+	UWidgetAnimation* TargetAnimation = nullptr;
 	switch (Index % 3)
 	{
-	case 0: TargetImage = AllyCharacter1; break;
-	case 1: TargetImage = AllyCharacter2; break;
-	case 2: TargetImage = AllyCharacter3; break;
+	case 0: 
+		TargetImage = AllySelectedCharImg1;
+		TargetAnimation = Ally1Selected;
+		break;
+	case 1: 
+		TargetImage = AllySelectedCharImg2;
+		TargetAnimation = Ally2Selected;
+		break;
+	case 2:
+		TargetImage = AllySelectedCharImg3;
+		TargetAnimation = Ally3Selected;
+		break;
 	default: return;
 	}
 
 	if (TargetImage)
 	{
-		TargetImage->SetBrushFromTexture(*FoundPortrait);
+		TargetImage->SetBrushFromTexture(FoundPortrait);
+	}
+
+	if (TargetAnimation)
+	{
+		PlayAnimation(TargetAnimation);
 	}
 	ChangeButtonOverlayImage(Character, EButtonStatus::Ready);
 }
 
 void UWTSelectCharacter::ChangeEmemyCharacterImage(int Index)
 {
-	// 상대 팀이 선택 확정했을 경우 이미지 변경
-	UTexture2D** SelectEnemy = SelectStatePortraitMap.Find(ECharSelectType::EnemySelected);
-	if (!SelectEnemy || !(*SelectEnemy)) return;
+	// 상대 팀이 선택 확정했을 경우 애니메이션 재생
 
-	UImage* TargetImage = nullptr;
+	UWidgetAnimation* TargetAnimation = nullptr;
 	switch (Index % 3)
 	{
-	case 0: TargetImage = EnemyCharacter1; break;
-	case 1: TargetImage = EnemyCharacter2; break;
-	case 2: TargetImage = EnemyCharacter3; break;
+	case 0: 
+		TargetAnimation = Enemy1Selected;
+		break;
+	case 1: 
+		TargetAnimation = Enemy2Selected;
+		break;
+	case 2: 
+		TargetAnimation = Enemy3Selected;
+		break;
 	default: return;
 	}
 
-	if (TargetImage)
+	if (TargetAnimation)
 	{
-		TargetImage->SetBrushFromTexture(*SelectEnemy);
+		PlayAnimation(TargetAnimation);
 	}
 }
 

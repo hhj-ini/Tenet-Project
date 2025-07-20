@@ -117,8 +117,8 @@ HANDLE GameServerManager::SpawnServerProcess(int Port, int MapIndex)
 	
 
 	std::stringstream ss;
-	// ss << "C:\\Users\\WhaleTek_MK2\\Desktop\\WTIIN\\tenet-project\\Packed\\20250719\\WindowsServer\\WTIINServer.exe " << MapName <<  " -log -port=" << Port;	// 데탑
-	ss << "\"C:\\Users\\USER\\Documents\\Unreal Projects\\WT\\tenet-project\\Packed\\20250719\\WindowsServer\\WTIINServer.exe\" " << MapName << " -log -port=" << Port;		// 놑북
+	ss << "\"C:\\Users\\WhaleTek_MK2\\Desktop\\WTIIN\\tenet-project\\Packed\\20250719\\WindowsServer\\WTIINServer.exe\" " << MapName <<  " -log -port=" << Port;	// 데탑
+	//ss << "\"C:\\Users\\USER\\Documents\\Unreal Projects\\WT\\tenet-project\\Packed\\20250719\\WindowsServer\\WTIINServer.exe\" " << MapName << " -log -port=" << Port;		// 놑북
 	std::string command = ss.str();
 
 	STARTUPINFOA StartupInfo = { sizeof(StartupInfo) };

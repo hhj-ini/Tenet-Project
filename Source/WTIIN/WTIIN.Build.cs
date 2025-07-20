@@ -19,9 +19,9 @@ public class WTIIN : ModuleRules
         if (Target.Type != TargetType.Server)
         {
             PublicDependencyModuleNames.Add("Boost");
-            PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "../../Server/LobbyServer/LobbyServer"));
+            
         }
-
+        PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "../../Server/LobbyServer/LobbyServer"));
         PublicDefinitions.Add("WITH_CUSTOM_REPLICATION_CONDITIONS=1");
 
         // Uncomment if you are using Slate UI

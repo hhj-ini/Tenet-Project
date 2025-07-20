@@ -43,8 +43,6 @@ protected:
 
 	
 private:
-	TMap<ECharSelectType, UTexture2D*> SelectStatePortraitMap;
-	TMap<ECharacterType, UTexture2D*> CharacterPortraitMap;
 	TMap<ECharacterType, FCharacterTextureSet> CharacterOverlayMap;
 	ECharacterType SelectedCharacter;
 
@@ -114,23 +112,33 @@ private:
 
 	// 아군 팀 초상화
 	UPROPERTY(meta = (BindWidget))
-	UImage* AllyCharacter1;
+	UImage* AllySelectedCharImg1;
 
 	UPROPERTY(meta = (BindWidget))
-	UImage* AllyCharacter2;
+	UImage* AllySelectedCharImg2;
 
 	UPROPERTY(meta = (BindWidget))
-	UImage* AllyCharacter3;
+	UImage* AllySelectedCharImg3;
 
-	// 적군 팀 초상화
-	UPROPERTY(meta = (BindWidget))
-	UImage* EnemyCharacter1;
+	// Anim Section
+private:
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* Ally1Selected;
 
-	UPROPERTY(meta = (BindWidget))
-	UImage* EnemyCharacter2;
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* Ally2Selected;
 
-	UPROPERTY(meta = (BindWidget))
-	UImage* EnemyCharacter3;
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* Ally3Selected;
+
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* Enemy1Selected;
+
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* Enemy2Selected;
+
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* Enemy3Selected;
 
 private:
 	UFUNCTION()
