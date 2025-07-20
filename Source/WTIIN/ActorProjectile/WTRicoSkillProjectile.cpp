@@ -9,8 +9,8 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
 
-#define RICO_SKILL_NIAGARA TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Arcade/NS_Projectile_Arcade.NS_Projectile_Arcade")
-#define RICO_SKILL_NIAGARA_HIT TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile_Hit7.NS_Projectile_Hit7")
+#define RICO_SKILL_NIAGARA TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile10.NS_Projectile10")
+#define RICO_SKILL_NIAGARA_HIT TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile_Hit10.NS_Projectile_Hit10")
 
 
 AWTRicoSkillProjectile::AWTRicoSkillProjectile()
