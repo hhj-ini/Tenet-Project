@@ -17,6 +17,7 @@ class WTIIN_API AWTMainMenuController : public APlayerController
 	
 public:
 	AWTMainMenuController();
+	void CreateMatchingWidget();
 protected:
 	virtual void BeginPlay() override;
 	
@@ -32,8 +33,8 @@ protected:
 	TObjectPtr<class UWTMainMenu> WTMainMenuWidget;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
-	TSubclassOf<class UUserWidget> WTMatchLoadingWidgetClass;
+	TSubclassOf<class UWTMatchingWaitingWidget> WTMatchLoadingWidgetClass;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
-	TObjectPtr<class UUserWidget> WTMatchLoadingWidget;
+	TObjectPtr<class UWTMatchingWaitingWidget> WTMatchLoadingWidget;
 };

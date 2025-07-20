@@ -9,6 +9,18 @@
 class UImage;
 class UTextBlock;
 
+USTRUCT(BlueprintType)
+struct FMapInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString MapName;
+
+	UPROPERTY()
+	FString ImagePath;
+};
+
 /**
  * 
  */
@@ -18,7 +30,8 @@ class WTIIN_API UWTMatchingWaitingWidget : public UUserWidget
 	GENERATED_BODY()
 	
 public:
-
+	virtual void NativeConstruct() override;
+	void OnMapDecide(const short InMapId);
 
 	// Binding Section 
 private:
@@ -30,4 +43,9 @@ private:
 
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* DecidedMap;
+
+	// Map Info 
+private:
+	UPROPERTY()
+	TMap<int16, FMapInfo> MapInfoTable;
 };

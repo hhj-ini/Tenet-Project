@@ -214,9 +214,11 @@ void LobbyClient::ProcessPacket(const char* pData)
 		int32 Port = pPacket->PortNumber;
 		UE_LOG(LogWTNetwork, Log, TEXT("Matching Result : %s / PORT : %d / Map : %d"), pPacket->bMatchSuccess ? TEXT("true") : TEXT("false"), Port, pPacket->MapNumber);
 		
-		FString IP = TEXT("127.0.0.1:");	// 윈도우
+		//FString IP = TEXT("127.0.0.1:");	// 윈도우
 
 		//FString IP = TEXT("192.168.158.72:");	// 리눅스
+
+		FString IP = TEXT("3.38.137.49:");	// 윈도우 ec2
 		FString PortStr = FString::FromInt(Port);
 
 		FString Address = IP + PortStr;

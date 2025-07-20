@@ -99,6 +99,7 @@ void AWTPlayerController::BeginPlay()
 					WTLoadingWidget->WidgetEnd();
 				}
 			}), 3.0f, false);
+			// 에디터에서는 3초 뒤에 로딩 위젯 종료.
 #endif
 		}
 

@@ -34,6 +34,7 @@
 #include "Actor/WTBreakableBlockActor.h"
 
 #include "WTIIN.h"
+#include "WTIINNetwork.h"
 
 // 순서 수정 금지
 TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
@@ -365,7 +366,7 @@ void AWTGameMode::PostLogin(APlayerController* NewPlayer)
 	
 #else
 	// 에디터가 아니라면 모든 플레이어들이 들어오면 매치 시작
-	if (GetNumPlayers() >= 6)
+	if (GetNumPlayers() >= MAX_GAME_PLAYER_NUM)
 	{	
 		GetWorldTimerManager().SetTimer(SelectTimerHandle, this, &AWTGameMode::SelectTimerUpdate, 1.0f, true);
 	}
