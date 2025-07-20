@@ -44,7 +44,7 @@ protected:
 	FLinearColor SphereColor1 = FLinearColor::Red;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
-	FLinearColor SphereColor2 = FLinearColor::Red;
+	FLinearColor SphereColor2 = FLinearColor::White;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Skill|VFX")
 	float SphereSize = 1.0f;
