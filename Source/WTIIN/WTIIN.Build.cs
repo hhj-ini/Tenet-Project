@@ -24,6 +24,7 @@ public class WTIIN : ModuleRules
         PublicIncludePaths.Add(Path.Combine(ModuleDirectory, "../../Server/LobbyServer/LobbyServer"));
         PublicDefinitions.Add("WITH_CUSTOM_REPLICATION_CONDITIONS=1");
 
+        PublicDefinitions.Add("BOOST_THROW_EXCEPTION_DISABLE");
         // Uncomment if you are using Slate UI
         // PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
 
@@ -32,6 +33,6 @@ public class WTIIN : ModuleRules
 
         // To include OnlineSubsystemSteam, add it to the plugins section in your uproject file with the Enabled attribute set to true
 
-        
+
     }
 }
