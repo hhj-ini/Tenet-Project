@@ -12,9 +12,16 @@
 
 void UWTProjectileSpeedSkillEffect::BeginDestroy()
 {
-    if (UWorld* World = /* Outer로부터 */ Cast<AActor>(GetOuter())->GetWorld())
+    // 안전하게 Outer → AActor → UWorld 순으로 널 체크
+    if (UObject* Outer = GetOuter())
     {
-        World->GetTimerManager().ClearAllTimersForObject(this);
+        if (AActor* OuterActor = Cast<AActor>(Outer))
+        {
+            if (UWorld* World = OuterActor->GetWorld())
+            {
+                World->GetTimerManager().ClearAllTimersForObject(this);
+            }
+        }
     }
     Super::BeginDestroy();
 }
