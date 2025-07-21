@@ -44,6 +44,7 @@ void UWTGameInstance::SendMatchingPacket()
 {
 #if !UE_SERVER
 	Client->SendMatchingRequestPacket();
+	bMatcingReqeustState = true;
 #endif
 }
 
@@ -51,6 +52,7 @@ void UWTGameInstance::SendMatchingCancelPacket()
 {
 #if !UE_SERVER
 	Client->SendMatchingCancelPacket();
+	bMatcingReqeustState = false;
 #endif
 }
 
@@ -59,6 +61,12 @@ void UWTGameInstance::SendQuitGame()
 {
 #if !UE_SERVER
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
+
+	if (bMatcingReqeustState)
+	{
+		Client->SendMatchingCancelPacket();
+	}
+
 	if (Client)
 	{
 		Client->Close();

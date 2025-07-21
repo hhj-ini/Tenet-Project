@@ -44,5 +44,7 @@ private:
 	std::unique_ptr<LobbyClient> Client;
 	std::shared_ptr<boost::asio::io_context> IOContext;
 	std::unique_ptr<std::thread> IOThread;
+
+	uint8 bMatcingReqeustState : 1 = false;
 #endif
 };
