@@ -5,12 +5,41 @@
 #include <boost/bind/bind.hpp>
 #include "WTIIN.h"
 #include "Protocol.h"
+#include "CoreMinimal.h"               // PLATFORM_EXCEPTIONS_DISABLED 정의
+#include <exception>                   // std::terminate
 
-namespace boost
-{
-	void boost::throw_exception(std::exception const&) {}
-	// boost throw_exception 링커 에러를 피하기 위함.
-	// 언리얼에서는 예외가 비활성화 되어있음
+namespace boost {
+	// 헤더 선언과 동일하게 BOOST_NORETURN을 사용
+	BOOST_NORETURN void throw_exception(std::exception const& e)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Boost Exception: %s"), ANSI_TO_TCHAR(e.what()));
+
+#if !PLATFORM_EXCEPTIONS_DISABLED
+		// 에디터/PC 빌드에서는 예외 사용
+		throw e;
+#else
+		// Android 등 예외 비활성화 플랫폼에서는 대체 처리
+		FGenericPlatformMisc::RaiseException(1);
+		std::terminate();
+#endif
+	}
+
+	BOOST_NORETURN void throw_exception(std::exception const& e,
+		boost::source_location const& loc)
+	{
+		UE_LOG(LogTemp, Error,
+			TEXT("Boost Exception: %s at %s:%d"),
+			ANSI_TO_TCHAR(e.what()),
+			ANSI_TO_TCHAR(loc.file_name()),
+			loc.line());
+
+#if !PLATFORM_EXCEPTIONS_DISABLED
+		throw e;
+#else
+		FGenericPlatformMisc::RaiseException(1);
+		std::terminate();
+#endif
+	}
 }
 
 LobbyClient::LobbyClient(boost::asio::io_context& io_context)

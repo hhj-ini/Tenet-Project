@@ -10,23 +10,39 @@
 #include "TimerManager.h"
 #include "Actor/WTBreakableBlockActor.h"
 
+void UWTProjectileSpeedSkillEffect::BeginDestroy()
+{
+    // ì•ˆì „í•˜ê²Œ Outer â†’ AActor â†’ UWorld ìˆœìœ¼ë¡œ ë„ ì²´í¬
+    if (UObject* Outer = GetOuter())
+    {
+        if (AActor* OuterActor = Cast<AActor>(Outer))
+        {
+            if (UWorld* World = OuterActor->GetWorld())
+            {
+                World->GetTimerManager().ClearAllTimersForObject(this);
+            }
+        }
+    }
+    Super::BeginDestroy();
+}
+
 void UWTProjectileSpeedSkillEffect::ApplyEffect_Implementation(AActor* Target)
 {
     uint8 OwnerTeam = 0;
 
     if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
     {
-        // ÃÖÃÊ Àû¿ë ½Ã ¿ø·¡ ¼Óµµ¸¦ Map¿¡ ÀúÀå
+        // ìµœì´ˆ ì ìš© ì‹œ ì›ë˜ ì†ë„ë¥¼ Mapì— ì €ì¥
         if (!OriginalProjectileSpeedMap.Contains(Target))
         {
             OriginalProjectileSpeedMap.Add(Target, Projectile->ProjectileSpeed);
         }
 
-        // ½ºÅ³ ¿À³Ê(½ÃÀüÀÚ) Ã£±â
+        // ìŠ¤í‚¬ ì˜¤ë„ˆ(ì‹œì „ì) ì°¾ê¸°
         AWTSkillArea* SkillArea = Cast<AWTSkillArea>(GetOuter());
         AActor* SkillOwner = SkillArea ? SkillArea->GetOwner() : nullptr;
 
-        // °°Àº ÆÀÀÌ¸é 1.3¹è, ¾Æ´Ï¸é 0.7¹è
+        // ê°™ì€ íŒ€ì´ë©´ 1.3ë°°, ì•„ë‹ˆë©´ 0.7ë°°
         if (SkillOwner)
         {
             APawn* OwnerPawn = Cast<APawn>(SkillOwner);
@@ -39,12 +55,12 @@ void UWTProjectileSpeedSkillEffect::ApplyEffect_Implementation(AActor* Target)
                         if (OwnerPS->GetTeam() == ProjPS->GetTeam())
                         {
                             OwnerTeam = OwnerPS->GetTeam();
-                            // °°Àº ÆÀ: 30% °¡¼Ó
+                            // ê°™ì€ íŒ€: 30% ê°€ì†
                             Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 1.3f;
                         }
                         else
                         {
-                            // ´Ù¸¥ ÆÀ: 30% °¨¼Ó
+                            // ë‹¤ë¥¸ íŒ€: 30% ê°ì†
                             Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 0.7f;
                         }
 
@@ -57,7 +73,7 @@ void UWTProjectileSpeedSkillEffect::ApplyEffect_Implementation(AActor* Target)
                     }
             }
         }
-        // È¤½Ã Owner Á¤º¸°¡ ¾ø°Å³ª Ä³½ºÆÃ¿¡ ½ÇÆĞÇÏ¸é, ±âº» °¨¼Ó Ã³¸®
+        // í˜¹ì‹œ Owner ì •ë³´ê°€ ì—†ê±°ë‚˜ ìºìŠ¤íŒ…ì— ì‹¤íŒ¨í•˜ë©´, ê¸°ë³¸ ê°ì† ì²˜ë¦¬
         Projectile->ProjectileSpeed = OriginalProjectileSpeedMap[Target] * 0.7f;
     }
     if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
@@ -69,32 +85,51 @@ void UWTProjectileSpeedSkillEffect::ApplyEffect_Implementation(AActor* Target)
 
 void UWTProjectileSpeedSkillEffect::RemoveEffect_Implementation(AActor* Target)
 {
-	if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
-	{
-		if (OriginalProjectileSpeedMap.Contains(Target))
-		{
-			if (UWorld* World = Target->GetWorld())
-			{
-				float Delay = LockDuration; // ÇÊ¿ä¿¡ µû¶ó °è»êÇÑ Áö¿¬ ½Ã°£
-				FTimerHandle TimerHandle;
-				World->GetTimerManager().SetTimer(TimerHandle, [this, Target]()
-					{
-						if (AWTProjectile* P = Cast<AWTProjectile>(Target))
-						{
-							P->ProjectileSpeed = OriginalProjectileSpeedMap[Target];
-						}
-						OriginalProjectileSpeedMap.Remove(Target);
-					}, Delay, false);
-			}
-		}
-	}
+    if (AWTProjectile* Projectile = Cast<AWTProjectile>(Target))
+    {
+        if (!OriginalProjectileSpeedMap.Contains(Target)) return;
+
+        UWorld* World = Projectile->GetWorld();
+        if (!World) return;
+
+        // íƒ€ì´ë¨¸ ë¸ë¦¬ê²Œì´íŠ¸ ë°”ì¸ë”©
+        FTimerDelegate TimerDel =
+            FTimerDelegate::CreateUObject(
+                this,
+                &UWTProjectileSpeedSkillEffect::ResetProjectileSpeed_Internal,
+                Target
+            );
+
+        FTimerHandle& Handle = ResetTimerHandles.FindOrAdd(Target);
+        World->GetTimerManager().SetTimer(
+            Handle,
+            TimerDel,
+            LockDuration,
+            false
+        );
+    }
     else if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
     {
         Block->SetSpeedStatus(false);
     }
 }
 
+void UWTProjectileSpeedSkillEffect::ResetProjectileSpeed_Internal(AActor* Target)
+{
+    if (AWTProjectile* P = Cast<AWTProjectile>(Target))
+    {
+        if (OriginalProjectileSpeedMap.Contains(P))
+        {
+            P->ProjectileSpeed = OriginalProjectileSpeedMap[P];
+            OriginalProjectileSpeedMap.Remove(P);
+        }
+    }
+
+    ResetTimerHandles.Remove(Target);
+}
+
+
 void UWTProjectileSpeedSkillEffect::TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOwner)
 {
-	// ¸Å ÇÁ·¹ÀÓ º° Ãß°¡ ÀÛ¾÷ÀÌ ÇÊ¿ä ¾ø´Ù¸é ºó ±¸ÇöÀ¸·Î µÓ´Ï´Ù.
+	// ë§¤ í”„ë ˆì„ ë³„ ì¶”ê°€ ì‘ì—…ì´ í•„ìš” ì—†ë‹¤ë©´ ë¹ˆ êµ¬í˜„ìœ¼ë¡œ ë‘¡ë‹ˆë‹¤.
 }

@@ -243,14 +243,14 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 			DynamicMaterial = UMaterialInstanceDynamic::Create(BaseMaterial, this);
 			BaseVisualComponent->SetMaterial(0, DynamicMaterial);
 
-			FLinearColor LightGreen(0.6f, 1.0f, 0.6f, 1.0f);
+			//FLinearColor LightGreen(0.6f, 1.0f, 0.6f, 1.0f);
 
 			static const TMap<FName, FLinearColor> ColorMap = {
+			{ FName("Freeze"),			FLinearColor::Blue      },
 			{ FName("DoT"),				FLinearColor::Green     },
 			{ FName("Regression"),		FLinearColor::Red       },
 			{ FName("Resurrection"),	FLinearColor::Yellow    },
-			{ FName("ProjectileSpeed"), LightGreen				},
-			// Freeze 은 맵에 없으므로 기본 머티리얼 색 유지
+			{ FName("ProjectileSpeed"), FLinearColor::Green     },
 			};
 
 			// 3) 해당 타입이 매핑에 있으면 BaseColor 파라미터만 설정

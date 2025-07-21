@@ -15,24 +15,34 @@ class WTIIN_API UWTProjectileSpeedSkillEffect : public UWTSkillStatusEffect
 	GENERATED_BODY()
 	
 public:
-	// ´ë»ó¿¡°Ô È¿°ú¸¦ Àû¿ëÇÕ´Ï´Ù.
+	// ëŒ€ìƒì—ê²Œ íš¨ê³¼ë¥¼ ì ìš©í•©ë‹ˆë‹¤.
 	virtual void ApplyEffect_Implementation(AActor* Target) override;
 
-	// ´ë»ó¿¡°Ô È¿°ú¸¦ Á¦°ÅÇÕ´Ï´Ù.
+	// ëŒ€ìƒì—ê²Œ íš¨ê³¼ë¥¼ ì œê±°í•©ë‹ˆë‹¤.
 	virtual void RemoveEffect_Implementation(AActor* Target) override;
 
-	// ¸Å ÇÁ·¹ÀÓ È¿°ú¸¦ ¾÷µ¥ÀÌÆ® ÇÕ´Ï´Ù.
+	// ë§¤ í”„ë ˆì„ íš¨ê³¼ë¥¼ ì—…ë°ì´íŠ¸ í•©ë‹ˆë‹¤.
 	virtual void TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOwner);
 
 	virtual FName GetEffectType() const override { return FName("ProjectileSpeed"); }
 
+	void BeginDestroy();
+
 protected:
-	// °¢ Åõ»çÃ¼ÀÇ ¿ø·¡ ProjectileSpeed¸¦ ÀúÀåÇÏ´Â ¸Ê
+	// ê° íˆ¬ì‚¬ì²´ì˜ ì›ë˜ ProjectileSpeedë¥¼ ì €ì¥í•˜ëŠ” ë§µ
 	TMap<AActor*, float> OriginalProjectileSpeedMap;
-	// °¢ Åõ»çÃ¼¿¡ È¿°ú°¡ Àû¿ëµÈ ½Ã°¢À» ÀúÀåÇÏ´Â ¸Ê
+	// ê° íˆ¬ì‚¬ì²´ì— íš¨ê³¼ê°€ ì ìš©ëœ ì‹œê°ì„ ì €ì¥í•˜ëŠ” ë§µ
 	TMap<AActor*, float> EffectStartTimes;
 
-	// È¿°ú Á¦°Å¸¦ Áö¿¬½ÃÅ³ ½Ã°£ (ÃÊ)
+	// íš¨ê³¼ ì œê±°ë¥¼ ì§€ì—°ì‹œí‚¬ ì‹œê°„ (ì´ˆ)
 	UPROPERTY(EditDefaultsOnly, Category = "SkillEffect")
 	float LockDuration = 0.5f;
+
+private:
+	// íƒ€ì´ë¨¸ í•¸ë“¤ ë³´ê´€ (ClearTimer ì— í•„ìš”)
+	TMap<AActor*, FTimerHandle> ResetTimerHandles;
+
+	// ì‹¤ì œ ë³µì› ë¡œì§ (UFUNCTION ìœ¼ë¡œ ë°”ì¸ë”©)
+	UFUNCTION()
+	void ResetProjectileSpeed_Internal(AActor* Target);
 };
