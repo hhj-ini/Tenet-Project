@@ -85,7 +85,13 @@ uint8 AWTPlayerState::GetPlayerIndex() const
 }
 
 void AWTPlayerState::LoadNickname()
-{
+{	
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (!PC->IsLocalController())
+	{	// 다른 플레이어의 닉네임은 건드리지 않도록 함. 
+		return;
+	}
+
 	if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
 	{
 		USaveGame* LoadedGame = UGameplayStatics::LoadGameFromSlot(TEXT("WTLocalSave"), 0);
