@@ -86,8 +86,8 @@ uint8 AWTPlayerState::GetPlayerIndex() const
 
 void AWTPlayerState::LoadNickname()
 {	
-	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-	if (!PC->IsLocalController())
+	APlayerController* MyPC = Cast<APlayerController>(GetOwner());
+	if (!MyPC || !MyPC->IsLocalController())
 	{	// 다른 플레이어의 닉네임은 건드리지 않도록 함. 
 		return;
 	}
