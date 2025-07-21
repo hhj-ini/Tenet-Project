@@ -33,37 +33,72 @@ void AWTTutorialController::BeginPlay()
 	if (WTLoadingWidget)
 	{
 		WTLoadingWidget->AddToViewport(1);
-		FTimerHandle LoadingHandle;
-		GetWorldTimerManager().SetTimer(LoadingHandle, FTimerDelegate::CreateLambda([this] {
-			if (WTLoadingWidget)
-			{
-				WTLoadingWidget->WidgetEnd();
 
-				ScriptWidget = CreateWidget<UWTTutorialScript>(this, ScriptWidgetClass);
-				if (ScriptWidget)
-				{
-					ScriptWidget->AddToViewport();
-					// Save 파일이 있을 때
-					if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
-					{
-						ScriptWidget->AddScript(ETutorialStatus::MoveForward);
-					}
-					// Save 파일이 없을 때
-					else 
-					{
-						ScriptWidget->AddScript(ETutorialStatus::InputName);
-					}
-					SetControllerInput(false);
-
-				}
-
-				AddControllerToViewport();
-			}
-			}), 3.0f, false);
+		// 타이머를 멤버 핸들로 설정
+		GetWorldTimerManager().SetTimer(
+			LoadingHandle,
+			this,
+			&AWTTutorialController::OnLoadingFinished,
+			3.0f,
+			false
+		);
 	}
+
 	RotateCamera();
 }
 
+void AWTTutorialController::OnLoadingFinished()
+{
+	if (!WTLoadingWidget) return;
+
+	// 1) 로딩 위젯 종료
+	WTLoadingWidget->WidgetEnd();
+	WTLoadingWidget->RemoveFromParent(); // 필요시 제거
+
+	// 2) 이전 스크립트 위젯이 남아 있으면 제거
+	if (ScriptWidget)
+	{
+		ScriptWidget->RemoveFromParent();
+		ScriptWidget = nullptr;
+	}
+
+	// 3) 새로 스크립트 위젯 생성 및 표시
+	ScriptWidget = CreateWidget<UWTTutorialScript>(this, ScriptWidgetClass);
+	if (ScriptWidget)
+	{
+		ScriptWidget->AddToViewport();
+
+		// 저장된 게임이 있으면 MoveForward, 없으면 InputName
+		const bool bHasSave = UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0);
+		ScriptWidget->AddScript(
+			bHasSave ? ETutorialStatus::MoveForward : ETutorialStatus::InputName
+		);
+
+		// 플레이어 입력 잠금
+		SetControllerInput(false);
+	}
+
+	// 4) 컨트롤러용 UI들(예: 마우스 커서) 추가
+	AddControllerToViewport();
+
+	// 5) 타이머 핸들 클리어 (안정성)
+	GetWorldTimerManager().ClearTimer(LoadingHandle);
+}
+
+void AWTTutorialController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// 혹시 남은 타이머가 있으면 제거
+	GetWorldTimerManager().ClearTimer(LoadingHandle);
+
+	// 남아있는 스크립트 위젯도 정리
+	if (ScriptWidget)
+	{
+		ScriptWidget->RemoveFromParent();
+		ScriptWidget = nullptr;
+	}
+
+	Super::EndPlay(EndPlayReason);
+}
 void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 {
 	if (!IsLocalController()) return;

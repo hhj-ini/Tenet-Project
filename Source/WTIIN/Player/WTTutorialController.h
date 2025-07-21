@@ -21,6 +21,7 @@ public:
 	AWTTutorialController();
 
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UPROPERTY()
 	class UWTTutorialScript* ScriptWidget;
@@ -31,6 +32,9 @@ public:
 private:
 	UPROPERTY()
 	TSubclassOf<class UWTTutorialScript> ScriptWidgetClass;
+
+	FTimerHandle LoadingHandle;
+	void OnLoadingFinished();
 
 	void RotateCamera();
 };

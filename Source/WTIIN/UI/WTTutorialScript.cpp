@@ -32,6 +32,15 @@ void UWTTutorialScript::NativeConstruct()
 	}
 }
 
+void UWTTutorialScript::NativeDestruct()
+{
+	if (NextButton)
+	{
+		NextButton->OnClicked.RemoveDynamic(this, &UWTTutorialScript::OnNextButtonClicked);
+	}
+	Super::NativeDestruct();
+}
+
 void UWTTutorialScript::UpdateScript()
 {
 	FString Script;

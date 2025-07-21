@@ -18,6 +18,7 @@ class WTIIN_API UWTTutorialScript : public UUserWidget
 	
 public:
 	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
 
 	void UpdateScript();
 	void AddScript(ETutorialStatus Status);

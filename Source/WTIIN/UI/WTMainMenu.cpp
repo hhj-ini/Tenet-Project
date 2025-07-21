@@ -86,6 +86,14 @@ void UWTMainMenu::InitPreviewActor()
 		PreviewActor->SetPreviewCharacter(GetRandomCharacterType());
 		PreviewActor->SetIdle();
 
+		// 이전 액터가 남아 있으면 파괴
+		if (PreviewActor && PreviewActor->IsValidLowLevel())
+		{
+			PreviewActor->Destroy();
+			PreviewActor = nullptr;
+		}
+
+		// 새로 스폰
 		UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, TEXT("/Game/WTIIN/Level/MainMenu/RT_MainMenu.RT_MainMenu"));
 		if (!RT) return;
 
@@ -114,8 +122,13 @@ void UWTMainMenu::InitPreviewActor()
 
 void UWTMainMenu::SetScriptText()
 {
-	CharacterNameText->SetText(GetCharacterName());
-	ScriptText->SetText(GetRandomScript(PreviewActor->MyCharacterType));
+	if (CharacterNameText)
+		CharacterNameText->SetText(GetCharacterName());
+
+	if (ScriptText && PreviewActor)
+	{
+		ScriptText->SetText(GetRandomScript(PreviewActor->MyCharacterType));
+	}
 }
 
 void UWTMainMenu::SetPlayerName(FText Name)
