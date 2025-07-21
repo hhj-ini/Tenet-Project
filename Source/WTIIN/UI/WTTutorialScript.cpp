@@ -68,7 +68,11 @@ void UWTTutorialScript::UpdateScript()
 					}
 				}
 			}
-			if (GM->CurrentStatus == ETutorialStatus::End)
+			else if (GM->CurrentStatus == ETutorialStatus::UseSkill)
+			{
+				GM->SetBAIndicatorVisible(true);
+			}
+			else if (GM->CurrentStatus == ETutorialStatus::End)
 			{
 				GM->OpenMainMenu();
 			}
