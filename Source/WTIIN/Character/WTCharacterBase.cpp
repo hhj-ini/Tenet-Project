@@ -1402,37 +1402,49 @@ void AWTCharacterBase::SetupCharacterWidget(UWTUserWidget* InUserWidget)
 }
 
 void AWTCharacterBase::DisableController()
-{	// Rewind 스킬 전용
-	if (IsLocallyControlled())
-	{
-		if (APlayerController* PC = Cast<APlayerController>(GetController()))
-		{
-			DisableInput(PC);
-			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
-			{
-				WTPC->SetAttackWidgetInput(false);
-				WTPC->SetSkillWidgetInput(false);
-				WTPC->SetMoveWidgetInput(false);
-			}
+{	
+	// Rewind 스킬 전용
+	if (!IsLocallyControlled()) return;
 
-			FTimerHandle EnputTimerHandle;
-			GetWorldTimerManager().SetTimer(EnputTimerHandle, FTimerDelegate::CreateLambda([&] {
-				if (IsLocallyControlled())
+	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	{
+		DisableInput(PC);
+		if (auto* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+		{
+			WTPC->SetAttackWidgetInput(false);
+			WTPC->SetSkillWidgetInput(false);
+			WTPC->SetMoveWidgetInput(false);
+		}
+
+		// this 대신 약한 참조를 캡처
+		TWeakObjectPtr<AWTCharacterBase> WeakThis(this);
+
+		// 멤버 핸들 사용
+		GetWorldTimerManager().SetTimer(
+			DisableControllerTimerHandle,
+			FTimerDelegate::CreateLambda([WeakThis]() {
+				if (!WeakThis.IsValid()) return;  // 이미 파괴되었으면 아무것도 안 함
+
+				AWTCharacterBase* Self = WeakThis.Get();
+				if (Self->IsLocallyControlled())
 				{
-					if (APlayerController* LocalPlayerController = Cast<APlayerController>(GetController()))
+					if (APlayerController* LocalPC = Cast<APlayerController>(Self->GetController()))
 					{
-						this->EnableInput(LocalPlayerController);
-						if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(LocalPlayerController))
+						Self->EnableInput(LocalPC);
+						if (auto* WTPC2 = Cast<IWTPlayerControllerInterface>(LocalPC))
 						{
-							WTPC->SetAttackWidgetInput(true);
-							WTPC->SetSkillWidgetInput(true);
-							WTPC->SetMoveWidgetInput(true);
+							WTPC2->SetAttackWidgetInput(true);
+							WTPC2->SetSkillWidgetInput(true);
+							WTPC2->SetMoveWidgetInput(true);
 						}
 					}
 				}
+
 				UE_LOG(LogTemp, Log, TEXT("Enable Input"));
-				}), 3.0f, false); // RewindTime
-		}
+				}),
+			3.0f,
+			false
+		);
 	}
 }
 
@@ -1737,16 +1749,19 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
 	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
 
-	FTimerHandle CollisionHandle;
-	GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([=] {
-		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
-		CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
-		UAnimInstance* AnimInstance = CharacterToPlay->GetMesh()->GetAnimInstance();
-		if (AnimInstance)
-		{
-			AnimInstance->StopAllMontages(0.0f);
-		}
-		}), 3.0f, false);
+	 // raw 포인터 대신 약한 참조로 캡쳐
+    TWeakObjectPtr<AWTCharacterBase> WeakChar(CharacterToPlay);
+    FTimerHandle CollisionHandle;
+    GetWorldTimerManager().SetTimer(CollisionHandle, FTimerDelegate::CreateLambda([WeakChar]() {
+        if (!WeakChar.IsValid()) return;
+        AWTCharacterBase* Char = WeakChar.Get();
+        Char->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Block);
+        Char->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Block);
+        if (UAnimInstance* Anim = Char->GetMesh()->GetAnimInstance())
+        {
+            Anim->StopAllMontages(0.0f);
+        }
+    }), 3.0f, false);
 }
 
 void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()

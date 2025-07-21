@@ -11,6 +11,7 @@
 #include "Character/WTTutorialEnemyCharacter.h"
 #include "Game/WTPlayerState.h"
 #include "Engine/TriggerBox.h"
+#include "TimerManager.h"  // SetTimer 쓰려면 필요
 #include "EngineUtils.h"
 #include "UI/WTInput.h"
 
@@ -173,7 +174,24 @@ void AWTTutorialGamemode::SpawnTutorialEnemyCharacter()
 
 void AWTTutorialGamemode::OpenMainMenu()
 {
-	UGameplayStatics::OpenLevel(this, FName(TEXT("MainMenuLevel")), true);
+	// 1) 이미 타이머가 돌고 있다면 취소
+	GetWorldTimerManager().ClearTimer(MainMenuTimerHandle);
+
+	// 2) 약한 참조 캡처
+	TWeakObjectPtr<AWTTutorialGamemode> WeakThis(this);
+
+	// 3) 5초 뒤에 실제 레벨 전환
+	GetWorldTimerManager().SetTimer(
+		MainMenuTimerHandle,
+		FTimerDelegate::CreateLambda([WeakThis]()
+			{
+				if (!WeakThis.IsValid()) return;
+				// 안전하게 레벨 전환
+				UGameplayStatics::OpenLevel(WeakThis.Get(), FName(TEXT("MainMenuLevel")), true);
+			}),
+		5.0f,
+		false
+	);
 }
 
 void AWTTutorialGamemode::ChangeStatus(ETutorialStatus Status)

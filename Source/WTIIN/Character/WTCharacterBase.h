@@ -289,6 +289,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
 	class UWTRewindComponent* RewindComponent;
 
+	FTimerHandle DisableControllerTimerHandle;
+
 // Hit Effect Section
 private:
 	UMaterialInstanceDynamic* CharColorMat;

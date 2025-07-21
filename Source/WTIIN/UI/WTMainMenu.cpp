@@ -15,6 +15,8 @@
 
 void UWTMainMenu::NativeConstruct()
 {
+	Super::NativeConstruct();
+
 	if (TutorialButton) TutorialButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnTutorialButtonClicked);
 	if (PracticeButton) PracticeButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnPracticeButtonClicked);
 	if (TextBoxButton) TextBoxButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnTextBoxButtonClicked);
@@ -77,6 +79,13 @@ ECharacterType UWTMainMenu::GetRandomCharacterType()
 
 void UWTMainMenu::InitPreviewActor()
 { 
+	// 이전 액터가 남아 있으면 파괴
+	if (PreviewActor && PreviewActor->IsValidLowLevel())
+	{
+		PreviewActor->Destroy();
+		PreviewActor = nullptr;
+	}
+
 	FVector Location = FVector(300.f, 0.f, 0.f);
 	FRotator Rotation = FRotator(0.f, 180.f, 0.f);
 
@@ -85,13 +94,6 @@ void UWTMainMenu::InitPreviewActor()
 	{
 		PreviewActor->SetPreviewCharacter(GetRandomCharacterType());
 		PreviewActor->SetIdle();
-
-		// 이전 액터가 남아 있으면 파괴
-		if (PreviewActor && PreviewActor->IsValidLowLevel())
-		{
-			PreviewActor->Destroy();
-			PreviewActor = nullptr;
-		}
 
 		// 새로 스폰
 		UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, TEXT("/Game/WTIIN/Level/MainMenu/RT_MainMenu.RT_MainMenu"));

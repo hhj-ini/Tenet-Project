@@ -61,4 +61,6 @@ private:
 	void SpawnTutorialEnemyCharacter();
 
 	class AWTTutorialController* GetPC();
+
+	FTimerHandle MainMenuTimerHandle;
 };
