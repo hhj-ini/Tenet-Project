@@ -44,6 +44,16 @@ private:
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* DecidedMap;
 
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* MatchingWaitAnim;
+
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* MatchingBackground;
+
+private:
+	UPROPERTY()
+	FTimerHandle DecidedAnimHandle;
+
 	// Map Info 
 private:
 	UPROPERTY()
