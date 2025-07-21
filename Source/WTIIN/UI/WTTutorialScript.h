@@ -26,10 +26,14 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* ScriptText;
 
+	UPROPERTY(meta = (BindWidget))
+	class UButton* NextButton;
+
+	UFUNCTION()
+	void OnNextButtonClicked();
+
 	UPROPERTY()
 	TSubclassOf<class UWTInput> WTInputClass;
-
-	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
 	TQueue<FString> ScriptQueue;
 

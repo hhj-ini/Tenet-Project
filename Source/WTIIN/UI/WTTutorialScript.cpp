@@ -5,6 +5,7 @@
 #include "Player/WTTutorialController.h"
 #include "Containers/Queue.h"
 #include "Components/TextBlock.h"
+#include "Components/Button.h"
 #include "Components/Border.h"
 #include "Game/WTTutorialGamemode.h"
 #include "Kismet/GameplayStatics.h"
@@ -20,6 +21,11 @@ void UWTTutorialScript::NativeConstruct()
 	{
 		AWTTutorialController* WTPC = Cast<AWTTutorialController>(PC);
 		if (WTPC) WTPC->SetControllerInput(false);
+	}
+
+	if (NextButton)
+	{
+		NextButton->OnClicked.AddDynamic(this, &UWTTutorialScript::OnNextButtonClicked);
 	}
 }
 
@@ -75,17 +81,9 @@ void UWTTutorialScript::UpdateScript()
 	}
 }
 
-FReply UWTTutorialScript::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+void UWTTutorialScript::OnNextButtonClicked()
 {
-	if (InMouseEvent.GetEffectingButton() == EKeys::LeftMouseButton)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Border clicked or touched"));
-		UpdateScript();
-
-		return FReply::Handled();
-	}
-
-	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
+	UpdateScript();
 }
 
 void UWTTutorialScript::AddScript(ETutorialStatus Status)
