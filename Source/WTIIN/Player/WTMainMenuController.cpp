@@ -65,6 +65,10 @@ void AWTMainMenuController::BeginPlay()
 			UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
 		}
 	}
+	else
+	{
+		UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
+	}
 	
 
 	Cast<UWTGameInstance>(GetGameInstance())->OnMatchSuccess.AddUObject(this, &AWTMainMenuController::ShowDecidedMapImage);
