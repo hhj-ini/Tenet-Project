@@ -40,38 +40,41 @@ void AWTMainMenuController::CreateMatchingWidget()
 
 void AWTMainMenuController::BeginPlay()
 {
-	if (!IsLocalController()) return;
+    Super::BeginPlay();
+    if (!IsLocalController()) return;
 
-	SetShowMouseCursor(true);
+    SetShowMouseCursor(true);
 
-	if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
-	{
-		USaveGame* LoadedGame = UGameplayStatics::LoadGameFromSlot(TEXT("WTLocalSave"), 0);
+    // 1) 세이브 유무 분기
+    if (!UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
+    {
+        // 세이브 없으면 튜토리얼 레벨로 바로 이동
+        UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
+        return;  // 이후 로직 실행 방지
+    }
 
-		if (UWTSaveInfo* WTSave = Cast<UWTSaveInfo>(LoadedGame))
-		{
-			FText Name = WTSave->GetPlayerName();
+    // 2) 세이브 있을 때만 메인 메뉴 위젯 생성
+    USaveGame* Loaded = UGameplayStatics::LoadGameFromSlot(TEXT("WTLocalSave"), 0);
+    if (UWTSaveInfo* WTSave = Cast<UWTSaveInfo>(Loaded))
+    {
+        FText Name = WTSave->GetPlayerName();
+        WTMainMenuWidget = CreateWidget<UWTMainMenu>(this, WTMainMenuWidgetClass);
+        if (WTMainMenuWidget)
+        {
+            WTMainMenuWidget->SetPlayerName(Name);
+            WTMainMenuWidget->AddToViewport();
+        }
+    }
+    else
+    {
+        // (예외) 파일이 손상되었거나 타입이 다르면 튜토리얼로
+        UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
+        return;
+    }
 
-			WTMainMenuWidget = CreateWidget<UWTMainMenu>(this, WTMainMenuWidgetClass);
-			if (WTMainMenuWidget)
-			{
-				WTMainMenuWidget->SetPlayerName(Name);
-				WTMainMenuWidget->AddToViewport();
-			}
-			
-		}
-		else
-		{
-			UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
-		}
-	}
-	else
-	{
-		UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
-	}
-	
-
-	Cast<UWTGameInstance>(GetGameInstance())->OnMatchSuccess.AddUObject(this, &AWTMainMenuController::ShowDecidedMapImage);
+    // 3) 매칭 콜백은 메인 메뉴 UI 뒤에 등록
+    Cast<UWTGameInstance>(GetGameInstance())
+        ->OnMatchSuccess.AddUObject(this, &AWTMainMenuController::ShowDecidedMapImage);
 }
 
 void AWTMainMenuController::ShowDecidedMapImage(const short InMapId)

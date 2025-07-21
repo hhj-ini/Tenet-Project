@@ -26,7 +26,14 @@ void UWTMainMenu::NativeConstruct()
 
 void UWTMainMenu::OnTutorialButtonClicked()
 {
-	UGameplayStatics::OpenLevel(this, FName(TEXT("Tutorial")), true);
+	// 1) 뷰포트에서 위젯 제거
+	RemoveFromParent();
+
+	// 2) 올바른 WorldContext 전달
+	if (UWorld* World = GetWorld())
+	{
+		UGameplayStatics::OpenLevel(World, FName(TEXT("/Game/WTIIN/Level/Maps/Tutorial")), true);
+	}
 }
 
 void UWTMainMenu::OnPracticeButtonClicked()
