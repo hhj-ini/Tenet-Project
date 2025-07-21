@@ -7,6 +7,11 @@
 #include <thread>
 #include <vector>
 #include <string>
+#include <random>
+
+std::default_random_engine dre;
+std::uniform_int_distribution RandMap{ 1, MAX_MAP_NUM };
+
 
 GameServerManager::GameServerManager(int PortMin, int PortMax)
 	: PortMin(PortMin), PortMax(PortMax)
@@ -33,7 +38,8 @@ GameServerManager::GameSession* GameServerManager::LaunchServer()
 		return nullptr;
 	}
 
-	pid_t pid = SpawnServerProcess(PortNum);
+	short MapIndex = RandMap(dre);
+	pid_t pid = SpawnServerProcess(PortNum, MapIndex);
 	if (pid <= 0)
 	{
 		std::cout << "SpawnServerProcess failed - " << std::endl;
@@ -43,6 +49,7 @@ GameServerManager::GameSession* GameServerManager::LaunchServer()
 	}
 
 	GS->Port = PortNum;
+	GS->MapNum = MapIndex;
 	GS->GameSessionId = AllocateAvailableSessionId();
 	GS->ProcessId = pid;
 	SessionList.insert(std::make_pair(GS->GameSessionId, GS));
@@ -108,8 +115,18 @@ void GameServerManager::RemoveSession(int SessionId)
 	}
 }
 
-pid_t GameServerManager::SpawnServerProcess(int Port)
+pid_t GameServerManager::SpawnServerProcess(int Port, int MapIndex)
 {
+	std::string MapName;
+	if (1 == MapIndex)
+	{
+		MapName = "/Game/WTIIN/Level/Maps/20250510";
+	}
+	else
+	{
+		MapName = "/Game/WTIIN/Level/Maps/Desert";
+	}
+
 	pid_t pid = fork();	// 부모 프로세스를 복제해서 새로운 자식 프로세스 만듦. 
 	if (pid < 0)
 	{
@@ -121,14 +138,17 @@ pid_t GameServerManager::SpawnServerProcess(int Port)
 	{
 		std::string portStr = std::to_string(Port);
 		
-		const char* WTServerPath = "/home/hhz/LinuxServer/WTIINServer.sh";	// 서버 실행파일 경로 수정필요
+		//const char* WTServerPath = "/home/hhz/LinuxServer/WTIINServer.sh";	// 노트북 - 우분투
+
+		const char* WTServerPath = "/home/ubuntu/LinuxServer/WTIINServer.sh";	// 노트북 - ec2
 		const char* shell = "/bin/bash";
 		char* args[] = { 
 			const_cast<char*>("shell"),
 			const_cast<char*>(WTServerPath), 
+			const_cast<char*>(MapName.c_str()),
 			const_cast<char*>("-log"), 
-			const_cast<char*>("-port"), 
-			const_cast<char*>(portStr.c_str()), 
+			const_cast<char*>("-port="), 
+			const_cast<char*>(portStr.c_str()), 			
 			nullptr};
 
 		execv(shell, args);

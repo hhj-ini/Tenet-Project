@@ -60,10 +60,12 @@ struct SC_MATCH_OK_PKT : PKT_HEADER
 		nSize = sizeof(SC_MATCH_OK_PKT);
 		bMatchSuccess = false;
 		PortNumber = 0;
+		MapNumber - 0;
 	}
 
 	bool bMatchSuccess;
 	unsigned short PortNumber;
+	unsigned short MapNumber;
 };
 
 struct CS_MATCH_CANCEL_PKT : PKT_HEADER

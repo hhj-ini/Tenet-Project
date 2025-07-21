@@ -6,6 +6,7 @@
 #include <vector>
 #include <sys/types.h>
 
+constexpr int MAX_MAP_NUM = 2;
 
 class ServerSession;
 
@@ -14,6 +15,7 @@ public:
 	struct GameSession {
 		int GameSessionId;
 		int Port;
+		short MapNum;
 		pid_t ProcessId;	// windows에서는 HANDLE
 		std::vector<ServerSession*> Players;
 	};
@@ -31,7 +33,7 @@ private:
 
 	void RemoveSession(int SessionId);		// 종료된 세션은 세션 리스트에서 삭제
 
-	pid_t SpawnServerProcess(int Port);	// 서버 프로세스 생성, pid_t 반환
+	pid_t SpawnServerProcess(int Port, int MapIndex);	// 서버 프로세스 생성, pid_t 반환
 
 	void ProcessWatcher(pid_t ProcessId, int Port, int SessionId);	// 서버 프로세스 종료 관리
 
