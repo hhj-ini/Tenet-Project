@@ -12,6 +12,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "WTEnum.h"
 #include "Player/WTMainMenuController.h"
+#include "WTInput.h"
+#include "GameData/WTSaveInfo.h"
 
 void UWTMainMenu::NativeConstruct()
 {
@@ -21,6 +23,9 @@ void UWTMainMenu::NativeConstruct()
 	if (PracticeButton) PracticeButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnPracticeButtonClicked);
 	if (TextBoxButton) TextBoxButton->OnClicked.AddDynamic(this, &UWTMainMenu::OnTextBoxButtonClicked);
 	if (PlayButton) PlayButton->OnPressed.AddDynamic(this, &UWTMainMenu::OnPlayButtonClicked);
+	if (NicknameEditButton) NicknameEditButton->OnPressed.AddDynamic(this, &UWTMainMenu::OnNicknameEditButtonClicked);
+
+	InputWidgetClass = StaticLoadClass(UWTInput::StaticClass(), nullptr, TEXT("/Game/WTIIN/UI/WBP_Input.WBP_Input_C"));
 
 	InitPreviewActor();
 	SetScriptText();
@@ -60,6 +65,23 @@ void UWTMainMenu::OnTextBoxButtonClicked()
 	PreviewActor->SetIdle();
 
 	SetScriptText();
+}
+
+void UWTMainMenu::OnNicknameEditButtonClicked()
+{
+	if (!InputWidgetClass) return;
+
+	InputWidget = CreateWidget<UWTInput>(this, InputWidgetClass);
+	if (InputWidget)
+	{
+		InputWidget->OnInputWidgetRemoved.AddDynamic(this, &UWTMainMenu::OnInputWidgetClosed);
+		InputWidget->AddToViewport();
+	}
+}
+
+void UWTMainMenu::OnInputWidgetClosed()
+{
+	UpdatePlayerName();
 }
 
 ECharacterType UWTMainMenu::GetRandomCharacterType()
@@ -135,6 +157,11 @@ void UWTMainMenu::SetScriptText()
 
 void UWTMainMenu::SetPlayerName(FText Name)
 {
+	PlayerNameText->SetText(Name);
+}
+
+void UWTMainMenu::UpdatePlayerName()
+{
 	//APlayerController* PC = GetOwningPlayer();
 	//if (!PC) return;
 
@@ -149,7 +176,22 @@ void UWTMainMenu::SetPlayerName(FText Name)
 	//	UE_LOG(LogTemp, Warning, TEXT("Invalid WTPlayerState"));
 	//}
 
-	PlayerNameText->SetText(Name);
+	APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	if (!PC->IsLocalController())
+	{	// 다른 플레이어의 닉네임은 건드리지 않도록 함. 
+		return;
+	}
+
+	if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
+	{
+		USaveGame* LoadedGame = UGameplayStatics::LoadGameFromSlot(TEXT("WTLocalSave"), 0);
+
+		UWTSaveInfo* WTSave = Cast<UWTSaveInfo>(LoadedGame);
+		if (WTSave)
+		{
+			PlayerNameText->SetText(FText::FromString(WTSave->PlayerName));
+		}
+	}
 }
 
 FText UWTMainMenu::GetRandomScript(ECharacterType CharacterType)
