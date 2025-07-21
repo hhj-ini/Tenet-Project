@@ -43,55 +43,62 @@ void UWTTutorialScript::NativeDestruct()
 
 void UWTTutorialScript::UpdateScript()
 {
-	FString Script;
+	// 1) 남은 대사가 있으면 먼저 보여주기
+	if (!ScriptQueue.IsEmpty())
+	{
+		FString NextLine;
+		ScriptQueue.Dequeue(NextLine);
+		if (ScriptText)
+		{
+			ScriptText->SetText(FText::FromString(NextLine));
+		}
+		return;
+	}
 
+	// 2) 대사가 모두 재생된 뒤에 GameMode 로직 실행
 	AGameModeBase* CurrentGameMode = GetWorld()->GetAuthGameMode();
 	AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(CurrentGameMode);
-
-	FString CurrentStatusString = UEnum::GetValueAsString(GM->CurrentStatus);
-	UE_LOG(LogTemp, Warning, TEXT("현재 튜토리얼 상태: %s"), *CurrentStatusString);
-
-	if (ScriptQueue.IsEmpty())
+	if (GM)
 	{
-		if (GM)
+		switch (GM->CurrentStatus)
 		{
-			if (GM->CurrentStatus == ETutorialStatus::InputName)
+		case ETutorialStatus::InputName:
+			if (WTInputClass)
 			{
-				if (WTInputClass)
+				UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
+				if (InputWidget)
 				{
-					UWTInput* InputWidget = CreateWidget<UWTInput>(GetWorld(), WTInputClass);
-					if (InputWidget)
-					{
-						InputWidget->AddToViewport();
-						GM->RegisterInputWidget(InputWidget);
-						UE_LOG(LogTemp, Warning, TEXT("InputWidget Added And Registered"));
-					}
+					InputWidget->AddToViewport();
+					GM->RegisterInputWidget(InputWidget);
 				}
 			}
-			if (GM->CurrentStatus == ETutorialStatus::End)
-			{
-				GM->OpenMainMenu();
-			}
-		}
-		else
-		{
-			UE_LOG(LogTemp, Warning, TEXT("TutorialScript - Invalid GM"));
-		}
+			break;
 
-		RemoveFromParent();
-		APlayerController* PC = GetOwningPlayer();
-		if (PC)
-		{
-			AWTTutorialController* WTPC = Cast<AWTTutorialController>(PC);
-			if (WTPC) WTPC->SetControllerInput(true);
+		case ETutorialStatus::End:
+			GM->OpenMainMenu();
+			break;
+
+		default:
+			// 그 외 상태는 특별 처리 없음
+			break;
 		}
 	}
 	else
 	{
-		ScriptQueue.Dequeue(Script);
-		ScriptText->SetText(FText::FromString(Script));
+		UE_LOG(LogTemp, Warning, TEXT("UpdateScript: GameMode is null on client. Skipping GM logic."));
+	}
+
+	// 3) 스크립트 위젯 제거 및 입력 잠금 해제
+	RemoveFromParent();
+	if (APlayerController* PC = GetOwningPlayer())
+	{
+		if (AWTTutorialController* WTPC = Cast<AWTTutorialController>(PC))
+		{
+			WTPC->SetControllerInput(true);
+		}
 	}
 }
+
 
 void UWTTutorialScript::OnNextButtonClicked()
 {
