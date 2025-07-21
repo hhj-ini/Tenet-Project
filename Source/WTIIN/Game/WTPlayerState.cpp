@@ -100,6 +100,7 @@ void AWTPlayerState::LoadNickname()
 		if (WTSave)
 		{
 			PlayerName = WTSave->PlayerName;
+			ServerRPCSetPlayerNickname(PlayerName);
 		}
 	}
 	else
