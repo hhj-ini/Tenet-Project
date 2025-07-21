@@ -16,6 +16,9 @@ void UWTMatchingWaitingWidget::NativeConstruct()
 	MineDesert.MapName = TEXT("폐광 사막");
 	MineDesert.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/MineDesert.MineDesert");
 	MapInfoTable.Add(2, MineDesert);
+
+	PlayAnimation(MatchingWaitAnim, 0.f, 0, EUMGSequencePlayMode::Forward, 1.f, false);
+	PlayAnimation(MatchingBackground, 0.f, 0, EUMGSequencePlayMode::Forward, 1.f, false);
 }
 
 void UWTMatchingWaitingWidget::OnMapDecide(const short InMapId)
@@ -38,8 +41,7 @@ void UWTMatchingWaitingWidget::OnMapDecide(const short InMapId)
 		DecidedMapText->SetText(FText::FromString(DecidedMapInfo.MapName));
 	}
 
-	FTimerHandle AnimHandle;
-	GetWorld()->GetTimerManager().SetTimer(AnimHandle, FTimerDelegate::CreateLambda([this] {
+	GetWorld()->GetTimerManager().SetTimer(DecidedAnimHandle, FTimerDelegate::CreateWeakLambda(this, [this] {
 		PlayAnimation(DecidedMap);
 		}), 2.0f, false);
 	
