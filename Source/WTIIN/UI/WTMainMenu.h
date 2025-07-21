@@ -25,6 +25,8 @@ public:
 private:
 	AWTCharacterPreviewActor* PreviewActor;
 
+	TArray<FText> GetScriptsForType(ECharacterType CharacterType);
+
 private:
 	UFUNCTION()
 	void OnTutorialButtonClicked();

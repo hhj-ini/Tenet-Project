@@ -13,6 +13,49 @@
 #include "WTEnum.h"
 #include "Player/WTMainMenuController.h"
 
+TArray<FText> UWTMainMenu::GetScriptsForType(ECharacterType CharacterType)
+{
+	TArray<FText> Scripts;
+
+	switch (CharacterType)
+	{
+	case ECharacterType::Descent:
+		Scripts.Add(FText::FromString(TEXT("오늘 하루는 어떠신가요?")));
+		Scripts.Add(FText::FromString(TEXT("저... 달리기 시합에서 가속 버프로\n1등 한 건... 비밀이에요!")));
+		break;
+
+	case ECharacterType::Rico:
+		Scripts.Add(FText::FromString(TEXT("시간 역행은 우리 엄마한테\n물려받은 능력이야.")));
+		Scripts.Add(FText::FromString(TEXT("시간을 되돌릴 때는\n주변의 블록을 항상 조심해!")));
+		break; 
+
+	case ECharacterType::Mad:
+		Scripts.Add(FText::FromString(TEXT("흥미롭군... 너를 샘플로 써도 될까?\n아주 잠깐이면 돼.")));
+		Scripts.Add(FText::FromString(TEXT("두려워할 것 없어.\n그저 진화의 과정일 뿐이니까.\n크크크...")));
+		break; 
+
+	case ECharacterType::Sley:
+		Scripts.Add(FText::FromString(TEXT("점심... 뭐 먹을 거에요? 배고파요...")));
+		Scripts.Add(FText::FromString(TEXT("리코가... 혼냈어요. 바위 던지지 말래요...")));
+		break; 
+
+	case ECharacterType::Tabi:
+		Scripts.Add(FText::FromString(TEXT("음... 너는 혹시 디센트가\n뭐 좋아하는지 아냐?\n그냥 궁금해서!")));
+		Scripts.Add(FText::FromString(TEXT("야, 빨리 싸우러 가자!\n오늘 에너지 최고야!")));
+		break; 
+
+	case ECharacterType::Force:
+		Scripts.Add(FText::FromString(TEXT("내 임무? 세상엔 모르는게\n더 좋은 일도 있네.")));
+		Scripts.Add(FText::FromString(TEXT("이 선글라스는 업무 필수품일세.\n농담이 아니야.")));
+		break;
+
+	default:
+		break;
+	}
+
+	return Scripts;
+}
+
 void UWTMainMenu::NativeConstruct()
 {
 	Super::NativeConstruct();
@@ -56,8 +99,14 @@ void UWTMainMenu::OnPlayButtonClicked()
 void UWTMainMenu::OnTextBoxButtonClicked()
 {
 	// 랜덤 캐릭터 세팅
-	PreviewActor->SetPreviewCharacter(GetRandomCharacterType());
-	PreviewActor->SetIdle();
+	//PreviewActor->SetPreviewCharacter(GetRandomCharacterType());
+	//PreviewActor->SetIdle();
+
+	// 필요하다면 Idle 애니메이션은 재생해주고
+	//if (PreviewActor)
+	//{
+	//	PreviewActor->SetIdle();
+	//}
 
 	SetScriptText();
 }
@@ -124,13 +173,31 @@ void UWTMainMenu::InitPreviewActor()
 
 void UWTMainMenu::SetScriptText()
 {
-	if (CharacterNameText)
-		CharacterNameText->SetText(GetCharacterName());
+	if (!ScriptText || !PreviewActor) return;
 
-	if (ScriptText && PreviewActor)
+	// 1) 해당 캐릭터의 모든 스크립트 가져오기
+	const TArray<FText> Scripts = GetScriptsForType(PreviewActor->MyCharacterType);
+	const int32 NumScripts = Scripts.Num();
+	if (NumScripts == 0) return;
+
+	// 2) 현재 텍스트
+	const FText Current = ScriptText->GetText();
+
+	// 3) 랜덤 뽑되, 두 개 이상일 때만 현재와 같으면 다시 뽑기
+	FText NewScript = Scripts[0];
+	if (NumScripts > 1)
 	{
-		ScriptText->SetText(GetRandomScript(PreviewActor->MyCharacterType));
+		do
+		{
+			const int32 Index = FMath::RandRange(0, NumScripts - 1);
+			NewScript = Scripts[Index];
+		} while (NewScript.EqualTo(Current));
 	}
+	// NumScripts == 1 이면 그냥 Scripts[0] 사용
+
+	// 4) 텍스트 적용
+	ScriptText->SetText(NewScript);
+	if (CharacterNameText) CharacterNameText->SetText(GetCharacterName());
 }
 
 void UWTMainMenu::SetPlayerName(FText Name)
@@ -154,45 +221,8 @@ void UWTMainMenu::SetPlayerName(FText Name)
 
 FText UWTMainMenu::GetRandomScript(ECharacterType CharacterType)
 {
-	TArray<FText> Scripts;
-
-	switch (CharacterType)
-	{
-	case ECharacterType::Descent:
-		Scripts.Add(FText::FromString(TEXT("오늘 하루는 어떠신가요?")));
-		Scripts.Add(FText::FromString(TEXT("저... 달리기 시합에서 가속 버프로\n1등 한 건... 비밀이에요!")));
-		break;
-
-	case ECharacterType::Rico:
-		Scripts.Add(FText::FromString(TEXT("시간 역행은 우리 엄마한테\n물려받은 능력이야.")));
-		Scripts.Add(FText::FromString(TEXT("시간을 되돌릴 때는\n주변의 블록을 항상 조심해!")));
-		break;
-
-	case ECharacterType::Mad:
-		Scripts.Add(FText::FromString(TEXT("흥미롭군... 너를 샘플로 써도 될까?\n아주 잠깐이면 돼.")));
-		Scripts.Add(FText::FromString(TEXT("두려워할 것 없어.\n그저 진화의 과정일 뿐이니까.\n크크크...")));
-		break;
-
-	case ECharacterType::Sley:
-		Scripts.Add(FText::FromString(TEXT("점심... 뭐 먹을 거에요? 배고파요...")));
-		Scripts.Add(FText::FromString(TEXT("리코가... 혼냈어요. 바위 던지지 말래요...")));
-		break;
-
-	case ECharacterType::Tabi:
-		Scripts.Add(FText::FromString(TEXT("음... 너는 혹시 디센트가\n뭐 좋아하는지 아냐?\n그냥 궁금해서!")));
-		Scripts.Add(FText::FromString(TEXT("야, 빨리 싸우러 가자!\n오늘 에너지 최고야!")));
-		break;
-
-	case ECharacterType::Force:
-		Scripts.Add(FText::FromString(TEXT("내 임무? 세상엔 모르는게\n더 좋은 일도 있네.")));
-		Scripts.Add(FText::FromString(TEXT("이 선글라스는 업무 필수품일세.\n농담이 아니야.")));
-		break;
-
-	default:
-		break;
-	}
-
-	if (!Scripts.IsEmpty())
+	TArray<FText> Scripts = GetScriptsForType(CharacterType);
+	if (Scripts.Num() > 0)
 	{
 		int32 Index = FMath::RandRange(0, Scripts.Num() - 1);
 		return Scripts[Index];
