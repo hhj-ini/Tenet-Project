@@ -14,6 +14,8 @@
 
 void UWTTutorialScript::NativeConstruct()
 {
+	Super::NativeConstruct();
+
 	WTInputClass = StaticLoadClass(UUserWidget::StaticClass(), nullptr, TEXT("/Game/WTIIN/UI/WBP_Input.WBP_Input_C"));
 
 	APlayerController* PC = GetOwningPlayer();  
@@ -25,6 +27,7 @@ void UWTTutorialScript::NativeConstruct()
 
 	if (NextButton)
 	{
+		NextButton->OnClicked.RemoveDynamic(this, &UWTTutorialScript::OnNextButtonClicked);
 		NextButton->OnClicked.AddDynamic(this, &UWTTutorialScript::OnNextButtonClicked);
 	}
 }
