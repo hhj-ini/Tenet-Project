@@ -40,6 +40,12 @@ private:
 	UFUNCTION()
 	void OnTextBoxButtonClicked();
 
+	UFUNCTION()
+	void OnNicknameEditButtonClicked();
+
+	UFUNCTION()
+	void OnInputWidgetClosed();
+
 private:
 	UPROPERTY(meta = (BindWidget))
 	UButton* TutorialButton;
@@ -65,15 +71,21 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UTextBlock* PlayerNameText;
 
+	UPROPERTY(meta = (BindWidget))
+	UButton* NicknameEditButton;
+
 public:
 	UFUNCTION(BlueprintCallable)
 	void SetPlayerName(FText Name);
+	void UpdatePlayerName();
 
 private:
 	ECharacterType GetRandomCharacterType();
-
 	void InitPreviewActor();
 	void SetScriptText();
 	FText GetRandomScript(ECharacterType CharacterType);
 	FText GetCharacterName();
+
+	TSubclassOf<class UWTInput> InputWidgetClass;
+	UWTInput* InputWidget;
 };

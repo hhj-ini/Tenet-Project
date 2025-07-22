@@ -2,7 +2,7 @@
 
 
 #include "Actor/WTBALocationIndicator.h"
-
+#include "GeometryCollection/GeometryCollectionComponent.h"
 
 // Sets default values
 AWTBALocationIndicator::AWTBALocationIndicator()
@@ -24,11 +24,13 @@ AWTBALocationIndicator::AWTBALocationIndicator()
 	{
 		MeshComponent->SetMaterial(0, IndicatorMat.Object);
 	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("M_BAIndicator - Material Invalid"));
+	}
 
 	MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	MeshComponent->SetGenerateOverlapEvents(false);
-
-	MeshComponent->SetRelativeLocation(FVector(0.f, 0.f, 0.5f));
 }
 
 // Called when the game starts or when spawned
@@ -36,6 +38,20 @@ void AWTBALocationIndicator::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	SetActorHiddenInGame(true);
+}
+
+void AWTBALocationIndicator::MappingSizeToBA(UGeometryCollectionComponent* TargetGC)
+{
+	if (!TargetGC || !MeshComponent) return;
+
+	const FVector2D GCSize(TargetGC->Bounds.BoxExtent.X * 2.f, TargetGC->Bounds.BoxExtent.Y * 2.f);
+	UE_LOG(LogTemp, Warning, TEXT("GCSize: %s"), *GCSize.ToString());
+
+	const float PlaneBaseSize = 100.f;
+	const FVector NewScale(GCSize.X / PlaneBaseSize, GCSize.Y / PlaneBaseSize, 1.f);
+	UE_LOG(LogTemp, Warning, TEXT("NewScale: %s"), *NewScale.ToString());
+	MeshComponent->SetWorldScale3D(NewScale);
 }
 
 // Called every frame

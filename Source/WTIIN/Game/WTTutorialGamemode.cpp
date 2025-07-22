@@ -14,6 +14,7 @@
 #include "TimerManager.h"  // SetTimer 쓰려면 필요
 #include "EngineUtils.h"
 #include "UI/WTInput.h"
+#include "Actor/WTBALocationIndicator.h"
 
 AWTTutorialGamemode::AWTTutorialGamemode()
 {
@@ -58,7 +59,7 @@ void AWTTutorialGamemode::BeginPlay()
 		UE_LOG(LogTemp, Warning, TEXT("Trigger Null"));
 	}
 
-	// BA 이벤트 바인딩
+	// BA 이벤트 바인딩 및 BA Indicator Spawn
 	TArray<AActor*> FoundActors;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBreakableBlockActor::StaticClass(), FoundActors);
 
@@ -70,6 +71,16 @@ void AWTTutorialGamemode::BeginPlay()
 			BreakableActors.Add(BA);
 			BA->OnTargetActorDestroyed.AddDynamic(this, &AWTTutorialGamemode::OnTutorialBADestroyed);
 			BA->OnTargetActorRestored.AddDynamic(this, &AWTTutorialGamemode::OnTutorialBARestored);
+
+			FTimerHandle DelayHandle;
+			GetWorld()->GetTimerManager().SetTimer(DelayHandle, [=, this]()
+				{
+					if (BA && BA->GetGeometryCollectionComponent())
+					{
+						AWTBALocationIndicator* Indicator = SpawnBAIndicator(BA->GetActorLocation());
+						Indicator->MappingSizeToBA(BA->GetGeometryCollectionComponent());
+					}
+				}, 0.05f, false);
 		}
 	}
 
@@ -222,4 +233,32 @@ AWTTutorialController* AWTTutorialGamemode::GetPC()
 	}
 
 	return nullptr;
+}
+
+AWTBALocationIndicator* AWTTutorialGamemode::SpawnBAIndicator(FVector Location)
+{
+	AWTBALocationIndicator* Indicator = GetWorld()->SpawnActor<AWTBALocationIndicator>();
+
+	FVector IndicatorLocation = FVector(Location.X, Location.Y, Location.Z + 5.f);
+
+	Indicator->SetActorLocation(IndicatorLocation);
+	return Indicator;
+}
+
+void AWTTutorialGamemode::SetBAIndicatorVisible(bool Mode)
+{
+	TArray<AActor*> FoundActors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBALocationIndicator::StaticClass(), FoundActors);
+
+	for (AActor* Actor : FoundActors)
+	{
+		if (Mode)
+		{
+			Actor->SetActorHiddenInGame(false);
+		}
+		else
+		{
+			Actor->SetActorHiddenInGame(true);
+		}
+	}
 }

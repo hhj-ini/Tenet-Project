@@ -9,6 +9,7 @@
 #include "GameData/WTSaveInfo.h"
 #include "Game/WTTutorialGamemode.h"
 #include "Player/WTTutorialController.h"
+#include "Game/WTPlayerState.h"
 
 void UWTInput::NativeConstruct()
 {
@@ -23,6 +24,13 @@ void UWTInput::NativeConstruct()
 	{
 		PlayerNameText->SetKeyboardFocus();
 	}
+}
+
+void UWTInput::NativeDestruct()
+{
+	OnInputWidgetRemoved.Broadcast();
+
+	Super::NativeDestruct();
 }
 
 void UWTInput::OnButtonClicked()
@@ -59,6 +67,12 @@ void UWTInput::OnButtonClicked()
 		if (GM)
 		{
 			GM->ChangeStatus(ETutorialStatus::MoveForward);
+
+			AWTPlayerState* WTPS = Cast<AWTPlayerState>(GetOwningPlayerState());
+			if (WTPS)
+			{
+				WTPS->SetPlayerName(UserInput);
+			}
 		}
 
 		RemoveFromParent();
