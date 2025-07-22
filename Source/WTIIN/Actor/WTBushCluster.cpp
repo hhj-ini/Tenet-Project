@@ -16,7 +16,24 @@
 
 AWTBushCluster::AWTBushCluster()
 {
-	PrimaryActorTick.bCanEverTick = true;
+    BushInstances = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("BushInstances"));
+
+    if (IsRunningDedicatedServer())
+    {
+        PrimaryActorTick.bCanEverTick = false;
+        return;
+    }
+    
+    BushInstances->SetupAttachment(RootComponent);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/Bush/SM_Bush.SM_Bush'"));
+    if (MeshAsset.Succeeded())
+    {
+        BushInstances->SetStaticMesh(MeshAsset.Object);
+    }
+
+
+    // 부시 내부 플레이어 감지는 각자 클라이언트에서 담당
+    PrimaryActorTick.bCanEverTick = true;
     ClusterVolume = CreateDefaultSubobject<UBoxComponent>(TEXT("ClusterVolume"));
     RootComponent = ClusterVolume;
     ClusterVolume->SetCollisionObjectType(ECC_WorldDynamic);
@@ -24,14 +41,6 @@ AWTBushCluster::AWTBushCluster()
     ClusterVolume->SetGenerateOverlapEvents(true);
     ClusterVolume->OnComponentBeginOverlap.AddDynamic(this, &AWTBushCluster::OnClusterBeginOverlap);
     ClusterVolume->OnComponentEndOverlap.AddDynamic(this, &AWTBushCluster::OnClusterEndOverlap);
-
-    BushInstances = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("BushInstances"));
-    BushInstances->SetupAttachment(RootComponent);
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> MeshAsset(TEXT("/Script/Engine.StaticMesh'/Game/WTIIN/Model/Actor/Bush/SM_Bush.SM_Bush'"));
-    if (MeshAsset.Succeeded())
-    {
-        BushInstances->SetStaticMesh(MeshAsset.Object);
-    }
 
     // 머터리얼 세팅
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> MIAsset(
@@ -54,7 +63,6 @@ AWTBushCluster::AWTBushCluster()
 void AWTBushCluster::PostInitializeComponents()
 {
     Super::PostInitializeComponents();
-
     // 다이나믹 머터리얼 생성
     if (!HasAnyFlags(RF_ClassDefaultObject))
     {
@@ -64,6 +72,10 @@ void AWTBushCluster::PostInitializeComponents()
 
 void AWTBushCluster::BuildInstances()
 {
+    if (IsRunningDedicatedServer())
+    {
+        return;
+    }
     // ClusterVolume 내부를 구성해주는 함수
     BushInstances->ClearInstances();
     InstancePositions.Empty();
@@ -83,7 +95,10 @@ void AWTBushCluster::BuildInstances()
     float HalfY = MeshSize.Y * CountY * 0.5f;
 
     FVector NewExtents(HalfX, HalfY, MeshExt.Z);
-    ClusterVolume->SetBoxExtent(NewExtents, true);
+    if (ClusterVolume)
+    {
+        ClusterVolume->SetBoxExtent(NewExtents, true);
+    }
 
     // 3) 인스턴스 배치: Z 위치도 메쉬 바닥이 지면에 닿도록 MeshExt.Z
     for (int32 y = 0; y < CountY; ++y)
@@ -110,6 +125,10 @@ void AWTBushCluster::OnConstruction(const FTransform& Transform)
     // 에디터에서 변경될때 호출되는 함수
     Super::OnConstruction(Transform);
 
+    if (IsRunningDedicatedServer())
+    {
+        return;
+    }
     if (!DynamicMaterial)
         DynamicMaterial = BushInstances->CreateDynamicMaterialInstance(0);
 
@@ -120,6 +139,11 @@ void AWTBushCluster::OnConstruction(const FTransform& Transform)
 void AWTBushCluster::BeginPlay()
 {
     Super::BeginPlay();
+
+    if (IsRunningDedicatedServer())
+    {
+        return;
+    }
 
     // 런타임에도 부쉬가 구성되도록 BeginPlay에서도 BuildInstances() 호출 필요
     BuildInstances(); 
@@ -229,6 +253,11 @@ bool AWTBushCluster::ComputeCellIndex(const FVector& WorldLocation, int32& OutX,
 
 void AWTBushCluster::RefreshInstanceColors()
 {
+    if (IsRunningDedicatedServer())
+    {
+        return;
+    }
+
     if (!DynamicMaterial)
     {
         UE_LOG(LogTemp, Error, TEXT("[WTBushCluster] DynamicMaterial is null in RefreshInstanceColors!"));
@@ -251,6 +280,11 @@ void AWTBushCluster::RefreshInstanceColors()
 
 void AWTBushCluster::RecalculateOpacities()
 {
+    if (IsRunningDedicatedServer())
+    {
+        return;
+    }
+
     if (bIsRevealing) return;
 
     // 1) 시청자 팀 구하기
@@ -362,7 +396,7 @@ void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
     if (bIsRevealing) return;
 
     // 서버 권한이면 무조건 스킵
-    if (HasAuthority())
+    if (IsRunningDedicatedServer())
         return;
 
     // 로컬 플레이어 자신이면 스킵
@@ -386,6 +420,11 @@ void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
 
 void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
 {
+    if (HasAuthority())
+    {
+        return;
+    }
+
     if (bIsRevealing) return;
 
     // 나갈 때: 다시 보이기
@@ -396,11 +435,12 @@ void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
 
 void AWTBushCluster::ManageProcessedCharacters()
 {
-    if (bIsRevealing) return;
-
     // 1) 서버는 처리 안 함
-    if (HasAuthority())
+    if (IsRunningDedicatedServer())
+    {
         return;
+    }
+    if (bIsRevealing) return;
 
     // 2) 로컬 플레이어(Self)와 팀 정보
     auto* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
@@ -480,6 +520,11 @@ void AWTBushCluster::ManageProcessedCharacters()
 
 void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
 {
+    if (IsRunningDedicatedServer())
+    {
+        return;
+    }
+
     if (bIsRevealing) return;
     bIsRevealing = true;
 
