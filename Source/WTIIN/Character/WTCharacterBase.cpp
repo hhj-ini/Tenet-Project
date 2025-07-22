@@ -844,13 +844,14 @@ void AWTCharacterBase::Skill()
 			}
 		}
 
-		// 애님 노티파이가 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
-		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
-			SkillHitCheck();
-			}), SkillAnimNotifyTime, false);
-
-		
+		if (GetNetMode() == NM_DedicatedServer)
+		{
+			// 애님 노티파이가 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
+			FTimerHandle AnimNotifyHandle;
+			GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
+				SkillHitCheck();
+				}), SkillAnimNotifyTime, false);
+		}
 	}
 
 	if (GetNetMode() != NM_DedicatedServer)
@@ -872,11 +873,14 @@ void AWTCharacterBase::Skill()
 			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 		}
 
-		// 최적화를 위해 로컬에서는 직접 타이머로 호출.
-		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
-			ExecuteSkill();
-			}), SkillAnimNotifyTime, false);
+		if (GetNetMode() == NM_Client)
+		{
+			// 최적화를 위해 로컬에서는 직접 타이머로 호출.
+			FTimerHandle AnimNotifyHandle;
+			GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
+				ExecuteSkill();
+				}), SkillAnimNotifyTime, false);
+		}
 
 		// Movement Mode 복원 타이머 호출.
 		FTimerHandle SkillAnimTimerHandle;
