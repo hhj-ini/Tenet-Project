@@ -788,7 +788,7 @@ void AWTCharacterBase::Skill()
 		FRotator RemoteRotation;	// 스킬 버튼 드래그 사용으로 인해 스킬 시전 시에 캐릭터 방향 동기화 해야하는 경우 (리코, 슬리)
 		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
 		{
-			if (IsUsingSkillIndicator() || IsUsingPortalIndicator())	// 디센트, 매드
+			if (IsUsingSkillIndicator() || IsUsingPortalIndicator())	// 디센트, 매드, 포스
 			{	
 				RemoteLocation = WTPC->GetCachedSkillRemote();	// 스킬 인디케이터 사용하는 캐릭터 (디센트, 매드)
 
@@ -796,6 +796,9 @@ void AWTCharacterBase::Skill()
 				TargetRotation = UKismetMathLibrary::FindLookAtRotation(
 					GetActorLocation(), RemoteLocation
 				);
+
+				TargetRotation.Pitch = 0;
+				TargetRotation.Roll = 0;
 			}
 			else if(IsUsingSkillJoystick()) // 리코, 슬리
 			{
@@ -844,13 +847,14 @@ void AWTCharacterBase::Skill()
 			}
 		}
 
-		// 애님 노티파이가 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
-		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
-			SkillHitCheck();
-			}), SkillAnimNotifyTime, false);
-
-		
+		if (GetNetMode() == NM_DedicatedServer)
+		{
+			// 애님 노티파이가 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
+			FTimerHandle AnimNotifyHandle;
+			GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
+				SkillHitCheck();
+				}), SkillAnimNotifyTime, false);
+		}
 	}
 
 	if (GetNetMode() != NM_DedicatedServer)
@@ -872,11 +876,14 @@ void AWTCharacterBase::Skill()
 			AnimInstance->Montage_Play(SkillActionMontage, SkillPlayRate);
 		}
 
-		// 최적화를 위해 로컬에서는 직접 타이머로 호출.
-		FTimerHandle AnimNotifyHandle;
-		GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
-			ExecuteSkill();
-			}), SkillAnimNotifyTime, false);
+		if (GetNetMode() == NM_Client)
+		{
+			// 최적화를 위해 로컬에서는 직접 타이머로 호출.
+			FTimerHandle AnimNotifyHandle;
+			GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
+				ExecuteSkill();
+				}), SkillAnimNotifyTime, false);
+		}
 
 		// Movement Mode 복원 타이머 호출.
 		FTimerHandle SkillAnimTimerHandle;
