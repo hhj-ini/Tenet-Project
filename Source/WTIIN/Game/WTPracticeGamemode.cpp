@@ -139,4 +139,8 @@ void AWTPracticeGamemode::SetPlayerSelectedCharacter(AController* NewPlayer, ECh
 
 	AWTPracticeController* WTPC = Cast<AWTPracticeController>(NewPlayer);
 	WTPC->RotateCamera();
+	// 리와인드 도중 캐릭터 변경했을 때의 문제 방지
+	WTPC->SetAttackWidgetInput(true);
+	WTPC->SetSkillWidgetInput(true);
+	WTPC->SetMoveWidgetInput(true);
 }

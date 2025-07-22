@@ -214,14 +214,6 @@ void AWTPlayerControllerBase::SetAttackWidgetInput(bool NewState)
 
 	// 버튼 활성화/비활성화
 	AttackButtonWidget->SetIsEnabled(NewState);
-
-	// 히트테스트만 끄고 시각은 유지하도록
-	ESlateVisibility NewVis = NewState
-		? ESlateVisibility::Visible
-		: ESlateVisibility::HitTestInvisible;  // 화면엔 보이지만 클릭은 무시하도록
-	AttackButtonWidget->SetVisibility(NewVis);
-
-	UE_LOG(LogTemp, Log, TEXT("  -> Visibility is now %s"), *UEnum::GetValueAsString(AttackButtonWidget->GetVisibility()));
 }
 
 void AWTPlayerControllerBase::SetSkillWidgetInput(bool NewState)
