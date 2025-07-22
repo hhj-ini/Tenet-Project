@@ -788,7 +788,7 @@ void AWTCharacterBase::Skill()
 		FRotator RemoteRotation;	// 스킬 버튼 드래그 사용으로 인해 스킬 시전 시에 캐릭터 방향 동기화 해야하는 경우 (리코, 슬리)
 		if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
 		{
-			if (IsUsingSkillIndicator() || IsUsingPortalIndicator())	// 디센트, 매드
+			if (IsUsingSkillIndicator() || IsUsingPortalIndicator())	// 디센트, 매드, 포스
 			{	
 				RemoteLocation = WTPC->GetCachedSkillRemote();	// 스킬 인디케이터 사용하는 캐릭터 (디센트, 매드)
 
@@ -796,6 +796,9 @@ void AWTCharacterBase::Skill()
 				TargetRotation = UKismetMathLibrary::FindLookAtRotation(
 					GetActorLocation(), RemoteLocation
 				);
+
+				TargetRotation.Pitch = 0;
+				TargetRotation.Roll = 0;
 			}
 			else if(IsUsingSkillJoystick()) // 리코, 슬리
 			{

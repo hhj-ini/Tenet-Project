@@ -678,6 +678,8 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 		FVector TargetLoc = FinalSkillIndicatorLocation;
 		TargetLoc.Z = StartLoc.Z;
 		FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
+		R.Pitch = 0;
+		R.Roll = 0;
 		PlayerCharacter->SetActorRotation(R);
 
 		UE_LOG(LogTemp, Warning, TEXT("R : %s"), *R.ToString());
@@ -706,6 +708,8 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 			FVector TargetLoc = FinalLoc;
 			TargetLoc.Z = StartLoc.Z;
 			FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
+			R.Pitch = 0;
+			R.Roll = 0;
 			PlayerCharacter->SetActorRotation(R);
 
 			// 서버에 위치 동기화 후 스킬 실행
