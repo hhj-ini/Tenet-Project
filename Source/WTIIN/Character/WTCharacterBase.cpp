@@ -216,7 +216,7 @@ void AWTCharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if ((IsNetMode(NM_Client)) && OverlayBarClass)
+	if (!(IsNetMode(NM_DedicatedServer)) && OverlayBarClass)
 	{
 		// GetController() 대신 항상 로컬 PC를 가져옴
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
@@ -236,13 +236,23 @@ void AWTCharacterBase::BeginPlay()
 			bOverlayShown = false;
 		}
 
-		// 3) GameState의 SelectCharacterRemainingTime 값을 읽어서
-		AWTGameState* GS = GetWorld()->GetGameState<AWTGameState>();
-		if (GS && GS->SelectCharacterRemainingTime <= 0.0f)
+		if (IsNetMode(NM_ListenServer) || IsNetMode(NM_Standalone))
 		{
-			// 이미 시간이 0 이하라면 즉시 Visible로 바꾼다
+			// 3) 가시성 설정
 			OverlayBar->SetVisibility(ESlateVisibility::Visible);
 			bOverlayShown = true;
+		}
+		else if (IsNetMode(NM_Client))
+		{
+			// 3) GameState의 SelectCharacterRemainingTime 값을 읽어서
+			AWTGameState* GS = GetWorld()->GetGameState<AWTGameState>();
+			if (GS && GS->SelectCharacterRemainingTime <= 0.0f)
+			{
+				// 이미 시간이 0 이하라면 즉시 Visible로 바꾼다
+				OverlayBar->SetVisibility(ESlateVisibility::Visible);
+				bOverlayShown = true;
+			}
+
 		}
 	}
 
