@@ -72,6 +72,14 @@ void UWTTutorialScript::UpdateScript()
 					GM->RegisterInputWidget(InputWidget);
 				}
 			}
+			else if (GM->CurrentStatus == ETutorialStatus::UseSkill)
+			{
+				GM->SetBAIndicatorVisible(true);
+			}
+			else if (GM->CurrentStatus == ETutorialStatus::End)
+			{
+				GM->OpenMainMenu();
+			}
 			break;
 
 		case ETutorialStatus::End:

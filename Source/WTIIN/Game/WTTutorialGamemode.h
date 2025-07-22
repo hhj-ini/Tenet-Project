@@ -33,6 +33,8 @@ public:
 
 	void OpenMainMenu();
 
+	void SetBAIndicatorVisible(bool Mode);
+
 private:
 	UFUNCTION()
 	void OnTriggerBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);
@@ -61,6 +63,8 @@ private:
 	void SpawnTutorialEnemyCharacter();
 
 	class AWTTutorialController* GetPC();
+
+	class AWTBALocationIndicator* SpawnBAIndicator(FVector Location);
 
 	FTimerHandle MainMenuTimerHandle;
 };
