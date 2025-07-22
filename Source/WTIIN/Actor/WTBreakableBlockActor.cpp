@@ -25,8 +25,11 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     bReplicates = true;
     SetReplicateMovement(true);
     
-    PrimaryActorTick.bCanEverTick = true;
     RootComponent->SetCanEverAffectNavigation(false);
+
+    // tick management
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.bStartWithTickEnabled = false;
 
     static ConstructorHelpers::FObjectFinder<UGeometryCollection> GCAsset(TEXT("/Game/WTIIN/Chaos/GC_WTBlock.GC_WTBlock"));
     if (GCAsset.Succeeded())
@@ -348,6 +351,7 @@ void AWTBreakableBlockActor::StartRestore()
     PrepareRestoreHandles();
 
     Status = EBlockStatus::Restoring;
+    SetActorTickEnabled(true);
     CapturePostBreakStates();
 
     ActiveGeometry();
@@ -677,7 +681,7 @@ void AWTBreakableBlockActor::SetDescentTeam(bool Team)
 void AWTBreakableBlockActor::DestroyGeometry()
 {
     Status = EBlockStatus::Finished;
-
+    SetActorTickEnabled(false);
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
         const int32 NumTransforms = Proxy->GetNumTransforms();
