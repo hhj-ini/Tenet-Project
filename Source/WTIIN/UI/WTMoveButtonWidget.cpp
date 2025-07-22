@@ -16,7 +16,7 @@ void UWTMoveButtonWidget::NativeConstruct()
 
     if (DraggingMoveButton)
     {
-        // ÃÊ±â ³ëºê À§Ä¡¸¦ 0À¸·Î ¼³Á¤
+        // ì´ˆê¸° ë…¸ë¸Œ ìœ„ì¹˜ë¥¼ 0ìœ¼ë¡œ ì„¤ì •
         DraggingMoveButton->SetRenderTranslation(FVector2D::ZeroVector);
     }
     if (MoveGuideImage)
@@ -31,7 +31,7 @@ void UWTMoveButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 
     if (bAnimatingReturn)
     {
-        // ºÎµå·´°Ô Áß¾ÓÀ¸·Î º¹±Í (º¸°£)
+        // ë¶€ë“œëŸ½ê²Œ ì¤‘ì•™ìœ¼ë¡œ ë³µê·€ (ë³´ê°„)
         CurrentKnobOffset = FMath::Vector2DInterpTo(CurrentKnobOffset, FVector2D::ZeroVector, InDeltaTime, ReturnSpeed);
         UpdateKnobPosition(CurrentKnobOffset);
 
@@ -49,14 +49,14 @@ void UWTMoveButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 
 FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-    // MoveButtonImageÀÇ ·ÎÄÃ ÁÂÇ¥¿¡¼­ ÅÍÄ¡ÇÑ À§Ä¡°¡ À¯È¿ÇÑÁö È®ÀÎ
+    // MoveButtonImageì˜ ë¡œì»¬ ì¢Œí‘œì—ì„œ í„°ì¹˜í•œ ìœ„ì¹˜ê°€ ìœ íš¨í•œì§€ í™•ì¸
     FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
     FVector2D MovekButtonLocalPosition = MoveButtonBase->GetCachedGeometry().GetAbsolutePosition() +
         (MoveButtonBase->GetCachedGeometry().GetLocalSize() * 0.5f);
-    // MoveButtonImageÀÇ Àı´ë Áß½ÉÀ» À§Á¬ÀÇ ·ÎÄÃ ÁÂÇ¥·Î º¯È¯
+    // MoveButtonImageì˜ ì ˆëŒ€ ì¤‘ì‹¬ì„ ìœ„ì ¯ì˜ ë¡œì»¬ ì¢Œí‘œë¡œ ë³€í™˜
     JoystickCenter = InGeometry.AbsoluteToLocal(MovekButtonLocalPosition);
 
-    // ÅÍÄ¡ À§Ä¡°¡ Á¶ÀÌ½ºÆ½ ¿µ¿ª ³»ºÎÀÎÁö ÆÇ´Ü (¿©±â¼­´Â ´Ü¼øÈ÷ MoveButtonImageÀÇ ¿µ¿ªÀ» Ã¼Å©)
+    // í„°ì¹˜ ìœ„ì¹˜ê°€ ì¡°ì´ìŠ¤í‹± ì˜ì—­ ë‚´ë¶€ì¸ì§€ íŒë‹¨ (ì—¬ê¸°ì„œëŠ” ë‹¨ìˆœíˆ MoveButtonImageì˜ ì˜ì—­ì„ ì²´í¬)
     if (MoveButtonBase->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
     {
         bIsButtonPressed = true;
@@ -83,12 +83,12 @@ FReply UWTMoveButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, cons
 {
     if (bIsButtonPressed)
     {
-        // ÅÍÄ¡ À§Ä¡¸¦ UWTMoveButton À§Á¬ÀÇ ·ÎÄÃ ÁÂÇ¥·Î º¯È¯
+        // í„°ì¹˜ ìœ„ì¹˜ë¥¼ UWTMoveButton ìœ„ì ¯ì˜ ë¡œì»¬ ì¢Œí‘œë¡œ ë³€í™˜
         FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
-        // ·ÎÄÃ ÁÂÇ¥ ±âÁØÀ¸·Î ÅÍÄ¡ À§Ä¡¿Í Á¶ÀÌ½ºÆ½ Áß½É »çÀÌÀÇ Delta °è»ê
-        FVector2D Delta = LocalTouchPos - JoystickCenter + 100; // 100Àº Dragging ÀÌ¹ÌÁöÀÇ Àı¹İ
+        // ë¡œì»¬ ì¢Œí‘œ ê¸°ì¤€ìœ¼ë¡œ í„°ì¹˜ ìœ„ì¹˜ì™€ ì¡°ì´ìŠ¤í‹± ì¤‘ì‹¬ ì‚¬ì´ì˜ Delta ê³„ì‚°
+        FVector2D Delta = LocalTouchPos - JoystickCenter;
 
-        // ÃÖ´ë ÀÌµ¿ ¹İÁö¸§ °è»ê (CircleGuideImageÀÇ ¹İÁö¸§ »ç¿ë, ±âº»°ª 200)
+        // ìµœëŒ€ ì´ë™ ë°˜ì§€ë¦„ ê³„ì‚° (CircleGuideImageì˜ ë°˜ì§€ë¦„ ì‚¬ìš©, ê¸°ë³¸ê°’ 200)
         float MaxRadius = 200.0f;
         if (MoveGuideImage)
         {
@@ -118,7 +118,7 @@ FReply UWTMoveButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, cons
     if (bIsButtonPressed)
     {
         bIsButtonPressed = false;
-        // ÅÍÄ¡ Á¾·á ½Ã Áß¾ÓÀ¸·Î º¹±Í ¾Ö´Ï¸ŞÀÌ¼Ç ½ÃÀÛ
+        // í„°ì¹˜ ì¢…ë£Œ ì‹œ ì¤‘ì•™ìœ¼ë¡œ ë³µê·€ ì• ë‹ˆë©”ì´ì…˜ ì‹œì‘
         bAnimatingReturn = true;
 
         OnMoveTouchEnded.Broadcast(InGeometry, InGestureEvent);

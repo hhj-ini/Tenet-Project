@@ -21,7 +21,7 @@ void UWTSkillButtonWidget::NativeConstruct()
 
 	if (DraggingSkillButton)
 	{
-		// ÃÊ±â ³ëºê À§Ä¡¸¦ 0À¸·Î ¼³Á¤
+		// ì´ˆê¸° ë…¸ë¸Œ ìœ„ì¹˜ë¥¼ 0ìœ¼ë¡œ ì„¤ì •
 		DraggingSkillButton->SetRenderTranslation(FVector2D::ZeroVector);
 	}
 	if (SkillGuideImage)
@@ -34,7 +34,7 @@ void UWTSkillButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
-	// µå·¡±× ÀÌ¹ÌÁö¿Í, °¡ÀÌµå ÀÌ¹ÌÁö¸¦ ¼û±â´Â ºĞ±â
+	// ë“œë˜ê·¸ ì´ë¯¸ì§€ì™€, ê°€ì´ë“œ ì´ë¯¸ì§€ë¥¼ ìˆ¨ê¸°ëŠ” ë¶„ê¸°
 	if (auto* PlayerController = GetWTPlayerController())
 	{
 		if (!PlayerController->GetPawn<AWTCharacterPlayer>()->IsUsingSkillJoystick())
@@ -46,7 +46,7 @@ void UWTSkillButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 
 	if (bAnimatingReturn)
 	{
-		// ºÎµå·´°Ô Áß¾ÓÀ¸·Î º¹±Í (º¸°£)
+		// ë¶€ë“œëŸ½ê²Œ ì¤‘ì•™ìœ¼ë¡œ ë³µê·€ (ë³´ê°„)
 		CurrentKnobOffset = FMath::Vector2DInterpTo(CurrentKnobOffset, FVector2D::ZeroVector, InDeltaTime, ReturnSpeed);
 		UpdateKnobPosition(CurrentKnobOffset);
 
@@ -79,14 +79,14 @@ AWTPlayerController* UWTSkillButtonWidget::GetWTPlayerController()
 
 FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	// SkillButtonImageÀÇ ·ÎÄÃ ÁÂÇ¥¿¡¼­ ÅÍÄ¡ÇÑ À§Ä¡°¡ À¯È¿ÇÑÁö È®ÀÎ
+	// SkillButtonImageì˜ ë¡œì»¬ ì¢Œí‘œì—ì„œ í„°ì¹˜í•œ ìœ„ì¹˜ê°€ ìœ íš¨í•œì§€ í™•ì¸
 	FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
 	FVector2D SkillButtonLocalPosition = SkillButtonBase->GetCachedGeometry().GetAbsolutePosition() +
 		(SkillButtonBase->GetCachedGeometry().GetLocalSize() * 0.5f);
-	// SkillButtonImageÀÇ Àı´ë Áß½ÉÀ» À§Á¬ÀÇ ·ÎÄÃ ÁÂÇ¥·Î º¯È¯
+	// SkillButtonImageì˜ ì ˆëŒ€ ì¤‘ì‹¬ì„ ìœ„ì ¯ì˜ ë¡œì»¬ ì¢Œí‘œë¡œ ë³€í™˜
 	JoystickCenter = InGeometry.AbsoluteToLocal(SkillButtonLocalPosition);
 
-	// ÅÍÄ¡ À§Ä¡°¡ Á¶ÀÌ½ºÆ½ ¿µ¿ª ³»ºÎÀÎÁö ÆÇ´Ü (¿©±â¼­´Â ´Ü¼øÈ÷ SkillButtonImageÀÇ ¿µ¿ªÀ» Ã¼Å©)
+	// í„°ì¹˜ ìœ„ì¹˜ê°€ ì¡°ì´ìŠ¤í‹± ì˜ì—­ ë‚´ë¶€ì¸ì§€ íŒë‹¨ (ì—¬ê¸°ì„œëŠ” ë‹¨ìˆœíˆ SkillButtonImageì˜ ì˜ì—­ì„ ì²´í¬)
 	if (SkillButtonBase->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
 	{
 		bIsButtonPressed = true;
@@ -113,12 +113,12 @@ FReply UWTSkillButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, con
 {
 	if (bIsButtonPressed)
 	{
-		// ÅÍÄ¡ À§Ä¡¸¦ UWTAttackButton À§Á¬ÀÇ ·ÎÄÃ ÁÂÇ¥·Î º¯È¯
+		// í„°ì¹˜ ìœ„ì¹˜ë¥¼ UWTAttackButton ìœ„ì ¯ì˜ ë¡œì»¬ ì¢Œí‘œë¡œ ë³€í™˜
 		FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
-		// ·ÎÄÃ ÁÂÇ¥ ±âÁØÀ¸·Î ÅÍÄ¡ À§Ä¡¿Í Á¶ÀÌ½ºÆ½ Áß½É »çÀÌÀÇ Delta °è»ê
-		FVector2D Delta = LocalTouchPos - JoystickCenter + 100; // 100Àº Dragging ÀÌ¹ÌÁöÀÇ Àı¹İ
+		// ë¡œì»¬ ì¢Œí‘œ ê¸°ì¤€ìœ¼ë¡œ í„°ì¹˜ ìœ„ì¹˜ì™€ ì¡°ì´ìŠ¤í‹± ì¤‘ì‹¬ ì‚¬ì´ì˜ Delta ê³„ì‚°
+		FVector2D Delta = LocalTouchPos - JoystickCenter;
 
-		// ÃÖ´ë ÀÌµ¿ ¹İÁö¸§ °è»ê (CircleGuideImageÀÇ ¹İÁö¸§ »ç¿ë, ±âº»°ª 200)
+		// ìµœëŒ€ ì´ë™ ë°˜ì§€ë¦„ ê³„ì‚° (CircleGuideImageì˜ ë°˜ì§€ë¦„ ì‚¬ìš©, ê¸°ë³¸ê°’ 200)
 		float MaxRadius = 200.0f;
 		if (SkillGuideImage)
 		{
@@ -166,7 +166,7 @@ void UWTSkillButtonWidget::UpdateKnobPosition(const FVector2D& Delta)
 
 UWTSkillCooldownWidget* UWTSkillButtonWidget::GetSkillCooldownWidget() const
 {
-	// ºí·çÇÁ¸°Æ®¿¡¼­ "CooldownWidget"ÀÌ¶ó´Â ÀÌ¸§À¸·Î ¹ÙÀÎµùÇÑ À§Á¬À» Ã£¾Æ ¹İÈ¯
+	// ë¸”ë£¨í”„ë¦°íŠ¸ì—ì„œ "CooldownWidget"ì´ë¼ëŠ” ì´ë¦„ìœ¼ë¡œ ë°”ì¸ë”©í•œ ìœ„ì ¯ì„ ì°¾ì•„ ë°˜í™˜
 	if (WidgetTree)
 	{
 		return Cast<UWTSkillCooldownWidget>(WidgetTree->FindWidget(TEXT("CooldownWidget")));

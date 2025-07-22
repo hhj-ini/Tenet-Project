@@ -1,4 +1,4 @@
-﻿#include "WTAttackButton.h"
+#include "WTAttackButton.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/CanvasPanelSlot.h"
 
@@ -71,7 +71,7 @@ FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FP
         // 터치 위치를 UWTAttackButton 위젯의 로컬 좌표로 변환
         FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
         // 로컬 좌표 기준으로 터치 위치와 조이스틱 중심 사이의 Delta 계산
-        FVector2D Delta = LocalTouchPos - JoystickCenter + 100; // 100은 Dragging 이미지의 절반
+        FVector2D Delta = LocalTouchPos - JoystickCenter;
 
         // 최대 이동 반지름 계산 (CircleGuideImage의 반지름 사용, 기본값 200)
         float MaxRadius = 200.0f;
