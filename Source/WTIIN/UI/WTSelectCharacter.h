@@ -10,6 +10,8 @@
 class UButton;
 class UImage;
 class Texture2D;
+class UBorder;
+class UCanvasPanel;
 
 DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
 DECLARE_DELEGATE_OneParam(FOnSelectedCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
@@ -56,6 +58,7 @@ public:
 	void UpdateTimerText(float InNewTime);
 	// 버튼 선택 상태 바꾸기
 	void ChangeButtonOverlayImage(ECharacterType Character, EButtonStatus Status);
+	void SetPracticeMode();
 
 private:
 	// 타이머
@@ -167,6 +170,16 @@ private:
 
 	UTexture2D* SelectedOverlayImage;
 	UTexture2D* ReadyOverlayImage;
+
+private:
+	UPROPERTY(meta = (BindWidget))
+	UBorder* TimerBorder;
+
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* AllyCharacterBox;
+
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* EnemyCharacterBox;
 
 // Server Sync
 public:

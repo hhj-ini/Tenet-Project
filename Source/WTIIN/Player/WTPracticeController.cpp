@@ -76,8 +76,19 @@ void AWTPracticeController::AddSelectCharacterWidgetToViewport()
 		if (SelectCharacterWidget)
 		{
 			SelectCharacterWidget->AddToViewport();
+			SelectCharacterWidget->SetPracticeMode();
+			UE_LOG(LogTemp, Warning, TEXT("SelectCharacterWidget->AddToViewport();"));
+
 			SelectCharacterWidget->OnCharacterConfirmedDelegate.BindUObject(this, &AWTPracticeController::OnSelectWidgetConfirmed);
 		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("AWTPracticeController::AddSelectCharacterWidgetToViewport() - Invalid SelectCharacterWidget"));
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AWTPracticeController::AddSelectCharacterWidgetToViewport() - Invalid SelectCharacterClass"));
 	}
 }
 

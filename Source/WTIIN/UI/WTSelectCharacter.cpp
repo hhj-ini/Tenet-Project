@@ -8,6 +8,9 @@
 #include "Animation/WidgetAnimation.h"
 #include "Game/WTPlayerState.h"
 #include "GameFramework/GameStateBase.h"
+#include "Components/Border.h"
+#include "Components/CanvasPanel.h"
+#include "Components/Widget.h"
 #include "WTIIN.h"
 
 void UWTSelectCharacter::NativeConstruct()
@@ -291,6 +294,16 @@ void UWTSelectCharacter::ChangeButtonOverlayImage(ECharacterType Character, EBut
 		Image->SetVisibility(ESlateVisibility::Visible);
 		Image->SetBrushFromTexture(CharacterOverlayMap.Find(Character)->SelectedTexture);
 	}
+}
+
+void UWTSelectCharacter::SetPracticeMode()
+{
+	AllySelectedCharImg1->SetVisibility(ESlateVisibility::Hidden);
+	AllySelectedCharImg2->SetVisibility(ESlateVisibility::Hidden);
+	AllySelectedCharImg3->SetVisibility(ESlateVisibility::Hidden);
+	TimerBorder->SetVisibility(ESlateVisibility::Hidden);
+	AllyCharacterBox->SetVisibility(ESlateVisibility::Hidden);
+	EnemyCharacterBox->SetVisibility(ESlateVisibility::Hidden);
 }
 
 void UWTSelectCharacter::OnDescentButtonClicked()
