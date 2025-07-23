@@ -5,6 +5,7 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceConstant.h"
 #include "Components/CapsuleComponent.h"
+#include "Character/WTCharacterBase.h"
 
 AWTAttackIndicator::AWTAttackIndicator()
 {
@@ -58,47 +59,42 @@ void AWTAttackIndicator::Tick(float DeltaSeconds)
     if (OwningCharacter)
     {
         FVector NewBase = OwningCharacter->GetCapsuleComponent()->GetComponentLocation() 
-                        - FVector(0,0,OwningCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+                        - FVector(0.f ,0.f ,OwningCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
         SetActorLocation(NewBase);
     }
 }
 
-void AWTAttackIndicator::InitIndicator(EIndicatorShape Shape,
-    float InRectW, float InRectD,
-    float InInnerR, float InOuterR, float InAngle,
-    AWTCharacterBase* InOwner)
+void AWTAttackIndicator::InitIndicator(const FWTIndicatorSpec& Spec,
+    AWTCharacterBase* InOwner,
+    EWTIndicatorPurpose InPurpose)
 {
-    IndicatorShape = Shape;
-    RectWidth = InRectW;
-    RectDepth = InRectD;
-    InnerRadius = InInnerR;
-    OuterRadius = InOuterR;
-    AngleDeg = InAngle;
-
+    CurrentSpec = Spec;
+    CurrentPurpose = InPurpose;
     OwningCharacter = InOwner;
+
+    IndicatorShape = Spec.Shape;
 
     if (IndicatorShape == EIndicatorShape::Rectangle)
     {
         PlaneMesh->SetVisibility(true);
         SectorMesh->SetVisibility(false);
 
-        // Plane 기본 100×100cm 기준 스케일
-        float ScaleX = RectWidth / 100.f;
-        float ScaleY = RectDepth / 100.f;
+        // Plane 기본 100x100cm 기준
+        float ScaleX = Spec.Width / 100.f;
+        float ScaleY = Spec.Depth / 100.f;
         PlaneMesh->SetRelativeScale3D(FVector(ScaleX, ScaleY, 1.f));
 
-        // 시작 오프셋(캐릭터 앞 몇 cm 지점)
-        const float StartOffsetCM = OwningCharacter->GetAttackIndicatorStartOffset();
-
-        const float HalfDepth = RectDepth * 0.5f;
-
-        // 메시 위치: 시작 오프셋
+        // 캐릭터 앞 오프셋
+        const float StartOffsetCM = OwningCharacter->GetAttackIndicatorStartOffset(); // 기존 로직 그대로
+        const float HalfDepth = Spec.Depth * 0.5f;
         PlaneMesh->SetRelativeLocation(FVector(0.f, StartOffsetCM + HalfDepth, 0.f));
     }
-    else // Sector 방식
+    else
     {
         PlaneMesh->SetVisibility(false);
         SectorMesh->SetVisibility(true);
+
+        // 부채꼴 메시 스케일/머티리얼 파라미터 세팅 시 (지금은 매쉬 사용해서 세팅X)
     }
 }
 
