@@ -1243,6 +1243,8 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 
 	// 스테이터스 복원
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);	
+	GetCharacterMovement()->MaxWalkSpeed = Stat->GetBaseStat().MovementSpeed;
+
 
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
@@ -1284,6 +1286,7 @@ void AWTCharacterBase::InstantRespawn()
 
 	// 스테이터스 복원
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);
+	GetCharacterMovement()->MaxWalkSpeed = Stat->GetBaseStat().MovementSpeed;
 
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
@@ -1816,9 +1819,9 @@ void AWTCharacterBase::ClientRPCSleyAttackEffect_Implementation()
 		UE_LOG(LogTemp, Log, TEXT("ClientRPCSleyAttackEffect"));
 
 		// 현재 이동 속도를 저장
-		//float OriginalSpeed = MoveComp->MaxWalkSpeed;	// 이렇게 받으면 연속으로 맞았을 때 저하된 속도로 잘못 저장됨..!!! 아래 방법으로 수정. 추후 리팩토링 필수
+		//float MaxWalkSpeed = MoveComp->MaxWalkSpeed;	// 이렇게 받으면 연속으로 맞았을 때 저하된 속도로 잘못 저장됨..!!! 아래 방법으로 수정. 추후 리팩토링 필수
 		float OriginalSpeed = this->Stat->GetBaseStat().MovementSpeed;	// 이 방법으로 수정
-
+		
 		// 슬로우 비율만큼 감소시킨 속도로 설정 (예: 10% 감소면 0.9배)
 		float NewSpeed = OriginalSpeed * (1.0f - 0.5f);  // 디버깅 위해서 임의로 수치 설정. 추후 수정 필요.
 		MoveComp->MaxWalkSpeed = NewSpeed;
