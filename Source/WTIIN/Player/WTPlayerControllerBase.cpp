@@ -321,11 +321,9 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 			Params
 		);
 		CurrentAttackIndicator->InitIndicator(
-			PlayerCharacter->IndicatorShape,
-			PlayerCharacter->IndicatorWidth, PlayerCharacter->IndicatorDepth,
-			PlayerCharacter->SectorInnerRadius, PlayerCharacter->SectorOuterRadius,
-			PlayerCharacter->SectorAngleDeg, PlayerCharacter
-		);
+			PlayerCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Attack),
+			PlayerCharacter,
+			EWTIndicatorPurpose::Attack);
 	}
 }
 
@@ -566,7 +564,27 @@ void AWTPlayerControllerBase::OnSkillButtonPressed(const FGeometry& MyGeometry, 
 	// 3. 드래그 방식만 사용할 때
 	if (WTCharacter->IsUsingSkillJoystick() && !WTCharacter->IsUsingSkillIndicator())
 	{
-		// 처리 안함
+		if (WTCharacter->UseSkillAttackIndicator())
+		{
+			// 캡슐 바닥 위치 계산 (Attack 버튼 때와 동일)
+			UCapsuleComponent* Capsule = WTCharacter->GetCapsuleComponent();
+			FVector FloorLoc = Capsule->GetComponentLocation() - FVector(0, 0, Capsule->GetScaledCapsuleHalfHeight());
+
+			const float SpawnYaw = WTCharacter->GetActorRotation().Yaw - 90.f;
+			const FRotator SpawnRot(0.f, SpawnYaw, 0.f);
+
+			FActorSpawnParameters Params; Params.Owner = this;
+			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
+				AWTAttackIndicator::StaticClass(), FloorLoc, SpawnRot, Params);
+
+			if (CurrentAttackIndicator)
+			{
+				CurrentAttackIndicator->InitIndicator(
+					WTCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Skill),
+					WTCharacter,
+					EWTIndicatorPurpose::Skill);
+			}
+		}
 	}
 
 	bIsSkillButtonPressed = true;
@@ -576,6 +594,9 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 {
 	if (!bIsSkillButtonPressed)
 		return;
+
+	APawn* ControlledPawn = GetPawn();
+	AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 
 	// 1) 화면상의 Δ 계산
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
@@ -652,6 +673,19 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 
 		CurrentPortalIndicator->UpdateLocation(NewLoc);
 	}
+
+	if (CurrentAttackIndicator && WTCharacter->UseSkillAttackIndicator())
+	{
+		// 드래그 방향으로 각도 계산 (UI Δ기준과 동일 로직)
+		float Deg = FMath::RadiansToDegrees(FMath::Atan2(DragDelta.Y, DragDelta.X));
+		// AttackIndicator는 Yaw만 필요. 필요 시 +90 보정
+		float YawForIndicator = Deg + 0.f; // +90 보정 제거
+
+		FVector OwnerBase = WTCharacter->GetCapsuleComponent()->GetComponentLocation()
+			- FVector(0, 0, WTCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+
+		CurrentAttackIndicator->UpdateIndicator(OwnerBase, YawForIndicator);
+	}
 }
 
 void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
@@ -667,8 +701,8 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 	if (!PlayerCharacter) return;
 
-	// 2. 스킬 인디케이터 + 드래그 방식 처리	(디센트, 매드)
-	if (PlayerCharacter->IsUsingSkillIndicator())	// 
+	// 2. 스킬 인디케이터 + 드래그 방식 처리 (디센트, 매드)
+	if (PlayerCharacter->IsUsingSkillIndicator()) 
 	{
 		// 드래그로 결정된 위치 가져오기
 		FVector FinalSkillIndicatorLocation = CurrentSkillIndicator->GetActorLocation();
@@ -691,7 +725,7 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 		CurrentSkillIndicator->Destroy();
 		CurrentSkillIndicator = nullptr;
 	}
-	else if (PlayerCharacter->IsUsingPortalIndicator())	// 포스
+	else if (PlayerCharacter->IsUsingPortalIndicator())	// 포스 전용
 	{
 		bool bOk = CurrentPortalIndicator->IsPlacementValid();
 
@@ -746,6 +780,12 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 			FVector ToCache(0.0f, 0.0f, Deg);
 			CachedSkillRemote = ToCache;
 			ServerRPCSetCachedSkillRemote(ToCache);
+
+			if (CurrentAttackIndicator)
+			{
+				CurrentAttackIndicator->Destroy();
+				CurrentAttackIndicator = nullptr;
+			}
 
 			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
 		}

@@ -68,8 +68,8 @@ AWTCharacterTabi::AWTCharacterTabi()
 	SkillAnimNotifyTime = 0.557f / SkillPlayRate;
 
 	// 공격 인디케이터 설정
-	IndicatorShape = EIndicatorShape::Rectangle;
-	IndicatorWidth = 300.f;
+	AttackIndicatorSpec.Shape = EIndicatorShape::Rectangle;
+	AttackIndicatorSpec.Width = 300.f;
 }
 
 void AWTCharacterTabi::BeginPlay()

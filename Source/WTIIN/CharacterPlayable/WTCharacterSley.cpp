@@ -86,9 +86,14 @@ AWTCharacterSley::AWTCharacterSley()
 
     bUseSkillJoystick = true;
     bUseSkillIndicator = false;
+    bUseSkillAttackIndicator = true;
 
     // 공격 인디케이터 설정
-    IndicatorShape = EIndicatorShape::Sector;
+    AttackIndicatorSpec.Shape = EIndicatorShape::Sector;
+
+    SkillIndicatorSpec.Shape = EIndicatorShape::Rectangle;
+    SkillIndicatorSpec.Width = 100.f;
+    SkillIndicatorSpec.Depth = 330.f;
 }
 
 EWTSkillType AWTCharacterSley::GetSkillType()
