@@ -7,6 +7,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Kismet/GameplayStatics.h"
 #include "WTBushCluster.generated.h"
 
 class AWTCharacterBase;
@@ -28,15 +29,15 @@ protected:
     virtual void BeginPlay() override;
 
 public:
-    // °ËÃâ¿ë ¹Ù¿îµù ¹Ú½º
+    // ê²€ì¶œìš© ë°”ìš´ë”© ë°•ìŠ¤
     UPROPERTY(VisibleAnywhere, Category = "BushCluster")
     UBoxComponent* ClusterVolume;
 
-    // ºÎ½¬ ÀÎ½ºÅÏ½º
+    // ë¶€ì‰¬ ì¸ìŠ¤í„´ìŠ¤
     UPROPERTY(VisibleAnywhere, Category = "BushCluster")
     UInstancedStaticMeshComponent* BushInstances;
 
-    // ¿¡µğÅÍ¿¡¼­ ¼³Á¤ °¡´ÉÇÑ X/Y ±×¸®µå °³¼ö
+    // ì—ë””í„°ì—ì„œ ì„¤ì • ê°€ëŠ¥í•œ X/Y ê·¸ë¦¬ë“œ ê°œìˆ˜
     UPROPERTY(EditAnywhere, Category = "BushCluster", meta = (ClampMin = "1"))
     int32 GridCountX = 4;
 
@@ -44,19 +45,19 @@ public:
     int32 GridCountY = 3;
 
 private:
-    // ³»ºÎ ¿¬»ê¿ë Ä«¿îÆ®
+    // ë‚´ë¶€ ì—°ì‚°ìš© ì¹´ìš´íŠ¸
     int32 CountX;
     int32 CountY;
 
-    // °¢ ÀÎ½ºÅÏ½º À§Ä¡ ¹× ºÒÅõ¸íµµ Ä³½Ã
+    // ê° ì¸ìŠ¤í„´ìŠ¤ ìœ„ì¹˜ ë° ë¶ˆíˆ¬ëª…ë„ ìºì‹œ
     TArray<FVector> InstancePositions;
     TArray<float> InstanceOpacities;
 
-    // µ¿Àû ¸ÓÆ¼¸®¾ó
+    // ë™ì  ë¨¸í‹°ë¦¬ì–¼
     UPROPERTY()
     UMaterialInstanceDynamic* DynamicMaterial;
 
-    // ¿À¹ö·¦ ÀÌº¥Æ®
+    // ì˜¤ë²„ë© ì´ë²¤íŠ¸
     UFUNCTION()
     void OnClusterBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
         UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
@@ -64,48 +65,53 @@ private:
     void OnClusterEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
         UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
-    // ÆäÀÌµå Ã³¸®
+    // í˜ì´ë“œ ì²˜ë¦¬
     bool ComputeCellIndex(const FVector& WorldLocation, int32& OutX, int32& OutY) const;
     void RefreshInstanceColors();
 
 private:
     UPROPERTY()
-    TArray<TWeakObjectPtr<AWTCharacterBase>> OverlappingCharacters;  // ºÎºĞ Ãæµ¹ Ä³½Ã
+    TArray<TWeakObjectPtr<AWTCharacterBase>> OverlappingCharacters;  // ë¶€ë¶„ ì¶©ëŒ ìºì‹œ
     UPROPERTY()
-    TSet<TWeakObjectPtr<AWTCharacterBase>> ProcessedCharacters;      // ÀÌ¹Ì ¿ÏÀü ¿À¹ö·¦ Ã³¸®µÈ Ä³½Ã
+    TSet<TWeakObjectPtr<AWTCharacterBase>> ProcessedCharacters;      // ì´ë¯¸ ì™„ì „ ì˜¤ë²„ë© ì²˜ë¦¬ëœ ìºì‹œ
 
-    FTimerHandle ProcessedCharactersManageHandle; // ¿ÏÀü Ãæµ¹ °Ë»ç Å¸ÀÌ¸Ó
+    FTimerHandle ProcessedCharactersManageHandle; // ì™„ì „ ì¶©ëŒ ê²€ì‚¬ íƒ€ì´ë¨¸
 
     static constexpr float DefaultOpacity = 1.0f;
     static constexpr float BaseFadeOpacity = 0.3f;
 
-    // ºÎ½¬¸¦ ¿ÏÀü ÃÊ±âÈ­ ÇÒÁö
+    // ë¶€ì‰¬ë¥¼ ì™„ì „ ì´ˆê¸°í™” í• ì§€
     bool bNeedsRefresh = false;
-    // ÀÌÀü ÇÁ·¹ÀÓ¿¡ °ãÄ£ »óÅÂ¿´´ÂÁö
+    // ì´ì „ í”„ë ˆì„ì— ê²¹ì¹œ ìƒíƒœì˜€ëŠ”ì§€
     bool bHadOverlap = false;
 
     void RecalculateOpacities();
 
 private:
-    // ¿ÏÀü ¿À¹ö·¦ ¿©ºÎ °Ë»ç
+    // ì™„ì „ ì˜¤ë²„ë© ì—¬ë¶€ ê²€ì‚¬
     bool IsCapsuleFullyInside(AWTCharacterBase* Char) const;
-    // ÀÔÀå¡¤ÅğÀå Ã³¸®
+    // ì…ì¥Â·í‡´ì¥ ì²˜ë¦¬
     void ApplyEnter(AWTCharacterBase* Char);
     void ApplyExit(AWTCharacterBase* Char);
-    // ÁÖ±âÀû °Ë»ç
+    // ì£¼ê¸°ì  ê²€ì‚¬
     void ManageProcessedCharacters();
 
 public:
-    // °ø°İ ½Ã 3¡¿3 ¿µ¿ªÀ» 1ÃÊ°£ Àû¿¡°Ô ¸®ºôÇÏ°í, °°Àº ¿µ¿ª ³» ¾Æ±ºµµ ÇÔ²² ¸®ºô ÈÄ Àç¼û±è
+    // ê³µê²© ì‹œ 3Ã—3 ì˜ì—­ì„ 1ì´ˆê°„ ì ì—ê²Œ ë¦¬ë¹Œí•˜ê³ , ê°™ì€ ì˜ì—­ ë‚´ ì•„êµ°ë„ í•¨ê»˜ ë¦¬ë¹Œ í›„ ì¬ìˆ¨ê¹€
     void RevealForAttack(class AWTCharacterBase* Attacker, float Duration);
 
 private:
-    // Reveal Áß µ¤¾î¾´ ¼¿µéÀÇ ¿ø·¡ opacity ÀúÀå
+    // Reveal ì¤‘ ë®ì–´ì“´ ì…€ë“¤ì˜ ì›ë˜ opacity ì €ì¥
     TMap<int32, float> SavedOpacities;
 
-    bool bIsRevealing = false; // ³»ºÎ¿¡¼­ »ç¿ëÇÒ Reveal ÇÃ·¡±×
+    bool bIsRevealing = false; // ë‚´ë¶€ì—ì„œ ì‚¬ìš©í•  Reveal í”Œë˜ê·¸
 
-    // RevealTimer¿ë ÇÚµé
+    // RevealTimerìš© í•¸ë“¤
     FTimerHandle RevealTimerHandle;
 
+private:
+    TArray<float> InstanceTargets;
+
+    UPROPERTY(EditAnywhere, Category = "BushCluster|Fade")
+    float FadeSpeed = 6.f; // ì´ˆë‹¹ ë³´ê°„ ì†ë„
 };

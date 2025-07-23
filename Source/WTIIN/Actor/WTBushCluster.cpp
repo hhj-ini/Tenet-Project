@@ -80,6 +80,7 @@ void AWTBushCluster::BuildInstances()
     BushInstances->ClearInstances();
     InstancePositions.Empty();
     InstanceOpacities.Empty();
+    InstanceTargets.Empty();
 
     CountX = GridCountX;
     CountY = GridCountY;
@@ -111,6 +112,7 @@ void AWTBushCluster::BuildInstances()
             Loc.Z = -MeshSize.Z * 0.5;  // 로컬 Z=0(지면) 위로 반높이만큼 올리기
             InstancePositions.Add(Loc);
             InstanceOpacities.Add(1.0f);
+            InstanceTargets.Add(1.0f);
             BushInstances->AddInstance(FTransform(Loc));
         }
     }
@@ -167,12 +169,8 @@ void AWTBushCluster::Tick(float DeltaTime)
     {
         if (bHadOverlap)
         {
-            // 겹침이 완전히 끝났을 때 한 번만 복원
-            for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
-            {
-                InstanceOpacities[i] = DefaultOpacity;
-            }
-            RefreshInstanceColors();
+            for (int32 i = 0; i < InstanceTargets.Num(); ++i)
+                InstanceTargets[i] = DefaultOpacity;
             bHadOverlap = false;
         }
     }
@@ -181,6 +179,21 @@ void AWTBushCluster::Tick(float DeltaTime)
         // 부쉬 안에 플레이어가 있으면 매 Tick마다 셀 재계산
         RecalculateOpacities();
         bHadOverlap = true;
+    }
+
+    bool bDirty = false;
+    for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
+    {
+        float NewVal = FMath::FInterpTo(InstanceOpacities[i], InstanceTargets[i], DeltaTime, FadeSpeed);
+        if (!FMath::IsNearlyEqual(NewVal, InstanceOpacities[i], 0.001f))
+        {
+            InstanceOpacities[i] = NewVal;
+            bDirty = true;
+        }
+    }
+    if (bDirty)
+    {
+        RefreshInstanceColors();
     }
 }
 
@@ -193,8 +206,8 @@ void AWTBushCluster::OnClusterBeginOverlap(UPrimitiveComponent*, AActor* OtherAc
     {
         OverlappingCharacters.Add(Char);
         // 퇴장 시에도 관리 대상에서 빼기
-        if (ProcessedCharacters.Remove(Char) > 0)
-            ApplyExit(Char);
+      /*  if (ProcessedCharacters.Remove(Char) > 0)
+            ApplyExit(Char);*/
         bNeedsRefresh = true;
     }
 }
@@ -295,7 +308,7 @@ void AWTBushCluster::RecalculateOpacities()
 
     // 2) 모든 인스턴스를 기본 불투명도로 복원
     for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
-        InstanceOpacities[i] = DefaultOpacity;
+        InstanceTargets[i] = DefaultOpacity;
 
     // 3) 오버랩 중인 각 캐릭터에 대해 처리
     FVector BoxExt = ClusterVolume->GetScaledBoxExtent();
@@ -324,7 +337,7 @@ void AWTBushCluster::RecalculateOpacities()
                         int32 nx = FMath::Clamp(cx + dx, 0, CountX - 1);
                         int32 ny = FMath::Clamp(cy + dy, 0, CountY - 1);
                         int32 idx = ny * CountX + nx;
-                        InstanceOpacities[idx] = FMath::Min(InstanceOpacities[idx], BaseFadeOpacity);
+                        InstanceTargets[idx] = FMath::Min(InstanceTargets[idx], BaseFadeOpacity);
                     }
                 }
             }
@@ -359,14 +372,14 @@ void AWTBushCluster::RecalculateOpacities()
                 for (auto& Pt : CellsToFade)
                 {
                     int32 idx = Pt.Y * CountX + Pt.X;
-                    InstanceOpacities[idx] = FMath::Min(InstanceOpacities[idx], BaseFadeOpacity);
+                    InstanceTargets[idx] = FMath::Min(InstanceTargets[idx], BaseFadeOpacity);
                 }
             }
         }
     }
 
     // 4) 인스턴스 머티리얼 업데이트
-    RefreshInstanceColors();
+    //RefreshInstanceColors();
 }
 
 bool AWTBushCluster::IsCapsuleFullyInside(AWTCharacterBase* Char) const
@@ -554,7 +567,10 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
 
     // 4) 그 셀들만 노출
     for (int32 Idx : ToRevealCells)
+    {
+        InstanceTargets[Idx] = BaseFadeOpacity;
         InstanceOpacities[Idx] = BaseFadeOpacity;
+    }
     RefreshInstanceColors();
 
     // 5) 공격자 + 같은 셀 내 아군 캐릭터도 보여 주기
@@ -601,7 +617,11 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
 
             // 셀 opacity 복원
             for (int32 Idx : ToRevealCells)
-                InstanceOpacities[Idx] = SavedOpacities[Idx];
+            {
+                float Saved = SavedOpacities[Idx];
+                InstanceTargets[Idx] = Saved;
+                InstanceOpacities[Idx] = Saved;
+            }
             SavedOpacities.Empty();
             RefreshInstanceColors();
 
