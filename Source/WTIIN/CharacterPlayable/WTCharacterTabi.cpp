@@ -105,13 +105,7 @@ void AWTCharacterTabi::AttackWithDirection(float AttackAngleDegrees)
 	// 타이머로 딜레이 주기
 	if (EffectDelay > 0.f)
 	{
-		GetWorld()->GetTimerManager().SetTimer(
-			AttackEffectTimerHandle,
-			this,
-			&AWTCharacterTabi::SpawnAttackEffect,
-			EffectDelay,
-			false
-		);
+		PlayAttackEffect();
 	}
 	else
 	{
@@ -133,5 +127,16 @@ void AWTCharacterTabi::SpawnAttackEffect()
 		MeleeAttackEffect,
 		SpawnLocation,
 		SpawnRotation
+	);
+}
+
+void AWTCharacterTabi::PlayAttackEffect()
+{
+	GetWorld()->GetTimerManager().SetTimer(
+		AttackEffectTimerHandle,
+		this,
+		&AWTCharacterTabi::SpawnAttackEffect,
+		EffectDelay,
+		false
 	);
 }

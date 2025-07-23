@@ -15,16 +15,15 @@ class WTIIN_API AWTCharacterTabi : public AWTCharacterPlayerMelee
 
 public:
 	AWTCharacterTabi();
-
+	void SpawnAttackEffect();
+	void PlayAttackEffect();
 protected:
 	virtual void BeginPlay() override;
 
 protected:
 	virtual void Attack() override;
 	virtual void AttackWithDirection(float AttackAngleDegrees) override;
-
-protected:
-	void SpawnAttackEffect();
+	
 
 	// 이펙트 스폰용 타이머 핸들러
 	FTimerHandle AttackEffectTimerHandle;

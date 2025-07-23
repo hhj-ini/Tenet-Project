@@ -90,6 +90,10 @@ void AWTCharacterMad::AttackHitCheck()
     GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTCharacterMad::PerformDelayedAttackHitCheck, 1.0f, false);
 }
 
+void AWTCharacterMad::SpawnAttackEffect()
+{
+}
+
 void AWTCharacterMad::PerformDelayedAttackHitCheck()
 {
     // 캐싱된 위치를 사용하여 실제 충돌 체크(박스 스윕) 수행

@@ -29,7 +29,6 @@
 
 #include "Actor/WTBushCluster.h"
 
-
 #include "EngineUtils.h"	// Ranged - for 사용
 #include "WTIIN.h"			// 로그
 
@@ -47,9 +46,13 @@
 #include "Interface/WTPlayerControllerInterface.h"
 #include "Game/WTGameMode.h"
 #include "Character/WTCharacterPlayer.h"
-
 #include "Kismet/GameplayStatics.h"
 #include "Game/WTPlayerState.h"	
+
+// 이펙트 재생 위함
+#include "CharacterPlayable/WTCharacterMad.h"
+#include "CharacterPlayable/WTCharacterTabi.h"
+#include "CharacterPlayable/WTCharacterSley.h"
 
 // 임시
 #include "Player/WTPlayerController.h"
@@ -216,7 +219,7 @@ void AWTCharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if ((IsNetMode(NM_Client)) && OverlayBarClass)
+	if (!(IsNetMode(NM_DedicatedServer)) && OverlayBarClass)
 	{
 		// GetController() 대신 항상 로컬 PC를 가져옴
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
@@ -236,23 +239,33 @@ void AWTCharacterBase::BeginPlay()
 			bOverlayShown = false;
 		}
 
-		// 3) GameState의 SelectCharacterRemainingTime 값을 읽어서
-		AWTGameState* GS = GetWorld()->GetGameState<AWTGameState>();
-		if (GS && GS->SelectCharacterRemainingTime <= 0.0f)
+		if (IsNetMode(NM_ListenServer) || IsNetMode(NM_Standalone))
 		{
-			// 이미 시간이 0 이하라면 즉시 Visible로 바꾼다
+			// 3) 가시성 설정
 			OverlayBar->SetVisibility(ESlateVisibility::Visible);
 			bOverlayShown = true;
 		}
+		else if (IsNetMode(NM_Client))
+		{
+			// 3) GameState의 SelectCharacterRemainingTime 값을 읽어서
+			AWTGameState* GS = GetWorld()->GetGameState<AWTGameState>();
+			if (GS && GS->SelectCharacterRemainingTime <= 0.0f)
+			{
+				// 이미 시간이 0 이하라면 즉시 Visible로 바꾼다
+				OverlayBar->SetVisibility(ESlateVisibility::Visible);
+				bOverlayShown = true;
+			}
+
+		}
+
+		CharColorMat = GetMesh()->CreateDynamicMaterialInstance(0);
+		CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Black);
+
+		UpdateIndicatorColors();
+		InitializeOpacityMaterial();
+
+		AttackIndicatorSpec.Depth = Stat->GetBaseStat().AttackRange * 100.f;
 	}
-
-	CharColorMat = GetMesh()->CreateDynamicMaterialInstance(0);
-	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Black);
-
-	UpdateIndicatorColors();
-	InitializeOpacityMaterial();
-
-	AttackIndicatorSpec.Depth = Stat->GetBaseStat().AttackRange * 100.f;
 }
 
 
@@ -340,13 +353,16 @@ void AWTCharacterBase::Destroyed()
 {
 	Super::Destroyed();
 
-	if ((IsNetMode(NM_Client)) && OverlayBarClass)
+	if ((IsNetMode(NM_Client)) || (IsNetMode(NM_ListenServer) || IsNetMode(NM_Standalone)) && OverlayBarClass)
 	{
 		// GetController() 대신 항상 로컬 PC를 가져옴
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 		if (LocalPC)
 		{
-			OverlayBar->RemoveFromParent();
+			if (OverlayBar)
+			{
+				OverlayBar->RemoveFromParent();
+			}
 		}
 	}
 }
@@ -515,7 +531,7 @@ void AWTCharacterBase::AttackHitCheck()
 	if (Stat->GetTotalStat().AttackTypeFlag < 0.5)
 	{
 		// 디폴트 근접 공격 로직 (타비)
-		if (!HasAuthority()) // 클라이언트에서 1차적으로 충돌 검사
+		if (!IsNetMode(NM_DedicatedServer)) // 클라이언트에서 1차적으로 충돌 검사
 		{
 			UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
 			TArray<FHitResult> HitResults;
@@ -1474,18 +1490,18 @@ void AWTCharacterBase::UpdateIndicatorColors()
 	if (OwnerTeam == LocalTeam)
 	{
 		// 같은 팀
-		if (IsLocallyControlled())
-			// 소유자(내 캐릭터) → 초록
-			ChosenColor = FLinearColor(0.f, 1.f, 0.f);
-		else
-			// 같은 팀원 → 파랑
-			ChosenColor = FLinearColor(0.f, 0.f, 1.f);
+		ChosenColor = FLinearColor(0.f, 0.f, 1.f);
 	}
 	else
 	{
 		// 적팀 → 빨강
 		ChosenColor = FLinearColor(1.f, 0.f, 0.f);
 	}
+
+	// 같은 팀
+	if (IsLocallyControlled())
+		// 소유자(내 캐릭터) → 초록
+		ChosenColor = FLinearColor(0.f, 1.f, 0.f);
 
 	// UI 업데이트
 	if (FootIndicator)   FootIndicator->UpdateColor(ChosenColor);
@@ -1584,19 +1600,22 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
 	}
 
-	// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
-	//TArray<AActor*> BushActors;
-	//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
-	//for (AActor* Actor : BushActors)
-	//{
-	//	if (AWTBush* Bush = Cast<AWTBush>(Actor))
-	//	{
-	//		if (Bush->IsCharacterOverlapping(CharacterToPlay))
-	//		{
-	//			Bush->RevealForAttack(CharacterToPlay, /*Duration=*/1.0f);
-	//		}
-	//	}
-	//}
+	if (AWTCharacterSley* SleyChar = Cast<AWTCharacterSley>(CharacterToPlay))
+	{
+		SleyChar->PlayAttackEffect();
+		UE_LOG(LogWTNetwork, Log, TEXT("SleySpawnEffect"));
+	}
+	else if (AWTCharacterMad* MadChar = Cast<AWTCharacterMad>(CharacterToPlay))
+	{
+		MadChar->SpawnAttackEffect();
+		UE_LOG(LogWTNetwork, Log, TEXT("MadSpawnEffect"));
+	}
+	else if (AWTCharacterTabi* TabiChar = Cast<AWTCharacterTabi>(CharacterToPlay))
+	{
+		TabiChar->PlayAttackEffect();
+		UE_LOG(LogWTNetwork, Log, TEXT("TabiSpawnEffect"));
+	}
+
 	TArray<AActor*> ClusterActors;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBushCluster::StaticClass(), ClusterActors);
 	for (AActor* Actor : ClusterActors)

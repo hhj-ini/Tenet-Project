@@ -24,7 +24,7 @@ void UWTHpBarWidget::NativeConstruct()
 	}
 }
 
-void UWTHpBarWidget::UpdateHpBar(float NewCurrentHp) // Hp »õ·Î ¼¼ÆÃ
+void UWTHpBarWidget::UpdateHpBar(float NewCurrentHp) // Hp ìƒˆë¡œ ì„¸íŒ…
 {
 	ensure(MaxHp > 0.0f);
 
@@ -38,7 +38,7 @@ void UWTHpBarWidget::SetBarColor(const FLinearColor& NewColor)
 {
 	if (HpProgressBar)
 	{
-		// ProgressBarÀÇ Ã¤¿ì±â »ö»óÀ» NewColor·Î ¼³Á¤
+		// ProgressBarì˜ ì±„ìš°ê¸° ìƒ‰ìƒì„ NewColorë¡œ ì„¤ì •
 		HpProgressBar->SetFillColorAndOpacity(NewColor);
 	}
 }
