@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+// Fill out your copyright notice in the Description page of Project Settings.
 
 
 #include "CharacterPlayable/WTCharacterSig.h"
@@ -42,6 +42,19 @@ AWTCharacterSig::AWTCharacterSig()
 
         // 새 애니메이션 길이로 SkillTime 업데이트 (애니메이션 재생 시간이 GetPlayLength()로 반환됨)
         SkillTime = SkillActionMontage->GetPlayLength();
+    }
+
+    // 사운드
+    static ConstructorHelpers::FObjectFinder<USoundBase> AttackSoundRef(TEXT("/Game/WTIIN/Sound/Character/Sig/Sig_ATK.Sig_ATK"));
+    if (AttackSoundRef.Succeeded())
+    {
+        AttackSound = AttackSoundRef.Object;
+    }
+
+    static ConstructorHelpers::FObjectFinder<USoundBase> SkillSoundRef(TEXT("/Game/WTIIN/Sound/Character/Sig/Sig_Skill.Sig_Skill"));
+    if (SkillSoundRef.Succeeded())
+    {
+        SkillSound = SkillSoundRef.Object;
     }
 
     // 캐릭터 스텟 지정

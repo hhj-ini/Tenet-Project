@@ -44,6 +44,19 @@ AWTCharacterRico::AWTCharacterRico()
         SkillTime = SkillActionMontage->GetPlayLength();
     }
 
+    // 사운드
+    static ConstructorHelpers::FObjectFinder<USoundBase> AttackSoundRef(TEXT("/Game/WTIIN/Sound/Character/Rico/Rico_ATK.Rico_ATK"));
+    if (AttackSoundRef.Succeeded())
+    {
+        AttackSound = AttackSoundRef.Object;
+    }
+
+    static ConstructorHelpers::FObjectFinder<USoundBase> SkillSoundRef(TEXT("/Game/WTIIN/Sound/Character/Rico/Rico_Skill.Rico_Skill"));
+    if (SkillSoundRef.Succeeded())
+    {
+        SkillSound = SkillSoundRef.Object;
+    }
+
     // 캐릭터 스텟 지정
     SelectedCharacter = FName("Rico");
 

@@ -454,4 +454,16 @@ private:
 	float LastSkillTime = 0.0f;
 
 	bool VerifySkill(float SkillClientTime);
+
+
+// Sound Section
+protected:
+	UPROPERTY()
+	USoundBase* AttackSound;
+
+	UPROPERTY()
+	USoundBase* SkillSound;
+
+	void PlayAttackSound();
+	void PlaySkillSound();
 };

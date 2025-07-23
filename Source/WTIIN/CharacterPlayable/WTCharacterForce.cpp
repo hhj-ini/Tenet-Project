@@ -46,6 +46,19 @@ AWTCharacterForce::AWTCharacterForce()
         SkillTime = SkillActionMontage->GetPlayLength();
     }
 
+    // 사운드
+    static ConstructorHelpers::FObjectFinder<USoundBase> AttackSoundRef(TEXT("/Game/WTIIN/Sound/Character/Force/Force_ATK.Force_ATK"));
+    if (AttackSoundRef.Succeeded())
+    {
+        AttackSound = AttackSoundRef.Object;
+    }
+
+    static ConstructorHelpers::FObjectFinder<USoundBase> SkillSoundRef(TEXT("/Game/WTIIN/Sound/Character/Force/Force_Skill.Force_Skill"));
+    if (SkillSoundRef.Succeeded())
+    {
+        SkillSound = SkillSoundRef.Object;
+    }
+
     // 캐릭터 스텟 지정
     SelectedCharacter = FName("Force");
 

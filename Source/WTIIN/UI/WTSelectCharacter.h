@@ -185,16 +185,6 @@ private:
 	UTexture2D* SelectedOverlayImage;
 	UTexture2D* ReadyOverlayImage;
 
-private:
-	UPROPERTY(meta = (BindWidget))
-	UBorder* TimerBorder;
-
-	UPROPERTY(meta = (BindWidget))
-	UCanvasPanel* AllyCharacterBox;
-
-	UPROPERTY(meta = (BindWidget))
-	UCanvasPanel* EnemyCharacterBox;
-
 // Server Sync
 public:
 	UFUNCTION()
