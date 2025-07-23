@@ -254,15 +254,15 @@ void AWTCharacterBase::BeginPlay()
 			}
 
 		}
+
+		CharColorMat = GetMesh()->CreateDynamicMaterialInstance(0);
+		CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Black);
+
+		UpdateIndicatorColors();
+		InitializeOpacityMaterial();
+
+		IndicatorDepth = Stat->GetBaseStat().AttackRange * 100.f;
 	}
-
-	CharColorMat = GetMesh()->CreateDynamicMaterialInstance(0);
-	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Black);
-
-	UpdateIndicatorColors();
-	InitializeOpacityMaterial();
-
-	IndicatorDepth = Stat->GetBaseStat().AttackRange * 100.f;
 }
 
 
@@ -1484,18 +1484,18 @@ void AWTCharacterBase::UpdateIndicatorColors()
 	if (OwnerTeam == LocalTeam)
 	{
 		// 같은 팀
-		if (IsLocallyControlled())
-			// 소유자(내 캐릭터) → 초록
-			ChosenColor = FLinearColor(0.f, 1.f, 0.f);
-		else
-			// 같은 팀원 → 파랑
-			ChosenColor = FLinearColor(0.f, 0.f, 1.f);
+		ChosenColor = FLinearColor(0.f, 0.f, 1.f);
 	}
 	else
 	{
 		// 적팀 → 빨강
 		ChosenColor = FLinearColor(1.f, 0.f, 0.f);
 	}
+
+	// 같은 팀
+	if (IsLocallyControlled())
+		// 소유자(내 캐릭터) → 초록
+		ChosenColor = FLinearColor(0.f, 1.f, 0.f);
 
 	// UI 업데이트
 	if (FootIndicator)   FootIndicator->UpdateColor(ChosenColor);
