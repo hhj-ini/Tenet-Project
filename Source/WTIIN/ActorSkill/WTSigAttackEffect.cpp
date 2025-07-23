@@ -5,6 +5,15 @@
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "Kismet/GameplayStatics.h"
 
+UWTSigAttackEffect::UWTSigAttackEffect()
+{
+    static ConstructorHelpers::FObjectFinder<USoundBase> DotDamageSoundRef(TEXT("/Game/WTIIN/Sound/Character/Sig/Sig_DotDmg.Sig_DotDmg"));
+    if (DotDamageSoundRef.Succeeded())
+    {
+        DotDamageSound = DotDamageSoundRef.Object;
+    }
+}
+
 void UWTSigAttackEffect::ApplyEffect_Implementation(AActor* Target)
 {
 }
@@ -13,7 +22,7 @@ void UWTSigAttackEffect::TickEffect_Implementation(AActor* Target, float DeltaTi
 {
     if (Target)
     {
-        float DamageThisFrame = 25.0f * DeltaTime; // √ ¥Á 25 µ•πÃ¡ˆ
+        float DamageThisFrame = 25.0f * DeltaTime; // Ï¥àÎãπ 25 Îç∞ÎØ∏ÏßÄ
         APawn* SkillPawn = Cast<APawn>(SkillOnwer);
         AController* SkillOwnerController = SkillPawn->GetController();
         UGameplayStatics::ApplyDamage(Target, DamageThisFrame, SkillOwnerController, SkillOnwer, UDamageType::StaticClass());
@@ -22,4 +31,12 @@ void UWTSigAttackEffect::TickEffect_Implementation(AActor* Target, float DeltaTi
 
 void UWTSigAttackEffect::RemoveEffect_Implementation(AActor* Target)
 {
+}
+
+void UWTSigAttackEffect::PlayDotDamageSound()
+{
+    if (DotDamageSound)
+    {
+        UGameplayStatics::PlaySound2D(this, DotDamageSound);
+    }
 }
