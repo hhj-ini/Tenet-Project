@@ -13,17 +13,19 @@ AWTTutorialEnemyCharacter::AWTTutorialEnemyCharacter()
 
 void AWTTutorialEnemyCharacter::SetPracticeMode(bool Mode)
 {
+	bIsPracticeMode = Mode;
+
 	FWTCharacterBaseStat NewStat;
 	NewStat.MaxHp = Stat->GetBaseStat().MaxHp + 5000;
 	NewStat.AutoGenHp = Stat->GetBaseStat().AutoGenHp + 1000;
 	Stat->SetModifierStat(NewStat);
 
-	SetupCharacterWidget(OverlayBar->HpBar);
+	Super::BeginPlay();
 }
 
 void AWTTutorialEnemyCharacter::BeginPlay()
 {
-    Super::BeginPlay();
+    
 }
 
 void AWTTutorialEnemyCharacter::SetDead()
