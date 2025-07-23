@@ -76,6 +76,7 @@ void AWTPracticeController::AddSelectCharacterWidgetToViewport()
 		if (SelectCharacterWidget)
 		{
 			SelectCharacterWidget->AddToViewport();
+			SelectCharacterWidget->SetTopBarVisibility(ESlateVisibility::Hidden);
 			SelectCharacterWidget->OnCharacterConfirmedDelegate.BindUObject(this, &AWTPracticeController::OnSelectWidgetConfirmed);
 		}
 	}

@@ -10,6 +10,8 @@
 class UButton;
 class UImage;
 class Texture2D;
+class UBorder;
+class UCanvasPanel;
 
 DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
 DECLARE_DELEGATE_OneParam(FOnSelectedCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
@@ -119,6 +121,20 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	UImage* AllySelectedCharImg3;
+
+// Topbar Section
+private:
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* AllyCharacterBox;
+
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* EnemyCharacterBox;
+
+	UPROPERTY(meta = (BindWidget))
+	UBorder* TimerBorder;
+
+public:
+	void SetTopBarVisibility(ESlateVisibility InVisibility);
 
 	// Anim Section
 private:
