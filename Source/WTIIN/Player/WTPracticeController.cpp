@@ -76,9 +76,7 @@ void AWTPracticeController::AddSelectCharacterWidgetToViewport()
 		if (SelectCharacterWidget)
 		{
 			SelectCharacterWidget->AddToViewport();
-			SelectCharacterWidget->SetPracticeMode();
-			UE_LOG(LogTemp, Warning, TEXT("SelectCharacterWidget->AddToViewport();"));
-
+			SelectCharacterWidget->SetTopBarVisibility(ESlateVisibility::Hidden);
 			SelectCharacterWidget->OnCharacterConfirmedDelegate.BindUObject(this, &AWTPracticeController::OnSelectWidgetConfirmed);
 		}
 		else

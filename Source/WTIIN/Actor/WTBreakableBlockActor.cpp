@@ -565,7 +565,7 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
             if (Interface && Interface->GetSkillType() == EWTSkillType::RicoSkill)
             {
                 StartRestore();
-                
+                OtherActor->SetActorHiddenInGame(true);
                 UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - StartRestore"));
             }
         }

@@ -10,7 +10,6 @@
 #include "GameFramework/GameStateBase.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
-#include "Components/Widget.h"
 #include "WTIIN.h"
 
 void UWTSelectCharacter::NativeConstruct()
@@ -296,14 +295,14 @@ void UWTSelectCharacter::ChangeButtonOverlayImage(ECharacterType Character, EBut
 	}
 }
 
-void UWTSelectCharacter::SetPracticeMode()
+void UWTSelectCharacter::SetTopBarVisibility(ESlateVisibility InVisibility)
 {
-	AllySelectedCharImg1->SetVisibility(ESlateVisibility::Hidden);
-	AllySelectedCharImg2->SetVisibility(ESlateVisibility::Hidden);
-	AllySelectedCharImg3->SetVisibility(ESlateVisibility::Hidden);
-	TimerBorder->SetVisibility(ESlateVisibility::Hidden);
-	AllyCharacterBox->SetVisibility(ESlateVisibility::Hidden);
-	EnemyCharacterBox->SetVisibility(ESlateVisibility::Hidden);
+	AllySelectedCharImg1->SetVisibility(InVisibility);
+	AllySelectedCharImg2->SetVisibility(InVisibility);
+	AllySelectedCharImg3->SetVisibility(InVisibility);
+	AllyCharacterBox->SetVisibility(InVisibility);
+	EnemyCharacterBox->SetVisibility(InVisibility);
+	TimerBorder->SetVisibility(InVisibility);
 }
 
 void UWTSelectCharacter::OnDescentButtonClicked()

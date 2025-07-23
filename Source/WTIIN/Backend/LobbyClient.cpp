@@ -255,7 +255,7 @@ void LobbyClient::ProcessPacket(const char* pData)
 
 		//FString IP = TEXT("3.38.137.49:");	// 윈도우 ec2
 
-		FString IP = TEXT("18.234.71.19:");	// 리눅스 ec2
+		FString IP = TEXT("18.232.122.21:");	// 리눅스 ec2
 		FString PortStr = FString::FromInt(Port);
 
 		FString Address = IP + PortStr;

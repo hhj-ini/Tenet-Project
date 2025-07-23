@@ -214,14 +214,6 @@ void AWTPlayerControllerBase::SetAttackWidgetInput(bool NewState)
 
 	// 버튼 활성화/비활성화
 	AttackButtonWidget->SetIsEnabled(NewState);
-
-	// 히트테스트만 끄고 시각은 유지하도록
-	ESlateVisibility NewVis = NewState
-		? ESlateVisibility::Visible
-		: ESlateVisibility::HitTestInvisible;  // 화면엔 보이지만 클릭은 무시하도록
-	AttackButtonWidget->SetVisibility(NewVis);
-
-	UE_LOG(LogTemp, Log, TEXT("  -> Visibility is now %s"), *UEnum::GetValueAsString(AttackButtonWidget->GetVisibility()));
 }
 
 void AWTPlayerControllerBase::SetSkillWidgetInput(bool NewState)
@@ -686,6 +678,8 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 		FVector TargetLoc = FinalSkillIndicatorLocation;
 		TargetLoc.Z = StartLoc.Z;
 		FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
+		R.Pitch = 0;
+		R.Roll = 0;
 		PlayerCharacter->SetActorRotation(R);
 
 		UE_LOG(LogTemp, Warning, TEXT("R : %s"), *R.ToString());
@@ -714,6 +708,8 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 			FVector TargetLoc = FinalLoc;
 			TargetLoc.Z = StartLoc.Z;
 			FRotator R = UKismetMathLibrary::FindLookAtRotation(StartLoc, TargetLoc);
+			R.Pitch = 0;
+			R.Roll = 0;
 			PlayerCharacter->SetActorRotation(R);
 
 			// 서버에 위치 동기화 후 스킬 실행

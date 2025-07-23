@@ -121,8 +121,7 @@ void AWTPracticeGamemode::SetPlayerSelectedCharacter(AController* NewPlayer, ECh
 
 		UE_LOG(LogTemp, Warning, TEXT("Restarting player with Pawn class: %s"), *PawnClassToSpawn->GetName());
 
-		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<APlayerState>());
-		uint8 NewTeam = WTPlayerState->GetTeam();
+		uint8 NewTeam = WTPS->GetTeam();
 		FTransform SpawnTransform = FindPlayerStartTransform();	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
 		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
 		if (NewPawn)
@@ -139,4 +138,8 @@ void AWTPracticeGamemode::SetPlayerSelectedCharacter(AController* NewPlayer, ECh
 
 	AWTPracticeController* WTPC = Cast<AWTPracticeController>(NewPlayer);
 	WTPC->RotateCamera();
+	// 리와인드 도중 캐릭터 변경했을 때의 문제 방지
+	WTPC->SetAttackWidgetInput(true);
+	WTPC->SetSkillWidgetInput(true);
+	WTPC->SetMoveWidgetInput(true);
 }

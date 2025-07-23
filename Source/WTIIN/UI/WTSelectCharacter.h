@@ -123,6 +123,20 @@ private:
 	UPROPERTY(meta = (BindWidget))
 	UImage* AllySelectedCharImg3;
 
+// Topbar Section
+private:
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* AllyCharacterBox;
+
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* EnemyCharacterBox;
+
+	UPROPERTY(meta = (BindWidget))
+	UBorder* TimerBorder;
+
+public:
+	void SetTopBarVisibility(ESlateVisibility InVisibility);
+
 	// Anim Section
 private:
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
