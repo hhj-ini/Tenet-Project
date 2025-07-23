@@ -29,7 +29,6 @@
 
 #include "Actor/WTBushCluster.h"
 
-
 #include "EngineUtils.h"	// Ranged - for 사용
 #include "WTIIN.h"			// 로그
 
@@ -47,9 +46,13 @@
 #include "Interface/WTPlayerControllerInterface.h"
 #include "Game/WTGameMode.h"
 #include "Character/WTCharacterPlayer.h"
-
 #include "Kismet/GameplayStatics.h"
 #include "Game/WTPlayerState.h"	
+
+// 이펙트 재생 위함
+#include "CharacterPlayable/WTCharacterMad.h"
+#include "CharacterPlayable/WTCharacterTabi.h"
+#include "CharacterPlayable/WTCharacterSley.h"
 
 // 임시
 #include "Player/WTPlayerController.h"
@@ -1597,21 +1600,22 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
 	}
 
+	if (AWTCharacterSley* SleyChar = Cast<AWTCharacterSley>(CharacterToPlay))
+	{
+		SleyChar->PlayAttackEffect();
+		UE_LOG(LogWTNetwork, Log, TEXT("SleySpawnEffect"));
+	}
+	else if (AWTCharacterMad* MadChar = Cast<AWTCharacterMad>(CharacterToPlay))
+	{
+		MadChar->SpawnAttackEffect();
+		UE_LOG(LogWTNetwork, Log, TEXT("MadSpawnEffect"));
+	}
+	else if (AWTCharacterTabi* TabiChar = Cast<AWTCharacterTabi>(CharacterToPlay))
+	{
+		TabiChar->PlayAttackEffect();
+		UE_LOG(LogWTNetwork, Log, TEXT("TabiSpawnEffect"));
+	}
 
-
-	// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
-	//TArray<AActor*> BushActors;
-	//UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBush::StaticClass(), BushActors);
-	//for (AActor* Actor : BushActors)
-	//{
-	//	if (AWTBush* Bush = Cast<AWTBush>(Actor))
-	//	{
-	//		if (Bush->IsCharacterOverlapping(CharacterToPlay))
-	//		{
-	//			Bush->RevealForAttack(CharacterToPlay, /*Duration=*/1.0f);
-	//		}
-	//	}
-	//}
 	TArray<AActor*> ClusterActors;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBushCluster::StaticClass(), ClusterActors);
 	for (AActor* Actor : ClusterActors)

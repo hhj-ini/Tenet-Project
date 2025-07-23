@@ -166,13 +166,7 @@ void AWTCharacterSley::AttackWithDirection(float AttackAngleDegrees)
     // 타이머로 딜레이 주기
     if (EffectDelay > 0.f)
     {
-        GetWorld()->GetTimerManager().SetTimer(
-            AttackEffectTimerHandle,
-            this,
-            &AWTCharacterSley::SpawnAttackEffect,
-            EffectDelay,
-            false
-        );
+        PlayAttackEffect();
     }
     else
     {
@@ -208,6 +202,17 @@ void AWTCharacterSley::SpawnAttackEffect()
 
         ActiveEffects.Add(MoveTemp(NewState));
     }
+}
+
+void AWTCharacterSley::PlayAttackEffect()
+{
+    GetWorld()->GetTimerManager().SetTimer(
+        AttackEffectTimerHandle,
+        this,
+        &AWTCharacterSley::SpawnAttackEffect,
+        EffectDelay,
+        false
+    );
 }
 
 //========================================================================================================================

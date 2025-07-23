@@ -19,7 +19,7 @@ public:
 
 	virtual void AttackHitCheck() override;
     //virtual void ExecuteSkill() override;
-	
+    void SpawnAttackEffect();
 protected:
     // 2초 후에 실제 충돌체크를 수행하는 함수
     void PerformDelayedAttackHitCheck();
