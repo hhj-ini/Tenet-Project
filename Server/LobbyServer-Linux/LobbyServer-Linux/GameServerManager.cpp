@@ -120,7 +120,7 @@ pid_t GameServerManager::SpawnServerProcess(int Port, int MapIndex)
 	std::string MapName;
 	if (1 == MapIndex)
 	{
-		MapName = "/Game/WTIIN/Level/Maps/20250510";
+		MapName = "/Game/WTIIN/Level/Maps/Forest";
 	}
 	else
 	{
