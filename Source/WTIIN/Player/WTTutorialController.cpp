@@ -110,16 +110,6 @@ void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 		ScriptWidget->AddScript(Status);
 		ScriptWidget->AddToViewport();
 		UE_LOG(LogTemp, Warning, TEXT("AWTTutorialController::ChangeStatus -- Script Added and Script Widget added to viewport"));
-
-		if (ScriptWidget->IsInViewport())
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Widget 'ScriptWidget' is currently IN the Viewport."));
-		}
-		else
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Widget 'ScriptWidget' is currently NOT in the Viewport."));
-		}
-
 	}
 	else
 	{

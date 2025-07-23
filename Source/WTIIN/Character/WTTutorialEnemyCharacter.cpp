@@ -94,7 +94,6 @@ void AWTTutorialEnemyCharacter::SetDead()
 {
 	Super::SetDead();
 	OnTutorialEnemyDied.Broadcast(this);
-	UE_LOG(LogTemp, Warning, TEXT("SetDead - OnTutorialEnemyDied.Broadcast"));
 }
 
 void AWTTutorialEnemyCharacter::OnRespawnTimeExpired()
@@ -104,4 +103,5 @@ void AWTTutorialEnemyCharacter::OnRespawnTimeExpired()
 void AWTTutorialEnemyCharacter::SetHPMax()
 {
 	Stat->SetCurrentHp(Stat->GetBaseStat().MaxHp);
+    UE_LOG(LogTemp, Warning, TEXT("AWTTutorialEnemyCharacter::SetHPMax - MaxHP: %f | CurrentHp: %f"), Stat->GetBaseStat().MaxHp, Stat->GetCurrentHp());
 }
