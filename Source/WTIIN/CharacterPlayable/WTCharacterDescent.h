@@ -6,6 +6,7 @@
 #include "Character/WTCharacterPlayerRanged.h"
 #include "WTCharacterDescent.generated.h"
 
+class USoundBase;
 /**
  * 
  */
@@ -17,8 +18,9 @@ class WTIIN_API AWTCharacterDescent : public AWTCharacterPlayerRanged
 public:
 	AWTCharacterDescent();
 
-	// ½ºÅ³ ¿µ¿ª °ü·Ã ÆÄ¶ó¹ÌÅÍ ÀçÁ¤ÀÇ (¹İÁö¸§, Áö¼Ó½Ã°£, È¿°ú Å¸ÀÔ)
-	// ±âº» ¿µ¿ª ¹İÁö¸§ 400 (Áï, Áö¸§ 8m), Áö¼Ó½Ã°£ 6ÃÊ, È¿°ú Å¸ÀÔ "Freeze"
+public:
+	// ìŠ¤í‚¬ ì˜ì—­ ê´€ë ¨ íŒŒë¼ë¯¸í„° ì¬ì •ì˜ (ë°˜ì§€ë¦„, ì§€ì†ì‹œê°„, íš¨ê³¼ íƒ€ì…)
+	// ê¸°ë³¸ ì˜ì—­ ë°˜ì§€ë¦„ 400 (ì¦‰, ì§€ë¦„ 8m), ì§€ì†ì‹œê°„ 6ì´ˆ, íš¨ê³¼ íƒ€ì… "Freeze"
 	virtual float GetSkillAreaRadius() const { return 350.f; }
 	virtual float GetSkillAreaLifeTime() const { return 10.f; }
 	virtual FName GetSkillAreaEffectType() const { return FName("ProjectileSpeed"); }

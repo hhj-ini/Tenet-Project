@@ -79,6 +79,14 @@ void AWTPracticeController::AddSelectCharacterWidgetToViewport()
 			SelectCharacterWidget->SetTopBarVisibility(ESlateVisibility::Hidden);
 			SelectCharacterWidget->OnCharacterConfirmedDelegate.BindUObject(this, &AWTPracticeController::OnSelectWidgetConfirmed);
 		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("AWTPracticeController::AddSelectCharacterWidgetToViewport() - Invalid SelectCharacterWidget"));
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AWTPracticeController::AddSelectCharacterWidgetToViewport() - Invalid SelectCharacterClass"));
 	}
 }
 

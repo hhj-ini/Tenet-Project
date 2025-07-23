@@ -11,6 +11,8 @@
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTProjectileSpeedSkillEffect.h"
 
+#include "Kismet/GameplayStatics.h"
+
 AWTCharacterDescent::AWTCharacterDescent()
 {
     // 스켈레탈 매쉬
@@ -49,6 +51,19 @@ AWTCharacterDescent::AWTCharacterDescent()
         SkillTime = SkillActionMontage->GetPlayLength();
     }
 
+    // 사운드
+    static ConstructorHelpers::FObjectFinder<USoundBase> AttackSoundRef(TEXT("/Game/WTIIN/Sound/Character/Descent/Descent_ATK.Descent_ATK"));
+    if (AttackSoundRef.Succeeded())
+    {
+        AttackSound = AttackSoundRef.Object;
+    }
+
+    static ConstructorHelpers::FObjectFinder<USoundBase> SkillSoundRef(TEXT("/Game/WTIIN/Sound/Character/Descent/Descent_Skill.Descent_Skill"));
+    if (SkillSoundRef.Succeeded())
+    {
+        SkillSound = SkillSoundRef.Object;
+    }
+
     // 캐릭터 스텟 지정
 	SelectedCharacter = FName("Descent");
 
@@ -68,4 +83,3 @@ AWTCharacterDescent::AWTCharacterDescent()
     // 공격 인디케이터 설정
     AttackIndicatorSpec.Shape = EIndicatorShape::Rectangle;
 }
-

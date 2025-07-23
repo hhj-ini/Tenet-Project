@@ -15,14 +15,46 @@
 void UWTSelectCharacter::NativeConstruct()
 {
 	// 버튼 바인딩
-	if (DescentButton) DescentButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnDescentButtonClicked);
-	if (RicoButton) RicoButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnRicoButtonClicked);
-	if (MadButton) MadButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnMadButtonClicked);
-	if (SleyButton) SleyButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnSleyButtonClicked);
-	if (SigButton) SigButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnSigButtonClicked);
-	if (TabiButton) TabiButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnTabiButtonClicked);
-	if (ForceButton) ForceButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnForceButtonClicked);
-	if (CompleteButton) CompleteButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnCompleteButtonClicked);
+	if (DescentButton)
+	{
+		DescentButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnDescentButtonClicked);
+		DescentButton->IsFocusable = false;
+	}
+	if (RicoButton) 
+	{
+		RicoButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnRicoButtonClicked);
+		RicoButton->IsFocusable = false;
+	}
+	if (MadButton)
+	{
+		MadButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnMadButtonClicked);
+		MadButton->IsFocusable = false;
+	}
+	if (SleyButton)
+	{
+		SleyButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnSleyButtonClicked);
+		SleyButton->IsFocusable = false;
+	}
+	if (SigButton)
+	{
+		SigButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnSigButtonClicked);
+		SigButton->IsFocusable = false;
+	}
+	if (TabiButton)
+	{
+		TabiButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnTabiButtonClicked);
+		TabiButton->IsFocusable = false;
+	}
+	if (ForceButton)
+	{
+		ForceButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnForceButtonClicked);
+		ForceButton->IsFocusable = false;
+	}
+	if (CompleteButton)
+	{
+		CompleteButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnCompleteButtonClicked);
+		CompleteButton->IsFocusable = false;
+	}
 
 	// 캐릭터 오버레이 Load
 	UTexture2D* DescentOrigianlTexture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/WTIIN/UI/Resource/CharacterSelectButton/OverlayNormal/descent_original.descent_original"));
@@ -265,6 +297,9 @@ void UWTSelectCharacter::ChangeButtonOverlayImage(ECharacterType Character, EBut
 
 void UWTSelectCharacter::SetTopBarVisibility(ESlateVisibility InVisibility)
 {
+	AllySelectedCharImg1->SetVisibility(InVisibility);
+	AllySelectedCharImg2->SetVisibility(InVisibility);
+	AllySelectedCharImg3->SetVisibility(InVisibility);
 	AllyCharacterBox->SetVisibility(InVisibility);
 	EnemyCharacterBox->SetVisibility(InVisibility);
 	TimerBorder->SetVisibility(InVisibility);

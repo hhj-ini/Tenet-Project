@@ -15,13 +15,24 @@ class WTIIN_API UWTSigAttackEffect : public UWTSkillStatusEffect
 	GENERATED_BODY()
 
 public:
+    UWTSigAttackEffect();
+
+public:
 
     virtual void ApplyEffect_Implementation(AActor* Target) override;
 
-    // ¸Å ÇÁ·¹ÀÓ È£ÃâµÇ¾î, ´ë»ó¿¡°Ô DeltaTime¿¡ ºñ·ÊÇÏ¿© µ¥¹ÌÁö¸¦ ÁÜ (ÃÊ´ç 25 µ¥¹ÌÁö)
+    // ë§¤ í”„ë ˆì„ í˜¸ì¶œë˜ì–´, ëŒ€ìƒì—ê²Œ DeltaTimeì— ë¹„ë¡€í•˜ì—¬ ë°ë¯¸ì§€ë¥¼ ì¤Œ (ì´ˆë‹¹ 25 ë°ë¯¸ì§€)
     virtual void TickEffect_Implementation(AActor* Target, float DeltaTime, AActor* SkillOwner) override;
 
     virtual void RemoveEffect_Implementation(AActor* Target) override;
 	
     virtual FName GetEffectType() const override { return FName("DoT"); }
+
+
+//Sound Section
+public:
+    UPROPERTY()
+    class USoundBase* DotDamageSound;
+
+    void PlayDotDamageSound();
 };

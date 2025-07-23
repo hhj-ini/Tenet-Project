@@ -81,4 +81,9 @@ protected:
 	UNiagaraSystem* AreaEffect;
 
 	virtual void SpawnHitEffect() override;
+
+// Sound Section
+protected:
+	UPROPERTY()
+	USoundBase* ProjectileBreakSound;
 };

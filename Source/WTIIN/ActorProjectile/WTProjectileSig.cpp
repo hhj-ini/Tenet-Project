@@ -64,6 +64,12 @@ AWTProjectileSig::AWTProjectileSig()
 	{
 		AreaEffect = AreaEffectRef.Object;
 	}
+
+	static ConstructorHelpers::FObjectFinder<USoundBase> ProjectileBreakSoundRef(TEXT("/Game/WTIIN/Sound/Character/Sig/Sig_ProjectileBreak.Sig_ProjectileBreak"));
+	if (ProjectileBreakSoundRef.Succeeded())
+	{
+		ProjectileBreakSound = ProjectileBreakSoundRef.Object;
+	}
 }
 
 void AWTProjectileSig::BeginPlay()
@@ -265,6 +271,19 @@ void AWTProjectileSig::OnHitSig(UPrimitiveComponent* HitComp, AActor* OtherActor
 				Destroy();
 				}), 0.1f, false);
 			// 네트워크 레이턴시 고려해서 0.1 초 후에 서버에서 destroy 실행.
+		}
+	}
+
+	APawn* OwnerPawn = Cast<APawn>(GetOwner());
+	if (OwnerPawn)
+	{
+		AController* Controller = OwnerPawn->GetController();
+		if (Controller && Controller->IsLocalController())
+		{
+			if (ProjectileBreakSound)
+			{
+				UGameplayStatics::PlaySound2D(this, ProjectileBreakSound);
+			}
 		}
 	}
 }

@@ -353,7 +353,7 @@ void AWTCharacterBase::Destroyed()
 {
 	Super::Destroyed();
 
-	if ((IsNetMode(NM_Client)) || (IsNetMode(NM_ListenServer) || IsNetMode(NM_Standalone)) && OverlayBarClass)
+	if (!(IsNetMode(NM_DedicatedServer)) && OverlayBarClass)
 	{
 		// GetController() 대신 항상 로컬 PC를 가져옴
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
@@ -499,6 +499,7 @@ void AWTCharacterBase::Attack()
 		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
 	}
 
+	PlayAttackSound();
 }
 
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor, FHitResult const& HitResult)
@@ -907,6 +908,8 @@ void AWTCharacterBase::Skill()
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 			}), SkillTime, false);
 	}
+
+	PlaySkillSound();
 }
 
 void AWTCharacterBase::SkillHitCheck()
@@ -1756,6 +1759,22 @@ bool AWTCharacterBase::VerifySkill(float SkillClientTime)
 	float SkillDiffTime = LastSkillTime - SkillTime + ServerClientDiffTime;
 	LastSkillTime = GetWorld()->GetTimeSeconds();
 	return bCanSkill && (SkillDiffTime >= Stat->GetTotalStat().SkillCooldown);
+}
+
+void AWTCharacterBase::PlayAttackSound()
+{
+	if (IsLocallyControlled() && AttackSound)
+	{
+		UGameplayStatics::PlaySound2D(this, AttackSound);
+	}
+}
+
+void AWTCharacterBase::PlaySkillSound()
+{
+	if (IsLocallyControlled() && SkillSound)
+	{
+		UGameplayStatics::PlaySound2D(this, SkillSound);
+	}
 }
 
 void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* CharacterToPlay)
