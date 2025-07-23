@@ -80,7 +80,7 @@ AWTCharacterMad::AWTCharacterMad()
     bUseSkillJoystick = true;
 
     // 공격 인디케이터 설정
-    IndicatorShape = EIndicatorShape::Rectangle;
+    AttackIndicatorSpec.Shape = EIndicatorShape::Rectangle;
 }
 
 void AWTCharacterMad::AttackHitCheck()

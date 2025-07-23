@@ -13,6 +13,7 @@
 #include "Components/SphereComponent.h"
 #include "ActorIndicator/FootIndicatorComponent.h"
 #include "ActorIndicator/LookDirectionIndicatorComponent.h"
+#include "ActorIndicator/WTAttackIndicator.h"
 #include "GameData/WTCharacterBaseStat.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
 #include "ActorProjectile/WTProjectile.h"
@@ -49,6 +50,9 @@ public:
 	FOnSkillCooldownFinishedDelegate OnSkillCooldownFinished;
 
 	virtual void Skill();
+
+	bool bUseSkillAttackIndicator = false;   // 스킬 드래그 시 AttackIndicator 사용 여부
+	bool UseSkillAttackIndicator() const { return bUseSkillAttackIndicator; }
 
 	// 컨트롤러에서 드래그한 위치를 전달
 	bool IsUsingSkillIndicator() { return bUseSkillIndicator; }
@@ -337,22 +341,16 @@ private:
 
 // Indicator Component Section
 public:
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator")
-	EIndicatorShape IndicatorShape = EIndicatorShape::Rectangle;
+	UPROPERTY(EditDefaultsOnly, Category = "Indicator|Attack")
+	FWTIndicatorSpec AttackIndicatorSpec;
 
-	/* Rectangle (cm) */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Rect")
-	float IndicatorWidth = 100.f;
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Rect")
-	float IndicatorDepth = 300.f;
+	UPROPERTY(EditDefaultsOnly, Category = "Indicator|Skill")
+	FWTIndicatorSpec SkillIndicatorSpec;
 
-	/* Sector */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
-	float SectorInnerRadius = 50.f;
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
-	float SectorOuterRadius = 300.f;
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack Indicator|Sector")
-	float SectorAngleDeg = 60.f;
+	const FWTIndicatorSpec& GetIndicatorSpec(EWTIndicatorPurpose Purpose) const
+	{
+		return (Purpose == EWTIndicatorPurpose::Attack) ? AttackIndicatorSpec : SkillIndicatorSpec;
+	}
 
 	/** 인디케이터가 캐릭터 앞에서 얼마나 떨어진 지점부터 시작할지 (cm) */
 	virtual float GetAttackIndicatorStartOffset() const

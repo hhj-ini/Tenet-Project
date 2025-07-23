@@ -68,9 +68,16 @@ AWTCharacterRico::AWTCharacterRico()
 
     bUseSkillJoystick = true;
     bUseSkillIndicator = false;
+    bUseSkillAttackIndicator = true;
 
-    // 공격 인디케이터 설정
-    IndicatorShape = EIndicatorShape::Rectangle;
+    // AttackIndicator 설정
+    AttackIndicatorSpec.Shape = EIndicatorShape::Rectangle;
+    AttackIndicatorSpec.Width = 100.f;
+    AttackIndicatorSpec.Depth = 100.f;
+
+    SkillIndicatorSpec.Shape = EIndicatorShape::Rectangle;
+    SkillIndicatorSpec.Width = 100.f;
+    SkillIndicatorSpec.Depth = 1000.f;
 }
 
 void AWTCharacterRico::ExecuteSkill()
