@@ -36,6 +36,4 @@ private:
 	void OnRespawnTimeExpired() override; // 부활 하지 않도록 기능 삭제
 
 	void SetDead() override;
-
-	void SetHPMax();
 };

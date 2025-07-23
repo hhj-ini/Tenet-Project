@@ -48,7 +48,7 @@ void UWTCharacterStatComponent::SetCharacter(FName CharName) {
 		FWTCharacterBaseStat RangedStat = UWTGameSingleton::Get().GetCharacterStat(CharacterName);
 		AttackRange = RangedStat.AttackRange;
 
-		SetHp(CommonStat.MaxHp);
+		SetHp(CommonStat.MaxHp + ModifierStat.MaxHp);
 		SetEnergy(CommonStat.MaxEnergy);
 
 		UE_LOG(LogTemp, Log, TEXT("Character %s is successfully set."), *CharacterName.ToString());
@@ -84,7 +84,7 @@ void UWTCharacterStatComponent::SetHp(float NewHp)
 	// 체력 변경은 서버에서만
 	if (GetOwner()->HasAuthority())
 	{	
-		CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp);
+		CurrentHp = FMath::Clamp<float>(NewHp, 0.0f, BaseStat.MaxHp + ModifierStat.MaxHp);
 		if (GetNetMode() == ENetMode::NM_Standalone)	// StandAlone 모드에서 실행할 때는 HP바 업데이트 하게 함. (디버깅용)
 		{
 			OnHpChanged.Broadcast(CurrentHp);
@@ -134,9 +134,9 @@ void UWTCharacterStatComponent::RegenerateHp()
 {
 	if (GetOwner()->HasAuthority())
 	{	
-		if (CurrentHp < BaseStat.MaxHp)
+		if (CurrentHp < BaseStat.MaxHp + ModifierStat.MaxHp)
 		{
-			SetHp(CurrentHp + BaseStat.AutoGenHp);
+			SetHp(CurrentHp + BaseStat.AutoGenHp + ModifierStat.AutoGenHp);
 		}
 	}
 }
