@@ -356,7 +356,10 @@ void AWTCharacterBase::Destroyed()
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 		if (LocalPC)
 		{
-			OverlayBar->RemoveFromParent();
+			if (OverlayBar)
+			{
+				OverlayBar->RemoveFromParent();
+			}
 		}
 	}
 }
@@ -1593,6 +1596,8 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
 	}
+
+
 
 	// 자신이 Overlap 되어 있는 부쉬들 리빌 처리
 	//TArray<AActor*> BushActors;
