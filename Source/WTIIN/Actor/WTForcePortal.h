@@ -16,36 +16,37 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay() override;
 
 public:
 	virtual void Tick(float DeltaTime) override;
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
-	// Æä¾î¸µµÈ Æ÷Å»À» °¡¸®Å°´Â Æ÷ÀÎÅÍ
+	// í˜ì–´ë§ëœ í¬íƒˆì„ ê°€ë¦¬í‚¤ëŠ” í¬ì¸í„°
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
 	AWTForcePortal* PairedPortal;
 
-	// Getter ÇÔ¼ö
+	// Getter í•¨ìˆ˜
 	AWTForcePortal* GetPairedPortal() const { return PairedPortal; }
 
 protected:
-	// ¿À¹ö·¦ °¨Áö¸¦ À§ÇÑ ¹Ú½º ÄÄÆ÷³ÍÆ® (¸Ş½¬¿Í µ¿ÀÏÇÑ Å©±â)
+	// ì˜¤ë²„ë© ê°ì§€ë¥¼ ìœ„í•œ ë°•ìŠ¤ ì»´í¬ë„ŒíŠ¸ (ë©”ì‰¬ì™€ ë™ì¼í•œ í¬ê¸°)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
 	class UBoxComponent* BoxComponent;
 
-	// µğ¹ö±ë¿ë Æ÷Å» ¸Ş½¬ ÄÄÆ÷³ÍÆ® (0.5¡¿0.5¡¿0.5m Å©±âÀÇ ¹Ú½º)
+	// ë””ë²„ê¹…ìš© í¬íƒˆ ë©”ì‰¬ ì»´í¬ë„ŒíŠ¸ (0.5Ã—0.5Ã—0.5m í¬ê¸°ì˜ ë°•ìŠ¤)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Portal")
 	UStaticMeshComponent* MeshComp;
 
-	// Æ÷Å»ÀÌ ¹ŞÀº ÇÇÇØ È½¼ö (4È¸ ÀÌ»óÀÌ¸é ÆÄ±«)
+	// í¬íƒˆì´ ë°›ì€ í”¼í•´ íšŸìˆ˜ (4íšŒ ì´ìƒì´ë©´ íŒŒê´´)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Portal")
 	int32 DamageCount;
 
-	// ÃÖ´ë ÇÇÇØ È½¼ö (4¹ø)
+	// ìµœëŒ€ í”¼í•´ íšŸìˆ˜ (4ë²ˆ)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Portal")
 	int32 MaxDamage;
 
-	// ¿À¹ö·¦ ÀÌº¥Æ® ÇÚµé·¯
+	// ì˜¤ë²„ë© ì´ë²¤íŠ¸ í•¸ë“¤ëŸ¬
 	UFUNCTION()
 	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
