@@ -604,7 +604,7 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
             {
                 StartRestore();
                 OtherActor->SetActorHiddenInGame(true);
-                UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - StartRestore"));
+                UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin with %s - StartRestore"), *OtherActor->GetName());
             }
         }
     }
@@ -718,22 +718,24 @@ void AWTBreakableBlockActor::SetDescentTeam(bool Team)
 
 void AWTBreakableBlockActor::DestroyGeometry()
 {
-    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    GeometryCollectionComponent->SetSimulatePhysics(false);
+    // GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    // GeometryCollectionComponent->SetSimulatePhysics(false);
     
     // GeometryCollectionComponent->GetWorld()->GetPhysicsScene()->Flush();
 
-    if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
-    {
-        for (int32 i = 0; i < Proxy->GetNumTransforms(); ++i)
-        {
-            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
-            if (Handle)
-            {
-                Handle->SetDisabled(true);
-            }
-        }
-    }
+    //if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
+    //{
+    //    for (int32 i = 0; i < Proxy->GetNumTransforms(); ++i)
+    //    {
+    //        Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
+    //        if (Handle)
+    //        {
+    //            Handle->SetDisabled(true);
+    //        }
+    //    }
+    //}
+    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTBREAKABLEOVERLAPCHANNEL);
+
     GeometryCollectionComponent->SetVisibility(false, true);
     SetActorTickEnabled(false);
     Status = EBlockStatus::Finished;
