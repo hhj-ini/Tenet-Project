@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/PlayerController.h"
+#include "WTSoundController.h"
 #include "WTMainMenuController.generated.h"
 
 
@@ -11,7 +11,7 @@
  * 
  */
 UCLASS()
-class WTIIN_API AWTMainMenuController : public APlayerController
+class WTIIN_API AWTMainMenuController : public AWTSoundController
 {
 	GENERATED_BODY()
 	
@@ -38,15 +38,4 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTMatchingWaitingWidget> WTMatchLoadingWidget;
-
-// Sound Section
-public:
-	UPROPERTY()
-	USoundBase* SelectLevelSound;
-
-	UPROPERTY()
-	USoundBase* MatchingCompleteSound;
-
-	void PlaySelectLevelSound();
-	void PlayMatchingCompleteSound();
 };

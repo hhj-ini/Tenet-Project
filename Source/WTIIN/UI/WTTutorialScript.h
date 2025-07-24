@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
+#include "WTUserWidget.h"
 #include "WTEnum.h"
 #include "Containers/Queue.h"
 #include "WTTutorialScript.generated.h"
@@ -12,7 +12,7 @@
  * 
  */
 UCLASS()
-class WTIIN_API UWTTutorialScript : public UUserWidget
+class WTIIN_API UWTTutorialScript : public UWTUserWidget
 {
 	GENERATED_BODY()
 	

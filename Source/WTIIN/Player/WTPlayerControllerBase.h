@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/PlayerController.h"
+#include "WTSoundController.h"
 #include "Interface/WTPlayerControllerInterface.h"
 #include "WTPlayerControllerBase.generated.h"
 
@@ -11,7 +11,7 @@
  * 
  */
 UCLASS()
-class WTIIN_API AWTPlayerControllerBase : public APlayerController, public IWTPlayerControllerInterface
+class WTIIN_API AWTPlayerControllerBase : public AWTSoundController, public IWTPlayerControllerInterface
 {
 	GENERATED_BODY()
 	
@@ -156,23 +156,4 @@ public:
 	virtual void UpdateSelectCharacterRemainingTime(float InNewTime);
 	virtual void UpdateSelectCharacterConfirmedImage(APlayerState* InPlayerState);
 	virtual void ShowResultWidget(bool InResult);
-
-// Sound Section
-public:
-	UPROPERTY()
-	USoundBase* ClickNextButtonSound;
-	
-	UPROPERTY()
-	USoundBase* SelectCharacterSound;
-	
-	UPROPERTY()
-	USoundBase* FixCharacterSound;
-
-	UPROPERTY()
-	USoundBase* AlreadySelectedSound;
-
-	void PlayClickNextButtonSound();
-	void PlaySelectCharacterSound();
-	void PlayFixCharacterSound();
-	void PlayAlreadySelectedSound();
 };

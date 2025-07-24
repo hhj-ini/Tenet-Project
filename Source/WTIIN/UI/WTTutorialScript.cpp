@@ -110,6 +110,7 @@ void UWTTutorialScript::UpdateScript()
 
 void UWTTutorialScript::OnNextButtonClicked()
 {
+	PlayNextScriptSound();
 	UpdateScript();
 }
 

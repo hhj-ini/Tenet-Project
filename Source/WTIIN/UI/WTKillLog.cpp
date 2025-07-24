@@ -34,6 +34,7 @@ void UWTKillLog::NativeConstruct()
 		BindToAnimationFinished(MoveToSlot2, MoveFinishedEvent3);
 	}
 	SetVisibility(ESlateVisibility::Collapsed);
+	PlayKillLogSound();
 }
 
 void UWTKillLog::SetKillTeam(bool Team)

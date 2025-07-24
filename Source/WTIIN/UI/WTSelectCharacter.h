@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
+#include "WTUserWidget.h"
 #include "WTEnum.h"
 #include "WTSelectCharacter.generated.h"
 
@@ -38,7 +38,7 @@ struct FCharacterTextureSet
  * 
  */
 UCLASS()
-class WTIIN_API UWTSelectCharacter : public UUserWidget
+class WTIIN_API UWTSelectCharacter : public UWTUserWidget
 {
 	GENERATED_BODY()
 	
