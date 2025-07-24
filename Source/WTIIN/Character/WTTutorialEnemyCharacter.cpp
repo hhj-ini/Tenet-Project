@@ -23,9 +23,9 @@ void AWTTutorialEnemyCharacter::SetPracticeMode(bool Mode)
 	Super::BeginPlay();
 }
 
-void AWTTutorialEnemyCharacter::BeginPlay()
+void AWTTutorialEnemyCharacter::SetTutorialMode()
 {
-    
+	Super::BeginPlay();
 }
 
 void AWTTutorialEnemyCharacter::SetDead()

@@ -20,9 +20,7 @@ public:
 	AWTTutorialEnemyCharacter();
 
 	void SetPracticeMode(bool Mode);
-
-protected:
-	virtual void BeginPlay() override;
+	void SetTutorialMode();
 	
 public:
 	UPROPERTY()
