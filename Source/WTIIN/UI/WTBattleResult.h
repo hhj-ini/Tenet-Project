@@ -12,6 +12,7 @@ class UImage;
 class UTextBlock;
 class UHorizontalBox;
 class AWTCharacterPreviewActor;
+class UCanvasPanel;
 
 DECLARE_DELEGATE(FOnNextButtonClick);
 DECLARE_DELEGATE(FOnReplayButtonClick);
@@ -61,7 +62,14 @@ private:
 
 	void MappingMaterialToImage();
 
-	uint8 bIsNextPage : 1;
+	uint8 PageNum = 0;
+
+private:
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* InfoCanvasPanel;
+
+	UPROPERTY(meta = (BindWidget))
+	UCanvasPanel* NextButtonCanvas;
 
 private:
 	UPROPERTY(meta = (BindWidget))

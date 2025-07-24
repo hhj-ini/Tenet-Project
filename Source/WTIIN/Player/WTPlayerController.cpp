@@ -211,24 +211,7 @@ void AWTPlayerController::OnToggleTeam()
 void AWTPlayerController::ShowResultWidget(bool InResult)
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-	if (AttackButtonWidget)
-	{
-		AttackButtonWidget->RemoveFromParent();
-		AttackButtonWidget = nullptr;
-	}
-
-	if (SkillButtonWidget)
-	{
-		SkillButtonWidget->RemoveFromParent();
-		SkillButtonWidget = nullptr;
-	}
-
-	if (MoveButtonWidget)
-	{
-		MoveButtonWidget->RemoveFromParent();
-		MoveButtonWidget = nullptr;
-	}
-
+	
 	if (WTTopBarWidget)
 	{
 		WTTopBarWidget->RemoveFromParent();
@@ -247,7 +230,7 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 	if (WTBattleResultWidget)
 	{
 		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
-		WTBattleResultWidget->AddToViewport();
+		WTBattleResultWidget->AddToViewport(3);
 
 		WTBattleResultWidget->SetCharacterArray(WTPS->GetTeamCharPairMap());
 		WTBattleResultWidget->SetBattleResult(InResult);
@@ -259,6 +242,10 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 
 void AWTPlayerController::GameOverWidget()
 {
+	AttackButtonWidget->SetVisibility(ESlateVisibility::Hidden);
+	SkillButtonWidget->SetVisibility(ESlateVisibility::Hidden);
+	MoveButtonWidget->SetVisibility(ESlateVisibility::Hidden);
+	SetControllerInput(false);
 	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
 
 	WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
@@ -270,6 +257,12 @@ void AWTPlayerController::GameOverWidget()
 			{
 				WTScreenOverlayWidget->SetStateText(FText::FromString(TEXT("게임 종료!")));
 				WTScreenOverlayWidget->AddToViewport(2);
+
+				AWTGameState* WTGS = Cast<AWTGameState>(GetWorld()->GetGameState());
+				AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+				uint8 MyTeam = WTPS->GetTeam();
+				bool PersonalResult = WTGS->GetGameResult(MyTeam);
+				ShowResultWidget(PersonalResult);
 			}
 			}), 1.5f, false);
 

@@ -56,6 +56,7 @@ private:
 	UFUNCTION()
 	void OnRep_BlueTeamScore();
 
+public:
 	bool GetGameResult(uint8 InTeam);
 
 // Character Select Button Remote Section
