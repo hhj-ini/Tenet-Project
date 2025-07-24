@@ -89,6 +89,7 @@ void AWTForcePortal::BeginPlay()
 void AWTForcePortal::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	PlayPortalDestroySound();
+	Super::EndPlay(EndPlayReason);
 }
 
 void AWTForcePortal::Tick(float DeltaTime)
