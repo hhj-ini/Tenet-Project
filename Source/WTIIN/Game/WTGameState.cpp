@@ -80,6 +80,7 @@ void AWTGameState::OnRep_RemainingTime()
 
 		// 4) 결과 UI 호출
 		WTPC->GameOverWidget();
+		WTPC->SetControllerInput(false);
 		//WTPC->ShowResultWidget(PersonalResult);
 	}
 }

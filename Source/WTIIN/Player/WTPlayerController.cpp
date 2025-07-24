@@ -28,6 +28,7 @@
 #include "Game/WTPlayerState.h"
 #include "UI/WTReadyTimerWidget.h"
 #include "Kismet/GameplayStatics.h"
+#include "UI/WTScreenOverlayWidget.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -65,6 +66,12 @@ AWTPlayerController::AWTPlayerController()
 	if (ReadyTimerWidgetClassRef.Class)
 	{
 		WTReadyTimerWidgetClass = ReadyTimerWidgetClassRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTScreenOverlayWidget> ScreenOverlayWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_OverlayWidget.WBP_OverlayWidget_C"));
+	if (ScreenOverlayWidgetClassRef.Class)
+	{
+		WTScreenOverlayWidgetClass = ScreenOverlayWidgetClassRef.Class;
 	}
 
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
@@ -253,6 +260,20 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 void AWTPlayerController::GameOverWidget()
 {
 	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
+
+	WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
+	if (WTScreenOverlayWidget)
+	{
+		FTimerHandle WidgetHandle;
+		GetWorldTimerManager().SetTimer(WidgetHandle, FTimerDelegate::CreateLambda([this](){
+			if (WTScreenOverlayWidget)
+			{
+				WTScreenOverlayWidget->SetStateText(FText::FromString(TEXT("게임 종료!")));
+				WTScreenOverlayWidget->AddToViewport(2);
+			}
+			}), 1.5f, false);
+
+	}
 }
 
 void AWTPlayerController::BattleResultOnClickNextButton()
