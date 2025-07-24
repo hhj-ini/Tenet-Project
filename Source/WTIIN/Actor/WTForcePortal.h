@@ -16,7 +16,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
-	virtual void EndPlay() override;
+	//virtual void EndPlay() override;
 
 public:
 	virtual void Tick(float DeltaTime) override;
