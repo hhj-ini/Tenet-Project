@@ -60,8 +60,12 @@ public:
 
 // Nickname Section
 public:
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = OnRep_PlayerNickName)
 	FString PlayerName;
+
+	UFUNCTION()
+	void OnRep_PlayerNickName();
+
 	void SetPlayerName(const FString& InName) { PlayerName = InName; }
 	FString GetPlayerName() const { return PlayerName; }
 

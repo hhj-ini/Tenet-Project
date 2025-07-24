@@ -32,6 +32,7 @@
 #include "WTEnum.h"
 // 임시
 #include "Actor/WTBreakableBlockActor.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 #include "WTIIN.h"
 #include "WTIINNetwork.h"
@@ -206,6 +207,18 @@ void AWTGameMode::GameOver(AWTGameState* InGameState)
 	{
 		WTPS->SetPlayInfoRepCondition();
 	}
+
+	for (AWTPlayerController* WTPC : TActorRange<AWTPlayerController>(GetWorld()))
+	{
+		APawn* Pawn = WTPC->GetPawn();
+		ACharacter* Char = Cast<ACharacter>(Pawn);
+		if (Char && Char->GetCharacterMovement())
+		{
+			Char->GetCharacterMovement()->StopMovementImmediately();
+			Char->GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+		}
+	}
+
 }
 
 void AWTGameMode::SelectRandomCharacter()

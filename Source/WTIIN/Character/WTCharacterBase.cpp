@@ -221,6 +221,7 @@ void AWTCharacterBase::BeginPlay()
 
 	if (!(IsNetMode(NM_DedicatedServer)) && OverlayBarClass)
 	{
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		// GetController() 대신 항상 로컬 PC를 가져옴
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 		if (LocalPC)
@@ -256,6 +257,11 @@ void AWTCharacterBase::BeginPlay()
 				bOverlayShown = true;
 			}
 
+			AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+			if (WTPS)
+			{
+				OverlayBar->SetNickname(WTPS->GetPlayerName());
+			}
 		}
 
 		CharColorMat = GetMesh()->CreateDynamicMaterialInstance(0);
@@ -497,9 +503,8 @@ void AWTCharacterBase::Attack()
 		// Animation Setting
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
+		PlayAttackSound();
 	}
-
-	PlayAttackSound();
 }
 
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor, FHitResult const& HitResult)
@@ -662,6 +667,14 @@ void AWTCharacterBase::FlashCharRed()
 			this, &AWTCharacterBase::RestoreCharColor,
 			0.3f, false
 		);
+	}
+}
+
+void AWTCharacterBase::SetOverlayBarNickName(FString InNameString)
+{
+	if (OverlayBar)
+	{
+		OverlayBar->SetNickname(InNameString);
 	}
 }
 
@@ -914,9 +927,9 @@ void AWTCharacterBase::Skill()
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 			}), SkillTime, false);
-	}
 
-	PlaySkillSound();
+		PlaySkillSound();
+	}	
 }
 
 void AWTCharacterBase::SkillHitCheck()
@@ -1542,7 +1555,7 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	PlaySkillAnimation(CharacterToPlay);
-
+	CharacterToPlay->PlaySkillSound();
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
@@ -1611,6 +1624,8 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
 	}
+
+	CharacterToPlay->PlayAttackSound();
 
 	if (AWTCharacterSley* SleyChar = Cast<AWTCharacterSley>(CharacterToPlay))
 	{

@@ -42,6 +42,7 @@ void AWTPlayerState::BeginPlay()
 	if (GetNetMode() == NM_Client)
 	{
 		LoadNickname();
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
 
@@ -82,6 +83,15 @@ void AWTPlayerState::SetPlayerIndex(uint8 InNewIndex)
 uint8 AWTPlayerState::GetPlayerIndex() const
 {
 	return PlayerIndex;
+}
+
+void AWTPlayerState::OnRep_PlayerNickName()
+{
+	AWTCharacterBase* WTCharacter = Cast<AWTCharacterBase>(GetPawn());
+	if (WTCharacter)
+	{
+		WTCharacter->SetOverlayBarNickName(PlayerName);
+	}
 }
 
 void AWTPlayerState::LoadNickname()
