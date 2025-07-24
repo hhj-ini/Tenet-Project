@@ -47,6 +47,12 @@ AWTForcePortal::AWTForcePortal()
 		PortalDestroySound = PortalDestroySoundRef.Object;
 	}
 
+	static ConstructorHelpers::FObjectFinder<USoundBase> PortalTeleportSoundRef(TEXT("/Game/WTIIN/Sound/Character/Force/Force_SkillWarp.Force_SkillWarp"));
+	if (PortalTeleportSoundRef.Succeeded())
+	{
+		PortalDestroySound = PortalTeleportSoundRef.Object;
+	}
+
 	// 피해 관련 변수 초기화
 	DamageCount = 0;
 	MaxDamage = 4;
@@ -145,5 +151,13 @@ void AWTForcePortal::PlayPortalDestroySound()
 	if (PortalDestroySound)
 	{
 		UGameplayStatics::PlaySound2D(this, PortalDestroySound);
+	}
+}
+
+void AWTForcePortal::PlayPortalTeleportSound()
+{
+	if (PortalTeleportSound)
+	{
+		UGameplayStatics::PlaySound2D(this, PortalTeleportSound);
 	}
 }

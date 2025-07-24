@@ -20,4 +20,18 @@ public:
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Actor")
 	TObjectPtr<AActor> OwningActor;
+
+// Sound Section
+public:
+	void PlayNextButtonSound();
+	void PlaySelectCharacterSound();
+	void PlayFixCharacterSound();
+	void PlayAlreadySelectedSound();
+
+	void PlaySelectLevelSound();
+	void PlayMatchingCompleteSound();
+
+protected:
+	class AWTPlayerControllerBase* GetWTPC();
+	class AWTMainMenuController* GetMainMenuWTPC();
 };

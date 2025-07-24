@@ -18,42 +18,34 @@ void UWTSelectCharacter::NativeConstruct()
 	if (DescentButton)
 	{
 		DescentButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnDescentButtonClicked);
-		DescentButton->IsFocusable = false;
 	}
 	if (RicoButton) 
 	{
 		RicoButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnRicoButtonClicked);
-		RicoButton->IsFocusable = false;
 	}
 	if (MadButton)
 	{
 		MadButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnMadButtonClicked);
-		MadButton->IsFocusable = false;
 	}
 	if (SleyButton)
 	{
 		SleyButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnSleyButtonClicked);
-		SleyButton->IsFocusable = false;
 	}
 	if (SigButton)
 	{
 		SigButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnSigButtonClicked);
-		SigButton->IsFocusable = false;
 	}
 	if (TabiButton)
 	{
 		TabiButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnTabiButtonClicked);
-		TabiButton->IsFocusable = false;
 	}
 	if (ForceButton)
 	{
 		ForceButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnForceButtonClicked);
-		ForceButton->IsFocusable = false;
 	}
 	if (CompleteButton)
 	{
 		CompleteButton->OnClicked.AddDynamic(this, &UWTSelectCharacter::OnCompleteButtonClicked);
-		CompleteButton->IsFocusable = false;
 	}
 
 	// 캐릭터 오버레이 Load

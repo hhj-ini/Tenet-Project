@@ -16,6 +16,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 
 AWTPlayerControllerBase::AWTPlayerControllerBase()
@@ -42,6 +43,31 @@ AWTPlayerControllerBase::AWTPlayerControllerBase()
 	if (LoadingWidgetClassRef.Class)
 	{
 		WTLoadingWidgetClass = LoadingWidgetClassRef.Class;
+	}
+
+	// 사운드
+	static ConstructorHelpers::FObjectFinder<USoundBase> ClickNextButtonSoundRef(TEXT("/Game/WTIIN/Sound/UI/Main/ClickNextButton.ClickNextButton"));
+	if (ClickNextButtonSoundRef.Succeeded())
+	{
+		ClickNextButtonSound = ClickNextButtonSoundRef.Object;
+	}
+
+	static ConstructorHelpers::FObjectFinder<USoundBase> SelectCharacterSoundRef(TEXT("/Game/WTIIN/Sound/UI/SelectCharacter/SelectCharacter.SelectCharacter"));
+	if (SelectCharacterSoundRef.Succeeded())
+	{
+		SelectCharacterSound = SelectCharacterSoundRef.Object;
+	}
+
+	static ConstructorHelpers::FObjectFinder<USoundBase> FixCharacterSoundRef(TEXT("/Game/WTIIN/Sound/UI/SelectCharacter/FixCharacter.FixCharacter"));
+	if (FixCharacterSoundRef.Succeeded())
+	{
+		FixCharacterSound = FixCharacterSoundRef.Object;
+	}
+
+	static ConstructorHelpers::FObjectFinder<USoundBase> AlreadySelectedSoundRef(TEXT("/Game/WTIIN/Sound/UI/SelectCharacter/AlreadySelected.AlreadySelected"));
+	if (AlreadySelectedSoundRef.Succeeded())
+	{
+		AlreadySelectedSound = AlreadySelectedSoundRef.Object;
 	}
 }
 
@@ -881,4 +907,36 @@ void AWTPlayerControllerBase::UpdateSelectCharacterConfirmedImage(APlayerState* 
 
 void AWTPlayerControllerBase::ShowResultWidget(bool InResult)
 {
+}
+
+void AWTPlayerControllerBase::PlayClickNextButtonSound()
+{
+	if (IsLocalController())
+	{
+		UGameplayStatics::PlaySound2D(this, ClickNextButtonSound);
+	}
+}
+
+void AWTPlayerControllerBase::PlaySelectCharacterSound()
+{
+	if (IsLocalController())
+	{
+		UGameplayStatics::PlaySound2D(this, SelectCharacterSound);
+	}
+}
+
+void AWTPlayerControllerBase::PlayFixCharacterSound()
+{
+	if (IsLocalController())
+	{
+		UGameplayStatics::PlaySound2D(this, FixCharacterSound);
+	}
+}
+
+void AWTPlayerControllerBase::PlayAlreadySelectedSound()
+{
+	if (IsLocalController())
+	{
+		UGameplayStatics::PlaySound2D(this, AlreadySelectedSound);
+	}
 }

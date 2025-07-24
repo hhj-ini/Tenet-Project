@@ -15,56 +15,63 @@ class WTIIN_API UWTRewindComponent : public UActorComponent
 public:
     UWTRewindComponent();
 
-    // ¸Å ÇÁ·¹ÀÓ È£ÃâµÇ´Â ÇÔ¼ö
+    // ë§¤ í”„ë ˆì„ í˜¸ì¶œë˜ëŠ” í•¨ìˆ˜
     virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-    // ¸®¿ÍÀÎµå ½ÃÀÛ ÇÔ¼ö (TargetState´Â ±âÁ¸ È£Ãâ ÀÎÅÍÆäÀÌ½º¿ÍÀÇ È£È¯À» À§ÇØ Àü´ŞµÇÁö¸¸, ³»ºÎ¿¡¼­´Â »ç¿ëÇÏÁö ¾Ê½À´Ï´Ù)
+    // ë¦¬ì™€ì¸ë“œ ì‹œì‘ í•¨ìˆ˜ (TargetStateëŠ” ê¸°ì¡´ í˜¸ì¶œ ì¸í„°í˜ì´ìŠ¤ì™€ì˜ í˜¸í™˜ì„ ìœ„í•´ ì „ë‹¬ë˜ì§€ë§Œ, ë‚´ë¶€ì—ì„œëŠ” ì‚¬ìš©í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤)
     UFUNCTION(BlueprintCallable, Category = "Rewind")
     void StartRewind(const FWTRewindState& TargetState);
 
-    // ½º³À¼¦ ÀúÀå ÇÔ¼ö
+    // ìŠ¤ëƒ…ìƒ· ì €ì¥ í•¨ìˆ˜
     UFUNCTION(BlueprintCallable, Category = "Rewind")
     void CaptureSnapshot();
 
-    // ÁöÁ¤µÈ QueryTime°ú °¡Àå ±ÙÁ¢ÇÑ ½º³À¼¦À» ¹İÈ¯ÇÕ´Ï´Ù.
+    // ì§€ì •ëœ QueryTimeê³¼ ê°€ì¥ ê·¼ì ‘í•œ ìŠ¤ëƒ…ìƒ·ì„ ë°˜í™˜í•©ë‹ˆë‹¤.
     UFUNCTION(BlueprintCallable, Category = "Rewind")
     FWTRewindState GetSnapshotAtTime(float QueryTime) const;
 
-    // ÇöÀç ¸®¿ÍÀÎµå ÁøÇà ¿©ºÎ
+    // í˜„ì¬ ë¦¬ì™€ì¸ë“œ ì§„í–‰ ì—¬ë¶€
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Rewind")
     bool bIsRewinding;
 
-    // ½ÃÀüÀÚ ¸ğµå ¼³Á¤ ÇÔ¼ö (Energy º¸°£ ¿©ºÎ)
+    // ì‹œì „ì ëª¨ë“œ ì„¤ì • í•¨ìˆ˜ (Energy ë³´ê°„ ì—¬ë¶€)
     void SetForceZeroEnergy(bool bForce);
 
-    // ¸î ÃÊ µ¿¾È µÇ°¨±âÇÒÁö °áÁ¤ÇÏ´Â °ª (¿¹: ±âº» 6ÃÊ)
+    // ëª‡ ì´ˆ ë™ì•ˆ ë˜ê°ê¸°í• ì§€ ê²°ì •í•˜ëŠ” ê°’ (ì˜ˆ: ê¸°ë³¸ 6ì´ˆ)
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rewind")
     float RewindSeconds;
 
-    // ¹è¿­¿¡ ÀúÀåÇÒ ½Ã°£ (¿¹: ±âº» 6ÃÊ ºĞ·®)
+    // ë°°ì—´ì— ì €ì¥í•  ì‹œê°„ (ì˜ˆ: ê¸°ë³¸ 6ì´ˆ ë¶„ëŸ‰)
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rewind")
     float StoredSnapshotTime;
 
-    // µÇ°¨´Â Àç»ı¼Óµµ Get ÇÔ¼ö
+    // ë˜ê°ëŠ” ì¬ìƒì†ë„ Get í•¨ìˆ˜
     const float GetRewindTime() { return ( RewindDuration / RewindSpeed ); }
 
 protected:
     virtual void BeginPlay() override;
 
 private:
-    // ¸®¿ÍÀÎµå ÁøÇà ½Ã°£ °ü·Ã º¯¼ö
+    // ë¦¬ì™€ì¸ë“œ ì§„í–‰ ì‹œê°„ ê´€ë ¨ ë³€ìˆ˜
     float RewindDuration;
     float RewindElapsedTime;
     float RewindSpeed;
 
-    // ½º³À¼¦ Ä¸Ã³ °ü·Ã º¯¼ö
-    float TimeSinceLastSnapshot; // ¸¶Áö¸· ½º³À¼¦ ÀÌÈÄ °æ°ú ½Ã°£
-    float SnapshotInterval;      // ½º³À¼¦ Ä¸Ã³ °£°İ (¿¹: 0.1ÃÊ)
+    // ìŠ¤ëƒ…ìƒ· ìº¡ì²˜ ê´€ë ¨ ë³€ìˆ˜
+    float TimeSinceLastSnapshot; // ë§ˆì§€ë§‰ ìŠ¤ëƒ…ìƒ· ì´í›„ ê²½ê³¼ ì‹œê°„
+    float SnapshotInterval;      // ìŠ¤ëƒ…ìƒ· ìº¡ì²˜ ê°„ê²© (ì˜ˆ: 0.1ì´ˆ)
 
-    // ½º³À¼¦ ¹è¿­
+    // ìŠ¤ëƒ…ìƒ· ë°°ì—´
     UPROPERTY()
     TArray<FWTRewindState> Snapshots;
 
-    // ½ÃÀüÀÚ ¸ğµå ¿©ºÎ (Energy¸¦ °­Á¦·Î 0À¸·Î À¯ÁöÇÒÁö ¿©ºÎ)
+    // ì‹œì „ì ëª¨ë“œ ì—¬ë¶€ (Energyë¥¼ ê°•ì œë¡œ 0ìœ¼ë¡œ ìœ ì§€í• ì§€ ì—¬ë¶€)
     bool bForceZeroEnergy;
+
+// Sound Section
+public:
+    UPROPERTY()
+    USoundBase* RewindSound;
+
+    void PlayRewindSound();
 };

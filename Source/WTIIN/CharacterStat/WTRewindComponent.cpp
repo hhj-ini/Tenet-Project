@@ -2,6 +2,7 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/PlayerController.h"
 #include "CharacterStat/WTCharacterStatComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 UWTRewindComponent::UWTRewindComponent()
 {
@@ -9,19 +10,33 @@ UWTRewindComponent::UWTRewindComponent()
     bIsRewinding = false;
     RewindDuration = 0.f;
     RewindElapsedTime = 0.f;
-    TimeSinceLastSnapshot = 0.f;  // ¸¶Áö¸· ½º³À¼¦ ÀÌÈÄ °æ°ú ½Ã°£
-    SnapshotInterval = 0.1f;      // ½º³À¼¦ Ä¸Ã³ °£°İ (0.1ÃÊ)
+    TimeSinceLastSnapshot = 0.f;  // ë§ˆì§€ë§‰ ìŠ¤ëƒ…ìƒ· ì´í›„ ê²½ê³¼ ì‹œê°„
+    SnapshotInterval = 0.1f;      // ìŠ¤ëƒ…ìƒ· ìº¡ì²˜ ê°„ê²© (0.1ì´ˆ)
     bForceZeroEnergy = false;    
 
-    // ±âº» ¼³Á¤: 6ÃÊ µ¿¾È µÇ°¨±â, 6ÃÊ ºĞ·®ÀÇ ½º³À¼¦ ÀúÀå
+    // ê¸°ë³¸ ì„¤ì •: 6ì´ˆ ë™ì•ˆ ë˜ê°ê¸°, 6ì´ˆ ë¶„ëŸ‰ì˜ ìŠ¤ëƒ…ìƒ· ì €ì¥
     RewindSeconds = 6.0f;
     RewindSpeed = 2.0f;
     StoredSnapshotTime = 6.0f;
+
+    static ConstructorHelpers::FObjectFinder<USoundBase> RewindSoundRef(TEXT("/Game/WTIIN/Sound/Character/Force/Force_SkillWarp.Force_SkillWarp"));
+    if (RewindSoundRef.Succeeded())
+    {
+        RewindSound = RewindSoundRef.Object;
+    }
 }
 
 void UWTRewindComponent::BeginPlay()
 {
     Super::BeginPlay();
+}
+
+void UWTRewindComponent::PlayRewindSound()
+{
+    if (RewindSound)
+    {
+        UGameplayStatics::PlaySound2D(this, RewindSound);
+    }
 }
 
 void UWTRewindComponent::SetForceZeroEnergy(bool bForce)
@@ -43,7 +58,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 {
     Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-    // ¸®¿ÍÀÎµå ÁßÀÌ ¾Æ´Ò ¶§: Á¤ÇØÁø °£°İ¸¶´Ù ½º³À¼¦ Ä¸Ã³
+    // ë¦¬ì™€ì¸ë“œ ì¤‘ì´ ì•„ë‹ ë•Œ: ì •í•´ì§„ ê°„ê²©ë§ˆë‹¤ ìŠ¤ëƒ…ìƒ· ìº¡ì²˜
     if (!bIsRewinding)
     {
         TimeSinceLastSnapshot += DeltaTime;
@@ -54,7 +69,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
         }
     }
 
-    // ¸®¿ÍÀÎµå ÁßÀÏ ¶§ µÇ°¨´Â ·ÎÁ÷
+    // ë¦¬ì™€ì¸ë“œ ì¤‘ì¼ ë•Œ ë˜ê°ëŠ” ë¡œì§
     if (bIsRewinding)
     {
         RewindElapsedTime += DeltaTime * RewindSpeed;
@@ -63,7 +78,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
         int32 SnapshotCount = Snapshots.Num();
         if (SnapshotCount > 0)
         {
-            // ÃÖ½Å ½º³À¼¦ ÀÎµ¦½º: SnapshotCount - 1, °¡Àå ¿À·¡µÈ ½º³À¼¦: ÀÎµ¦½º 0
+            // ìµœì‹  ìŠ¤ëƒ…ìƒ· ì¸ë±ìŠ¤: SnapshotCount - 1, ê°€ì¥ ì˜¤ë˜ëœ ìŠ¤ëƒ…ìƒ·: ì¸ë±ìŠ¤ 0
             float fIndex = (SnapshotCount - 1) - (Alpha * (SnapshotCount - 1));
             int32 LowerIndex = FMath::FloorToInt(fIndex);
             int32 UpperIndex = FMath::Clamp(LowerIndex + 1, 0, SnapshotCount - 1);
@@ -81,7 +96,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
                 Owner->SetActorRotation(NewRotation);
             }
 
-            // HP, Energy º¸°£
+            // HP, Energy ë³´ê°„
             if (AActor* Owner = GetOwner())
             {
                 if (UWTCharacterStatComponent* StatComp = Owner->FindComponentByClass<UWTCharacterStatComponent>())
@@ -89,7 +104,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
                     float NewHP = FMath::Lerp(LowerSnapshot.HP, UpperSnapshot.HP, Fraction);
                     StatComp->SetHp(NewHP);
 
-                    if (bForceZeroEnergy) // ½ÃÀüÀÚÀÎÁö ÆÇ´Ü
+                    if (bForceZeroEnergy) // ì‹œì „ìì¸ì§€ íŒë‹¨
                     {
                         StatComp->SetEnergy(0.0f);
                     }
@@ -102,7 +117,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
             }
         }
 
-        // µÇ°¨±â°¡ ³¡³µÀ» ¶§ Ã³¸®
+        // ë˜ê°ê¸°ê°€ ëë‚¬ì„ ë•Œ ì²˜ë¦¬
         if (RewindElapsedTime >= RewindDuration)
         {
             bIsRewinding = false;
@@ -126,12 +141,12 @@ void UWTRewindComponent::CaptureSnapshot()
         }
         else
         {
-            // ¹è¿­¿¡ ¾Æ¹«°Íµµ µé¾îÀÖÁö ¾ÊÀ» ¶§ (µğÆúÆ® °ª)
+            // ë°°ì—´ì— ì•„ë¬´ê²ƒë„ ë“¤ì–´ìˆì§€ ì•Šì„ ë•Œ (ë””í´íŠ¸ ê°’)
             NewState.HP = 100.f;
             NewState.Energy = 50.f;
         }
 
-        // 6ÃÊ ºĞ·® ½º³À¼¦ (0.1ÃÊ °£°İ)
+        // 6ì´ˆ ë¶„ëŸ‰ ìŠ¤ëƒ…ìƒ· (0.1ì´ˆ ê°„ê²©)
         const int32 MaxSnapshotCount = FMath::CeilToInt(StoredSnapshotTime / SnapshotInterval);
         if (Snapshots.Num() >= MaxSnapshotCount)
         {
@@ -141,7 +156,7 @@ void UWTRewindComponent::CaptureSnapshot()
     }
 }
 
-// QueryTime°ú °¢ ½º³À¼¦ÀÇ TimeStamp Â÷ÀÌ¸¦ °è»êÇÏ¿©, °¡Àå °¡±î¿î ½º³À¼¦À» ¹İÈ¯
+// QueryTimeê³¼ ê° ìŠ¤ëƒ…ìƒ·ì˜ TimeStamp ì°¨ì´ë¥¼ ê³„ì‚°í•˜ì—¬, ê°€ì¥ ê°€ê¹Œìš´ ìŠ¤ëƒ…ìƒ·ì„ ë°˜í™˜
 FWTRewindState UWTRewindComponent::GetSnapshotAtTime(float QueryTime) const
 {
     FWTRewindState ClosestSnapshot;

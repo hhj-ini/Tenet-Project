@@ -76,6 +76,8 @@ void UWTMainMenu::NativeConstruct()
 
 void UWTMainMenu::OnTutorialButtonClicked()
 {
+	PlaySelectLevelSound();
+
 	// 1) 뷰포트에서 위젯 제거
 	RemoveFromParent();
 
@@ -88,11 +90,13 @@ void UWTMainMenu::OnTutorialButtonClicked()
 
 void UWTMainMenu::OnPracticeButtonClicked()
 {
+	PlaySelectLevelSound();
 	UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("Practice")));
 }
 
 void UWTMainMenu::OnPlayButtonClicked()
 {
+	PlaySelectLevelSound();
 	// 여기서 플레이어 컨트롤러 접근해서 매칭 대기 위젯 생성
 	AWTMainMenuController* MainMenuPC = Cast<AWTMainMenuController>(GetOwningPlayer());
 	if (MainMenuPC)
