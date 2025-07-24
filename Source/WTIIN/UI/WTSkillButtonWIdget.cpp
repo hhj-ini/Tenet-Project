@@ -81,8 +81,9 @@ FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, c
 {
 	// SkillButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
 	FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+
 	FVector2D SkillButtonLocalPosition = SkillButtonBase->GetCachedGeometry().GetAbsolutePosition() +
-		(SkillButtonBase->GetCachedGeometry().GetLocalSize() * 0.5f);
+		(SkillButtonBase->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
 	// SkillButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
 	JoystickCenter = InGeometry.AbsoluteToLocal(SkillButtonLocalPosition);
 

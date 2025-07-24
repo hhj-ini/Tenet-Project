@@ -51,13 +51,15 @@ FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, co
 {
     // MoveButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
     FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+
     FVector2D MovekButtonLocalPosition = MoveButtonBase->GetCachedGeometry().GetAbsolutePosition() +
-        (MoveButtonBase->GetCachedGeometry().GetLocalSize() * 0.5f);
+        (MoveButtonBase->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
     // MoveButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
     JoystickCenter = InGeometry.AbsoluteToLocal(MovekButtonLocalPosition);
 
     // 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 MoveButtonImage의 영역을 체크)
-    if (MoveButtonBase->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+    //if (MoveButtonBase->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+    if (InGeometry.IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
     {
         bIsButtonPressed = true;
         bAnimatingReturn = false;
@@ -88,8 +90,8 @@ FReply UWTMoveButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, cons
         // 로컬 좌표 기준으로 터치 위치와 조이스틱 중심 사이의 Delta 계산
         FVector2D Delta = LocalTouchPos - JoystickCenter;
 
-        // 최대 이동 반지름 계산 (CircleGuideImage의 반지름 사용, 기본값 200)
-        float MaxRadius = 200.0f;
+        // 최대 이동 반지름 계산 (CircleGuideImage의 반지름 사용, 기본값 240)
+        float MaxRadius = 240.0f;
         if (MoveGuideImage)
         {
             if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(MoveGuideImage->Slot))
