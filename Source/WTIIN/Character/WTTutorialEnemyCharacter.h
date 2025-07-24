@@ -20,10 +20,11 @@ public:
 	AWTTutorialEnemyCharacter();
 
 	void SetPracticeMode(bool Mode);
-
+	void SetTutorialMode();
+	
 protected:
 	virtual void BeginPlay() override;
-	
+
 public:
 	UPROPERTY()
 	FOnTutorialEnemyDiedSignature OnTutorialEnemyDied;

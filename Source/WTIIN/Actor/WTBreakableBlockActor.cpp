@@ -17,6 +17,8 @@
 #include "WTIIN.h"
 #include "Net/UnrealNetwork.h"
 #include "Engine/DamageEvents.h"
+#include "EngineUtils.h"
+#include "Components/PrimitiveComponent.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -142,6 +144,8 @@ void AWTBreakableBlockActor::BeginPlay()
         }
     }
     BeginTime = GetWorld()->GetTimeSeconds();
+
+    PushCharacterOut();
 }
 
 void AWTBreakableBlockActor::Tick(float DeltaTime)
@@ -485,6 +489,40 @@ void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitCom
     }
 }
 
+void AWTBreakableBlockActor::PushCharacterOut()
+{
+    UWorld* World = GetWorld();
+    if (!World) return;
+
+    FBox GCBox = GeometryCollectionComponent->Bounds.GetBox();
+
+    for (TActorIterator<ACharacter> It(World); It; ++It)
+    {
+        ACharacter* Character = *It;
+        if (!Character) return;
+
+        UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+        if (!Capsule) return;
+
+        FBox CapsuleBox = Capsule->Bounds.GetBox();
+
+        if (GCBox.Intersect(CapsuleBox))
+        {
+            FVector SafeLocation;
+            if (FindSafeTeleportLocation(Character, SafeLocation))
+            {
+                // 구현 필요
+            }
+        }
+    }
+
+}
+
+bool AWTBreakableBlockActor::FindSafeTeleportLocation(ACharacter* Character, FVector& OutLocation)
+{
+    return false;
+}
+
 void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
     const float CurrentTime = GetWorld()->GetTimeSeconds();
@@ -680,12 +718,14 @@ void AWTBreakableBlockActor::SetDescentTeam(bool Team)
 
 void AWTBreakableBlockActor::DestroyGeometry()
 {
-    Status = EBlockStatus::Finished;
-    SetActorTickEnabled(false);
+    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    GeometryCollectionComponent->SetSimulatePhysics(false);
+    
+    // GeometryCollectionComponent->GetWorld()->GetPhysicsScene()->Flush();
+
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
-        const int32 NumTransforms = Proxy->GetNumTransforms();
-        for (int32 i = 0; i < NumTransforms; ++i)
+        for (int32 i = 0; i < Proxy->GetNumTransforms(); ++i)
         {
             Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
             if (Handle)
@@ -695,8 +735,8 @@ void AWTBreakableBlockActor::DestroyGeometry()
         }
     }
     GeometryCollectionComponent->SetVisibility(false, true);
-    GeometryCollectionComponent->SetSimulatePhysics(false);
-    GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    SetActorTickEnabled(false);
+    Status = EBlockStatus::Finished;
 }
 
 void AWTBreakableBlockActor::SpawnNewActor()

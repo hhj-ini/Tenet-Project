@@ -651,19 +651,26 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 
 void AWTCharacterBase::FlashCharRed()
 {
-	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Red);
-	// 기존 타이머 클리어
-	GetWorldTimerManager().ClearTimer(ColorRestoreTimerHandle);
-	// 0.5초 뒤 복구
-	GetWorldTimerManager().SetTimer(
-		ColorRestoreTimerHandle,
-		this, &AWTCharacterBase::RestoreCharColor,
-		0.3f, false);
+	if (CharColorMat)
+	{
+		CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Red);
+		// 기존 타이머 클리어
+		GetWorldTimerManager().ClearTimer(ColorRestoreTimerHandle);
+		// 0.5초 뒤 복구
+		GetWorldTimerManager().SetTimer(
+			ColorRestoreTimerHandle,
+			this, &AWTCharacterBase::RestoreCharColor,
+			0.3f, false
+		);
+	}
 }
 
 void AWTCharacterBase::RestoreCharColor()
 {
-	CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor(0.f, 0.f, 0.f));
+	if (CharColorMat)
+	{
+		CharColorMat->SetVectorParameterValue(TEXT("CharColor"), FLinearColor::Black);
+	}
 }
 
 //========================================================================================================================
@@ -1513,7 +1520,6 @@ void AWTCharacterBase::UpdateIndicatorColors()
 	if (FootIndicator)   FootIndicator->UpdateColor(ChosenColor);
 	if (LookIndicator)   LookIndicator->UpdateColor(ChosenColor);
 	if (OverlayBar && OverlayBar->HpBar) OverlayBar->HpBar->SetBarColor(ChosenColor);
-	
 }
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()

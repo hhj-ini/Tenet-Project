@@ -163,6 +163,12 @@ private:
 	// 유효하지 않은 인스턴스인지 확인
 	bool IsActorInvalid();
 
+	// 끼인 캐릭터 내보내기
+	void PushCharacterOut();
+
+	// 안전한 위치 찾기
+	bool FindSafeTeleportLocation(ACharacter* Character, FVector& OutLocation);
+
 	UFUNCTION()
 	void OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
 
