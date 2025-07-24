@@ -1520,7 +1520,6 @@ void AWTCharacterBase::UpdateIndicatorColors()
 	if (FootIndicator)   FootIndicator->UpdateColor(ChosenColor);
 	if (LookIndicator)   LookIndicator->UpdateColor(ChosenColor);
 	if (OverlayBar && OverlayBar->HpBar) OverlayBar->HpBar->SetBarColor(ChosenColor);
-	
 }
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()
