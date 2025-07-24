@@ -168,6 +168,7 @@ void AWTTutorialGamemode::SpawnTutorialEnemyCharacter()
 	if (SpawnedEnemy)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Tutorial Enemy Spawned"));
+		SpawnedEnemy->SetTutorialMode();
 
 		APlayerState* NewPlayerState = World->SpawnActor<AWTPlayerState>(AWTPlayerState::StaticClass());
 		if (NewPlayerState)

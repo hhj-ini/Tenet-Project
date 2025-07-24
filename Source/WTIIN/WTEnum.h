@@ -18,14 +18,14 @@ enum class ECharacterControlType : uint8
 UENUM(BlueprintType)
 enum class ECharacterType : uint8
 {
-	None = 0,
-	Descent = 1,
-	Rico = 2,
-	Mad = 4,
-	Sley = 8,
-	Sig = 16,
-	Tabi = 32,
-	Force = 64
+	None = 0,		// 0000'0000 = NONE
+	Descent = 1,	// 0000'0001 = Descent
+	Rico = 2,		// 0000'0010 = Rico
+	Mad = 4,		// 0000'0100 = Mad
+	Sley = 8,		// 0000'1000 = Sley
+	Sig = 16,		// 0001'0000 = Sig
+	Tabi = 32,		// 0010'0000 = Tabi
+	Force = 64		// 0100'0000 Force
 };
 
 UENUM(BlueprintType)

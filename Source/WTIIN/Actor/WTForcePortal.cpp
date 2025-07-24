@@ -10,6 +10,7 @@
 #include "DrawDebugHelpers.h"
 #include "Character/WTCharacterBase.h"
 #include "Interface/WTPlayerStateInterface.h"
+#include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerState.h"
 
 AWTForcePortal::AWTForcePortal()
@@ -37,6 +38,13 @@ AWTForcePortal::AWTForcePortal()
 	{
 		MeshComp->SetStaticMesh(MeshAsset.Object);
 		MeshComp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+	}
+
+	// 사운드
+	static ConstructorHelpers::FObjectFinder<USoundBase> PortalDestroySoundRef(TEXT("/Game/WTIIN/Sound/Character/Force/Force_SkillBreak.Force_SkillBreak"));
+	if (PortalDestroySoundRef.Succeeded())
+	{
+		PortalDestroySound = PortalDestroySoundRef.Object;
 	}
 
 	// 피해 관련 변수 초기화
@@ -76,6 +84,11 @@ void AWTForcePortal::BeginPlay()
 	// 오버랩 이벤트 바인딩
 	BoxComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapBegin);
 	BoxComponent->OnComponentEndOverlap.AddDynamic(this, &AWTForcePortal::OnOverlapEnd);
+}
+
+void AWTForcePortal::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	PlayPortalDestroySound();
 }
 
 void AWTForcePortal::Tick(float DeltaTime)
@@ -124,5 +137,13 @@ void AWTForcePortal::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* O
 		UE_LOG(LogTemp, Log, TEXT("OnOverlapEnd: Overlap ended with actor: %s"), *OtherActor->GetName());
 		// 텔레포트 쿨타임 타이머가 이미 작동 중이므로, 여기서는 ResetTeleport()를 호출하지 않습니다.
 		// (쿨타임 타이머는 TeleportThroughPortal()에서 5초 후에 호출되어 bCanTeleport를 재설정합니다.)
+	}
+}
+
+void AWTForcePortal::PlayPortalDestroySound()
+{
+	if (PortalDestroySound)
+	{
+		UGameplayStatics::PlaySound2D(this, PortalDestroySound);
 	}
 }
