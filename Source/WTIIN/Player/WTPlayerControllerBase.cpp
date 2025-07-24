@@ -719,9 +719,9 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 				Params
 			);
 			CurrentAttackIndicator->InitIndicator(
-				WTCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Attack),
+				WTCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Skill),
 				WTCharacter,
-				EWTIndicatorPurpose::Attack
+				EWTIndicatorPurpose::Skill
 			);
 		}
 	}
