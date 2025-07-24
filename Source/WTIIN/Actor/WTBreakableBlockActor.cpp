@@ -520,6 +520,7 @@ void AWTBreakableBlockActor::PushCharacterOut()
 
 bool AWTBreakableBlockActor::FindSafeTeleportLocation(ACharacter* Character, FVector& OutLocation)
 {
+    return false;
 }
 
 void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
@@ -720,7 +721,7 @@ void AWTBreakableBlockActor::DestroyGeometry()
     GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     GeometryCollectionComponent->SetSimulatePhysics(false);
     
-    GeometryCollectionComponent->GetWorld()->GetPhysicsScene()->Flush();
+    // GeometryCollectionComponent->GetWorld()->GetPhysicsScene()->Flush();
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
