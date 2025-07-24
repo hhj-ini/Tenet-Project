@@ -114,9 +114,6 @@ void AWTPlayerController::BeginPlay()
 		}
 	}
 
-	FTimerHandle TimerHandle;
-	GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTPlayerController::RefreshTimer, 1.0f, true);
-
 	//======== 캐릭터 & 팀 선택 =========//
 	DesiredCharacterIndex = 1;
 
@@ -253,6 +250,11 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 	}
 }
 
+void AWTPlayerController::GameOverWidget()
+{
+	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
+}
+
 void AWTPlayerController::BattleResultOnClickNextButton()
 {	// 결과 위젯에서 "다음" 버튼을 클릭했을 때
 	WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
@@ -304,17 +306,6 @@ void AWTPlayerController::ServerRPCChangeSelection_Implementation(int32 NewChara
 // Timer Button Logic
 //========================================================================================================================
 
-void AWTPlayerController::RefreshTimer()
-{
-	AWTGameState* GameState = Cast<AWTGameState>(GetWorld()->GetGameState());
-	
-	if (GameState)
-	{
-		float NewTime = GameState->RemainingTime;
-		ChangeTimerText(NewTime);
-	}
-}
-
 void AWTPlayerController::ChangeTimerText(float RemainingTime)
 {
 	float NewTime = RemainingTime;
@@ -327,6 +318,11 @@ void AWTPlayerController::ChangeTimerText(float RemainingTime)
 		if (NewTime <= 60.0f)
 		{
 			WTTopBarWidget->SetTimerTextColor(FLinearColor::Red);
+		}
+
+		if (NewTime <= 0.f)
+		{
+			GameOverWidget();
 		}
 	}
 	else
