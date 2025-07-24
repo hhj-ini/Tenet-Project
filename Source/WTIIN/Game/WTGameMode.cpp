@@ -49,12 +49,7 @@ TArray<TSubclassOf<AWTCharacterBase>> AvailableCharacterClasses = {
 
 AWTGameMode::AWTGameMode()
 {
-	static ConstructorHelpers::FClassFinder<APawn> DefaultPawnClassRef(TEXT("/Game/WTIIN/Blueprint/Character/BP_WTCharacterPlayer.BP_WTCharacterPlayer_C"));
-
-	if (DefaultPawnClassRef.Class)
-	{
-		DefaultPawnClass = DefaultPawnClassRef.Class;
-	}
+	DefaultPawnClass = AWTCharacterTabi::StaticClass();
 
 	static ConstructorHelpers::FClassFinder<APlayerController> PlayerControllerClassRef(TEXT("/Script/WTIIN.WTPlayerController"));
 	if (PlayerControllerClassRef.Class)
@@ -543,6 +538,7 @@ void AWTGameMode::SetPlayerSelectedCharacter(AController* NewPlayer)
 			{
 				// 선택된 캐릭터 인덱스에 해당하는 Pawn 클래스를 선택
 				PawnClassToSpawn = AvailableCharacterClasses.IsValidIndex(i) ? AvailableCharacterClasses[i] : DefaultPawnClass;
+				break;
 			}
 		}
 
@@ -566,17 +562,34 @@ void AWTGameMode::SetPlayerSelectedCharacter(AController* NewPlayer)
 			SpawnTransform = BlueTeamStartArray[WTPS->GetPlayerIndex() % 3].Get()->GetTransform();
 		}
 
-		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
-		if (NewPawn)
+		// 오류 방지 로직
+// PawnClassToSpawn이 유효한지 체크
+		if (!PawnClassToSpawn)
 		{
-			NewPlayer->Possess(NewPawn);
+			UE_LOG(LogTemp, Error, TEXT("[WTGameMode] RestartPlayer: PawnClassToSpawn이 null입니다. DefaultPawnClass=%s"),
+				DefaultPawnClass ? *DefaultPawnClass->GetName() : TEXT("None"));
+			return; // 바로 리턴하거나, 적절한 예외 처리를 한다
 		}
 
-		// 새로운 Pawn을 상속받은 이후에 기존 Pawn 제거.
-		if (OldPawn)
+		// 실제로 APawn을 상속했는지 체크
+		if (!PawnClassToSpawn->IsChildOf(APawn::StaticClass()))
 		{
-			OldPawn->Destroy();
+			UE_LOG(LogTemp, Error, TEXT("[WTGameMode] RestartPlayer: PawnClassToSpawn이 APawn 계열이 아닙니다! 클래스=%s"),
+				*PawnClassToSpawn->GetName());
+			return; // 혹은 fallback 로직을 넣어서 DefaultPawnClass로 재시도 가능
 		}
+
+		// 안전하게 SpawnActor<APawn> 호출
+		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
+		if (!NewPawn)
+		{
+			UE_LOG(LogTemp, Error, TEXT("[WTGameMode] SpawnActor 실패 (NewPawn=null). 클래스=%s"),
+				*PawnClassToSpawn->GetName());
+			return;
+		}
+
+		
+		NewPlayer->Possess(NewPawn);
 	}
 }
 
