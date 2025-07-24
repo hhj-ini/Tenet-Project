@@ -550,7 +550,22 @@ void AWTGameMode::SetPlayerSelectedCharacter(AController* NewPlayer)
 
 		IWTPlayerStateInterface* WTPlayerState = Cast<IWTPlayerStateInterface>(NewPlayer->GetPlayerState<APlayerState>());
 		uint8 NewTeam = WTPlayerState->GetTeam();
-		FTransform SpawnTransform = GetPlayerStartTransform(NewTeam);	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
+		FTransform SpawnTransform;	// 이쪽에서 제대로된 트랜스폼 받아오지 못함. 수정필요
+		if (RedTeamStartArray.IsEmpty() || BlueTeamStartArray.IsEmpty())
+		{
+			return;
+		}
+		if (0 == WTPS->GetTeam())	// 초기에 red 팀으로 설정됨
+		{
+			SpawnTransform = RedTeamStartArray[WTPS->GetPlayerIndex() % 3].Get()->GetTransform();
+			// 플레이어가 3명이고, 플레이어 스타트가 3개일 경우를 가정하고 접근중임.
+			// 만일 그렇지 않다면 nullptr 접근 오류 날 것! 주의 
+		}
+		else
+		{
+			SpawnTransform = BlueTeamStartArray[WTPS->GetPlayerIndex() % 3].Get()->GetTransform();
+		}
+
 		APawn* NewPawn = GetWorld()->SpawnActor<APawn>(PawnClassToSpawn, SpawnTransform);
 		if (NewPawn)
 		{
