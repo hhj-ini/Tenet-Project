@@ -27,6 +27,11 @@ struct FCharacterTextureSet
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	UTexture2D* SelectedTexture;
+
+	FCharacterTextureSet()
+		: UnselectetdTexture(nullptr)
+		, SelectedTexture(nullptr)
+	{ }
 };
 
 /**

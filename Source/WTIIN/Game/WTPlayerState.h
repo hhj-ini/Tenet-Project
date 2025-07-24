@@ -22,6 +22,12 @@ struct FPlayerResult
 
 	UPROPERTY()
 	uint16 DamageAmount;
+
+	FPlayerResult()
+		: KillCount(0)
+		, DeathCount(0)
+		, DamageAmount(0)
+	{}
 };
 
 /**

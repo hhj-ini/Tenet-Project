@@ -10,23 +10,31 @@ struct FWTRewindState
 {
     GENERATED_BODY()
 
-    // ÇöÀç ½Ã°£ (ÃÊ ´ÜÀ§)
+    // í˜„ì¬ ì‹œê°„ (ì´ˆ ë‹¨ìœ„)
     UPROPERTY()
     float TimeStamp;
 
-    // À§Ä¡¿Í È¸Àü
+    // ìœ„ì¹˜ì™€ íšŒì „
     UPROPERTY()
     FVector Location;
 
     UPROPERTY()
     FRotator Rotation;
 
-    // Ä³¸¯ÅÍÀÇ ½ºÅÈ (¿¹: HP, Energy)
+    // ìºë¦­í„°ì˜ ìŠ¤íƒ¯ (ì˜ˆ: HP, Energy)
     UPROPERTY()
     float HP;
 
     UPROPERTY()
     float Energy;
 
-    // ÇÊ¿ä¿¡ µû¶ó Ãß°¡ µ¥ÀÌÅÍ...
+    // í•„ìš”ì— ë”°ë¼ ì¶”ê°€ ë°ì´í„°...
+
+    FWTRewindState()
+        : TimeStamp(0.f)
+        , Location(FVector::ZeroVector)
+        , Rotation(FRotator::ZeroRotator)
+        , HP(0.f)
+        , Energy(0.f)
+    { }
 };
