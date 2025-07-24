@@ -8,6 +8,7 @@
 
 class UWTHpBarWidget;
 class UWTEnergyBarWidget;
+class UTextBlock;
 
 /**
  * 
@@ -19,11 +20,16 @@ class WTIIN_API UOverlayBarWidget : public UUserWidget
 	
 	
 public:
-	// WBP_OverlayBarÀÇ CanvasPanel ¾Æ·¡¿¡ ³õÀº WBP_HpBar, WBP_EnergyBar¸¦ ¹ÙÀÎµù
+	// WBP_OverlayBarì˜ CanvasPanel ì•„ë˜ì— ë†“ì€ WBP_HpBar, WBP_EnergyBarë¥¼ ë°”ì¸ë”©
 	UPROPERTY(meta = (BindWidget))
 	UWTHpBarWidget* HpBar;
 
 	UPROPERTY(meta = (BindWidget))
 	UWTEnergyBarWidget* EnergyBar;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* NickName;
+
+	void SetNickname(FString InName);
 	
 };

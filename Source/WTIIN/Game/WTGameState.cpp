@@ -63,9 +63,6 @@ void AWTGameState::OnRep_RemainingTime()
 	WTPC->ChangeTimerText(RemainingTime);
 	if (RemainingTime <= 0.f)
 	{
-		// 1) 컨트롤러 & 로컬 여부 체크
-		
-
 		// 2) PlayerState가 반드시 존재하는지 확인
 		AWTPlayerState* PS = Cast<AWTPlayerState>(PC->PlayerState);
 		if (!PS)
@@ -74,13 +71,8 @@ void AWTGameState::OnRep_RemainingTime()
 			return;
 		}
 
-		// 3) 안전하게 팀 정보 읽어오기
-		uint8 PersonalTeam = PS->GetTeam();
-		bool PersonalResult = GetGameResult(PersonalTeam);
-
 		// 4) 결과 UI 호출
 		WTPC->GameOverWidget();
-		//WTPC->ShowResultWidget(PersonalResult);
 	}
 }
 

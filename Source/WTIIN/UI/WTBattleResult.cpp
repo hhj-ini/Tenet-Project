@@ -14,6 +14,7 @@
 #include "Game/WTPlayerState.h"
 #include "UI/WTLoadingBeforeIngame.h"
 #include "Components/HorizontalBox.h"
+#include "Components/CanvasPanel.h"
 
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
@@ -62,8 +63,13 @@ void UWTBattleResult::NativeConstruct()
 
 void UWTBattleResult::OnNextButtonClicked()
 {
-	if (!bIsNextPage)
+	switch (PageNum)
 	{
+	case 0:
+		InfoCanvasPanel->SetVisibility(ESlateVisibility::Visible);
+		PageNum = 1;
+		break;
+	case 1:
 		// 첫번째 페이지일때
 		if (ToNext) PlayAnimation(ToNext);
 		if (ToNextCharSpace) PlayAnimation(ToNextCharSpace);
@@ -72,12 +78,9 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (TextKill) TextKill->SetVisibility(ESlateVisibility::Visible);
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
 		if (TextDealAmount) TextDealAmount->SetVisibility(ESlateVisibility::Visible);
-		bIsNextPage = true;
-
-		PlayNextButtonSound();
-	}
-	else
-	{
+		PageNum = 2;
+		break;
+	case 2:
 		// 두번째 페이지일때
 		if (OnNextButtonClickDelegate.IsBound())
 		{
@@ -89,7 +92,7 @@ void UWTBattleResult::OnNextButtonClicked()
 			UGameplayStatics::OpenLevel(GetWorld(), TEXT("/Game/WTIIN/Level/MainMenu/MainMenuLevel"));
 			}), 0.5f, false);
 
-		PlayNextButtonSound();
+		break;
 	}
 }
 
@@ -100,8 +103,6 @@ void UWTBattleResult::OnReplayButtonClicked()
 	{
 		OnReplayButtonClickDelegate.Execute();
 	}
-
-	PlayNextButtonSound();
 }
 
 void UWTBattleResult::SpawnPreviewActor()

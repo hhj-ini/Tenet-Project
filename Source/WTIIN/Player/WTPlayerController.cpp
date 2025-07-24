@@ -28,6 +28,8 @@
 #include "Game/WTPlayerState.h"
 #include "UI/WTReadyTimerWidget.h"
 #include "Kismet/GameplayStatics.h"
+#include "UI/WTScreenOverlayWidget.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -65,6 +67,12 @@ AWTPlayerController::AWTPlayerController()
 	if (ReadyTimerWidgetClassRef.Class)
 	{
 		WTReadyTimerWidgetClass = ReadyTimerWidgetClassRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTScreenOverlayWidget> ScreenOverlayWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_OverlayWidget.WBP_OverlayWidget_C"));
+	if (ScreenOverlayWidgetClassRef.Class)
+	{
+		WTScreenOverlayWidgetClass = ScreenOverlayWidgetClassRef.Class;
 	}
 
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
@@ -204,24 +212,7 @@ void AWTPlayerController::OnToggleTeam()
 void AWTPlayerController::ShowResultWidget(bool InResult)
 {
 	UE_LOG(LogWTNetwork, Log, TEXT("%s"), Log_GetFuncName);
-	if (AttackButtonWidget)
-	{
-		AttackButtonWidget->RemoveFromParent();
-		AttackButtonWidget = nullptr;
-	}
-
-	if (SkillButtonWidget)
-	{
-		SkillButtonWidget->RemoveFromParent();
-		SkillButtonWidget = nullptr;
-	}
-
-	if (MoveButtonWidget)
-	{
-		MoveButtonWidget->RemoveFromParent();
-		MoveButtonWidget = nullptr;
-	}
-
+	
 	if (WTTopBarWidget)
 	{
 		WTTopBarWidget->RemoveFromParent();
@@ -240,7 +231,7 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 	if (WTBattleResultWidget)
 	{
 		AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
-		WTBattleResultWidget->AddToViewport();
+		WTBattleResultWidget->AddToViewport(3);
 
 		WTBattleResultWidget->SetCharacterArray(WTPS->GetTeamCharPairMap());
 		WTBattleResultWidget->SetBattleResult(InResult);
@@ -252,7 +243,34 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 
 void AWTPlayerController::GameOverWidget()
 {
-	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
+	SetControllerInput(false);
+	AttackButtonWidget->SetVisibility(ESlateVisibility::Hidden);
+	SkillButtonWidget->SetVisibility(ESlateVisibility::Hidden);
+	MoveButtonWidget->SetVisibility(ESlateVisibility::Hidden);
+	SetControllerInput(false);
+	ACharacter* MyChar = GetCharacter();
+	MyChar->DisableInput(this);
+	MyChar->GetCharacterMovement()->StopMovementImmediately();
+
+	WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
+	if (WTScreenOverlayWidget)
+	{
+		FTimerHandle WidgetHandle;
+		GetWorldTimerManager().SetTimer(WidgetHandle, FTimerDelegate::CreateLambda([this](){
+			if (WTScreenOverlayWidget)
+			{
+				WTScreenOverlayWidget->SetStateText(FText::FromString(TEXT("게임 종료!")));
+				WTScreenOverlayWidget->AddToViewport(2);
+
+				AWTGameState* WTGS = Cast<AWTGameState>(GetWorld()->GetGameState());
+				AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+				uint8 MyTeam = WTPS->GetTeam();
+				bool PersonalResult = WTGS->GetGameResult(MyTeam);
+				ShowResultWidget(PersonalResult);
+			}
+			}), 1.5f, false);
+
+	}
 }
 
 void AWTPlayerController::BattleResultOnClickNextButton()
