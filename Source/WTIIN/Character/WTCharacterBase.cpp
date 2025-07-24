@@ -221,6 +221,7 @@ void AWTCharacterBase::BeginPlay()
 
 	if (!(IsNetMode(NM_DedicatedServer)) && OverlayBarClass)
 	{
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		// GetController() 대신 항상 로컬 PC를 가져옴
 		APlayerController* LocalPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 		if (LocalPC)
@@ -256,6 +257,11 @@ void AWTCharacterBase::BeginPlay()
 				bOverlayShown = true;
 			}
 
+			AWTPlayerState* WTPS = GetPlayerState<AWTPlayerState>();
+			if (WTPS)
+			{
+				OverlayBar->SetNickname(WTPS->GetPlayerName());
+			}
 		}
 
 		CharColorMat = GetMesh()->CreateDynamicMaterialInstance(0);
@@ -661,6 +667,14 @@ void AWTCharacterBase::FlashCharRed()
 			this, &AWTCharacterBase::RestoreCharColor,
 			0.3f, false
 		);
+	}
+}
+
+void AWTCharacterBase::SetOverlayBarNickName(FString InNameString)
+{
+	if (OverlayBar)
+	{
+		OverlayBar->SetNickname(InNameString);
 	}
 }
 

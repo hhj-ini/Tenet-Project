@@ -317,6 +317,8 @@ public:
 			OverlayBar->SetVisibility(InVisibility);
 	}
 
+	void SetOverlayBarNickName(FString InNameString);
+
 	protected:
 		// OverlayBar가 이미 한 번 켜졌는지 체크
 		bool bOverlayShown = false;

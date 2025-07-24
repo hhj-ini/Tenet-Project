@@ -2,7 +2,9 @@
 
 
 #include "UI/OverlayBarWidget.h"
+#include "Components/TextBlock.h"
 
-
-
-
+void UOverlayBarWidget::SetNickname(FString InName)
+{
+	NickName->SetText(FText::FromString(InName));
+}
