@@ -9,7 +9,8 @@
 #include <string>
 #include <random>
 
-std::default_random_engine dre;
+std::random_device rd;
+std::default_random_engine dre(rd());
 std::uniform_int_distribution RandMap{ 1, MAX_MAP_NUM };
 
 
