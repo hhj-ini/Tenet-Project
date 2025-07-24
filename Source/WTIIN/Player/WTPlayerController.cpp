@@ -29,6 +29,7 @@
 #include "UI/WTReadyTimerWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "UI/WTScreenOverlayWidget.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -242,11 +243,14 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 
 void AWTPlayerController::GameOverWidget()
 {
+	SetControllerInput(false);
 	AttackButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	SkillButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	MoveButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	SetControllerInput(false);
-	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
+	ACharacter* MyChar = GetCharacter();
+	MyChar->DisableInput(this);
+	MyChar->GetCharacterMovement()->StopMovementImmediately();
 
 	WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
 	if (WTScreenOverlayWidget)
