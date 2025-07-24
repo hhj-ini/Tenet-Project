@@ -36,9 +36,6 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTTopBar> WTTopBarWidget;
-
-protected:
-	void RefreshTimer();
 	
 public:
 	void ChangeTimerText(float RemainingTime);
@@ -140,6 +137,8 @@ public:
 
 public:
 	virtual void ShowResultWidget(bool InResult) override;
+
+	void GameOverWidget();
 
 private:
 	UFUNCTION()
