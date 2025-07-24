@@ -338,7 +338,7 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 	else
 	{
 		// AttackIndicator 스폰
-		FActorSpawnParameters Params;
+		/*FActorSpawnParameters Params;
 		Params.Owner = this;
 		CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
 			AWTAttackIndicator::StaticClass(),
@@ -349,7 +349,7 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 		CurrentAttackIndicator->InitIndicator(
 			PlayerCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Attack),
 			PlayerCharacter,
-			EWTIndicatorPurpose::Attack);
+			EWTIndicatorPurpose::Attack);*/
 	}
 }
 
@@ -413,6 +413,32 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 		return;
 
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
+
+	if (!CurrentAttackIndicator)
+	{
+		if (PlayerCharacter && !PlayerCharacter->UseTargetIndicator())
+		{
+			// 캡슐 하단 위치 계산
+			FVector Base = PlayerCharacter->GetCapsuleComponent()->GetComponentLocation()
+				- FVector(0, 0, PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+			const float SpawnYaw = PlayerCharacter->GetActorRotation().Yaw - 90.f;
+			FRotator SpawnRot(0.f, SpawnYaw, 0.f);
+
+			FActorSpawnParameters Params;
+			Params.Owner = this;
+			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
+				AWTAttackIndicator::StaticClass(),
+				Base,
+				SpawnRot,
+				Params
+			);
+			CurrentAttackIndicator->InitIndicator(
+				PlayerCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Attack),
+				PlayerCharacter,
+				EWTIndicatorPurpose::Attack
+			);
+		}
+	}
 
 	if (CurrentTargetIndicator)
 	{
@@ -590,27 +616,27 @@ void AWTPlayerControllerBase::OnSkillButtonPressed(const FGeometry& MyGeometry, 
 	// 3. 드래그 방식만 사용할 때
 	if (WTCharacter->IsUsingSkillJoystick() && !WTCharacter->IsUsingSkillIndicator())
 	{
-		if (WTCharacter->UseSkillAttackIndicator())
-		{
-			// 캡슐 바닥 위치 계산 (Attack 버튼 때와 동일)
-			UCapsuleComponent* Capsule = WTCharacter->GetCapsuleComponent();
-			FVector FloorLoc = Capsule->GetComponentLocation() - FVector(0, 0, Capsule->GetScaledCapsuleHalfHeight());
+		//if (WTCharacter->UseSkillAttackIndicator())
+		//{
+		//	// 캡슐 바닥 위치 계산 (Attack 버튼 때와 동일)
+		//	UCapsuleComponent* Capsule = WTCharacter->GetCapsuleComponent();
+		//	FVector FloorLoc = Capsule->GetComponentLocation() - FVector(0, 0, Capsule->GetScaledCapsuleHalfHeight());
 
-			const float SpawnYaw = WTCharacter->GetActorRotation().Yaw - 90.f;
-			const FRotator SpawnRot(0.f, SpawnYaw, 0.f);
+		//	const float SpawnYaw = WTCharacter->GetActorRotation().Yaw - 90.f;
+		//	const FRotator SpawnRot(0.f, SpawnYaw, 0.f);
 
-			FActorSpawnParameters Params; Params.Owner = this;
-			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
-				AWTAttackIndicator::StaticClass(), FloorLoc, SpawnRot, Params);
+		//	FActorSpawnParameters Params; Params.Owner = this;
+		//	CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
+		//		AWTAttackIndicator::StaticClass(), FloorLoc, SpawnRot, Params);
 
-			if (CurrentAttackIndicator)
-			{
-				CurrentAttackIndicator->InitIndicator(
-					WTCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Skill),
-					WTCharacter,
-					EWTIndicatorPurpose::Skill);
-			}
-		}
+		//	if (CurrentAttackIndicator)
+		//	{
+		//		CurrentAttackIndicator->InitIndicator(
+		//			WTCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Skill),
+		//			WTCharacter,
+		//			EWTIndicatorPurpose::Skill);
+		//	}
+		//}
 	}
 
 	bIsSkillButtonPressed = true;
@@ -698,6 +724,32 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 		FVector NewLoc = PawnLoc + WorldDirection * (RatioPortal * MaxPortalDist);
 
 		CurrentPortalIndicator->UpdateLocation(NewLoc);
+	}
+
+	if (!CurrentAttackIndicator)
+	{
+		if (WTCharacter && !WTCharacter->UseTargetIndicator())
+		{
+			// 캡슐 하단 위치 계산
+			FVector Base = WTCharacter->GetCapsuleComponent()->GetComponentLocation()
+				- FVector(0, 0, WTCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+			const float SpawnYaw = WTCharacter->GetActorRotation().Yaw - 90.f;
+			FRotator SpawnRot(0.f, SpawnYaw, 0.f);
+
+			FActorSpawnParameters Params;
+			Params.Owner = this;
+			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
+				AWTAttackIndicator::StaticClass(),
+				Base,
+				SpawnRot,
+				Params
+			);
+			CurrentAttackIndicator->InitIndicator(
+				WTCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Skill),
+				WTCharacter,
+				EWTIndicatorPurpose::Skill
+			);
+		}
 	}
 
 	if (CurrentAttackIndicator && WTCharacter->UseSkillAttackIndicator())

@@ -9,7 +9,8 @@
 #include <string>
 #include <random>
 
-std::default_random_engine dre;
+std::random_device rd;
+std::default_random_engine dre(rd());
 std::uniform_int_distribution RandMap{ 1, MAX_MAP_NUM };
 
 
@@ -120,7 +121,7 @@ pid_t GameServerManager::SpawnServerProcess(int Port, int MapIndex)
 	std::string MapName;
 	if (1 == MapIndex)
 	{
-		MapName = "/Game/WTIIN/Level/Maps/20250510";
+		MapName = "/Game/WTIIN/Level/Maps/Forest";
 	}
 	else
 	{

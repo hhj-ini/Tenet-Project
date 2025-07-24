@@ -54,6 +54,7 @@ protected:
 	// DoT Area를 생성하는 함수
 	void SpawnDamageArea();
 
+	UFUNCTION()
 	void OnAreaEffectFinished(UNiagaraComponent* FinishedComponent);
 
 	UFUNCTION()
