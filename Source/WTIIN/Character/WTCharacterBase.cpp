@@ -497,9 +497,8 @@ void AWTCharacterBase::Attack()
 		// Animation Setting
 		UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 		AnimInstance->Montage_Play(AttackMontage, AttackSpeedRate);
+		PlayAttackSound();
 	}
-
-	PlayAttackSound();
 }
 
 void AWTCharacterBase::AttackHitConfirm(AActor* HitActor, FHitResult const& HitResult)
@@ -914,9 +913,9 @@ void AWTCharacterBase::Skill()
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
 			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 			}), SkillTime, false);
-	}
 
-	PlaySkillSound();
+		PlaySkillSound();
+	}	
 }
 
 void AWTCharacterBase::SkillHitCheck()
@@ -1542,7 +1541,7 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 void AWTCharacterBase::ClientRPCPlaySkillAnimation_Implementation(AWTCharacterBase* CharacterToPlay)
 {
 	PlaySkillAnimation(CharacterToPlay);
-
+	CharacterToPlay->PlaySkillSound();
 	FTimerHandle AnimNotifyHandle;
 	GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([=] {
 		CharacterToPlay->ExecuteSkill();
@@ -1611,6 +1610,8 @@ void AWTCharacterBase::ClientRPCPlayAttackAnimation_Implementation(AWTCharacterB
 		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(CharacterToPlay->AttackMontage, AttackSpeedRate);
 	}
+
+	CharacterToPlay->PlayAttackSound();
 
 	if (AWTCharacterSley* SleyChar = Cast<AWTCharacterSley>(CharacterToPlay))
 	{
