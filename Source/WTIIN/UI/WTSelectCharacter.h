@@ -63,7 +63,6 @@ public:
 	void UpdateTimerText(float InNewTime);
 	// 버튼 선택 상태 바꾸기
 	void ChangeButtonOverlayImage(ECharacterType Character, EButtonStatus Status);
-	void SetPracticeMode();
 
 private:
 	// 타이머
