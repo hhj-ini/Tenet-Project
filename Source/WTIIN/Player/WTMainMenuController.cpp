@@ -22,6 +22,18 @@ AWTMainMenuController::AWTMainMenuController()
 	{
 		WTMatchLoadingWidgetClass = MatchWidgetClassRef.Class;
 	}
+
+    static ConstructorHelpers::FObjectFinder<USoundBase> SelectLevelSoundRef(TEXT("/Game/WTIIN/Sound/UI/Main/SelectLevel.SelectLevel"));
+    if (SelectLevelSoundRef.Succeeded())
+    {
+        SelectLevelSound = SelectLevelSoundRef.Object;
+    }
+
+    static ConstructorHelpers::FObjectFinder<USoundBase> MatchingCompleteSoundRef(TEXT("/Game/WTIIN/Sound/UI/Main/MatchingComplete.MatchingComplete"));
+    if (MatchingCompleteSoundRef.Succeeded())
+    {
+        MatchingCompleteSound = MatchingCompleteSoundRef.Object;
+    }
 }
 
 void AWTMainMenuController::CreateMatchingWidget()
@@ -85,4 +97,20 @@ void AWTMainMenuController::ShowDecidedMapImage(const short InMapId)
 	{
 		WTMatchLoadingWidget->OnMapDecide(InMapId);
 	}
+}
+
+void AWTMainMenuController::PlaySelectLevelSound()
+{
+    if (IsLocalController())
+    {
+        UGameplayStatics::PlaySound2D(this, SelectLevelSound);
+    }
+}
+
+void AWTMainMenuController::PlayMatchingCompleteSound()
+{
+    if (IsLocalController())
+    {
+        UGameplayStatics::PlaySound2D(this, MatchingCompleteSound);
+    }
 }

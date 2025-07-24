@@ -18,6 +18,7 @@ class WTIIN_API AWTMainMenuController : public APlayerController
 public:
 	AWTMainMenuController();
 	void CreateMatchingWidget();
+
 protected:
 	virtual void BeginPlay() override;
 	
@@ -37,4 +38,15 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTMatchingWaitingWidget> WTMatchLoadingWidget;
+
+// Sound Section
+public:
+	UPROPERTY()
+	USoundBase* SelectLevelSound;
+
+	UPROPERTY()
+	USoundBase* MatchingCompleteSound;
+
+	void PlaySelectLevelSound();
+	void PlayMatchingCompleteSound();
 };

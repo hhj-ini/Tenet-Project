@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "WTEnum.h"
-#include "Blueprint/UserWidget.h"
+#include "UI/WTUserWidget.h"
 #include "WTBattleResult.generated.h"
 
 class UButton;
@@ -21,7 +21,7 @@ DECLARE_DELEGATE(FOnReplayButtonClick);
  SetBattleResult()를 호출하기 전에 꼭 SetCharacterArray()를 먼저 호출하고 사용해주세요 !
  */
 UCLASS()
-class WTIIN_API UWTBattleResult : public UUserWidget
+class WTIIN_API UWTBattleResult : public UWTUserWidget
 {
 	GENERATED_BODY()
 
@@ -172,4 +172,8 @@ private:
 public:
 	FOnNextButtonClick OnNextButtonClickDelegate;
 	FOnReplayButtonClick OnReplayButtonClickDelegate;
+
+// Sound Section
+public:
+	
 };

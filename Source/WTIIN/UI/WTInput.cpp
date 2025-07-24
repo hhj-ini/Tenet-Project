@@ -37,6 +37,8 @@ void UWTInput::OnButtonClicked()
 {
 	if (!PlayerNameText) return;
 
+	PlayNextButtonSound();
+
 	const FString UserInput = PlayerNameText->GetText().ToString().TrimStartAndEnd();
 
 	FString Warning = TEXT("");

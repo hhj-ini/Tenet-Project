@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
+#include "WTUserWidget.h"
 #include "WTInput.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInputWidgetRemoved);
@@ -11,7 +11,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInputWidgetRemoved);
  * 
  */
 UCLASS()
-class WTIIN_API UWTInput : public UUserWidget
+class WTIIN_API UWTInput : public UWTUserWidget
 {
 	GENERATED_BODY()
 	

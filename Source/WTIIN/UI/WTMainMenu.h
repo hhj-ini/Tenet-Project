@@ -3,8 +3,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
 #include "WTEnum.h"
+#include "WTUserWidget.h"
 #include "WTMainMenu.generated.h"
 
 class UButton;
@@ -15,7 +15,7 @@ class AWTCharacterPreviewActor;
  * 
  */
 UCLASS()
-class WTIIN_API UWTMainMenu : public UUserWidget
+class WTIIN_API UWTMainMenu : public UWTUserWidget
 {
 	GENERATED_BODY()
 	

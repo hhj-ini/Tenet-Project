@@ -61,5 +61,11 @@ protected:
 	UPROPERTY()
 	USoundBase* PortalDestroySound;
 
+	UPROPERTY()
+	USoundBase* PortalTeleportSound;
+
 	void PlayPortalDestroySound();
+
+	void PlayPortalTeleportSound();
+
 };

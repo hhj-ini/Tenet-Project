@@ -73,6 +73,8 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
 		if (TextDealAmount) TextDealAmount->SetVisibility(ESlateVisibility::Visible);
 		bIsNextPage = true;
+
+		PlayNextButtonSound();
 	}
 	else
 	{
@@ -87,6 +89,7 @@ void UWTBattleResult::OnNextButtonClicked()
 			UGameplayStatics::OpenLevel(GetWorld(), TEXT("/Game/WTIIN/Level/MainMenu/MainMenuLevel"));
 			}), 0.5f, false);
 
+		PlayNextButtonSound();
 	}
 }
 
@@ -97,6 +100,8 @@ void UWTBattleResult::OnReplayButtonClicked()
 	{
 		OnReplayButtonClickDelegate.Execute();
 	}
+
+	PlayNextButtonSound();
 }
 
 void UWTBattleResult::SpawnPreviewActor()
