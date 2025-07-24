@@ -69,6 +69,7 @@ void UWTBattleResult::OnNextButtonClicked()
 		InfoCanvasPanel->SetVisibility(ESlateVisibility::Visible);
 		PageNum = 1;
 		break;
+
 	case 1:
 		// 첫번째 페이지일때
 		if (ToNext) PlayAnimation(ToNext);
@@ -78,8 +79,10 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (TextKill) TextKill->SetVisibility(ESlateVisibility::Visible);
 		if (TextDeath) TextDeath->SetVisibility(ESlateVisibility::Visible);
 		if (TextDealAmount) TextDealAmount->SetVisibility(ESlateVisibility::Visible);
+
 		PageNum = 2;
 		break;
+
 	case 2:
 		// 두번째 페이지일때
 		if (OnNextButtonClickDelegate.IsBound())
@@ -91,9 +94,10 @@ void UWTBattleResult::OnNextButtonClicked()
 		GetWorld()->GetTimerManager().SetTimer(LevelTimer, FTimerDelegate::CreateLambda([this] {
 			UGameplayStatics::OpenLevel(GetWorld(), TEXT("/Game/WTIIN/Level/MainMenu/MainMenuLevel"));
 			}), 0.5f, false);
-
 		break;
 	}
+
+	PlayNextButtonSound();
 }
 
 void UWTBattleResult::OnReplayButtonClicked()
