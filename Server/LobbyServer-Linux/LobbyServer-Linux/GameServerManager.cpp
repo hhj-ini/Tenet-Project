@@ -128,7 +128,7 @@ pid_t GameServerManager::SpawnServerProcess(int Port, int MapIndex)
 		MapName = "/Game/WTIIN/Level/Maps/Desert";
 		break;
 	case 3:
-		MapName = "/Game/WTIIN/Level/Maps/City_Fix";
+		MapName = "/Game/WTIIN/Level/Maps/City";
 		break;
 	}
 
