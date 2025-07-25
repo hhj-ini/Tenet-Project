@@ -24,7 +24,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "Game/WTGameState.h"
 #include "Actor/WTBush.h"
-
+#include "GameFramework/PlayerInput.h"
 #include "Actor/WTBreakableBlockActor.h"
 
 #include "Actor/WTBushCluster.h"
@@ -1373,6 +1373,12 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 {
 	if (UWTRewindComponent* RewindComp = FindComponentByClass<UWTRewindComponent>())
 	{
+		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]
+			{
+				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+			}), 6.0f, false);
+
 		FWTRewindState ModifiedState = RewindState;
 		RewindComp->StartRewind(ModifiedState);
 		float RewindTime = RewindComp->GetRewindTime();
@@ -1460,6 +1466,8 @@ void AWTCharacterBase::DisableController()
 
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
+		PC->PlayerInput->FlushPressedKeys();
+		FSlateApplication::Get().ReleaseAllPointerCapture();
 		DisableInput(PC);
 		if (auto* WTPC = Cast<IWTPlayerControllerInterface>(PC))
 		{
