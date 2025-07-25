@@ -85,7 +85,7 @@ void UWTKillLog::AddKillLog()
 		PlayAnimation(FadeIn);
 	}
 	bIsPlaying = true;
-
+	PlayKillLogSound();
 	// 2초 후 제거 타이머
 	GetWorld()->GetTimerManager().SetTimer(RemoveTimerHandle, this, &UWTKillLog::PlayFadeOutAnimation, 2.f, false);
 }

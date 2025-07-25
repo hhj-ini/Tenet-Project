@@ -494,6 +494,7 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 			if (WTPS->GetTeam() == InWTPS->GetTeam())
 			{
 				WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
+				
 			}
 			else
 			{

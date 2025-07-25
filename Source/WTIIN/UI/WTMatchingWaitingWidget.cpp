@@ -43,6 +43,8 @@ void UWTMatchingWaitingWidget::OnMapDecide(const short InMapId)
 
 	GetWorld()->GetTimerManager().SetTimer(DecidedAnimHandle, FTimerDelegate::CreateWeakLambda(this, [this] {
 		PlayAnimation(DecidedMap);
+
+		PlayMatchingCompleteSound();
 		}), 2.0f, false);
 	
 }
