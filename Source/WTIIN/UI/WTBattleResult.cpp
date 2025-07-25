@@ -94,6 +94,7 @@ void UWTBattleResult::OnNextButtonClicked()
 		GetWorld()->GetTimerManager().SetTimer(LevelTimer, FTimerDelegate::CreateLambda([this] {
 			UGameplayStatics::OpenLevel(GetWorld(), TEXT("/Game/WTIIN/Level/MainMenu/MainMenuLevel"));
 			}), 0.5f, false);
+		PageNum = -1;
 		break;
 	}
 

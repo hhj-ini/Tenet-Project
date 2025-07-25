@@ -402,6 +402,7 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 		{
 			if (WTPS->Character == ECharacterType::None)
 			{
+				PlayAnimation(NoticeNotSelectChar);
 				return;
 			}
 			this->SetVisibility(ESlateVisibility::HitTestInvisible);

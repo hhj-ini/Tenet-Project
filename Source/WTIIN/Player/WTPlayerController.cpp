@@ -268,6 +268,7 @@ void AWTPlayerController::GameOverWidget()
 			if (WTScreenOverlayWidget)
 			{
 				WTScreenOverlayWidget->SetStateText(FText::FromString(TEXT("게임 종료!")));
+				WTScreenOverlayWidget->SetVisibility(ESlateVisibility::Visible);
 				WTScreenOverlayWidget->AddToViewport(2);
 
 				AWTGameState* WTGS = Cast<AWTGameState>(GetWorld()->GetGameState());
@@ -462,6 +463,8 @@ void AWTPlayerController::OnSelectorRemoved()
 			{
 				WTTopBarWidget->AddToViewport(1);
 			}
+
+			WTScreenOverlayWidget->SetVisibility(ESlateVisibility::Hidden);
 		}), 3.0f, false);
 
 
