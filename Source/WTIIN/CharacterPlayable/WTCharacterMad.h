@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "Character/WTCharacterPlayerMelee.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "WTCharacterMad.generated.h"
 
 /**
@@ -19,7 +21,17 @@ public:
 
 	virtual void AttackHitCheck() override;
     //virtual void ExecuteSkill() override;
+
     void SpawnAttackEffect();
+
+    UPROPERTY()
+    TArray<UNiagaraComponent*> AttackEffects;
+
+    // 스킬 이펙트 (Niagara 시스템)
+    UPROPERTY(EditDefaultsOnly, Category = VFX)
+    UNiagaraSystem* SkillEffect;
+
+
 protected:
     // 2초 후에 실제 충돌체크를 수행하는 함수
     void PerformDelayedAttackHitCheck();
