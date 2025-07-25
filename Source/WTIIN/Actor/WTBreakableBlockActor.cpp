@@ -144,7 +144,8 @@ void AWTBreakableBlockActor::BeginPlay()
         }
     }
     BeginTime = GetWorld()->GetTimeSeconds();
-
+    
+    // 블럭에 끼인 캐릭터가 있다면 꺼내기
     PushCharacterOut();
 }
 
@@ -466,7 +467,7 @@ void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitCom
             {
                 // 즉사하도록 함
                 UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *OtherActor->GetName());
-                UGameplayStatics::ApplyDamage(OtherActor, 2000.f, LastAttacker, this, UDamageType::StaticClass());
+                UGameplayStatics::ApplyDamage(OtherActor, 3000.f, LastAttacker, this, UDamageType::StaticClass());
             }
         }
     }
@@ -494,7 +495,7 @@ void AWTBreakableBlockActor::PushCharacterOut()
             FVector SafeLocation;
             if (FindSafeTeleportLocation(Character, SafeLocation))
             {
-                // 구현 필요
+                Character->SetActorLocation(SafeLocation, false, nullptr, ETeleportType::TeleportPhysics);
             }
         }
     }
@@ -503,6 +504,67 @@ void AWTBreakableBlockActor::PushCharacterOut()
 
 bool AWTBreakableBlockActor::FindSafeTeleportLocation(ACharacter* Character, FVector& OutLocation)
 {
+    if (!Character || !GetWorld()) return false;
+
+    UWorld* World = GetWorld();
+    UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+    if (!Capsule) return false;
+
+    const FVector CurrentLocation = Character->GetActorLocation();
+
+    // 탐색 설정
+    const float SearchRadius = 500.0f;       // 최대 탐색 반경
+    const float SearchIncrement = 50.0f;     // 탐색 거리 간격
+    const int32 NumSearchRays = 16;          // 주변을 탐색할 방향의 수
+    const float CapsuleHalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+
+    // 탐색을 위한 충돌 쿼리 파라미터 설정
+    FCollisionQueryParams QueryParams;
+    QueryParams.AddIgnoredActor(Character); // 캐릭터 자신은 무시
+
+    // 캐릭터 주변을 원형으로 탐색 시작
+    for (int32 i = 0; i < NumSearchRays; ++i)
+    {
+        // 360도를 NumSearchRays 만큼 나누어 탐색 방향을 설정합니다.
+        const float Angle = (360.0f / NumSearchRays) * i;
+        const FVector SearchDirection = FVector(FMath::Cos(FMath::DegreesToRadians(Angle)), FMath::Sin(FMath::DegreesToRadians(Angle)), 0).GetSafeNormal();
+
+        // 설정된 방향으로 점점 멀리 탐색합니다.
+        for (float Distance = SearchIncrement; Distance <= SearchRadius; Distance += SearchIncrement)
+        {
+            const FVector TestLocation = CurrentLocation + SearchDirection * Distance;
+
+            // 해당 위치에 캐릭터 캡슐이 들어갈 수 있는지 스윕 테스트로 확인합니다.
+            FHitResult HitResult;
+            const bool bHit = World->SweepSingleByChannel(
+                HitResult,
+                TestLocation,
+                TestLocation,
+                FQuat::Identity,
+                ECC_Destructible, // 벽, 바닥 등 Static한 지오메트리와의 충돌을 검사합니다.
+                Capsule->GetCollisionShape(), // 캐릭터의 캡슐 모양을 사용합니다.
+                QueryParams
+            );
+
+            // 충돌이 없었다면, 해당 위치는 안전한 공간입니다.
+            if (!bHit)
+            {
+                // 안전한 공간을 찾았으니, 바로 아래에 바닥이 있는지 확인합니다.
+                FVector FloorCheckStart = TestLocation;
+                FVector FloorCheckEnd = FloorCheckStart - FVector(0, 0, 1000.0f); // 아래로 10미터까지 확인
+                FHitResult FloorHit;
+
+                if (World->LineTraceSingleByChannel(FloorHit, FloorCheckStart, FloorCheckEnd, ECC_WorldStatic, QueryParams))
+                {
+                    // 바닥을 찾았으면, 캡슐의 절반 높이만큼 위로 올린 위치를 최종 목적지로 설정합니다.
+                    OutLocation = FloorHit.ImpactPoint + FVector(0, 0, CapsuleHalfHeight);
+                    return true; // 성공적으로 위치를 찾았음을 알립니다.
+                }
+            }
+        }
+    }
+
+    // 모든 방향 탐색에 실패한 경우
     return false;
 }
 
@@ -766,27 +828,27 @@ void AWTBreakableBlockActor::DisableGeometry()
 
     Status = EBlockStatus::Broken;
     
-    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
+    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTBREAKABLEOVERLAPCHANNEL);
 
-    // GeometryCollectionComponent->MarkRenderStateDirty();
-    // GeometryCollectionComponent->MarkRenderTransformDirty();
+     GeometryCollectionComponent->MarkRenderStateDirty();
+     GeometryCollectionComponent->MarkRenderTransformDirty();
 
-    //if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
-    //{
-    //    const int32 NumParticles = Proxy->GetNumTransforms();
+    if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
+    {
+        const int32 NumParticles = Proxy->GetNumTransforms();
 
-    //    for (int32 i = 0; i < NumParticles; ++i)
-    //    {
-    //        Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
+        for (int32 i = 0; i < NumParticles; ++i)
+        {
+            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
 
-    //        if (!Handle) continue;
+            if (!Handle) continue;
 
-    //        Handle->SetDisabled(true);
-    //        Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Static);
+            Handle->SetDisabled(true);
+            Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Static);
 
-    //        UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, i);
-    //    }
-    //}
+            UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, i);
+        }
+    }
 }
 
 void AWTBreakableBlockActor::ActiveGeometry()
