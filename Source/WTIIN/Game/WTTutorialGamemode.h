@@ -36,6 +36,8 @@ public:
 	void SetBAIndicatorVisible(bool Mode);
 
 private:
+	uint8 bIsAlreadyPlayed = false;
+
 	UFUNCTION()
 	void OnTriggerBeginOverlap(AActor* OverlappedActor, AActor* OtherActor);
 
@@ -62,9 +64,15 @@ private:
 
 	void SpawnTutorialEnemyCharacter();
 
+	void AddButtonWidgetToViewport();
+
 	class AWTTutorialController* GetPC();
 
 	class AWTBALocationIndicator* SpawnBAIndicator(FVector Location);
 
 	FTimerHandle MainMenuTimerHandle;
+
+	TSubclassOf<class UWTPracticeMode> PracticeModeWidgetClass;
+
+	UWTPracticeMode* PracticeModeWidget;
 };

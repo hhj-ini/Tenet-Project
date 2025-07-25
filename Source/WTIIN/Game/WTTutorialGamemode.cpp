@@ -14,6 +14,7 @@
 #include "TimerManager.h"  // SetTimer 쓰려면 필요
 #include "EngineUtils.h"
 #include "UI/WTInput.h"
+#include "UI/WTPracticeMode.h"
 #include "Actor/WTBALocationIndicator.h"
 
 AWTTutorialGamemode::AWTTutorialGamemode()
@@ -29,9 +30,17 @@ AWTTutorialGamemode::AWTTutorialGamemode()
 	{
 		EnemyCharacterClass = EnemyCharacterRef.Class;
 	}
-	else
+
+	static ConstructorHelpers::FClassFinder<UWTPracticeMode> PracticeModeWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_PracticeMode.WBP_PracticeMode_C"));
+	if (PracticeModeWidgetClassRef.Succeeded())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("Enemy Class Null"));
+		PracticeModeWidgetClass = PracticeModeWidgetClassRef.Class;
+	}
+	
+	// 이미 튜토리얼을 플레이했는지 플래그 설정
+	if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
+	{
+		bIsAlreadyPlayed = true;
 	}
 }
 
@@ -40,9 +49,10 @@ void AWTTutorialGamemode::BeginPlay()
 	Super::BeginPlay();
 
 	// 튜토리얼 상태 변경
-	if (UGameplayStatics::DoesSaveGameExist(TEXT("WTLocalSave"), 0))
+	if (bIsAlreadyPlayed)
 	{
 		CurrentStatus = ETutorialStatus::MoveForward;
+		AddButtonWidgetToViewport();
 	}
 	else
 	{
@@ -150,6 +160,7 @@ void AWTTutorialGamemode::HandleInputWidgetClosed()
 	if (CurrentStatus == ETutorialStatus::InputName)
 	{
 		GetPC()->ChangeStatus(ETutorialStatus::MoveForward);
+		AddButtonWidgetToViewport();
 	}
 }
 
@@ -180,6 +191,19 @@ void AWTTutorialGamemode::SpawnTutorialEnemyCharacter()
 				WTPS->SetTeam(1);
 				UE_LOG(LogTemp, Log, TEXT("Tutorial Enemy SetTeam"));
 			}
+		}
+	}
+}
+
+void AWTTutorialGamemode::AddButtonWidgetToViewport()
+{
+	if (PracticeModeWidgetClass)
+	{
+		PracticeModeWidget = CreateWidget<UWTPracticeMode>(GetWorld(), PracticeModeWidgetClass);
+		if (PracticeModeWidget)
+		{
+			PracticeModeWidget->SetSelectCharacterButtonVisiblity(false);
+			PracticeModeWidget->AddToViewport();
 		}
 	}
 }

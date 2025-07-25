@@ -37,4 +37,7 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	UButton* ExitButton;
+
+public:
+	void SetSelectCharacterButtonVisiblity(bool Mode);
 };

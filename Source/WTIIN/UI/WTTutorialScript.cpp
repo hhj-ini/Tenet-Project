@@ -57,10 +57,7 @@ void UWTTutorialScript::UpdateScript()
 
 	// 2) 대사가 모두 재생된 뒤에 GameMode 로직 실행
 	AGameModeBase* CurrentGameMode = GetWorld()->GetAuthGameMode();
-
-	AWTTutorialGamemode* GM;
-	if (CurrentGameMode) GM = Cast<AWTTutorialGamemode>(CurrentGameMode);
-
+	AWTTutorialGamemode*  GM = Cast<AWTTutorialGamemode>(CurrentGameMode);
 	AWTTutorialController* WTPC;
 		
 	if (GM)

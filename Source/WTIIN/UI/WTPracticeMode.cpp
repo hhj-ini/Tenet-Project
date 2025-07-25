@@ -51,3 +51,15 @@ void UWTPracticeMode::OnFadeOutWidgetFinished()
 		RemoveFromParent();
 	}
 }
+
+void UWTPracticeMode::SetSelectCharacterButtonVisiblity(bool Mode)
+{
+	if (!Mode)
+	{
+		SelectCharacterButton->SetVisibility(ESlateVisibility::Hidden);
+	}
+	else
+	{
+		SelectCharacterButton->SetVisibility(ESlateVisibility::Visible);
+	}
+}
