@@ -15,11 +15,27 @@ class WTIIN_API UWTUserWidget : public UUserWidget
 	GENERATED_BODY()
 	
 public:
+	virtual void NativeConstruct() override;
+
 	FORCEINLINE void SetOwningActor(AActor* NewOwner) { OwningActor = NewOwner; }
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Actor")
 	TObjectPtr<AActor> OwningActor;
+
+// Widget Section
+public:
+	void AddFadeOutWidgetToViewport();
+
+	UFUNCTION()
+	virtual void OnFadeOutWidgetFinished();
+
+protected:
+	TSubclassOf<class UWTFadeOut> FadeOutWidgetClass;
+
+	UPROPERTY()
+	class UWTFadeOut* FadeOutWidget;
+
 
 // Sound Section
 public:

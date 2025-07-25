@@ -7,6 +7,7 @@
 #include "WTEnum.h"
 #include "WTKillLog.generated.h"
 
+
 class UImage;
 class UCanvasPanel;
 /**
