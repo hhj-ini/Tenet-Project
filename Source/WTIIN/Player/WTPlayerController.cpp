@@ -396,12 +396,6 @@ void AWTPlayerController::OnSelectorRemoved()
 	{
 		return;
 	}
-
-	if (WTSelectCharacterWidget)
-	{
-		WTSelectCharacterWidget = nullptr;
-	}
-	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
 	
 	SetTopBarImage();
 
@@ -464,6 +458,11 @@ void AWTPlayerController::OnSelectorRemoved()
 				WTTopBarWidget->AddToViewport(1);
 			}
 
+			if (WTSelectCharacterWidget)
+			{
+				WTSelectCharacterWidget->RemoveFromParent();
+				WTSelectCharacterWidget = nullptr;
+			}
 			WTScreenOverlayWidget->SetVisibility(ESlateVisibility::Hidden);
 		}), 3.0f, false);
 
