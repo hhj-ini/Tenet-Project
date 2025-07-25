@@ -39,7 +39,7 @@ void AWTTutorialController::BeginPlay()
 			LoadingHandle,
 			this,
 			&AWTTutorialController::OnLoadingFinished,
-			3.0f,
+			5.0f,
 			false
 		);
 	}
@@ -53,7 +53,6 @@ void AWTTutorialController::OnLoadingFinished()
 
 	// 1) 로딩 위젯 종료
 	WTLoadingWidget->WidgetEnd();
-	WTLoadingWidget->RemoveFromParent(); // 필요시 제거
 
 	// 2) 이전 스크립트 위젯이 남아 있으면 제거
 	if (ScriptWidget)
@@ -99,6 +98,7 @@ void AWTTutorialController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 	Super::EndPlay(EndPlayReason);
 }
+
 void AWTTutorialController::ChangeStatus(ETutorialStatus Status)
 {
 	if (!IsLocalController()) return;
@@ -124,5 +124,14 @@ void AWTTutorialController::RotateCamera()
 	{
 		WTPlayer->SetInvertInput(true);
 		WTPlayer->SetCharacterControl(WTPlayer->CurrentCharacterControlType);
+	}
+}
+
+void AWTTutorialController::TutorialEndWait()
+{
+	WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
+	if (WTLoadingWidget)
+	{
+		WTLoadingWidget->AddToViewport(1);
 	}
 }

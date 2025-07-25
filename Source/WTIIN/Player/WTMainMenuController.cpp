@@ -8,6 +8,7 @@
 #include "GameData/WTSaveInfo.h"
 #include "UI/WTMainMenu.h"
 #include "UI/WTMatchingWaitingWidget.h"
+#include "UI/WTLoadingBeforeIngame.h"
 
 AWTMainMenuController::AWTMainMenuController()
 {
@@ -23,7 +24,11 @@ AWTMainMenuController::AWTMainMenuController()
 		WTMatchLoadingWidgetClass = MatchWidgetClassRef.Class;
 	}
 
-
+    static ConstructorHelpers::FClassFinder<UWTLoadingBeforeIngame> LoadingWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_LoadingBeforeIngame.WBP_LoadingBeforeIngame_C"));
+    if (LoadingWidgetClassRef.Class)
+    {
+        WTLoadingWidgetClass = LoadingWidgetClassRef.Class;
+    }
 }
 
 void AWTMainMenuController::CreateMatchingWidget()
@@ -46,6 +51,7 @@ void AWTMainMenuController::BeginPlay()
     Super::BeginPlay();
     if (!IsLocalController()) return;
 
+ 
     SetShowMouseCursor(true);
 
     // 1) 세이브 유무 분기
@@ -66,6 +72,14 @@ void AWTMainMenuController::BeginPlay()
         {
             WTMainMenuWidget->SetPlayerName(Name);
             WTMainMenuWidget->AddToViewport();
+
+            WTLoadingWidget = CreateWidget<UWTLoadingBeforeIngame>(this, WTLoadingWidgetClass);
+            if (WTLoadingWidget)
+            {
+                WTLoadingWidget->AddToViewport(2);
+                WTLoadingWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
+                WTLoadingWidget->PlayAnimation(WTLoadingWidget->FadeOut);
+            }
         }
     }
     else

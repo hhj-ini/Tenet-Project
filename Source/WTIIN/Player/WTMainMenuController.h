@@ -38,4 +38,12 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTMatchingWaitingWidget> WTMatchLoadingWidget;
+
+	// Loading Widget Section
+protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTLoadingBeforeIngame> WTLoadingWidgetClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTLoadingBeforeIngame> WTLoadingWidget;
 };
