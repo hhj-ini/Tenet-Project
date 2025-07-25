@@ -52,8 +52,8 @@ FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, co
     // MoveButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
     FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
 
-    FVector2D MovekButtonLocalPosition = MoveButtonBase->GetCachedGeometry().GetAbsolutePosition() +
-        (MoveButtonBase->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
+    FVector2D MovekButtonLocalPosition = DraggingMoveButton->GetCachedGeometry().GetAbsolutePosition() +
+        (DraggingMoveButton->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
     // MoveButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
     JoystickCenter = InGeometry.AbsoluteToLocal(MovekButtonLocalPosition);
 

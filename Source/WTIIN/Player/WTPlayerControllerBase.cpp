@@ -703,7 +703,7 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 
 	if (!CurrentAttackIndicator)
 	{
-		if (WTCharacter && !WTCharacter->UseTargetIndicator())
+		if (WTCharacter && WTCharacter->UseSkillAttackIndicator())
 		{
 			// 캡슐 하단 위치 계산
 			FVector Base = WTCharacter->GetCapsuleComponent()->GetComponentLocation()
