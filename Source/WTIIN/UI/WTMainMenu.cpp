@@ -319,7 +319,6 @@ FText UWTMainMenu::GetCharacterName()
 
 void UWTMainMenu::OnFadeOutWidgetFinished()
 {
-	UE_LOG(LogTemp, Warning, TEXT("LevelPath: %s"), *LevelPath.ToString());
 	if (LevelPath.IsValid())
 	{
 		if (UWorld* World = GetWorld())

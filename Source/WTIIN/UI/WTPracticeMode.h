@@ -25,7 +25,11 @@ private:
 	UFUNCTION()
 	void OnExitButtonClicked();
 
+// Change Level Section
+public:
+	virtual void OnFadeOutWidgetFinished() override;
 
+	FName LevelPath;
 
 private:
 	UPROPERTY(meta = (BindWidget))
