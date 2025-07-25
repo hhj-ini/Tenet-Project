@@ -55,6 +55,7 @@ private:
 
 private:
 	void EnableAllButtons();
+
 public:
 	// 팀 초상화 이미지 바꾸기 (인덱스 1, 2, 3)
 	void ChangeAllyCharacterImage(int Index, ECharacterType Character);
@@ -63,6 +64,9 @@ public:
 	void UpdateTimerText(float InNewTime);
 	// 버튼 선택 상태 바꾸기
 	void ChangeButtonOverlayImage(ECharacterType Character, EButtonStatus Status);
+
+private:
+	virtual FReply NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
 
 private:
 	// 타이머

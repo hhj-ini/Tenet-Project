@@ -518,11 +518,9 @@ bool AWTBreakableBlockActor::FindSafeTeleportLocation(ACharacter* Character, FVe
     const int32 NumSearchRays = 16;          // 주변을 탐색할 방향의 수
     const float CapsuleHalfHeight = Capsule->GetScaledCapsuleHalfHeight();
 
-    // 탐색을 위한 충돌 쿼리 파라미터 설정
     FCollisionQueryParams QueryParams;
-    QueryParams.AddIgnoredActor(Character); // 캐릭터 자신은 무시
+    QueryParams.AddIgnoredActor(Character);
 
-    // 캐릭터 주변을 원형으로 탐색 시작
     for (int32 i = 0; i < NumSearchRays; ++i)
     {
         // 360도를 NumSearchRays 만큼 나누어 탐색 방향을 설정합니다.
@@ -541,24 +539,22 @@ bool AWTBreakableBlockActor::FindSafeTeleportLocation(ACharacter* Character, FVe
                 TestLocation,
                 TestLocation,
                 FQuat::Identity,
-                ECC_Destructible, // 벽, 바닥 등 Static한 지오메트리와의 충돌을 검사합니다.
-                Capsule->GetCollisionShape(), // 캐릭터의 캡슐 모양을 사용합니다.
+                ECC_Destructible,
+                Capsule->GetCollisionShape(),
                 QueryParams
             );
 
             // 충돌이 없었다면, 해당 위치는 안전한 공간입니다.
             if (!bHit)
             {
-                // 안전한 공간을 찾았으니, 바로 아래에 바닥이 있는지 확인합니다.
                 FVector FloorCheckStart = TestLocation;
-                FVector FloorCheckEnd = FloorCheckStart - FVector(0, 0, 1000.0f); // 아래로 10미터까지 확인
+                FVector FloorCheckEnd = FloorCheckStart - FVector(0, 0, 200.f);
                 FHitResult FloorHit;
 
                 if (World->LineTraceSingleByChannel(FloorHit, FloorCheckStart, FloorCheckEnd, ECC_WorldStatic, QueryParams))
                 {
-                    // 바닥을 찾았으면, 캡슐의 절반 높이만큼 위로 올린 위치를 최종 목적지로 설정합니다.
-                    OutLocation = FloorHit.ImpactPoint + FVector(0, 0, CapsuleHalfHeight);
-                    return true; // 성공적으로 위치를 찾았음을 알립니다.
+                    OutLocation = FloorHit.ImpactPoint + FVector(0, 0, 132.f);
+                    return true;
                 }
             }
         }
