@@ -9,6 +9,8 @@
 
 void UWTPracticeMode::NativeConstruct()
 {
+	Super::NativeConstruct();
+
 	if (SelectCharacterButton) SelectCharacterButton->OnClicked.AddDynamic(this, &UWTPracticeMode::OnSelectCharacterClicked);
 	if (ExitButton) ExitButton->OnClicked.AddDynamic(this, &UWTPracticeMode::OnExitButtonClicked);
 }
@@ -30,5 +32,34 @@ void UWTPracticeMode::OnSelectCharacterClicked()
 void UWTPracticeMode::OnExitButtonClicked()
 {
 	PlayNextButtonSound();
-	UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("MainMenuLevel")), true);
+	LevelPath = FName(TEXT("/Game/WTIIN/Level/MainMenu/MainMenuLevel"));
+
+	if (LevelPath.IsValid())
+	{
+		AddFadeOutWidgetToViewport();
+	}
+}
+
+void UWTPracticeMode::OnFadeOutWidgetFinished()
+{
+	if (LevelPath.IsValid())
+	{
+		if (UWorld* World = GetWorld())
+		{
+			UGameplayStatics::OpenLevel(World, LevelPath, true);
+		}
+		RemoveFromParent();
+	}
+}
+
+void UWTPracticeMode::SetSelectCharacterButtonVisiblity(bool Mode)
+{
+	if (!Mode)
+	{
+		SelectCharacterButton->SetVisibility(ESlateVisibility::Hidden);
+	}
+	else
+	{
+		SelectCharacterButton->SetVisibility(ESlateVisibility::Visible);
+	}
 }

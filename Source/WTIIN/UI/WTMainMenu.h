@@ -27,6 +27,10 @@ private:
 
 	TArray<FText> GetScriptsForType(ECharacterType CharacterType);
 
+// Change Level Section
+private:
+	FName LevelPath;
+
 private:
 	UFUNCTION()
 	void OnTutorialButtonClicked();
@@ -85,6 +89,8 @@ private:
 	void SetScriptText();
 	FText GetRandomScript(ECharacterType CharacterType);
 	FText GetCharacterName();
+
+	virtual void OnFadeOutWidgetFinished() override;
 
 	TSubclassOf<class UWTInput> InputWidgetClass;
 	UWTInput* InputWidget;

@@ -321,6 +321,15 @@ void UWTSelectCharacter::ChangeButtonOverlayImage(ECharacterType Character, EBut
 	}
 }
 
+FReply UWTSelectCharacter::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+	if (InGestureEvent.GetPointerIndex() != 0)
+	{
+		return FReply::Unhandled();
+	}
+	return FReply::Handled();
+}
+
 void UWTSelectCharacter::SetTopBarVisibility(ESlateVisibility InVisibility)
 {
 	AllySelectedCharImg1->SetVisibility(InVisibility);

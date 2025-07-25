@@ -144,7 +144,8 @@ void AWTBreakableBlockActor::BeginPlay()
         }
     }
     BeginTime = GetWorld()->GetTimeSeconds();
-
+    
+    // 블럭에 끼인 캐릭터가 있다면 꺼내기
     PushCharacterOut();
 }
 
@@ -407,26 +408,7 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
 
     if (RestoreElapsedTime >= RestoreDuration)
     {
-        DestroyGeometry();
-        if (HasAuthority())
-        {
-            SpawnNewActor();
-        }
-
-        DestroyPortal();
-        UE_LOG(LogTemp, Warning, TEXT("Restore Complete"));
-        Destroy();
-
-        if (HasAuthority())
-        {
-            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
-        }
-        else
-        {
-            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
-        }
-
-        OnTargetActorRestored.Broadcast(this);
+        CompleteRestore();
     }
 
     // 렌더링, 충돌 영역 갱신 (필수)
@@ -448,6 +430,7 @@ void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitCom
     ACharacter* Other = Cast<ACharacter>(OtherActor);
     if (!Other) return;
 
+    // 파괴 중인 조각에 맞았을 때
     if (Status == EBlockStatus::Breaking)
     {
         // 파괴 데미지 처리 옮김
@@ -455,37 +438,36 @@ void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitCom
         {
             UE_LOG(LogWTNetwork, Log, TEXT("Chaos Overlap - Server"));
 
-            if (Status == EBlockStatus::Breaking)
+            if (Other && LastAttacker)
             {
-                if (Other && LastAttacker)
+                uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
+                uint8 MyTeam = Other->GetPlayerState<AWTPlayerState>()->GetTeam();
+
+                if (!AttackerTeam || !MyTeam) return;
+
+                if (AttackerTeam != MyTeam)
                 {
-                    uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
-                    uint8 MyTeam = Other->GetPlayerState<AWTPlayerState>()->GetTeam();
-
-                    if (!AttackerTeam || !MyTeam) return;
-
-                    if (AttackerTeam != MyTeam)
-                    {
-                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
-                        UGameplayStatics::ApplyDamage(OtherActor, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
-                    }
+                    UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
+                    UGameplayStatics::ApplyDamage(OtherActor, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
                 }
             }
-            else if (Status == EBlockStatus::Restoring)
+        }
+    }
+    // 복원 중인 조각에 맞았을 때
+    else if (Status == EBlockStatus::Restoring)
+    {
+        if (Other && LastAttacker)
+        {
+            uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
+            uint8 MyTeam = Other->GetPlayerState<AWTPlayerState>()->GetTeam();
+
+            if (!AttackerTeam || !MyTeam) return;
+
+            if (AttackerTeam != MyTeam)
             {
-                if (Other && LastAttacker)
-                {
-                    uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
-                    uint8 MyTeam = Other->GetPlayerState<AWTPlayerState>()->GetTeam();
-
-                    if (!AttackerTeam || !MyTeam) return;
-
-                    if (AttackerTeam != MyTeam)
-                    {
-                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *OtherActor->GetName());
-                        UGameplayStatics::ApplyDamage(OtherActor, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
-                    }
-                }
+                // 즉사하도록 함
+                UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *OtherActor->GetName());
+                UGameplayStatics::ApplyDamage(OtherActor, 3000.f, LastAttacker, this, UDamageType::StaticClass());
             }
         }
     }
@@ -513,7 +495,7 @@ void AWTBreakableBlockActor::PushCharacterOut()
             FVector SafeLocation;
             if (FindSafeTeleportLocation(Character, SafeLocation))
             {
-                // 구현 필요
+                Character->SetActorLocation(SafeLocation, false, nullptr, ETeleportType::TeleportPhysics);
             }
         }
     }
@@ -522,6 +504,63 @@ void AWTBreakableBlockActor::PushCharacterOut()
 
 bool AWTBreakableBlockActor::FindSafeTeleportLocation(ACharacter* Character, FVector& OutLocation)
 {
+    if (!Character || !GetWorld()) return false;
+
+    UWorld* World = GetWorld();
+    UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+    if (!Capsule) return false;
+
+    const FVector CurrentLocation = Character->GetActorLocation();
+
+    // 탐색 설정
+    const float SearchRadius = 500.0f;       // 최대 탐색 반경
+    const float SearchIncrement = 50.0f;     // 탐색 거리 간격
+    const int32 NumSearchRays = 16;          // 주변을 탐색할 방향의 수
+    const float CapsuleHalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+
+    FCollisionQueryParams QueryParams;
+    QueryParams.AddIgnoredActor(Character);
+
+    for (int32 i = 0; i < NumSearchRays; ++i)
+    {
+        // 360도를 NumSearchRays 만큼 나누어 탐색 방향을 설정합니다.
+        const float Angle = (360.0f / NumSearchRays) * i;
+        const FVector SearchDirection = FVector(FMath::Cos(FMath::DegreesToRadians(Angle)), FMath::Sin(FMath::DegreesToRadians(Angle)), 0).GetSafeNormal();
+
+        // 설정된 방향으로 점점 멀리 탐색합니다.
+        for (float Distance = SearchIncrement; Distance <= SearchRadius; Distance += SearchIncrement)
+        {
+            const FVector TestLocation = CurrentLocation + SearchDirection * Distance;
+
+            // 해당 위치에 캐릭터 캡슐이 들어갈 수 있는지 스윕 테스트로 확인합니다.
+            FHitResult HitResult;
+            const bool bHit = World->SweepSingleByChannel(
+                HitResult,
+                TestLocation,
+                TestLocation,
+                FQuat::Identity,
+                ECC_Destructible,
+                Capsule->GetCollisionShape(),
+                QueryParams
+            );
+
+            // 충돌이 없었다면, 해당 위치는 안전한 공간입니다.
+            if (!bHit)
+            {
+                FVector FloorCheckStart = TestLocation;
+                FVector FloorCheckEnd = FloorCheckStart - FVector(0, 0, 200.f);
+                FHitResult FloorHit;
+
+                if (World->LineTraceSingleByChannel(FloorHit, FloorCheckStart, FloorCheckEnd, ECC_WorldStatic, QueryParams))
+                {
+                    OutLocation = FloorHit.ImpactPoint + FVector(0, 0, 132.f);
+                    return true;
+                }
+            }
+        }
+    }
+
+    // 모든 방향 탐색에 실패한 경우
     return false;
 }
 
@@ -785,9 +824,10 @@ void AWTBreakableBlockActor::DisableGeometry()
 
     Status = EBlockStatus::Broken;
     
-    GeometryCollectionComponent->MarkRenderStateDirty();
-    GeometryCollectionComponent->MarkRenderTransformDirty();
-    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
+    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTBREAKABLEOVERLAPCHANNEL);
+
+     GeometryCollectionComponent->MarkRenderStateDirty();
+     GeometryCollectionComponent->MarkRenderTransformDirty();
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
@@ -881,6 +921,36 @@ void AWTBreakableBlockActor::ChangeStatusBroken()
 {
     Status = EBlockStatus::Broken;
     DisableGeometry();
+}
+
+void AWTBreakableBlockActor::CompleteRestore()
+{
+    // Geometry 비활성화
+    DestroyGeometry();
+
+    // 새로운 BA Spawn
+    if (HasAuthority())
+    {
+        SpawnNewActor();
+    }
+
+    // Overlap된 포탈이 있다면 파괴
+    DestroyPortal();
+
+    if (HasAuthority())
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+    }
+    else
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
+    }
+
+    // 튜토리얼용 Broadcast
+    OnTargetActorRestored.Broadcast(this);
+
+    // Actor 파괴
+    Destroy();
 }
 
 float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)

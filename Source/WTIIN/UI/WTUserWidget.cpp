@@ -3,6 +3,38 @@
 
 #include "UI/WTUserWidget.h"
 #include "Player/WTSoundController.h"
+#include "Blueprint/UserWidget.h"
+#include "UI/WTFadeOut.h"
+
+void UWTUserWidget::NativeConstruct()
+{
+	Super::NativeConstruct();
+
+	FadeOutWidgetClass = StaticLoadClass(UWTFadeOut::StaticClass(), nullptr, TEXT("/Game/WTIIN/UI/WBP_FadeOut.WBP_FadeOut_C"));
+}
+
+void UWTUserWidget::AddFadeOutWidgetToViewport()
+{
+	if (FadeOutWidgetClass)
+	{
+		FadeOutWidget = CreateWidget<UWTFadeOut>(GetWorld(), FadeOutWidgetClass);
+		if (FadeOutWidget)
+		{
+			FadeOutWidget->AddToViewport();
+			FadeOutWidget->OnFadeOutFinished.AddDynamic(this, &UWTUserWidget::OnFadeOutWidgetFinished);
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Invalid FadeOutWidgetClass"));
+	}
+}
+
+void UWTUserWidget::OnFadeOutWidgetFinished()
+{
+	// Override 해서 사용
+	UE_LOG(LogTemp, Warning, TEXT("UWTUserWidget::OnFadeOutWidgetFinished"));
+}
 
 void UWTUserWidget::PlayNextButtonSound()
 {

@@ -8,6 +8,7 @@
 #include "WTPlayerState.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerStart.h"
+#include "Actor/WTBGMManager.h"
 
 #include "CharacterPlayable/WTCharacterRico.h"
 #include "CharacterPlayable/WTCharacterSley.h"
@@ -37,6 +38,13 @@ void AWTPracticeGamemode::ChangeCharacter(ECharacterType Type)
 void AWTPracticeGamemode::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// BGMManger 스폰
+	AWTBGMManager* BGMManager = GetWorld()->SpawnActor<AWTBGMManager>(AWTBGMManager::StaticClass(), FTransform::Identity);
+	if (BGMManager)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BGMManager Spawned"));
+	}
 
 	FVector Location = FVector(800.f, 0.f, 132.f);
 	AWTTutorialEnemyCharacter* Enemy = GetWorld()->SpawnActor<AWTTutorialEnemyCharacter>(AWTTutorialEnemyCharacter::StaticClass(), Location, FRotator::ZeroRotator);

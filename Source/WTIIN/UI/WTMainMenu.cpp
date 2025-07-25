@@ -77,21 +77,23 @@ void UWTMainMenu::NativeConstruct()
 void UWTMainMenu::OnTutorialButtonClicked()
 {
 	PlaySelectLevelSound();
+	LevelPath = FName(TEXT("/Game/WTIIN/Level/Maps/Tutorial"));
 
-	// 1) 뷰포트에서 위젯 제거
-	RemoveFromParent();
-
-	// 2) 올바른 WorldContext 전달
-	if (UWorld* World = GetWorld())
+	if (LevelPath.IsValid()) 
 	{
-		UGameplayStatics::OpenLevel(World, FName(TEXT("/Game/WTIIN/Level/Maps/Tutorial")), true);
+		AddFadeOutWidgetToViewport();
 	}
 }
 
 void UWTMainMenu::OnPracticeButtonClicked()
 {
 	PlaySelectLevelSound();
-	UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("Practice")));
+	LevelPath = FName(TEXT("/Game/WTIIN/Level/Maps/Practice"));
+	
+	if (LevelPath.IsValid())
+	{
+		AddFadeOutWidgetToViewport();
+	}
 }
 
 void UWTMainMenu::OnPlayButtonClicked()
@@ -313,4 +315,16 @@ FText UWTMainMenu::GetCharacterName()
 	}
 
 	return FText::FromString(Name);
+}
+
+void UWTMainMenu::OnFadeOutWidgetFinished()
+{
+	if (LevelPath.IsValid())
+	{
+		if (UWorld* World = GetWorld())
+		{
+			UGameplayStatics::OpenLevel(World, LevelPath, true);
+		}
+		RemoveFromParent();
+	}
 }
