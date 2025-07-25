@@ -144,6 +144,26 @@ void UWTSelectCharacter::NativeConstruct()
 	SelectedCharacter = ECharacterType::None;
 }
 
+void UWTSelectCharacter::NativeDestruct()
+{
+	Super::NativeDestruct();
+
+	if (OnSelectorRemovedDelegate.IsBoundToObject(this))
+	{
+		OnSelectorRemovedDelegate.Unbind();
+	}
+
+	if (OnCharacterChangedDelegate.IsBoundToObject(this))
+	{
+		OnCharacterChangedDelegate.Unbind();
+	}
+
+	if (OnCharacterConfirmedDelegate.IsBoundToObject(this))
+	{
+		OnCharacterConfirmedDelegate.Unbind();
+	}
+}
+
 
 void UWTSelectCharacter::EnableAllButtons()
 {
