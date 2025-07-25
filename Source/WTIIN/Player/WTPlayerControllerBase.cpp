@@ -929,7 +929,7 @@ void AWTPlayerControllerBase::UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeam
 {
 }
 
-void AWTPlayerControllerBase::SetCharacterSelectButton(uint8 InButtonState)
+void AWTPlayerControllerBase::SetCharacterSelectButton(uint8 InButtonState, class AWTPlayerState* InWTPlayerState)
 {
 }
 

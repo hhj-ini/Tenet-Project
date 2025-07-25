@@ -492,11 +492,15 @@ void AWTPlayerController::OnCharacterConfirmed()
 	}
 }
 
-void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
+void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState, AWTPlayerState* InWTPlayerState)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	// 다른 캐릭터가 위젯에서 캐릭터 변경시에
-	WTSelectCharacterWidget->SetButtonState(InButtonState);
+	if (InWTPlayerState)
+	{
+		FText Name = FText::FromString(InWTPlayerState->GetPlayerName());
+		WTSelectCharacterWidget->SetButtonState(InButtonState, Name);
+	}
 }
 
 void AWTPlayerController::UpdateSelectCharacterRemainingTime(float InNewTime)
@@ -560,11 +564,11 @@ void AWTPlayerController::ServerRPCCharacterConfirmed_Implementation()
 	}
 }
 
-void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState)
+void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState, AWTPlayerState* InWTPlayerState)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 
-	SetCharacterSelectButton(InNewState);
+	SetCharacterSelectButton(InNewState, InWTPlayerState);
 }
 
 //========================================================================================================================

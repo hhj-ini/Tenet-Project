@@ -518,11 +518,11 @@ bool AWTGameMode::TryChangeCharacter(const AController* InController, const ECha
 
 		if (InWTPS->GetTeam() == WTPS->GetTeam() && InWTPS->GetTeam())			// GetTeam() = true : blue
 		{// 캐릭터를 변경한 플레이어가 블루팀일 때
-			WTPC->ClientRPCButtonState(WTGS->BlueButtonState);
+			WTPC->ClientRPCButtonState(WTGS->BlueButtonState, InWTPS);
 		}
 		else if (InWTPS->GetTeam() == WTPS->GetTeam() && !InWTPS->GetTeam())	
 		{// 캐릭터를 변경한 플레이어가 레드팀일 때
-			WTPC->ClientRPCButtonState(WTGS->RedButtonState);
+			WTPC->ClientRPCButtonState(WTGS->RedButtonState, InWTPS);
 		}
 
 	}

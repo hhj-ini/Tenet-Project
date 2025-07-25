@@ -403,7 +403,7 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 	}
 }
 
-void UWTSelectCharacter::SetButtonState(uint8 InButtonState)
+void UWTSelectCharacter::SetButtonState(uint8 InButtonState, FText InName)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d"), Log_GetFuncName, InButtonState);
 	uint8 PrevCurrDiff = CurrentButtonState ^ InButtonState;
@@ -412,17 +412,18 @@ void UWTSelectCharacter::SetButtonState(uint8 InButtonState)
 	{	
 		if (PrevCurrDiff & (1 << i))
 		{
-			ChangeButtonState(PrevCurrDiff & (1 << i));
+			ChangeButtonState(PrevCurrDiff & (1 << i), InName);
 		}
 	}
 	
 	CurrentButtonState = InButtonState;
 }
 
-void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
+void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType, FText InName)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d"), Log_GetFuncName, InCharacterType);
 	ECharacterType ChangeButton = static_cast<ECharacterType>(InCharacterType);
+	UTextBlock* TargetText;
 	bool CurrState;
 
 	switch (ChangeButton)
@@ -430,36 +431,43 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
 	case ECharacterType::Descent:
 		CurrState = DescentButton->GetIsEnabled();
 		DescentButton->SetIsEnabled(!CurrState);
+		TargetText = DescentSeletorName;
 		break;
 
 	case ECharacterType::Rico:
 		CurrState = RicoButton->GetIsEnabled();
 		RicoButton->SetIsEnabled(!CurrState);
+		TargetText = RicoSeletorName;
 		break;
 
 	case ECharacterType::Mad:
 		CurrState = MadButton->GetIsEnabled();
 		MadButton->SetIsEnabled(!CurrState);
+		TargetText = MadSeletorName;
 		break;
 
 	case ECharacterType::Sley:
 		CurrState = SleyButton->GetIsEnabled();
 		SleyButton->SetIsEnabled(!CurrState);
+		TargetText = SleySeletorName;
 		break;
 
 	case ECharacterType::Sig:
 		CurrState = SigButton->GetIsEnabled();
 		SigButton->SetIsEnabled(!CurrState);
+		TargetText = SigSeletorName;
 		break;
 
 	case ECharacterType::Tabi:
 		CurrState = TabiButton->GetIsEnabled();
 		TabiButton->SetIsEnabled(!CurrState);
+		TargetText = TabiSeletorName;
 		break;
 
 	case ECharacterType::Force:
 		CurrState = ForceButton->GetIsEnabled();
 		ForceButton->SetIsEnabled(!CurrState);
+		TargetText = ForceSeletorName;
 		break;
 
 	default:
@@ -470,10 +478,14 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
 	if (!CurrState)
 	{	
 		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::None);
+		TargetText->SetVisibility(ESlateVisibility::Hidden);
 	}
 	else
 	{
 		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::Selected);
+		TargetText->SetText(InName);
+		TargetText->SetVisibility(ESlateVisibility::HitTestInvisible);
+		
 	}
 	PlaySelectCharacterSound();
 }

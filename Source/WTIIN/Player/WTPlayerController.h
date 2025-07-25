@@ -54,7 +54,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTSelectCharacter> WTSelectCharacterWidget;
 
-	virtual void SetCharacterSelectButton(uint8 InButtonState) override;
+	virtual void SetCharacterSelectButton(uint8 InButtonState, AWTPlayerState* InWTPlayerState) override;
 
 public:
 	virtual void UpdateSelectCharacterRemainingTime(float InNewTime) override;
@@ -111,7 +111,7 @@ protected:
 
 public:
 	UFUNCTION(Client, Reliable)
-	void ClientRPCButtonState(uint8 InNewState);
+	void ClientRPCButtonState(uint8 InNewState, class AWTPlayerState* InWTPlayerState);
 
 
 // KillLog Widget Section
