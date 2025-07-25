@@ -27,11 +27,11 @@ public:
 	void PlaySelectCharacterSound();
 	void PlayFixCharacterSound();
 	void PlayAlreadySelectedSound();
-
 	void PlaySelectLevelSound();
 	void PlayMatchingCompleteSound();
+	void PlayNextScriptSound();
+	void PlayKillLogSound();
 
 protected:
-	class AWTPlayerControllerBase* GetWTPC();
-	class AWTMainMenuController* GetMainMenuWTPC();
+	class AWTSoundController* GetWTPC();
 };

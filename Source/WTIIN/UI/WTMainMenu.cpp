@@ -118,6 +118,7 @@ void UWTMainMenu::OnTextBoxButtonClicked()
 	//}
 
 	SetScriptText();
+	PlayNextScriptSound();
 }
 
 void UWTMainMenu::OnNicknameEditButtonClicked()
@@ -130,6 +131,7 @@ void UWTMainMenu::OnNicknameEditButtonClicked()
 		InputWidget->OnInputWidgetRemoved.AddDynamic(this, &UWTMainMenu::OnInputWidgetClosed);
 		InputWidget->AddToViewport();
 	}
+	PlaySelectLevelSound();
 }
 
 void UWTMainMenu::OnInputWidgetClosed()

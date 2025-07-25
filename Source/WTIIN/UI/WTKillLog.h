@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
+#include "WTUserWidget.h"
 #include "WTEnum.h"
 #include "WTKillLog.generated.h"
 
@@ -13,7 +13,7 @@ class UCanvasPanel;
  * 
  */
 UCLASS()
-class WTIIN_API UWTKillLog : public UUserWidget
+class WTIIN_API UWTKillLog : public UWTUserWidget
 {
 	GENERATED_BODY()
 	

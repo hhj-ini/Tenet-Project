@@ -31,5 +31,7 @@ public:
 	UTextBlock* NickName;
 
 	void SetNickname(FString InName);
+
+	void SetNicknameVisibility(ESlateVisibility InVisibility);
 	
 };

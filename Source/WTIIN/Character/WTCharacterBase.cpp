@@ -240,10 +240,13 @@ void AWTCharacterBase::BeginPlay()
 			bOverlayShown = false;
 		}
 
+		
+
 		if (IsNetMode(NM_ListenServer) || IsNetMode(NM_Standalone))
 		{
 			// 3) 가시성 설정
 			OverlayBar->SetVisibility(ESlateVisibility::Visible);
+			OverlayBar->SetNicknameVisibility(ESlateVisibility::Hidden);
 			bOverlayShown = true;
 		}
 		else if (IsNetMode(NM_Client))

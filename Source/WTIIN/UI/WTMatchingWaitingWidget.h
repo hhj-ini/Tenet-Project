@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/WTUserWidget.h"
 #include "WTMatchingWaitingWidget.generated.h"
 
 class UImage;
@@ -25,7 +26,7 @@ struct FMapInfo
  * 
  */
 UCLASS()
-class WTIIN_API UWTMatchingWaitingWidget : public UUserWidget
+class WTIIN_API UWTMatchingWaitingWidget : public UWTUserWidget
 {
 	GENERATED_BODY()
 	

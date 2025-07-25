@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
+#include "WTUserWidget.h"
 #include "WTPracticeMode.generated.h"
 
 class UButton;
@@ -11,7 +11,7 @@ class UButton;
  * 
  */
 UCLASS()
-class WTIIN_API UWTPracticeMode : public UUserWidget
+class WTIIN_API UWTPracticeMode : public UWTUserWidget
 {
 	GENERATED_BODY()	
 

@@ -2,77 +2,105 @@
 
 
 #include "UI/WTUserWidget.h"
-#include "Player/WTPlayerControllerBase.h"
-#include "Player/WTMainMenuController.h"
+#include "Player/WTSoundController.h"
 
 void UWTUserWidget::PlayNextButtonSound()
 {
-	if (AWTPlayerControllerBase* WTPC = GetWTPC())
+	if (AWTSoundController* WTPC = GetWTPC())
 	{
-		WTPC->PlayClickNextButtonSound();
+		if (WTPC->IsLocalController())
+		{
+			WTPC->PlayClickNextButtonSound();
+		}
 	}
 }
 
 void UWTUserWidget::PlaySelectCharacterSound()
 {
-	if (AWTPlayerControllerBase* WTPC = GetWTPC())
+	if (AWTSoundController* WTPC = GetWTPC())
 	{
-		WTPC->PlaySelectCharacterSound();
+		if (WTPC->IsLocalController())
+		{
+			WTPC->PlaySelectCharacterSound();
+		}
 	}
 }
 
 void UWTUserWidget::PlayFixCharacterSound()
 {
-	if (AWTPlayerControllerBase* WTPC = GetWTPC())
+	if (AWTSoundController* WTPC = GetWTPC())
 	{
-		WTPC->PlayFixCharacterSound();
+		if (WTPC->IsLocalController())
+		{
+			WTPC->PlayFixCharacterSound();
+		}
 	}
 }
 
 void UWTUserWidget::PlayAlreadySelectedSound()
 {
-	if (AWTPlayerControllerBase* WTPC = GetWTPC())
+	if (AWTSoundController* WTPC = GetWTPC())
 	{
-		WTPC->PlayAlreadySelectedSound();
+		if (WTPC->IsLocalController())
+		{
+			WTPC->PlayAlreadySelectedSound();
+		}
 	}
 }
 
 void UWTUserWidget::PlaySelectLevelSound()
 {
-	if (AWTMainMenuController* MainMenuWTPC = GetMainMenuWTPC())
+	if (AWTSoundController* WTPC = GetWTPC())
 	{
-		MainMenuWTPC->PlaySelectLevelSound();
+		if (WTPC->IsLocalController())
+		{
+			WTPC->PlaySelectLevelSound();
+		}
 	}
 }
 
 void UWTUserWidget::PlayMatchingCompleteSound()
 {
-	if (AWTMainMenuController* MainMenuWTPC = GetMainMenuWTPC())
+	if (AWTSoundController* WTPC = GetWTPC())
 	{
-		MainMenuWTPC->PlayMatchingCompleteSound();
-	}
-}
-
-AWTPlayerControllerBase* UWTUserWidget::GetWTPC()
-{
-	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
-	{
-		if (AWTPlayerControllerBase* WTPC = Cast<AWTPlayerControllerBase>(PC))
+		if (WTPC->IsLocalController())
 		{
-			return WTPC;
+			WTPC->PlayMatchingCompleteSound();
 		}
 	}
-
-	return nullptr;
 }
 
-AWTMainMenuController* UWTUserWidget::GetMainMenuWTPC()
+void UWTUserWidget::PlayNextScriptSound()
 {
-	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
+	if (AWTSoundController* WTPC = GetWTPC())
 	{
-		if (AWTMainMenuController* MainMenuWTPC = Cast<AWTMainMenuController>(PC))
+		if (WTPC->IsLocalController())
 		{
-			return MainMenuWTPC;
+			WTPC->PlayNextScriptSound();
+		}
+	}
+}
+
+void UWTUserWidget::PlayKillLogSound()
+{
+	if (AWTSoundController* WTPC = GetWTPC())
+	{
+		if (WTPC->IsLocalController())
+		{
+			WTPC->PlayKillLogSound();
+		}
+	}
+}
+
+AWTSoundController* UWTUserWidget::GetWTPC()
+{
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (PC)
+	{
+		AWTSoundController* WTPC = Cast<AWTSoundController>(PC);
+		if (WTPC)
+		{
+			return WTPC;
 		}
 	}
 	return nullptr;

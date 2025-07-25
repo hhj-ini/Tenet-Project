@@ -158,11 +158,14 @@ private:
 // Rematch Widget Section
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
-	TSubclassOf<class UUserWidget> WTMatchLoadingWidgetClass;
+	TSubclassOf<class UWTMatchingWaitingWidget> WTMatchLoadingWidgetClass;
 
 public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
-	TObjectPtr<class UUserWidget> WTMatchLoadingWidget;
+	TObjectPtr<class UWTMatchingWaitingWidget> WTMatchLoadingWidget;
+
+private:
+	void ShowDecidedMapImage(const short InMapId);
 
 // Ready Timer Widget Section
 protected:

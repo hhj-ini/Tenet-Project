@@ -190,6 +190,8 @@ void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Char
 	{
 		PlayAnimation(TargetAnimation);
 	}
+
+	PlayFixCharacterSound();
 	ChangeButtonOverlayImage(Character, EButtonStatus::Ready);
 }
 
@@ -436,6 +438,7 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
 	default:
 		return;
 	}
+	
 
 	if (!CurrState)
 	{	
@@ -445,5 +448,5 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
 	{
 		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::Selected);
 	}
-	
+	PlaySelectCharacterSound();
 }

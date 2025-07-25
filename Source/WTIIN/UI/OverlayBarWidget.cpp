@@ -8,3 +8,8 @@ void UOverlayBarWidget::SetNickname(FString InName)
 {
 	NickName->SetText(FText::FromString(InName));
 }
+
+void UOverlayBarWidget::SetNicknameVisibility(ESlateVisibility InVisibility)
+{
+	NickName->SetVisibility(InVisibility);
+}

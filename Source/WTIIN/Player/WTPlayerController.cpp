@@ -30,6 +30,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "UI/WTScreenOverlayWidget.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "UI/WTMatchingWaitingWidget.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -57,7 +58,7 @@ AWTPlayerController::AWTPlayerController()
 		WTBattleResultWidgetClass = WidgetClassRef.Class;
 	}
 
-	static ConstructorHelpers::FClassFinder<UUserWidget> MatchWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_Loading.WBP_Loading_C"));
+	static ConstructorHelpers::FClassFinder<UWTMatchingWaitingWidget> MatchWidgetClassRef(TEXT("/Game/WTIIN/UI/WBP_Loading.WBP_Loading_C"));
 	if (MatchWidgetClassRef.Class)
 	{
 		WTMatchLoadingWidgetClass = MatchWidgetClassRef.Class;
@@ -248,6 +249,8 @@ void AWTPlayerController::GameOverWidget()
 	SkillButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	MoveButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	SetControllerInput(false);
+
+	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
 	ACharacter* MyChar = GetCharacter();
 	MyChar->DisableInput(this);
 	MyChar->GetCharacterMovement()->StopMovementImmediately();
@@ -292,11 +295,21 @@ void AWTPlayerController::BattleResultOnClickReplayButton()
 		WTGI->SendMatchingPacket();
 
 		// 매칭 위젯
-		WTMatchLoadingWidget = CreateWidget<UUserWidget>(this, WTMatchLoadingWidgetClass);
+		WTMatchLoadingWidget = CreateWidget<UWTMatchingWaitingWidget>(this, WTMatchLoadingWidgetClass);
 		if (WTMatchLoadingWidget)
 		{
-			WTMatchLoadingWidget->AddToViewport(2);
+			Cast<UWTGameInstance>(GetGameInstance())
+				->OnMatchSuccess.AddUObject(this, &AWTPlayerController::ShowDecidedMapImage);
+			WTMatchLoadingWidget->AddToViewport(4);
 		}
+	}
+}
+
+void AWTPlayerController::ShowDecidedMapImage(const short InMapId)
+{
+	if (WTMatchLoadingWidget)
+	{
+		WTMatchLoadingWidget->OnMapDecide(InMapId);
 	}
 }
 
@@ -494,6 +507,7 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 			if (WTPS->GetTeam() == InWTPS->GetTeam())
 			{
 				WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
+				
 			}
 			else
 			{

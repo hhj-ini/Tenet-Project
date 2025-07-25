@@ -9,14 +9,13 @@
 
 void UWTPracticeMode::NativeConstruct()
 {
-	
-
 	if (SelectCharacterButton) SelectCharacterButton->OnClicked.AddDynamic(this, &UWTPracticeMode::OnSelectCharacterClicked);
 	if (ExitButton) ExitButton->OnClicked.AddDynamic(this, &UWTPracticeMode::OnExitButtonClicked);
 }
 
 void UWTPracticeMode::OnSelectCharacterClicked()
 {
+	PlayNextButtonSound();
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (PC)
 	{
@@ -30,5 +29,6 @@ void UWTPracticeMode::OnSelectCharacterClicked()
 
 void UWTPracticeMode::OnExitButtonClicked()
 {
+	PlayNextButtonSound();
 	UGameplayStatics::OpenLevel(GetWorld(), FName(TEXT("MainMenuLevel")), true);
 }
