@@ -249,6 +249,8 @@ void AWTPlayerController::GameOverWidget()
 	SkillButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	MoveButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	SetControllerInput(false);
+
+	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
 	ACharacter* MyChar = GetCharacter();
 	MyChar->DisableInput(this);
 	MyChar->GetCharacterMovement()->StopMovementImmediately();
