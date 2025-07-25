@@ -16,6 +16,7 @@
 #include "UI/WTInput.h"
 #include "UI/WTPracticeMode.h"
 #include "Actor/WTBALocationIndicator.h"
+#include "Actor/WTBGMManager.h"
 
 AWTTutorialGamemode::AWTTutorialGamemode()
 {
@@ -57,6 +58,13 @@ void AWTTutorialGamemode::BeginPlay()
 	else
 	{
 		CurrentStatus = ETutorialStatus::InputName;
+	}
+
+	// BGMManger 스폰
+	AWTBGMManager* BGMManager = GetWorld()->SpawnActor<AWTBGMManager>(AWTBGMManager::StaticClass(), FTransform::Identity);
+	if (BGMManager)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BGMManager Spawned"));
 	}
 
 	// TriggerBox 이벤트 바인딩
