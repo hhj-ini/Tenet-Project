@@ -255,6 +255,7 @@ void UWTSelectCharacter::UpdateTimerText(float InNewTime)
 {
 	if (InNewTime <= 0.1f)
 	{
+		FSlateApplication::Get().ReleaseAllPointerCapture();
 		TimerText->SetText(FText::FromString(TEXT("00:00")));
 		this->SetVisibility(ESlateVisibility::HitTestInvisible);
 		RemoveFromParent();
@@ -401,6 +402,7 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 		{
 			if (WTPS->Character == ECharacterType::None)
 			{
+				PlayAnimation(NoticeNotSelectChar);
 				return;
 			}
 			this->SetVisibility(ESlateVisibility::HitTestInvisible);

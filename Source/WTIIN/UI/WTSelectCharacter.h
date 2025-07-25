@@ -185,6 +185,9 @@ private:
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* Enemy3Selected;
 
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* NoticeNotSelectChar;
+
 private:
 	UFUNCTION()
 	void OnDescentButtonClicked();
