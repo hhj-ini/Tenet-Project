@@ -476,7 +476,16 @@ void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCha
 void AWTPlayerController::OnCharacterConfirmed()
 {	// 캐릭터 선택 후, 완료버튼 눌러서 캐릭터 확정하기.
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-	ServerRPCCharacterConfirmed();
+	IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	if (WTPS)
+	{
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+		if (!(ECharacterType::None == WTPS->GetCharacterType()))
+		{
+			ServerRPCCharacterConfirmed();
+		}
+	}
+	
 	if (WTLoadingWidget)
 	{
 		WTLoadingWidget = nullptr;
@@ -510,7 +519,6 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 			if (WTPS->GetTeam() == InWTPS->GetTeam())
 			{
 				WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
-				
 			}
 			else
 			{
@@ -545,7 +553,10 @@ void AWTPlayerController::ServerRPCCharacterConfirmed_Implementation()
 	if (WTPS)
 	{
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-		WTPS->SetCharacterConfirmedFlag();
+		if (!(ECharacterType::None == WTPS->GetCharacterType()))
+		{
+			WTPS->SetCharacterConfirmedFlag();
+		}
 	}
 }
 

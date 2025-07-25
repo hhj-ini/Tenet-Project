@@ -11,6 +11,7 @@
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "WTIIN.h"
+#include "Player/WTPlayerController.h"
 
 void UWTSelectCharacter::NativeConstruct()
 {
@@ -157,7 +158,17 @@ void UWTSelectCharacter::EnableAllButtons()
 
 void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Character)
 {
+	if (ECharacterType::None == Character)
+	{
+		return;
+	}
+
 	// 아군 팀이 캐릭터 선택했을 때 초상화 변경
+	if (!CharacterOverlayMap.Find(Character))
+	{
+		return;
+	}
+
 	UTexture2D* FoundPortrait = CharacterOverlayMap.Find(Character)->UnselectetdTexture;
 
 	if (!FoundPortrait) return;
@@ -364,21 +375,37 @@ void UWTSelectCharacter::OnForceButtonClicked()
 
 void UWTSelectCharacter::OnCompleteButtonClicked()
 {
-	if (SelectedCharacter == ECharacterType::None) return;
-	this->SetVisibility(ESlateVisibility::HitTestInvisible);
-	if (OnCharacterConfirmedDelegate.IsBound())
-	{
-		OnCharacterConfirmedDelegate.Execute();
+	if (AWTPlayerController* WTPC = Cast<AWTPlayerController>(GetOwningPlayer()))
+	{	// 멀티플레이 중일 때
+		if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(GetOwningPlayerState()))
+		{
+			if (WTPS->Character == ECharacterType::None)
+			{
+				return;
+			}
+			this->SetVisibility(ESlateVisibility::HitTestInvisible);
+			if (OnCharacterConfirmedDelegate.IsBound())
+			{
+				OnCharacterConfirmedDelegate.Execute();
+			}
+		}
+	}
+	else
+	{	// 연습모드나 튜토리얼 모드일 때
+		if (SelectedCharacter == ECharacterType::None) return;
+		{
+			this->SetVisibility(ESlateVisibility::HitTestInvisible);
+			if (OnCharacterConfirmedDelegate.IsBound())
+			{
+				OnCharacterConfirmedDelegate.Execute();
+			}
+		}
 	}
 }
 
 void UWTSelectCharacter::SetButtonState(uint8 InButtonState)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d"), Log_GetFuncName, InButtonState);
-
-	AGameStateBase* GS = GetWorld()->GetGameState();
-	AWTPlayerState* MyWTPS = Cast<AWTPlayerState>(GetOwningPlayerState());
-
 	uint8 PrevCurrDiff = CurrentButtonState ^ InButtonState;
 	
 	for (uint8 i = 0; i < 7; ++i)
