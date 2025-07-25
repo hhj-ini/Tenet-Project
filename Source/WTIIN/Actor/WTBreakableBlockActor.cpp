@@ -407,26 +407,7 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
 
     if (RestoreElapsedTime >= RestoreDuration)
     {
-        DestroyGeometry();
-        if (HasAuthority())
-        {
-            SpawnNewActor();
-        }
-
-        DestroyPortal();
-        UE_LOG(LogTemp, Warning, TEXT("Restore Complete"));
-        Destroy();
-
-        if (HasAuthority())
-        {
-            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
-        }
-        else
-        {
-            UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
-        }
-
-        OnTargetActorRestored.Broadcast(this);
+        CompleteRestore();
     }
 
     // 렌더링, 충돌 영역 갱신 (필수)
@@ -785,26 +766,27 @@ void AWTBreakableBlockActor::DisableGeometry()
 
     Status = EBlockStatus::Broken;
     
-    GeometryCollectionComponent->MarkRenderStateDirty();
-    GeometryCollectionComponent->MarkRenderTransformDirty();
     GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
 
-    if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
-    {
-        const int32 NumParticles = Proxy->GetNumTransforms();
+    // GeometryCollectionComponent->MarkRenderStateDirty();
+    // GeometryCollectionComponent->MarkRenderTransformDirty();
 
-        for (int32 i = 0; i < NumParticles; ++i)
-        {
-            Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
+    //if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
+    //{
+    //    const int32 NumParticles = Proxy->GetNumTransforms();
 
-            if (!Handle) continue;
+    //    for (int32 i = 0; i < NumParticles; ++i)
+    //    {
+    //        Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
 
-            Handle->SetDisabled(true);
-            Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Static);
+    //        if (!Handle) continue;
 
-            UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, i);
-        }
-    }
+    //        Handle->SetDisabled(true);
+    //        Handle->SetObjectStateLowLevel(Chaos::EObjectStateType::Static);
+
+    //        UE_LOG(LogWTNetwork, Log, TEXT("%s - %d"), Log_GetFuncName, i);
+    //    }
+    //}
 }
 
 void AWTBreakableBlockActor::ActiveGeometry()
@@ -881,6 +863,30 @@ void AWTBreakableBlockActor::ChangeStatusBroken()
 {
     Status = EBlockStatus::Broken;
     DisableGeometry();
+}
+
+void AWTBreakableBlockActor::CompleteRestore()
+{
+    DestroyGeometry();
+
+    if (HasAuthority())
+    {
+        SpawnNewActor();
+    }
+
+    DestroyPortal();
+
+    if (HasAuthority())
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
+    }
+    else
+    {
+        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
+    }
+
+    OnTargetActorRestored.Broadcast(this);
+    Destroy();
 }
 
 float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)

@@ -154,6 +154,8 @@ private:
 
 	void ChangeStatusBroken();
 
+	void CompleteRestore();
+
 	// 근접공격 감지용
 	float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
