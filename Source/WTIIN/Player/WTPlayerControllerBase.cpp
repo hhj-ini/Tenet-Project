@@ -396,15 +396,20 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 			// 캡슐 하단 위치 계산
 			FVector Base = PlayerCharacter->GetCapsuleComponent()->GetComponentLocation()
 				- FVector(0, 0, PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-			const float SpawnYaw = PlayerCharacter->GetActorRotation().Yaw - 90.f;
-			FRotator SpawnRot(0.f, SpawnYaw, 0.f);
+
+			// 드래그가 거의 없으면 Look 방향 사용
+			FVector Dir = WorldDragDir.IsNearlyZero()
+				? PlayerCharacter->GetActorForwardVector()
+				: WorldDragDir;
+
+			float Yaw = Dir.Rotation().Yaw;
 
 			FActorSpawnParameters Params;
 			Params.Owner = this;
 			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
 				AWTAttackIndicator::StaticClass(),
 				Base,
-				SpawnRot,
+				FRotator(0.f, Yaw, 0.f),
 				Params
 			);
 			CurrentAttackIndicator->InitIndicator(
@@ -708,15 +713,19 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 			// 캡슐 하단 위치 계산
 			FVector Base = WTCharacter->GetCapsuleComponent()->GetComponentLocation()
 				- FVector(0, 0, WTCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-			const float SpawnYaw = WTCharacter->GetActorRotation().Yaw - 90.f;
-			FRotator SpawnRot(0.f, SpawnYaw, 0.f);
+
+			FVector Dir = WorldDir.IsNearlyZero()
+				? WTCharacter->GetActorForwardVector()
+				: WorldDir;
+
+			float Yaw = Dir.Rotation().Yaw;
 
 			FActorSpawnParameters Params;
 			Params.Owner = this;
 			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
 				AWTAttackIndicator::StaticClass(),
 				Base,
-				SpawnRot,
+				FRotator(0.f, Yaw, 0.f),
 				Params
 			);
 			CurrentAttackIndicator->InitIndicator(
