@@ -122,6 +122,8 @@ void AWTPlayerController::BeginPlay()
 				UE_LOG(LogWTNetwork, Log, TEXT("Killlog Binding"));
 			}
 		}
+
+		WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
 	}
 
 	//======== 캐릭터 & 팀 선택 =========//
@@ -258,7 +260,7 @@ void AWTPlayerController::GameOverWidget()
 	MyChar->DisableInput(this);
 	MyChar->GetCharacterMovement()->StopMovementImmediately();
 
-	WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
+	
 	if (WTScreenOverlayWidget)
 	{
 		FTimerHandle WidgetHandle;
@@ -494,6 +496,12 @@ void AWTPlayerController::UpdateSelectCharacterRemainingTime(float InNewTime)
 {
 	if (WTSelectCharacterWidget)
 	{
+		if (InNewTime < 0.1f)
+		{
+			WTScreenOverlayWidget->SetStateText(FText::FromString(TEXT("캐릭터 선택 완료!")));
+			WTScreenOverlayWidget->AddToViewport();
+		}
+
 		WTSelectCharacterWidget->UpdateTimerText(InNewTime);
 	}
 }

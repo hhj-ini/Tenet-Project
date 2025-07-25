@@ -157,6 +157,7 @@ void UWTSelectCharacter::EnableAllButtons()
 
 void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Character)
 {
+	UE_LOG(LogWTNetwork, Log, TEXT("%s - index: %d, Character: %d"), Log_GetFuncName, Index, Character);
 	// 아군 팀이 캐릭터 선택했을 때 초상화 변경
 	UTexture2D* FoundPortrait = CharacterOverlayMap.Find(Character)->UnselectetdTexture;
 
@@ -224,6 +225,7 @@ void UWTSelectCharacter::UpdateTimerText(float InNewTime)
 {
 	if (InNewTime <= 0.1f)
 	{
+		FSlateApplication::Get().ReleaseAllPointerCapture();
 		TimerText->SetText(FText::FromString(TEXT("00:00")));
 		this->SetVisibility(ESlateVisibility::HitTestInvisible);
 		RemoveFromParent();
