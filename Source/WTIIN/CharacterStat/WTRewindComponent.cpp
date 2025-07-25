@@ -14,6 +14,7 @@ UWTRewindComponent::UWTRewindComponent()
     SnapshotInterval = 0.1f;      // 스냅샷 캡처 간격 (0.1초)
     bForceZeroEnergy = false;    
 
+    SetComponentTickInterval(SnapshotInterval);
     // 기본 설정: 6초 동안 되감기, 6초 분량의 스냅샷 저장
     RewindSeconds = 6.0f;
     RewindSpeed = 2.0f;
@@ -51,6 +52,7 @@ void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/)
         RewindDuration = RewindSeconds;
         RewindElapsedTime = 0.f;
         bIsRewinding = true;
+        SetComponentTickInterval(0.0f);
     }
 }
 
@@ -61,12 +63,14 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
     // 리와인드 중이 아닐 때: 정해진 간격마다 스냅샷 캡처
     if (!bIsRewinding)
     {
-        TimeSinceLastSnapshot += DeltaTime;
+        /*TimeSinceLastSnapshot += DeltaTime;
         if (TimeSinceLastSnapshot >= SnapshotInterval)
         {
             CaptureSnapshot();
             TimeSinceLastSnapshot = 0.f;
-        }
+        }*/
+        CaptureSnapshot();
+        TimeSinceLastSnapshot = 0.f;
     }
 
     // 리와인드 중일 때 되감는 로직
@@ -121,6 +125,7 @@ void UWTRewindComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
         if (RewindElapsedTime >= RewindDuration)
         {
             bIsRewinding = false;
+            SetComponentTickInterval(SnapshotInterval);
             Snapshots.Empty();
         }
     }

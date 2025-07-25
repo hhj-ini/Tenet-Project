@@ -58,6 +58,8 @@ void UWTTutorialScript::UpdateScript()
 	// 2) 대사가 모두 재생된 뒤에 GameMode 로직 실행
 	AGameModeBase* CurrentGameMode = GetWorld()->GetAuthGameMode();
 	AWTTutorialGamemode* GM = Cast<AWTTutorialGamemode>(CurrentGameMode);
+	AWTTutorialController* WTPC;
+		
 	if (GM)
 	{
 		switch (GM->CurrentStatus)
@@ -78,16 +80,22 @@ void UWTTutorialScript::UpdateScript()
 			}
 			else if (GM->CurrentStatus == ETutorialStatus::End)
 			{
+				WTPC = Cast<AWTTutorialController>(GetOwningPlayer());
+				if (WTPC)
+				{
+					WTPC->TutorialEndWait();
+				}
 				GM->OpenMainMenu();
 			}
 			break;
 
 		case ETutorialStatus::End:
+			WTPC = Cast<AWTTutorialController>(GetOwningPlayer());
+			if (WTPC)
+			{
+				WTPC->TutorialEndWait();
+			}
 			GM->OpenMainMenu();
-			break;
-
-		default:
-			// 그 외 상태는 특별 처리 없음
 			break;
 		}
 	}
@@ -98,12 +106,10 @@ void UWTTutorialScript::UpdateScript()
 
 	// 3) 스크립트 위젯 제거 및 입력 잠금 해제
 	RemoveFromParent();
-	if (APlayerController* PC = GetOwningPlayer())
+	WTPC = Cast<AWTTutorialController>(GetOwningPlayer());
+	if (WTPC)
 	{
-		if (AWTTutorialController* WTPC = Cast<AWTTutorialController>(PC))
-		{
-			WTPC->SetControllerInput(true);
-		}
+		WTPC->SetControllerInput(true);
 	}
 }
 

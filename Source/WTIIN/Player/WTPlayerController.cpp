@@ -31,6 +31,7 @@
 #include "UI/WTScreenOverlayWidget.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "UI/WTMatchingWaitingWidget.h"
+#include "GameFramework/PlayerInput.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -244,11 +245,13 @@ void AWTPlayerController::ShowResultWidget(bool InResult)
 
 void AWTPlayerController::GameOverWidget()
 {
+	PlayerInput->FlushPressedKeys();
+	FSlateApplication::Get().ReleaseAllPointerCapture();
+
 	SetControllerInput(false);
 	AttackButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	SkillButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 	MoveButtonWidget->SetVisibility(ESlateVisibility::Hidden);
-	SetControllerInput(false);
 
 	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
 	ACharacter* MyChar = GetCharacter();

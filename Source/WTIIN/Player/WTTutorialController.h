@@ -29,6 +29,7 @@ public:
 public:
 	void ChangeStatus(ETutorialStatus Status);
 
+	void TutorialEndWait();
 private:
 	UPROPERTY()
 	TSubclassOf<class UWTTutorialScript> ScriptWidgetClass;

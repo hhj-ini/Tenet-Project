@@ -6,7 +6,7 @@
 #include <vector>
 #include <sys/types.h>
 
-constexpr int MAX_MAP_NUM = 2;
+constexpr int MAX_MAP_NUM = 3;
 
 class ServerSession;
 

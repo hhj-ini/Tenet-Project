@@ -119,13 +119,17 @@ void GameServerManager::RemoveSession(int SessionId)
 pid_t GameServerManager::SpawnServerProcess(int Port, int MapIndex)
 {
 	std::string MapName;
-	if (1 == MapIndex)
+	switch (MapIndex)
 	{
+	case 1:
 		MapName = "/Game/WTIIN/Level/Maps/Forest";
-	}
-	else
-	{
+		break;
+	case 2:
 		MapName = "/Game/WTIIN/Level/Maps/Desert";
+		break;
+	case 3:
+		MapName = "/Game/WTIIN/Level/Maps/City_Fix";
+		break;
 	}
 
 	pid_t pid = fork();	// 부모 프로세스를 복제해서 새로운 자식 프로세스 만듦. 
