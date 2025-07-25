@@ -240,8 +240,6 @@ void AWTCharacterBase::BeginPlay()
 			bOverlayShown = false;
 		}
 
-		
-
 		if (IsNetMode(NM_ListenServer) || IsNetMode(NM_Standalone))
 		{
 			// 3) 가시성 설정
@@ -276,7 +274,6 @@ void AWTCharacterBase::BeginPlay()
 		AttackIndicatorSpec.Depth = Stat->GetBaseStat().AttackRange * 100.f;
 	}
 }
-
 
 void AWTCharacterBase::Tick(float DeltaTime)
 {

@@ -31,7 +31,7 @@ public:
 	virtual void SetTopBarImage() = 0;
 	virtual void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore) = 0;
 	virtual FVector GetFinalAttackIndicatorLocation() const = 0;
-	virtual void SetCharacterSelectButton(uint8 InButtonState) = 0;
+	virtual void SetCharacterSelectButton(uint8 InButtonState, class AWTPlayerState* InWTPlayerState) = 0;
 	virtual void UpdateSelectCharacterRemainingTime(float InNewTime) = 0;
 	virtual void UpdateSelectCharacterConfirmedImage(APlayerState* InPlayerState) = 0;
 	virtual void ShowResultWidget(bool InResult) = 0;

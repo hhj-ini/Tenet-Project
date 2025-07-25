@@ -281,9 +281,8 @@ void AWTBreakableBlockActor::DestroyActor()
         BlockBox->MarkRenderStateDirty();
         BlockBox->MarkRenderTransformDirty();
 
-        BlockBox->DestroyComponent();
-
-        BlockBox = nullptr;
+       /* BlockBox->DestroyComponent();
+        BlockBox = nullptr;*/
 
         if (HasAuthority())
         {
@@ -329,6 +328,9 @@ void AWTBreakableBlockActor::DestroyActor()
     ExplosionField->Magnitude = 250.f;
     ExplosionField->Position = HitLocation;
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
+
+    // **바디 리스트 다시 구축**
+    GeometryCollectionComponent->SetGenerateOverlapEvents(false);
 
     Status = EBlockStatus::Breaking;
     

@@ -58,16 +58,28 @@ AWTCharacterSley::AWTCharacterSley()
     }
 
     // Niagara 시스템 로드
-    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagRef(
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagAttackRef(
         TEXT("/Game/WTIIN/StylizedProjectileVFX_Pack/Effects/Wind/NS_Projectile_Wind.NS_Projectile_Wind")
     );
-    if (NiagRef.Succeeded())
+    if (NiagAttackRef.Succeeded())
     {
-        MeleeAttackEffect = NiagRef.Object;
+        MeleeAttackEffect = NiagAttackRef.Object;
     }
     else
     {
         UE_LOG(LogTemp, Warning, TEXT("Failed to load Niagara attack effect for Tabi"));
+    }
+
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagSkillRef(
+        TEXT("/Game/WTIIN/CartoonProjectileVFX/Niagara/NS_Projectile13.NS_Projectile13")
+    );
+    if (NiagSkillRef.Succeeded())
+    {
+        DashSkillEffect = NiagSkillRef.Object;
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Failed to load Dash Skill effect for Tabi"));
     }
 
     // 사운드
@@ -128,6 +140,13 @@ void AWTCharacterSley::BeginPlay()
 void AWTCharacterSley::Tick(float DeltaTime)
 {
     Super::Tick(DeltaTime);
+
+    // 이펙트 Tick에서 따라다님. 나중에 최적화
+    if (bIsDashing && DashEffectComponent)
+    {
+        FVector FollowLoc = GetActorLocation();
+        DashEffectComponent->SetWorldLocation(FollowLoc);
+    }
 
     // ActiveEffects 뒤에서부터 순회하며 이동 & 파괴 처리
     for (int32 i = ActiveEffects.Num() - 1; i >= 0; --i)
@@ -476,6 +495,32 @@ void AWTCharacterSley::ExecuteSkill()
     // LaunchCharacter를 사용하여 돌진 효과 적용
     LaunchCharacter(DashDirection * DashSpeed, true, true);
 
+    // 대쉬 이펙트 부착
+    if (DashSkillEffect)
+    {
+        FVector SpawnLoc = GetActorLocation();
+        FRotator SpawnRot = DashRotation;
+        SpawnRot.Yaw += 180.f;
+
+        DashEffectComponent = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+            GetWorld(),
+            DashSkillEffect,
+            SpawnLoc,
+            SpawnRot
+        );
+
+        if (DashEffectComponent)
+        {
+            float StartTime = 0.35f; // 0.35초 지점부터 시작
+            float DeltaTime = GetWorld()->GetDeltaSeconds();
+
+            int32 Steps = FMath::RoundToInt(StartTime / DeltaTime);
+            DashEffectComponent->AdvanceSimulation(Steps, DeltaTime);
+
+            UE_LOG(LogTemp, Warning, TEXT("Dash Effect advanced by %f seconds"), StartTime);
+        }
+    }
+
     // 돌진 지속시간 후, 이동 정지 및 dashing 플래그 해제
     FTimerHandle StopDashHandle;
     GetWorldTimerManager().SetTimer(StopDashHandle, this, &AWTCharacterSley::StopDashing, DashDuration, false);
@@ -503,6 +548,13 @@ void AWTCharacterSley::StopDashing()
     if (GetCharacterMovement())
     {
         GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+    }
+
+    // 대쉬 끝나면 이펙트 제거
+    if (DashEffectComponent)
+    {
+        DashEffectComponent->Deactivate();
+        DashEffectComponent = nullptr;
     }
 }
 

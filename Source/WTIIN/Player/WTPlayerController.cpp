@@ -478,18 +478,31 @@ void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCha
 void AWTPlayerController::OnCharacterConfirmed()
 {	// 캐릭터 선택 후, 완료버튼 눌러서 캐릭터 확정하기.
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-	ServerRPCCharacterConfirmed();
+	IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	if (WTPS)
+	{
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+		if (!(ECharacterType::None == WTPS->GetCharacterType()))
+		{
+			ServerRPCCharacterConfirmed();
+		}
+	}
+	
 	if (WTLoadingWidget)
 	{
 		WTLoadingWidget = nullptr;
 	}
 }
 
-void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
+void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState, AWTPlayerState* InWTPlayerState)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	// 다른 캐릭터가 위젯에서 캐릭터 변경시에
-	WTSelectCharacterWidget->SetButtonState(InButtonState);
+	if (InWTPlayerState)
+	{
+		FText Name = FText::FromString(InWTPlayerState->GetPlayerName());
+		WTSelectCharacterWidget->SetButtonState(InButtonState, Name);
+	}
 }
 
 void AWTPlayerController::UpdateSelectCharacterRemainingTime(float InNewTime)
@@ -518,7 +531,6 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 			if (WTPS->GetTeam() == InWTPS->GetTeam())
 			{
 				WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
-				
 			}
 			else
 			{
@@ -553,15 +565,18 @@ void AWTPlayerController::ServerRPCCharacterConfirmed_Implementation()
 	if (WTPS)
 	{
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-		WTPS->SetCharacterConfirmedFlag();
+		if (!(ECharacterType::None == WTPS->GetCharacterType()))
+		{
+			WTPS->SetCharacterConfirmedFlag();
+		}
 	}
 }
 
-void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState)
+void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState, AWTPlayerState* InWTPlayerState)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 
-	SetCharacterSelectButton(InNewState);
+	SetCharacterSelectButton(InNewState, InWTPlayerState);
 }
 
 //========================================================================================================================

@@ -11,6 +11,7 @@
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "WTIIN.h"
+#include "Player/WTPlayerController.h"
 
 void UWTSelectCharacter::NativeConstruct()
 {
@@ -143,6 +144,26 @@ void UWTSelectCharacter::NativeConstruct()
 	SelectedCharacter = ECharacterType::None;
 }
 
+void UWTSelectCharacter::NativeDestruct()
+{
+	Super::NativeDestruct();
+
+	if (OnSelectorRemovedDelegate.IsBoundToObject(this))
+	{
+		OnSelectorRemovedDelegate.Unbind();
+	}
+
+	if (OnCharacterChangedDelegate.IsBoundToObject(this))
+	{
+		OnCharacterChangedDelegate.Unbind();
+	}
+
+	if (OnCharacterConfirmedDelegate.IsBoundToObject(this))
+	{
+		OnCharacterConfirmedDelegate.Unbind();
+	}
+}
+
 
 void UWTSelectCharacter::EnableAllButtons()
 {
@@ -157,8 +178,17 @@ void UWTSelectCharacter::EnableAllButtons()
 
 void UWTSelectCharacter::ChangeAllyCharacterImage(int Index, ECharacterType Character)
 {
-	UE_LOG(LogWTNetwork, Log, TEXT("%s - index: %d, Character: %d"), Log_GetFuncName, Index, Character);
+	if (ECharacterType::None == Character)
+	{
+		return;
+	}
+
 	// 아군 팀이 캐릭터 선택했을 때 초상화 변경
+	if (!CharacterOverlayMap.Find(Character))
+	{
+		return;
+	}
+
 	UTexture2D* FoundPortrait = CharacterOverlayMap.Find(Character)->UnselectetdTexture;
 
 	if (!FoundPortrait) return;
@@ -366,38 +396,55 @@ void UWTSelectCharacter::OnForceButtonClicked()
 
 void UWTSelectCharacter::OnCompleteButtonClicked()
 {
-	if (SelectedCharacter == ECharacterType::None) return;
-	this->SetVisibility(ESlateVisibility::HitTestInvisible);
-	if (OnCharacterConfirmedDelegate.IsBound())
-	{
-		OnCharacterConfirmedDelegate.Execute();
+	if (AWTPlayerController* WTPC = Cast<AWTPlayerController>(GetOwningPlayer()))
+	{	// 멀티플레이 중일 때
+		if (AWTPlayerState* WTPS = Cast<AWTPlayerState>(GetOwningPlayerState()))
+		{
+			if (WTPS->Character == ECharacterType::None)
+			{
+				return;
+			}
+			this->SetVisibility(ESlateVisibility::HitTestInvisible);
+			if (OnCharacterConfirmedDelegate.IsBound())
+			{
+				OnCharacterConfirmedDelegate.Execute();
+			}
+		}
+	}
+	else
+	{	// 연습모드나 튜토리얼 모드일 때
+		if (SelectedCharacter == ECharacterType::None) return;
+		{
+			this->SetVisibility(ESlateVisibility::HitTestInvisible);
+			if (OnCharacterConfirmedDelegate.IsBound())
+			{
+				OnCharacterConfirmedDelegate.Execute();
+			}
+		}
 	}
 }
 
-void UWTSelectCharacter::SetButtonState(uint8 InButtonState)
+void UWTSelectCharacter::SetButtonState(uint8 InButtonState, FText InName)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d"), Log_GetFuncName, InButtonState);
-
-	AGameStateBase* GS = GetWorld()->GetGameState();
-	AWTPlayerState* MyWTPS = Cast<AWTPlayerState>(GetOwningPlayerState());
-
 	uint8 PrevCurrDiff = CurrentButtonState ^ InButtonState;
 	
 	for (uint8 i = 0; i < 7; ++i)
 	{	
 		if (PrevCurrDiff & (1 << i))
 		{
-			ChangeButtonState(PrevCurrDiff & (1 << i));
+			ChangeButtonState(PrevCurrDiff & (1 << i), InName);
 		}
 	}
 	
 	CurrentButtonState = InButtonState;
 }
 
-void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
+void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType, FText InName)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s - %d"), Log_GetFuncName, InCharacterType);
 	ECharacterType ChangeButton = static_cast<ECharacterType>(InCharacterType);
+	UTextBlock* TargetText;
 	bool CurrState;
 
 	switch (ChangeButton)
@@ -405,36 +452,43 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
 	case ECharacterType::Descent:
 		CurrState = DescentButton->GetIsEnabled();
 		DescentButton->SetIsEnabled(!CurrState);
+		TargetText = DescentSeletorName;
 		break;
 
 	case ECharacterType::Rico:
 		CurrState = RicoButton->GetIsEnabled();
 		RicoButton->SetIsEnabled(!CurrState);
+		TargetText = RicoSeletorName;
 		break;
 
 	case ECharacterType::Mad:
 		CurrState = MadButton->GetIsEnabled();
 		MadButton->SetIsEnabled(!CurrState);
+		TargetText = MadSeletorName;
 		break;
 
 	case ECharacterType::Sley:
 		CurrState = SleyButton->GetIsEnabled();
 		SleyButton->SetIsEnabled(!CurrState);
+		TargetText = SleySeletorName;
 		break;
 
 	case ECharacterType::Sig:
 		CurrState = SigButton->GetIsEnabled();
 		SigButton->SetIsEnabled(!CurrState);
+		TargetText = SigSeletorName;
 		break;
 
 	case ECharacterType::Tabi:
 		CurrState = TabiButton->GetIsEnabled();
 		TabiButton->SetIsEnabled(!CurrState);
+		TargetText = TabiSeletorName;
 		break;
 
 	case ECharacterType::Force:
 		CurrState = ForceButton->GetIsEnabled();
 		ForceButton->SetIsEnabled(!CurrState);
+		TargetText = ForceSeletorName;
 		break;
 
 	default:
@@ -445,10 +499,14 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType)
 	if (!CurrState)
 	{	
 		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::None);
+		TargetText->SetVisibility(ESlateVisibility::Hidden);
 	}
 	else
 	{
 		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::Selected);
+		TargetText->SetText(InName);
+		TargetText->SetVisibility(ESlateVisibility::HitTestInvisible);
+		
 	}
 	PlaySelectCharacterSound();
 }

@@ -17,6 +17,11 @@ void UWTMatchingWaitingWidget::NativeConstruct()
 	MineDesert.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/MineDesert.MineDesert");
 	MapInfoTable.Add(2, MineDesert);
 
+	FMapInfo TimeTown;
+	MineDesert.MapName = TEXT("타임 타운");
+	MineDesert.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/TimeTown.TimeTown");
+	MapInfoTable.Add(3, TimeTown);
+
 	PlayAnimation(MatchingWaitAnim, 0.f, 0, EUMGSequencePlayMode::Forward, 1.f, false);
 	PlayAnimation(MatchingBackground, 0.f, 0, EUMGSequencePlayMode::Forward, 1.f, false);
 }
