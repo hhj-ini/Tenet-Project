@@ -389,6 +389,7 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
 
+	// 어택 인디케이터가 없으면 생성
 	if (!CurrentAttackIndicator)
 	{
 		if (PlayerCharacter && !PlayerCharacter->UseTargetIndicator())
@@ -398,11 +399,9 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 				- FVector(0, 0, PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 
 			// 드래그가 거의 없으면 Look 방향 사용
-			FVector Dir = WorldDragDir.IsNearlyZero()
-				? PlayerCharacter->GetActorForwardVector()
-				: WorldDragDir;
-
-			float Yaw = Dir.Rotation().Yaw;
+			float Yaw = WorldDragDir.IsNearlyZero()
+				? PlayerCharacter->GetActorForwardVector().Rotation().Yaw
+				: WorldDragDir.Rotation().Yaw;
 
 			FActorSpawnParameters Params;
 			Params.Owner = this;
@@ -420,6 +419,7 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 		}
 	}
 
+	// 타겟 인디케이터 업데이트
 	if (CurrentTargetIndicator)
 	{
 		// AttackRange 보다 살짝 작은 값 적용 (예: 95%)
@@ -431,6 +431,7 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 		CurrentTargetIndicator->UpdateLocation(NewIndicatorLocation);
 	}
 
+	// 어텍 인디케이터 업데이트
 	if (CurrentAttackIndicator)
 	{
 		float Yaw = FMath::RadiansToDegrees(FMath::Atan2(DragDelta.Y, DragDelta.X));
@@ -461,8 +462,10 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 			UE_LOG(LogTemp, Warning, TEXT("FinalAttackIndicatorLocation saved: %s"), *FinalTargetIndicatorLocation.ToString());
 
 			// 인디케이터 액터 파괴
-			CurrentTargetIndicator->Destroy();
-			CurrentTargetIndicator = nullptr;
+			if (CurrentTargetIndicator) {
+				CurrentTargetIndicator->Destroy();
+				CurrentTargetIndicator = nullptr;
+			}
 
 			// ControlledPawn과 어택 인디케이터 간의 벡터 차 계산
 			FVector DeltaVector = FinalTargetIndicatorLocation - ControlledPawn->GetActorLocation();
@@ -491,6 +494,7 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 				Delta *= -1.0f;
 			}
 
+			// 인디케이터 액터 파괴
 			if (CurrentAttackIndicator)
 			{
 				CurrentAttackIndicator->Destroy();
@@ -515,6 +519,19 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 			}
 			else
 			{
+				// 공통 로직에서 잔체 인디케이터 액터 명시적 파괴
+				if (CurrentAttackIndicator)
+				{
+					CurrentAttackIndicator->Destroy();
+					CurrentAttackIndicator = nullptr;
+				}
+
+				if (CurrentSkillIndicator)
+				{
+					CurrentSkillIndicator->Destroy();
+					CurrentSkillIndicator = nullptr;
+				}
+
 				// 클릭만 했을 때 처리
 				if (PlayerCharacter->CanAttack())
 				{
@@ -718,11 +735,10 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 			FVector Base = WTCharacter->GetCapsuleComponent()->GetComponentLocation()
 				- FVector(0, 0, WTCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 
-			FVector Dir = WorldDir.IsNearlyZero()
-				? WTCharacter->GetActorForwardVector()
-				: WorldDir;
-
-			float Yaw = Dir.Rotation().Yaw;
+			// 드래그가 거의 없으면 Look 방향 사용
+			float Yaw = WorldDir.IsNearlyZero()
+				? WTCharacter->GetActorForwardVector().Rotation().Yaw
+				: WorldDir.Rotation().Yaw;
 
 			FActorSpawnParameters Params;
 			Params.Owner = this;
@@ -732,6 +748,7 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 				FRotator(0.f, Yaw, 0.f),
 				Params
 			);
+
 			CurrentAttackIndicator->InitIndicator(
 				WTCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Skill),
 				WTCharacter,
