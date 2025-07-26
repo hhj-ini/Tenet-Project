@@ -124,12 +124,11 @@ void AWTBreakableBlockActor::BeginPlay()
 
         // 충돌 프로필 설정
         GeometryCollectionComponent->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTORGEOMETRY);
-        GeometryCollectionComponent->SetGenerateOverlapEvents(true);
+        GeometryCollectionComponent->SetGenerateOverlapEvents(false);
 
         // 이벤트 바인드
         if (HasAuthority())
         {
-            GeometryCollectionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnOverlapBegin);
             BlockBox->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnBlockBoxHit);
         }
         GeometryCollectionComponent->OnChaosBreakEvent.AddDynamic(this, &AWTBreakableBlockActor::OnBroken);
@@ -375,8 +374,8 @@ void AWTBreakableBlockActor::StartRestore()
 
     ActiveGeometry();
     RestoreElapsedTime = 0.f;
-    // 복원 시 맞으면 즉사하도록 변경
-    FragmentDamage = 3000.f;
+
+    GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
 }
 
 void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
@@ -426,11 +425,6 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
     // 렌더링, 충돌 영역 갱신 (필수)
     GeometryCollectionComponent->MarkRenderTransformDirty();
     GeometryCollectionComponent->MarkRenderDynamicDataDirty();
-}
-
-void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
-    UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin with %s- Geometry"), *OtherActor->GetName());
 }
 
 void AWTBreakableBlockActor::PushCharacterOut()
