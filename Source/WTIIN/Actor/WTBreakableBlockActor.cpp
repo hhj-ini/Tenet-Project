@@ -131,8 +131,6 @@ void AWTBreakableBlockActor::BeginPlay()
         {
             GeometryCollectionComponent->OnComponentBeginOverlap.AddDynamic(this, &AWTBreakableBlockActor::OnOverlapBegin);
             BlockBox->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnBlockBoxHit);
-            // 추가함
-            GeometryCollectionComponent->OnComponentHit.AddDynamic(this, &AWTBreakableBlockActor::OnGeometryCollectionHit);
         }
         GeometryCollectionComponent->OnChaosBreakEvent.AddDynamic(this, &AWTBreakableBlockActor::OnBroken);
         
@@ -432,11 +430,7 @@ void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
 
 void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-    UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - Geometry"));
-}
-
-void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
-{
+    UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin with %s- Geometry"), *OtherActor->GetName());
 }
 
 void AWTBreakableBlockActor::PushCharacterOut()
