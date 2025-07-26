@@ -639,15 +639,18 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 	
 	float MyCurrentHp = Stat->GetCurrentHp();
-	AWTCharacterBase* WTCauser = Cast<AWTCharacterBase>(DamageCauser);
-	if (MyCurrentHp < DamageAmount)
+	if (IsNetMode(NM_DedicatedServer))
 	{
-		WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += MyCurrentHp;
+		AWTCharacterBase* WTCauser = Cast<AWTCharacterBase>(DamageCauser);
+		if (MyCurrentHp < DamageAmount)
+		{
+			WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += MyCurrentHp;
+		}
+		else
+		{
+			WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += DamageAmount;
+		}
 	}
-	else
-	{
-		WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += DamageAmount;
-	}	
 
 	Stat->ApplyDamage(DamageAmount);
 	
