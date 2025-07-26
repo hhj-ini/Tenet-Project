@@ -79,9 +79,13 @@ void UWTMainMenu::OnTutorialButtonClicked()
 	PlaySelectLevelSound();
 	LevelPath = FName(TEXT("/Game/WTIIN/Level/Maps/Tutorial"));
 
-	if (LevelPath.IsValid()) 
+	if (LevelPath.IsValid())
 	{
-		AddFadeOutWidgetToViewport();
+		if (UWorld* World = GetWorld())
+		{
+			UGameplayStatics::OpenLevel(World, LevelPath, true);
+		}
+		RemoveFromParent();
 	}
 }
 
@@ -89,10 +93,14 @@ void UWTMainMenu::OnPracticeButtonClicked()
 {
 	PlaySelectLevelSound();
 	LevelPath = FName(TEXT("/Game/WTIIN/Level/Maps/Practice"));
-	
+
 	if (LevelPath.IsValid())
 	{
-		AddFadeOutWidgetToViewport();
+		if (UWorld* World = GetWorld())
+		{
+			UGameplayStatics::OpenLevel(World, LevelPath, true);
+		}
+		RemoveFromParent();
 	}
 }
 
