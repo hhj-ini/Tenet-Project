@@ -3,6 +3,7 @@
 
 #include "UI/WTMoveButtonWidget.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
+#include "Character/WTCharacterBase.h"
 #include "Components/CanvasPanelSlot.h"
 
 void UWTMoveButtonWidget::NativeConstruct()
@@ -29,22 +30,22 @@ void UWTMoveButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
 
-    if (bAnimatingReturn)
+    // 항상 방향 벡터 계산
+    FVector2D Dir = CurrentKnobOffset;
+    if (Dir.Size() < 5.0f)
     {
-        // 부드럽게 중앙으로 복귀 (보간)
-        CurrentKnobOffset = FMath::Vector2DInterpTo(CurrentKnobOffset, FVector2D::ZeroVector, InDeltaTime, ReturnSpeed);
-        UpdateKnobPosition(CurrentKnobOffset);
-
-        if (CurrentKnobOffset.Size() < 1.0f)
+        if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
         {
-            CurrentKnobOffset = FVector2D::ZeroVector;
-            bAnimatingReturn = false;
-            if (MoveGuideImage)
-            {
-                MoveGuideImage->SetVisibility(ESlateVisibility::Hidden);
-            }
+            FVector Forward = Char->GetActorForwardVector();
+            Dir = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
         }
     }
+    else
+    {
+        Dir = Dir.GetSafeNormal();
+    }
+
+    CurrentKnobOffset = Dir;
 }
 
 FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
@@ -120,8 +121,12 @@ FReply UWTMoveButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, cons
     if (bIsButtonPressed)
     {
         bIsButtonPressed = false;
-        // 터치 종료 시 중앙으로 복귀 애니메이션 시작
-        bAnimatingReturn = true;
+        bAnimatingReturn = false;                // 애니메이션 비활성화
+        CurrentKnobOffset = FVector2D::ZeroVector;
+        UpdateKnobPosition(CurrentKnobOffset);   // 바로 중앙으로 이동
+
+        if (MoveGuideImage)
+            MoveGuideImage->SetVisibility(ESlateVisibility::Hidden);
 
         OnMoveTouchEnded.Broadcast(InGeometry, InGestureEvent);
         return FReply::Handled().ReleaseMouseCapture();
