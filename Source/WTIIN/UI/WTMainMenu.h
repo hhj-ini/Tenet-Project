@@ -92,6 +92,10 @@ private:
 
 	virtual void OnFadeOutWidgetFinished() override;
 
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTInput> InputWidgetClass;
-	UWTInput* InputWidget;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTInput> InputWidget;
 };

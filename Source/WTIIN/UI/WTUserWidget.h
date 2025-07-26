@@ -31,9 +31,10 @@ public:
 	virtual void OnFadeOutWidgetFinished();
 
 protected:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTFadeOut> FadeOutWidgetClass;
 
-	UPROPERTY()
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	class UWTFadeOut* FadeOutWidget;
 
 
