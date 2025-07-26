@@ -437,54 +437,6 @@ void AWTBreakableBlockActor::OnOverlapBegin(UPrimitiveComponent* OverlappedComp,
 
 void AWTBreakableBlockActor::OnGeometryCollectionHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-    UE_LOG(LogTemp, Warning, TEXT(">>> OnGeometryCollectionHit: %s hit by %s"), *GetNameSafe(HitComp), *GetNameSafe(OtherActor));
-
-    if (!OtherActor || !OtherComp) return;
-
-    ACharacter* Other = Cast<ACharacter>(OtherActor);
-    if (!Other) return;
-
-    // 파괴 중인 조각에 맞았을 때
-    if (Status == EBlockStatus::Breaking)
-    {
-        // 파괴 데미지 처리 옮김
-        if (HasAuthority()) // 서버에서만 바인딩 했지만 더블 체크
-        {
-            UE_LOG(LogWTNetwork, Log, TEXT("Chaos Overlap - Server"));
-
-            if (Other && LastAttacker)
-            {
-                uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
-                uint8 MyTeam = Other->GetPlayerState<AWTPlayerState>()->GetTeam();
-
-                if (!AttackerTeam || !MyTeam) return;
-
-                if (AttackerTeam != MyTeam)
-                {
-                    UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *OtherActor->GetName());
-                    UGameplayStatics::ApplyDamage(OtherActor, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
-                }
-            }
-        }
-    }
-    // 복원 중인 조각에 맞았을 때
-    else if (Status == EBlockStatus::Restoring)
-    {
-        if (Other && LastAttacker)
-        {
-            uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
-            uint8 MyTeam = Other->GetPlayerState<AWTPlayerState>()->GetTeam();
-
-            if (!AttackerTeam || !MyTeam) return;
-
-            if (AttackerTeam != MyTeam)
-            {
-                // 즉사하도록 함
-                UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *OtherActor->GetName());
-                UGameplayStatics::ApplyDamage(OtherActor, 3000.f, LastAttacker, this, UDamageType::StaticClass());
-            }
-        }
-    }
 }
 
 void AWTBreakableBlockActor::PushCharacterOut()
@@ -602,6 +554,7 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
     
     NormalImpulseVector = Hit.ImpactNormal;
     UE_LOG(LogTemp, Warning, TEXT("ImpactNormal - %s"), *NormalImpulseVector.ToString());
+
     if (Status == EBlockStatus::Unbroken)
     {
         // 캐릭터 충돌 처리
@@ -1024,6 +977,55 @@ void AWTBreakableBlockActor::GetOverlappingPlayers()
             {
                 OverlappingPlayers.Add(Player);
                 UE_LOG(LogTemp, Warning, TEXT("OverlappingPlayers.Add - %s"), *Player->GetName())
+            }
+        }
+    }
+
+    GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
+}
+
+void AWTBreakableBlockActor::ApplyDamageToPlayer()
+{
+    for (AWTCharacterBase* Player : OverlappingPlayers)
+    {
+        // 파괴 중인 조각에 맞았을 때
+        if (Status == EBlockStatus::Breaking)
+        {
+            if (HasAuthority()) // 서버에서만 바인딩 했지만 더블 체크
+            {
+                UE_LOG(LogWTNetwork, Log, TEXT("Chaos Overlap - Server"));
+
+                if (Player && LastAttacker)
+                {
+                    uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
+                    uint8 MyTeam = Player->GetPlayerState<AWTPlayerState>()->GetTeam();
+
+                    if (!AttackerTeam || !MyTeam) return;
+
+                    if (AttackerTeam != MyTeam)
+                    {
+                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *Player->GetName());
+                        UGameplayStatics::ApplyDamage(Player, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
+                    }
+                }
+            }
+        }
+        // 복원 중인 조각에 맞았을 때
+        else if (Status == EBlockStatus::Restoring)
+        {
+            if (Player && LastAttacker)
+            {
+                uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
+                uint8 MyTeam = Player->GetPlayerState<AWTPlayerState>()->GetTeam();
+
+                if (!AttackerTeam || !MyTeam) return;
+
+                if (AttackerTeam != MyTeam)
+                {
+                    // 즉사하도록 함
+                    UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *Player->GetName());
+                    UGameplayStatics::ApplyDamage(Player, 3000.f, LastAttacker, this, UDamageType::StaticClass());
+                }
             }
         }
     }

@@ -93,6 +93,7 @@ private:
 	FTimerHandle DestroyTimerHandle;
 	FTimerHandle RestoreTimerHandle;
 	FTimerHandle DisableTimerHandle;
+	FTimerHandle DamageTimerHandle;
 
 	TArray<class AWTCharacterBase*> OverlappingPlayers;
 
@@ -163,8 +164,11 @@ private:
 
 	void CompleteRestore();
 
+// Damage Section
+private:
 	void CreateOverlapVolume();
 	void GetOverlappingPlayers();
+	void ApplyDamageToPlayer();
 
 	// 근접공격 감지용
 	float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
