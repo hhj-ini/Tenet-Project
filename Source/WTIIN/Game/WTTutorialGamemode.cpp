@@ -97,6 +97,7 @@ void AWTTutorialGamemode::BeginPlay()
 					{
 						AWTBALocationIndicator* Indicator = SpawnBAIndicator(BA->GetActorLocation());
 						Indicator->MappingSizeToBA(BA->GetGeometryCollectionComponent());
+						Indicator->ChangeMaterialForTutorial();
 					}
 				}, 0.05f, false);
 		}

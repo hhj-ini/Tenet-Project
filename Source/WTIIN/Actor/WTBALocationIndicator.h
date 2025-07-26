@@ -27,4 +27,8 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 	void MappingSizeToBA(UGeometryCollectionComponent* TargetGC);
+
+	UMaterialInterface* BlinkMaterial;
+
+	void ChangeMaterialForTutorial();
 };

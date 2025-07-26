@@ -13,16 +13,16 @@ AWTBALocationIndicator::AWTBALocationIndicator()
 	MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	SetRootComponent(MeshComponent);
 
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneMesh(TEXT("/Engine/BasicShapes/Plane"));
-	if (PlaneMesh.Succeeded())
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> IndicatorMesh(TEXT("/Game/WTIIN/Model/BreakableBlock/SM_BAIndicator"));
+	if (IndicatorMesh.Succeeded())
 	{
-		MeshComponent->SetStaticMesh(PlaneMesh.Object);
+		MeshComponent->SetStaticMesh(IndicatorMesh.Object);
 	}
 
-	static ConstructorHelpers::FObjectFinder<UMaterialInterface> IndicatorMat(TEXT("/Game/WTIIN/MaterialLibrary/M_BAIndicator.M_BAIndicator"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> IndicatorMat(TEXT("/Game/WTIIN/MaterialLibrary/M_BlinkBAIndicator.M_BlinkBAIndicator"));
 	if (IndicatorMat.Succeeded())
 	{
-		MeshComponent->SetMaterial(0, IndicatorMat.Object);
+		BlinkMaterial = IndicatorMat.Object;
 	}
 	else
 	{
@@ -52,6 +52,11 @@ void AWTBALocationIndicator::MappingSizeToBA(UGeometryCollectionComponent* Targe
 	const FVector NewScale(GCSize.X / PlaneBaseSize, GCSize.Y / PlaneBaseSize, 1.f);
 	UE_LOG(LogTemp, Warning, TEXT("NewScale: %s"), *NewScale.ToString());
 	MeshComponent->SetWorldScale3D(NewScale);
+}
+
+void AWTBALocationIndicator::ChangeMaterialForTutorial()
+{
+	MeshComponent->SetMaterial(0, BlinkMaterial);
 }
 
 // Called every frame
