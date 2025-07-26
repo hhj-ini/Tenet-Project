@@ -1,3 +1,4 @@
+
 #include "Actor/WTBreakableBlockActor.h"
 #include "GeometryCollection/GeometryCollectionComponent.h"
 #include "GeometryCollection/GeometryCollectionObject.h"
@@ -19,6 +20,7 @@
 #include "Engine/DamageEvents.h"
 #include "EngineUtils.h"
 #include "Components/PrimitiveComponent.h"
+#include "Actor/WTBALocationIndicator.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -91,6 +93,11 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
     OverlapBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOROVERLAP);
     OverlapBox->SetGenerateOverlapEvents(true);
 
+    // Indicator
+    Indicator = CreateDefaultSubobject<UChildActorComponent>(TEXT("BA Location Indicator"));
+    Indicator->SetupAttachment(RootComponent);
+    Indicator->SetChildActorClass(AWTBALocationIndicator::StaticClass());
+
     HitCount = 0;
 }
 
@@ -137,6 +144,13 @@ void AWTBreakableBlockActor::BeginPlay()
         BlockBox->SetBoxExtent(Bounds.BoxExtent);
         OverlapBox->SetWorldLocation(Bounds.Origin);
         OverlapBox->SetBoxExtent(Bounds.BoxExtent);
+
+        // Indicator Size 매핑
+        AWTBALocationIndicator* BAIndicator = Cast<AWTBALocationIndicator>(Indicator->GetChildActor());
+        if (BAIndicator)
+        {
+            BAIndicator->MappingSizeToBA(GetGeometryCollectionComponent());
+        }
 
         if (HasAuthority() && OverlapBox && BlockBox)
         {

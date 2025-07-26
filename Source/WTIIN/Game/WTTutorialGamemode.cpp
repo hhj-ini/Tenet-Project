@@ -91,13 +91,28 @@ void AWTTutorialGamemode::BeginPlay()
 			BA->OnTargetActorRestored.AddDynamic(this, &AWTTutorialGamemode::OnTutorialBARestored);
 
 			FTimerHandle DelayHandle;
-			GetWorld()->GetTimerManager().SetTimer(DelayHandle, [=, this]()
+
+			TWeakObjectPtr<AWTBreakableBlockActor> WeakBA = BA;
+			TWeakObjectPtr<AActor> WeakThis(this);
+
+			GetWorld()->GetTimerManager().SetTimer(DelayHandle, [WeakBA, WeakThis]()
 				{
-					if (BA && BA->GetGeometryCollectionComponent())
+					if (!WeakThis.IsValid())
+						return;
+
+					if (AWTBreakableBlockActor* StrongBA = WeakBA.Get())
 					{
-						AWTBALocationIndicator* Indicator = SpawnBAIndicator(BA->GetActorLocation());
-						Indicator->MappingSizeToBA(BA->GetGeometryCollectionComponent());
-						Indicator->ChangeMaterialForTutorial();
+						if (StrongBA->GetGeometryCollectionComponent())
+						{
+							if (StrongBA->Indicator)
+							{
+								if (AWTBALocationIndicator* Indicator = Cast<AWTBALocationIndicator>(StrongBA->Indicator->GetChildActor()))
+								{
+									Indicator->ChangeMaterialForTutorial();
+									Indicator->SetActorHiddenInGame(true);
+								}
+							}
+						}
 					}
 				}, 0.05f, false);
 		}
@@ -283,17 +298,18 @@ AWTBALocationIndicator* AWTTutorialGamemode::SpawnBAIndicator(FVector Location)
 void AWTTutorialGamemode::SetBAIndicatorVisible(bool Mode)
 {
 	TArray<AActor*> FoundActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBALocationIndicator::StaticClass(), FoundActors);
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AWTBreakableBlockActor::StaticClass(), FoundActors);
 
 	for (AActor* Actor : FoundActors)
 	{
-		if (Mode)
+		AWTBreakableBlockActor* BA = Cast<AWTBreakableBlockActor>(Actor);
+		if (BA)
 		{
-			Actor->SetActorHiddenInGame(false);
-		}
-		else
-		{
-			Actor->SetActorHiddenInGame(true);
+			AWTBALocationIndicator* Indicator = Cast<AWTBALocationIndicator>(BA->Indicator->GetChildActor());
+			if (Indicator)
+			{
+				Indicator->SetActorHiddenInGame(!Mode);
+			}
 		}
 	}
 }

@@ -38,7 +38,7 @@ void AWTBALocationIndicator::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	SetActorHiddenInGame(true);
+	// SetActorHiddenInGame(true);
 }
 
 void AWTBALocationIndicator::MappingSizeToBA(UGeometryCollectionComponent* TargetGC)
