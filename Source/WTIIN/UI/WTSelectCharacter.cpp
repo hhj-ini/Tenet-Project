@@ -412,6 +412,7 @@ void UWTSelectCharacter::OnCompleteButtonClicked()
 			if (WTPS->Character == ECharacterType::None)
 			{
 				PlayAnimation(NoticeNotSelectChar);
+				PlayAlreadySelectedSound();
 				return;
 			}
 			this->SetVisibility(ESlateVisibility::HitTestInvisible);
