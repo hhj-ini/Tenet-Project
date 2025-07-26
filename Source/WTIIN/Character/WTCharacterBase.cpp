@@ -855,11 +855,13 @@ void AWTCharacterBase::Skill()
 
 		// SkillActionEnd 함수의 내용.서버 최적화를 위해 몽타주 델리게이트에서 분리시킴.
 		FTimerHandle SkillAnimTimerHandle;
-		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-			bIsSkillCasting = false;
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			StartSkillCooldown();
-			}), SkillTime, false);
+		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle,
+			FTimerDelegate::CreateWeakLambda(this, [this] {
+				bIsSkillCasting = false;
+				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+				StartSkillCooldown();
+				}),
+			SkillTime, false);
 
 		// 애니메이션 및 스킬영역 생성 동기화
 		IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(GetController());
@@ -891,9 +893,11 @@ void AWTCharacterBase::Skill()
 		{
 			// 애님 노티파이가 서버에서 수행되지 않는 사유로 인해 타이머로 호출.
 			FTimerHandle AnimNotifyHandle;
-			GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
-				SkillHitCheck();
-				}), SkillAnimNotifyTime, false);
+			GetWorldTimerManager().SetTimer(AnimNotifyHandle,
+				FTimerDelegate::CreateWeakLambda(this, [this] {
+					SkillHitCheck();
+					}),
+				SkillAnimNotifyTime, false);
 		}
 	}
 
@@ -920,16 +924,22 @@ void AWTCharacterBase::Skill()
 		{
 			// 최적화를 위해 로컬에서는 직접 타이머로 호출.
 			FTimerHandle AnimNotifyHandle;
-			GetWorldTimerManager().SetTimer(AnimNotifyHandle, FTimerDelegate::CreateLambda([&] {
-				ExecuteSkill();
-				}), SkillAnimNotifyTime, false);
+			GetWorldTimerManager().SetTimer(AnimNotifyHandle,
+				FTimerDelegate::CreateWeakLambda(this, [this] {
+					ExecuteSkill();
+					}),
+				SkillAnimNotifyTime, false);
+
 		}
 
 		// Movement Mode 복원 타이머 호출.
 		FTimerHandle SkillAnimTimerHandle;
-		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), SkillTime, false);
+		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle,
+			FTimerDelegate::CreateWeakLambda(this, [this] {
+				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+				}),
+			SkillTime, false);
+
 
 		PlaySkillSound();
 	}	
@@ -1374,10 +1384,11 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 	if (UWTRewindComponent* RewindComp = FindComponentByClass<UWTRewindComponent>())
 	{
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]
-			{
+		GetWorldTimerManager().SetTimer(DeadAnimEndHandle,
+			FTimerDelegate::CreateWeakLambda(this, [this] {
 				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-			}), 6.0f, false);
+				}),
+			6.0f, false);
 
 		FWTRewindState ModifiedState = RewindState;
 		RewindComp->StartRewind(ModifiedState);
@@ -1799,6 +1810,7 @@ bool AWTCharacterBase::VerifySkill(float SkillClientTime)
 void AWTCharacterBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	CleanUpResources();
+	Super::EndPlay(EndPlayReason);
 }
 
 void AWTCharacterBase::CleanUpResources()
@@ -1807,12 +1819,15 @@ void AWTCharacterBase::CleanUpResources()
 	GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
 
 	// 사용되고 있는 델리게이트 Clear
-	OnSkillCooldownStarted.Clear();
-	OnSkillCooldownUpdated.Clear();
-	OnSkillCooldownFinished.Clear();
+	if (OnSkillCooldownStarted.IsBoundToObject(this)) OnSkillCooldownStarted.RemoveAll(this);
+	if (OnSkillCooldownUpdated.IsBoundToObject(this)) OnSkillCooldownUpdated.RemoveAll(this);
+	if (OnSkillCooldownFinished.IsBoundToObject(this)) OnSkillCooldownFinished.RemoveAll(this);
 
 	// 사용하고 있는 델리게이트 바인딩 Clear
-	PlayerGrave->OnExpired.RemoveDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
+	if (PlayerGrave)
+	{
+		// PlayerGrave->OnExpired.RemoveDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
+	}
 }
 
 void AWTCharacterBase::PlayAttackSound()
