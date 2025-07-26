@@ -1822,14 +1822,15 @@ void AWTCharacterBase::CleanUpResources()
 	// 모든 타이머 Clear
 	GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
 
-	// 사용되고 있는 델리게이트 Clear
-	if (OnSkillCooldownStarted.IsBoundToObject(this)) OnSkillCooldownStarted.RemoveAll(this);
-	if (OnSkillCooldownUpdated.IsBoundToObject(this)) OnSkillCooldownUpdated.RemoveAll(this);
-	if (OnSkillCooldownFinished.IsBoundToObject(this)) OnSkillCooldownFinished.RemoveAll(this);
+	//// 사용되고 있는 델리게이트 Clear
+	//OnSkillCooldownStarted.Clear();
+	//OnSkillCooldownUpdated.Clear();
+	//OnSkillCooldownFinished.Clear();
 
 	// 사용하고 있는 델리게이트 바인딩 Clear
 
 	// PlayerGrave->OnExpired.RemoveDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
+
 }
 
 void AWTCharacterBase::PlayAttackSound()
