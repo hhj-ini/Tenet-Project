@@ -98,6 +98,7 @@ private:
 	TArray<class AWTCharacterBase*> OverlappingPlayers;
 
 	// 상태 관리 용도
+	UPROPERTY(VisibleAnywhere)
 	EBlockStatus Status = EBlockStatus::Unbroken;
 
 	// 데미지

@@ -86,11 +86,13 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 
     BlockBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Block Box Collision Component"));
     BlockBox->SetupAttachment(RootComponent);
+    BlockBox->RegisterComponent();
     BlockBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
     BlockBox->SetGenerateOverlapEvents(false);
 
     OverlapBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Overlap Box Collision Component"));
     OverlapBox->SetupAttachment(RootComponent);
+    OverlapBox->RegisterComponent();
     OverlapBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOROVERLAP);
     OverlapBox->SetGenerateOverlapEvents(true);
 
@@ -340,8 +342,6 @@ void AWTBreakableBlockActor::DestroyActor()
     ExplosionField->Position = HitLocation;
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
 
-    // GeometryCollectionComponent->SetGenerateOverlapEvents(false);
-
     Status = EBlockStatus::Breaking;
     
     GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
@@ -375,7 +375,7 @@ void AWTBreakableBlockActor::StartRestore()
     ActiveGeometry();
     RestoreElapsedTime = 0.f;
 
-    GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
+    GetWorldTimerManager().SetTimer(DamageTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
 }
 
 void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
@@ -541,7 +541,6 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
     }
     
     NormalImpulseVector = Hit.ImpactNormal;
-    UE_LOG(LogTemp, Warning, TEXT("ImpactNormal - %s"), *NormalImpulseVector.ToString());
 
     if (Status == EBlockStatus::Unbroken)
     {
@@ -604,7 +603,19 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
                 OtherActor->SetActorHiddenInGame(true);
                 UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin with %s - StartRestore"), *OtherActor->GetName());
             }
+            else
+            {
+                UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Interface Invalid or OtherActor is NOT Rico Skill "));
+            }
         }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Interface Casting Failed"));
+        }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Status Miss"));
     }
 }
 
@@ -781,10 +792,10 @@ void AWTBreakableBlockActor::DisableGeometry()
 
     Status = EBlockStatus::Broken;
     
-    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
+    // GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
 
-     GeometryCollectionComponent->MarkRenderStateDirty();
-     GeometryCollectionComponent->MarkRenderTransformDirty();
+    GeometryCollectionComponent->MarkRenderStateDirty();
+    GeometryCollectionComponent->MarkRenderTransformDirty();
 
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
     {
@@ -936,6 +947,8 @@ void AWTBreakableBlockActor::CreateOverlapVolume()
 
     GetOverlappingPlayers();
 
+#if WITH_EDITOR
+
     DrawDebugBox(
         GetWorld(),
         DamageVolume->GetComponentLocation(),        // 중심 좌표
@@ -947,6 +960,8 @@ void AWTBreakableBlockActor::CreateOverlapVolume()
         0,                                           // Depth priority
         2.0f                                         // 선 굵기
     );
+
+#endif
 }
 
 void AWTBreakableBlockActor::GetOverlappingPlayers()
@@ -969,7 +984,7 @@ void AWTBreakableBlockActor::GetOverlappingPlayers()
         }
     }
 
-    GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
+    GetWorldTimerManager().SetTimer(DamageTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
 }
 
 void AWTBreakableBlockActor::ApplyDamageToPlayer()

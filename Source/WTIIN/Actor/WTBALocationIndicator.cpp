@@ -46,11 +46,9 @@ void AWTBALocationIndicator::MappingSizeToBA(UGeometryCollectionComponent* Targe
 	if (!TargetGC || !MeshComponent) return;
 
 	const FVector2D GCSize(TargetGC->Bounds.BoxExtent.X * 2.f, TargetGC->Bounds.BoxExtent.Y * 2.f);
-	UE_LOG(LogTemp, Warning, TEXT("GCSize: %s"), *GCSize.ToString());
 
 	const float PlaneBaseSize = 100.f;
 	const FVector NewScale(GCSize.X / PlaneBaseSize, GCSize.Y / PlaneBaseSize, 1.f);
-	UE_LOG(LogTemp, Warning, TEXT("NewScale: %s"), *NewScale.ToString());
 	MeshComponent->SetWorldScale3D(NewScale);
 }
 
