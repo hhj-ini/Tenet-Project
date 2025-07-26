@@ -1812,7 +1812,10 @@ void AWTCharacterBase::CleanUpResources()
 	OnSkillCooldownFinished.Clear();
 
 	// 사용하고 있는 델리게이트 바인딩 Clear
-	PlayerGrave->OnExpired.RemoveDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
+	if (PlayerGrave)
+	{
+		PlayerGrave->OnExpired.RemoveDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
+	}
 }
 
 void AWTCharacterBase::PlayAttackSound()
