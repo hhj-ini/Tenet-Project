@@ -12,6 +12,7 @@ class UImage;
 class Texture2D;
 class UBorder;
 class UCanvasPanel;
+class UTextBlock;
 
 DECLARE_DELEGATE(FOnCharacterSelectorRemoved);
 DECLARE_DELEGATE_OneParam(FOnSelectedCharacterChanged, const ECharacterType& /*SelectedCharacter*/);
@@ -47,6 +48,7 @@ public:
 
 protected:
 	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
 
 	
 private:
@@ -71,7 +73,7 @@ private:
 private:
 	// 타이머
 	UPROPERTY(meta = (BindWidget))
-	class UTextBlock* TimerText;
+	UTextBlock* TimerText;
 
 	// 버튼
 	UPROPERTY(meta = (BindWidget))
@@ -94,6 +96,28 @@ private:
 
 	UPROPERTY(meta = (BindWidget))
 	UButton* ForceButton;
+
+	// Nickname Section
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* DescentSeletorName;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* RicoSeletorName;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* MadSeletorName;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* SleySeletorName;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* SigSeletorName;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* TabiSeletorName;
+
+	UPROPERTY(meta = (BindWidget))
+	UTextBlock* ForceSeletorName;
 
 	// Overlay Image (선택 표시)
 	UPROPERTY(meta = (BindWidget))
@@ -165,6 +189,9 @@ private:
 	UPROPERTY(meta = (BindWidgetAnim), Transient)
 	UWidgetAnimation* Enemy3Selected;
 
+	UPROPERTY(meta = (BindWidgetAnim), Transient)
+	UWidgetAnimation* NoticeNotSelectChar;
+
 private:
 	UFUNCTION()
 	void OnDescentButtonClicked();
@@ -196,10 +223,10 @@ private:
 // Server Sync
 public:
 	UFUNCTION()
-	void SetButtonState(uint8 InButtonState);
+	void SetButtonState(uint8 InButtonState, FText InName);
 
 	UFUNCTION()
-	void ChangeButtonState(uint8 InCharacterType);
+	void ChangeButtonState(uint8 InCharacterType, FText InName);
 
 private:
 	uint8 CurrentButtonState;

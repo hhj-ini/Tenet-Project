@@ -152,7 +152,7 @@ public:
 public:
 	virtual void SetTopBarImage();
 	virtual void UpdateTeamScore(uint8 RedTeamScore, uint8 BlueTeamScore);
-	virtual void SetCharacterSelectButton(uint8 InButtonState);
+	virtual void SetCharacterSelectButton(uint8 InButtonState, class AWTPlayerState* InWTPlayerState);
 	virtual void UpdateSelectCharacterRemainingTime(float InNewTime);
 	virtual void UpdateSelectCharacterConfirmedImage(APlayerState* InPlayerState);
 	virtual void ShowResultWidget(bool InResult);

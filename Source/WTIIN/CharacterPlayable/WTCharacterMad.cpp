@@ -12,6 +12,7 @@
 #include "GameFramework/GameState.h"
 #include "ActorSkill/WTSkillArea.h"
 #include "ActorSkill/WTRegressionSkillEffect.h"
+#include "NiagaraFunctionLibrary.h"
 #include "Actor/WTBreakableBlockActor.h"
 #include "Physics/WTCollision.h"
 
@@ -66,6 +67,18 @@ AWTCharacterMad::AWTCharacterMad()
         SkillSound = SkillSoundRef.Object;
     }
 
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> NiagSkillRef(
+        TEXT("/Game/WTIIN/Basic_VFX/Niagara/NS_Basic_8.NS_Basic_8")
+    );
+    if (NiagSkillRef.Succeeded())
+    {
+        SkillEffect = NiagSkillRef.Object;
+    }
+    else
+    {
+        UE_LOG(LogTemp, Warning, TEXT("Failed to load Dash Skill effect for Tabi"));
+    }
+
     // 캐릭터 스텟 지정
     SelectedCharacter = FName("Mad");
 
@@ -83,6 +96,14 @@ AWTCharacterMad::AWTCharacterMad()
     AttackIndicatorSpec.Shape = EIndicatorShape::Rectangle;
 }
 
+void AWTCharacterMad::Attack()
+{
+    if (!bCanAttack) return;
+
+    Super::Attack();
+    SpawnAttackEffect(); // 이펙트 스폰 로직
+}
+
 void AWTCharacterMad::AttackHitCheck()
 {
     // 공격 시작 시 캐싱
@@ -98,6 +119,41 @@ void AWTCharacterMad::AttackHitCheck()
 
     DrawDebugBox(GetWorld(), BoxCenter, BoxHalfExtent, BoxRotation, FColor::Blue, false, 1.0f, 0, 1.0f);
 
+    // 이펙트 생성
+    if (SkillEffect)
+    {
+        FRotator EffectRot = CachedAttackRotation;
+        EffectRot.Pitch = 90.f;
+
+        UNiagaraComponent* NewEffect = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+            GetWorld(),
+            SkillEffect,
+            BoxCenter,
+            EffectRot
+        );
+
+        if (NewEffect)
+        {
+            NewEffect->SetVariableVec3(TEXT("CustomVector"), FVector(EffectRot.Pitch, EffectRot.Yaw, EffectRot.Roll));
+            AttackEffects.Add(NewEffect);
+
+            // 자동 제거 타이머 등록
+            FTimerHandle DestroyHandle;
+            GetWorldTimerManager().SetTimer(DestroyHandle, FTimerDelegate::CreateLambda([this, NewEffect]()
+                {
+                    if (NewEffect && NewEffect->IsValidLowLevel())
+                    {
+                        NewEffect->Deactivate();
+                        NewEffect->DestroyComponent();
+                        if (AttackEffects.Contains(NewEffect))
+                        {
+                            AttackEffects.Remove(NewEffect);
+                        }
+                    }
+                }), 1.2f, false);
+        }
+    }
+
     // 1초 뒤에 충돌체크할 타이머 설정
     FTimerHandle TimerHandle;
     GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTCharacterMad::PerformDelayedAttackHitCheck, 1.0f, false);
@@ -105,6 +161,7 @@ void AWTCharacterMad::AttackHitCheck()
 
 void AWTCharacterMad::SpawnAttackEffect()
 {
+    // EffectRot을 받아와야해서 AttackHitCheck에 구현했습니다.
 }
 
 void AWTCharacterMad::PerformDelayedAttackHitCheck()

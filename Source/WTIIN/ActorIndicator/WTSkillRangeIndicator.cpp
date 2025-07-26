@@ -13,37 +13,43 @@ AWTSkillRangeIndicator::AWTSkillRangeIndicator()
 	RootSceneComponent = CreateDefaultSubobject<USceneComponent>(TEXT("RootComponent"));
 	RootComponent = RootSceneComponent;
 
-	CircleDecalComponent = CreateDefaultSubobject<UDecalComponent>(TEXT("Circle Decal Component"));
-	CircleDecalComponent->SetupAttachment(RootComponent);
-	CircleDecalComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
-	CircleDecalComponent->SetVisibility(false);
-	CircleDecalComponent->SetHiddenInGame(false);
-	CircleDecalComponent->DecalSize = FVector(50.f, 200.f, 200.f);
+	CircleMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Circle Mesh"));
+	CircleMeshComponent->SetupAttachment(RootComponent);
+	CircleMeshComponent->SetRelativeRotation(FRotator(0.f, 0.f, 0.f));
+	CircleMeshComponent->SetVisibility(false);
+	CircleMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
-	RangeDecalComponent = CreateDefaultSubobject<UDecalComponent>(TEXT("Range Decal Component"));
-	RangeDecalComponent->SetupAttachment(RootComponent);
-	RangeDecalComponent->SetRelativeRotation(FRotator(-90.f, 0.f, 0.f));
-	RangeDecalComponent->SetVisibility(false);
-	RangeDecalComponent->SetHiddenInGame(false);
-	RangeDecalComponent->DecalSize = FVector(50.f, 300.f, 300.f);
-	
-	static ConstructorHelpers::FObjectFinder<UMaterialInstance> CircleDecalMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_ShowSkillRangeDecal"));
-	if (CircleDecalMaterial.Succeeded())
+	RangeMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Range Mesh"));
+	RangeMeshComponent->SetupAttachment(RootComponent);
+	RangeMeshComponent->SetRelativeRotation(FRotator(0.f, 0.f, 0.f));
+	RangeMeshComponent->SetVisibility(false);
+	RangeMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	// Mesh 로드
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder"));
+	if (CylinderMesh.Succeeded())
 	{
-		CircleDecalComponent->SetDecalMaterial(CircleDecalMaterial.Object);
+		CircleMeshComponent->SetStaticMesh(CylinderMesh.Object);
+		RangeMeshComponent->SetStaticMesh(CylinderMesh.Object);
 	}
 
-	static ConstructorHelpers::FObjectFinder<UMaterialInstance> RangeDecalMaterial(TEXT("/Game/WTIIN/MaterialLibrary/MI_ShowSkillMaxRangeDecal"));
-	if (RangeDecalMaterial.Succeeded())
+	// 머티리얼 로드
+	static ConstructorHelpers::FObjectFinder<UMaterialInstance> CircleMat(TEXT("/Game/WTIIN/MaterialLibrary/MI_ShowSkillRangeDecal"));
+	if (CircleMat.Succeeded())
 	{
-		RangeDecalComponent->SetDecalMaterial(RangeDecalMaterial.Object);
+		CircleMeshComponent->SetMaterial(0, CircleMat.Object);
+	}
+
+	static ConstructorHelpers::FObjectFinder<UMaterialInstance> RangeMat(TEXT("/Game/WTIIN/MaterialLibrary/MI_ShowSkillMaxRangeDecal"));
+	if (RangeMat.Succeeded())
+	{
+		RangeMeshComponent->SetMaterial(0, RangeMat.Object);
 	}
 }
 
 void AWTSkillRangeIndicator::BeginPlay()
 {
 	Super::BeginPlay();
-	
 }
 
 void AWTSkillRangeIndicator::Tick(float DeltaTime)
@@ -58,7 +64,7 @@ void AWTSkillRangeIndicator::Tick(float DeltaTime)
 	// 캐릭터 중심에 최대 사거리 링 갱신
 	FVector PawnLoc = Pawn->GetActorLocation();
 	PawnLoc.Z = 0.f;
-	RangeDecalComponent->SetWorldLocation(PawnLoc);
+	RangeMeshComponent->SetWorldLocation(PawnLoc);
 
 	// 저장된 오프셋만큼 따라다니도록
 	SetActorLocation(PawnLoc + DragOffset);
@@ -68,28 +74,28 @@ void AWTSkillRangeIndicator::InitSkillRange(float Range, float Radius)
 {
 	SkillRange = Range;
 	SkillSize = Radius;
-	CircleDecalComponent->DecalSize = FVector(100.f, SkillSize, SkillSize);
-	RangeDecalComponent->DecalSize = FVector(100.f, SkillRange, SkillRange);
 
-	UE_LOG(LogTemp, Warning, TEXT("SkillRange: %f"), SkillRange);
-	UE_LOG(LogTemp, Warning, TEXT("SkillRadius: %f"), SkillSize);
-	UE_LOG(LogTemp, Warning, TEXT("DecalSize: %f"), CircleDecalComponent->DecalSize.Y);
+	float ScaleFactorRange = SkillRange / 50.f;  // 50은 기본 Cylinder 반경
+	float ScaleFactorCircle = SkillSize / 50.f;
+
+	RangeMeshComponent->SetWorldScale3D(FVector(ScaleFactorRange, ScaleFactorRange, 1.f));
+	CircleMeshComponent->SetWorldScale3D(FVector(ScaleFactorCircle, ScaleFactorCircle, 1.f));
 }
 
 void AWTSkillRangeIndicator::ShowSkillRange()
 {
 	bIsActivated = true;
 
-	CircleDecalComponent->SetVisibility(true);
-	RangeDecalComponent->SetVisibility(true);
+	CircleMeshComponent->SetVisibility(true);
+	RangeMeshComponent->SetVisibility(true);
 }
 
 void AWTSkillRangeIndicator::HideSkillRange()
 {
 	bIsActivated = false;
 
-	CircleDecalComponent->SetVisibility(false);
-	RangeDecalComponent->SetVisibility(false);
+	CircleMeshComponent->SetVisibility(false);
+	RangeMeshComponent->SetVisibility(false);
 }
 
 void AWTSkillRangeIndicator::SetIndicatorLocation(const FVector& NewLocation)

@@ -240,8 +240,6 @@ void AWTCharacterBase::BeginPlay()
 			bOverlayShown = false;
 		}
 
-		
-
 		if (IsNetMode(NM_ListenServer) || IsNetMode(NM_Standalone))
 		{
 			// 3) 가시성 설정
@@ -276,7 +274,6 @@ void AWTCharacterBase::BeginPlay()
 		AttackIndicatorSpec.Depth = Stat->GetBaseStat().AttackRange * 100.f;
 	}
 }
-
 
 void AWTCharacterBase::Tick(float DeltaTime)
 {
@@ -455,6 +452,9 @@ uint8 AWTCharacterBase::GetLocalPlayerTeam() const
 
 void AWTCharacterBase::Attack()
 {
+	// 공격 대기 중이면 무시 (중복 공격 방지)
+	if (!bCanAttack) return;
+
 	// 무적 상태일 때 공격 입력 무시
 	if (bIsInvincible)
 	{
@@ -1823,9 +1823,9 @@ void AWTCharacterBase::CleanUpResources()
 	GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
 
 	// 사용되고 있는 델리게이트 Clear
-	if (OnSkillCooldownStarted.IsBoundToObject(this)) OnSkillCooldownStarted.RemoveAll(this);
-	if (OnSkillCooldownUpdated.IsBoundToObject(this)) OnSkillCooldownUpdated.RemoveAll(this);
-	if (OnSkillCooldownFinished.IsBoundToObject(this)) OnSkillCooldownFinished.RemoveAll(this);
+	OnSkillCooldownStarted.Clear();
+	OnSkillCooldownUpdated.Clear();
+	OnSkillCooldownFinished.Clear();
 
 	// 사용하고 있는 델리게이트 바인딩 Clear
 	if (PlayerGrave)

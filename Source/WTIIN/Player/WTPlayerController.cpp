@@ -122,6 +122,8 @@ void AWTPlayerController::BeginPlay()
 				UE_LOG(LogWTNetwork, Log, TEXT("Killlog Binding"));
 			}
 		}
+
+		WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
 	}
 
 	//======== 캐릭터 & 팀 선택 =========//
@@ -258,7 +260,7 @@ void AWTPlayerController::GameOverWidget()
 	MyChar->DisableInput(this);
 	MyChar->GetCharacterMovement()->StopMovementImmediately();
 
-	WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
+	
 	if (WTScreenOverlayWidget)
 	{
 		FTimerHandle WidgetHandle;
@@ -266,6 +268,7 @@ void AWTPlayerController::GameOverWidget()
 			if (WTScreenOverlayWidget)
 			{
 				WTScreenOverlayWidget->SetStateText(FText::FromString(TEXT("게임 종료!")));
+				WTScreenOverlayWidget->SetVisibility(ESlateVisibility::Visible);
 				WTScreenOverlayWidget->AddToViewport(2);
 
 				AWTGameState* WTGS = Cast<AWTGameState>(GetWorld()->GetGameState());
@@ -393,12 +396,6 @@ void AWTPlayerController::OnSelectorRemoved()
 	{
 		return;
 	}
-
-	if (WTSelectCharacterWidget)
-	{
-		WTSelectCharacterWidget = nullptr;
-	}
-	// topbar 는 selector 지워진 후에 바인딩하도록 변경.
 	
 	SetTopBarImage();
 
@@ -460,6 +457,13 @@ void AWTPlayerController::OnSelectorRemoved()
 			{
 				WTTopBarWidget->AddToViewport(1);
 			}
+
+			if (WTSelectCharacterWidget)
+			{
+				WTSelectCharacterWidget->RemoveFromParent();
+				WTSelectCharacterWidget = nullptr;
+			}
+			WTScreenOverlayWidget->SetVisibility(ESlateVisibility::Hidden);
 		}), 3.0f, false);
 
 
@@ -476,24 +480,43 @@ void AWTPlayerController::OnSelectedCharacterChanged(const ECharacterType& InCha
 void AWTPlayerController::OnCharacterConfirmed()
 {	// 캐릭터 선택 후, 완료버튼 눌러서 캐릭터 확정하기.
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-	ServerRPCCharacterConfirmed();
+	IWTPlayerStateInterface* WTPS = Cast<IWTPlayerStateInterface>(GetPlayerState<APlayerState>());
+	if (WTPS)
+	{
+		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
+		if (!(ECharacterType::None == WTPS->GetCharacterType()))
+		{
+			ServerRPCCharacterConfirmed();
+		}
+	}
+	
 	if (WTLoadingWidget)
 	{
 		WTLoadingWidget = nullptr;
 	}
 }
 
-void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState)
+void AWTPlayerController::SetCharacterSelectButton(uint8 InButtonState, AWTPlayerState* InWTPlayerState)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	// 다른 캐릭터가 위젯에서 캐릭터 변경시에
-	WTSelectCharacterWidget->SetButtonState(InButtonState);
+	if (InWTPlayerState)
+	{
+		FText Name = FText::FromString(InWTPlayerState->GetPlayerName());
+		WTSelectCharacterWidget->SetButtonState(InButtonState, Name);
+	}
 }
 
 void AWTPlayerController::UpdateSelectCharacterRemainingTime(float InNewTime)
 {
 	if (WTSelectCharacterWidget)
 	{
+		if (InNewTime < 0.1f)
+		{
+			WTScreenOverlayWidget->SetStateText(FText::FromString(TEXT("캐릭터 선택 완료!")));
+			WTScreenOverlayWidget->AddToViewport();
+		}
+
 		WTSelectCharacterWidget->UpdateTimerText(InNewTime);
 	}
 }
@@ -510,7 +533,6 @@ void AWTPlayerController::UpdateSelectCharacterConfirmedImage(APlayerState* InCh
 			if (WTPS->GetTeam() == InWTPS->GetTeam())
 			{
 				WTSelectCharacterWidget->ChangeAllyCharacterImage(InWTPS->GetPlayerIndex(), InWTPS->GetCharacterType());
-				
 			}
 			else
 			{
@@ -545,15 +567,18 @@ void AWTPlayerController::ServerRPCCharacterConfirmed_Implementation()
 	if (WTPS)
 	{
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
-		WTPS->SetCharacterConfirmedFlag();
+		if (!(ECharacterType::None == WTPS->GetCharacterType()))
+		{
+			WTPS->SetCharacterConfirmedFlag();
+		}
 	}
 }
 
-void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState)
+void AWTPlayerController::ClientRPCButtonState_Implementation(uint8 InNewState, AWTPlayerState* InWTPlayerState)
 {
 	UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 
-	SetCharacterSelectButton(InNewState);
+	SetCharacterSelectButton(InNewState, InWTPlayerState);
 }
 
 //========================================================================================================================

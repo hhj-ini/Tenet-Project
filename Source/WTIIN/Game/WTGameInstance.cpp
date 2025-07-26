@@ -25,6 +25,7 @@ void UWTGameInstance::Init()
 						UE_LOG(LogWTNetwork, Log, TEXT("Connecting To Dediserver"));
 						GetFirstLocalPlayerController()->ClientTravel(InAddress, ETravelType::TRAVEL_Absolute);
 						//UGameplayStatics::OpenLevel(this, FName(*Address), true);
+						bMatcingReqeustState = false;
 						}), 5.0f, false);
 				});
 	};
@@ -43,8 +44,11 @@ void UWTGameInstance::Shutdown()
 void UWTGameInstance::SendMatchingPacket()
 {
 #if !UE_SERVER
-	Client->SendMatchingRequestPacket();
-	bMatcingReqeustState = true;
+	if (!bMatcingReqeustState)
+	{
+		Client->SendMatchingRequestPacket();
+		bMatcingReqeustState = true;
+	}
 #endif
 }
 

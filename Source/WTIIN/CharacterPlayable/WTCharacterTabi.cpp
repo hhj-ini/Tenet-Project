@@ -92,6 +92,8 @@ void AWTCharacterTabi::BeginPlay()
 
 void AWTCharacterTabi::Attack()
 {
+	if (!bCanAttack) return;
+
 	Super::Attack();
 
 	// 타이머로 딜레이 주기

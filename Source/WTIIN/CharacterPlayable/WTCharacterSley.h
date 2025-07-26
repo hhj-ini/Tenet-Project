@@ -64,6 +64,13 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = VFX)
 	UNiagaraSystem* MeleeAttackEffect;
 
+	// 스킬 이펙트 (Niagara 시스템)
+	UPROPERTY(EditDefaultsOnly, Category = VFX)
+	UNiagaraSystem* DashSkillEffect;
+
+	UPROPERTY()
+	UNiagaraComponent* DashEffectComponent;
+
 	// 이펙트 이동 거리 (유닛)
 	UPROPERTY(EditDefaultsOnly, Category = VFX, meta = (ClampMin = "0.0"))
 	float AttackEffectMoveDistance = 200.f;

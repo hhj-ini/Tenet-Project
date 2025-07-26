@@ -95,6 +95,7 @@ void UWTBattleResult::OnNextButtonClicked()
 		GetWorld()->GetTimerManager().SetTimer(LevelTimer, FTimerDelegate::CreateLambda([this] {
 			UGameplayStatics::OpenLevel(GetWorld(), TEXT("/Game/WTIIN/Level/MainMenu/MainMenuLevel"));
 			}), 0.5f, false);
+		PageNum = -1;
 		break;
 	}
 
@@ -105,6 +106,7 @@ void UWTBattleResult::OnReplayButtonClicked()
 {
 	PlayNextButtonSound();
 	// 작성 필요
+	ReplayButton->SetIsEnabled(false);
 	if (OnReplayButtonClickDelegate.IsBound())
 	{
 		OnReplayButtonClickDelegate.Execute();
