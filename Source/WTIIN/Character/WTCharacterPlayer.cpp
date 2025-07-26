@@ -98,39 +98,42 @@ void AWTCharacterPlayer::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (CurrentCharacterControlType == ECharacterControlType::Top && bVerticalFollowOnly)
+	if (!IsNetMode(NM_DedicatedServer))
 	{
-		// 플레이어의 현재 위치를 가져옴
-		FVector PlayerPos = GetActorLocation();
-
-		// 현재 데이터 에셋에서 Top 모드 카메라 X/Z 오프셋 값을 참조하여 사용
-		// 주의: CharacterControlData는 모드 전환 시 설정된 최신 데이터 에셋
-		UWTCharacterControlData* CurrentControlData = CharacterControlManager[CurrentCharacterControlType];
-		float CameraXOffest = CurrentControlData->TopCameraXOffset;
-		if (bInvertInput)
+		if (CurrentCharacterControlType == ECharacterControlType::Top && bVerticalFollowOnly)
 		{
-			CameraXOffest = -CameraXOffest;
+			// 플레이어의 현재 위치를 가져옴
+			FVector PlayerPos = GetActorLocation();
+
+			// 현재 데이터 에셋에서 Top 모드 카메라 X/Z 오프셋 값을 참조하여 사용
+			// 주의: CharacterControlData는 모드 전환 시 설정된 최신 데이터 에셋
+			UWTCharacterControlData* CurrentControlData = CharacterControlManager[CurrentCharacterControlType];
+			float CameraXOffest = CurrentControlData->TopCameraXOffset;
+			if (bInvertInput)
+			{
+				CameraXOffest = -CameraXOffest;
+			}
+
+			float RawCameraX = PlayerPos.X + CameraXOffest;
+
+			// bInvertInput에 따라 다른 경계값을 사용할 수 있도록 보정
+			float EffectiveMapMinX = -1500.0f;
+			float EffectiveMapMaxX = 1000.0f;
+			if (bInvertInput)
+			{
+				EffectiveMapMinX = -1000.0f;
+				EffectiveMapMaxX = 1500.0f;
+			}
+
+			float ClampedCameraX = FMath::Clamp(RawCameraX, EffectiveMapMinX, EffectiveMapMaxX);
+
+			FVector NewCamPos;
+			NewCamPos.X = ClampedCameraX;
+			NewCamPos.Y = FixedHorizontalCoordinate;
+			NewCamPos.Z = PlayerPos.Z + CurrentControlData->TopCameraZOffset;
+
+			FollowCamera->SetWorldLocation(NewCamPos);
 		}
-
-		float RawCameraX = PlayerPos.X + CameraXOffest;
-
-		// bInvertInput에 따라 다른 경계값을 사용할 수 있도록 보정
-		float EffectiveMapMinX = -1500.0f;
-		float EffectiveMapMaxX = 1000.0f;
-		if (bInvertInput)
-		{
-			EffectiveMapMinX = -1000.0f;
-			EffectiveMapMaxX = 1500.0f;
-		}
-
-		float ClampedCameraX = FMath::Clamp(RawCameraX, EffectiveMapMinX, EffectiveMapMaxX);
-
-		FVector NewCamPos;
-		NewCamPos.X = ClampedCameraX;
-		NewCamPos.Y = FixedHorizontalCoordinate;
-		NewCamPos.Z = PlayerPos.Z + CurrentControlData->TopCameraZOffset;
-
-		FollowCamera->SetWorldLocation(NewCamPos);
 	}
 }
 

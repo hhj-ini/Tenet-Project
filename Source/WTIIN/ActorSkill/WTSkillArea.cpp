@@ -10,6 +10,7 @@
 #include "Physics/WTCollision.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "CharacterPlayable/WTCharacterTabi.h"
 
 // 모든 효과 스킬들
 #include "ActorSkill/WTFreezeSkillEffect.h"
@@ -361,17 +362,21 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 	}
 	else
 	{
-		if (ACharacter* CharPlayer = Cast<ACharacter>(OtherActor))
+		if (Cast<AWTCharacterTabi>(GetOwner()))
 		{
-			if (AWTPlayerController* PC = Cast<AWTPlayerController>(CharPlayer->GetController()))
+			UE_LOG(LogTemp, Log, TEXT("FreezeCompare - Effect Type: %s"), *EffectType.ToString());
+			if (ACharacter* CharPlayer = Cast<ACharacter>(OtherActor))
 			{
-				if (PC->IsLocalController())
+				if (AWTPlayerController* PC = Cast<AWTPlayerController>(CharPlayer->GetController()))
 				{
-					PC->SetAttackWidgetInput(true);
-					PC->SetSkillWidgetInput(true);
-					PC->SetMoveWidgetInput(true);
+					if (PC->IsLocalController())
+					{
+						PC->SetAttackWidgetInput(true);
+						PC->SetSkillWidgetInput(true);
+						PC->SetMoveWidgetInput(true);
 
-					return;
+						return;
+					}
 				}
 			}
 		}
