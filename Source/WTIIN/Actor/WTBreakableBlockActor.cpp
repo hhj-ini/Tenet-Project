@@ -114,10 +114,10 @@ void AWTBreakableBlockActor::BeginPlay()
 
     if (GeometryCollectionComponent)
     {
-        // Geometry Collection Asset Load, physics option 켜기
+        // Geometry Collection Asset Load, physics option 세팅
         GeometryCollectionComponent->SetRestCollection(GeometryAsset);
         GeometryCollectionComponent->SetNotifyBreaks(true);
-        GeometryCollectionComponent->SetSimulatePhysics(false);
+        GeometryCollectionComponent->SetSimulatePhysics(true);
         GeometryCollectionComponent->EnableClustering = true;
         GeometryCollectionComponent->SetNotifyRigidBodyCollision(true);
 
@@ -160,6 +160,7 @@ void AWTBreakableBlockActor::BeginPlay()
     BeginTime = GetWorld()->GetTimeSeconds();
     
     // 블럭에 끼인 캐릭터가 있다면 꺼내기
+    // To do : Rewind 중인지 검사하는 로직 필요
     PushCharacterOut();
 }
 
@@ -174,6 +175,8 @@ void AWTBreakableBlockActor::Tick(float DeltaTime)
 
 void AWTBreakableBlockActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
+
     Super::EndPlay(EndPlayReason);
 }
 
@@ -236,7 +239,6 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
     }
 }
 
-
 void AWTBreakableBlockActor::CapturePostBreakStates()
 {
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
@@ -294,9 +296,6 @@ void AWTBreakableBlockActor::DestroyActor()
         BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
         BlockBox->SetGenerateOverlapEvents(false);
 
-        BlockBox->MarkRenderStateDirty();
-        BlockBox->MarkRenderTransformDirty();
-
        /* BlockBox->DestroyComponent();
         BlockBox = nullptr;*/
 
@@ -310,11 +309,9 @@ void AWTBreakableBlockActor::DestroyActor()
         }
     }
 
-    //if (IsActorInvalid()) return;
     UE_LOG(LogWTOrderCheck, Log, TEXT("%s - HitLocation : %f, %f"), Log_GetFuncName, HitLocation.X, HitLocation.Y);
     
     HitLocation.Z -= 80.f;
-    GeometryCollectionComponent->SetSimulatePhysics(true);
     GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 
     // 부수는 Field
@@ -324,7 +321,7 @@ void AWTBreakableBlockActor::DestroyActor()
     RadialFalloff->Position = GetActorLocation();
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_ExternalClusterStrain, nullptr, RadialFalloff);
 
-    float Magnitude;
+    float Magnitude = 250.f;
     if (bDescentSkill)
     {
         if (bDescentTeam == bDestroyedTeamFlag)
@@ -341,12 +338,11 @@ void AWTBreakableBlockActor::DestroyActor()
 
     // 날리는 Field
     URadialVector* ExplosionField = NewObject<URadialVector>();
-    ExplosionField->Magnitude = 250.f;
+    ExplosionField->Magnitude = Magnitude;
     ExplosionField->Position = HitLocation;
     GeometryCollectionComponent->ApplyPhysicsField(true, EGeometryCollectionPhysicsTypeEnum::Chaos_LinearVelocity, nullptr, ExplosionField);
 
-    // **바디 리스트 다시 구축**
-    GeometryCollectionComponent->SetGenerateOverlapEvents(false);
+    // GeometryCollectionComponent->SetGenerateOverlapEvents(false);
 
     Status = EBlockStatus::Breaking;
     
