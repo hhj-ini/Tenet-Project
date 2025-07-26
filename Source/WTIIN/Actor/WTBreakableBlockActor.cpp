@@ -824,7 +824,7 @@ void AWTBreakableBlockActor::DisableGeometry()
 
     Status = EBlockStatus::Broken;
     
-    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTBREAKABLEOVERLAPCHANNEL);
+    GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTSKILLAREACHANNEL);
 
      GeometryCollectionComponent->MarkRenderStateDirty();
      GeometryCollectionComponent->MarkRenderTransformDirty();

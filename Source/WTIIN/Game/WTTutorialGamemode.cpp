@@ -142,6 +142,7 @@ void AWTTutorialGamemode::OnTutorialEnemyCharacterDied(AWTTutorialEnemyCharacter
 	if (CurrentStatus == ETutorialStatus::AttackNPC)
 	{
 		ChangeStatus(ETutorialStatus::UseSkill);
+		SetBAIndicatorVisible(true);
 		UE_LOG(LogTemp, Warning, TEXT("Current Status - UseSkill"));
 	}
 }
