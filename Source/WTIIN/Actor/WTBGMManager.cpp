@@ -38,6 +38,7 @@ bool AWTBGMManager::LoadBGM()
 	else if (LevelName == "Tutorial")	Path = TEXT("/Game/WTIIN/Sound/BGM/Forest");
 	else if (LevelName == "Desert")		Path = TEXT("/Game/WTIIN/Sound/BGM/Desert");
 	else if (LevelName == "Forest")		Path = TEXT("/Game/WTIIN/Sound/BGM/Forest");
+	else if (LevelName == "City")	Path = TEXT("/Game/WTIIN/Sound/BGM/City.City");
 	else if (LevelName == "Practice")	Path = TEXT("/Game/WTIIN/Sound/BGM/Forest");
 
 	BGMSound = LoadObject<USoundBase>(nullptr, *Path);
