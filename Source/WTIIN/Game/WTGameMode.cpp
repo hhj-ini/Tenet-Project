@@ -33,7 +33,6 @@
 // 임시
 #include "Actor/WTBreakableBlockActor.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Actor/WTBGMManager.h"
 
 #include "WTIIN.h"
 #include "WTIINNetwork.h"
@@ -68,13 +67,6 @@ AWTGameMode::AWTGameMode()
 void AWTGameMode::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// BGMManger 스폰
-	AWTBGMManager* BGMManager = GetWorld()->SpawnActor<AWTBGMManager>(AWTBGMManager::StaticClass(), FTransform::Identity);
-	if (BGMManager)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("BGMManager Spawned"));
-	}
 
 	// 임시
 	TArray<AActor*> FoundActors;

@@ -32,6 +32,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "UI/WTMatchingWaitingWidget.h"
 #include "GameFramework/PlayerInput.h"
+#include "Actor/WTBGMManager.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -124,6 +125,13 @@ void AWTPlayerController::BeginPlay()
 		}
 
 		WTScreenOverlayWidget = CreateWidget<UWTScreenOverlayWidget>(this, WTScreenOverlayWidgetClass);
+
+		// BGMManger 스폰
+		AWTBGMManager* BGMManager = GetWorld()->SpawnActor<AWTBGMManager>(AWTBGMManager::StaticClass(), FTransform::Identity);
+		if (BGMManager)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("BGMManager Spawned"));
+		}
 	}
 
 	//======== 캐릭터 & 팀 선택 =========//
