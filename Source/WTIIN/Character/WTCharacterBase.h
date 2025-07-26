@@ -455,6 +455,12 @@ private:
 
 	bool VerifySkill(float SkillClientTime);
 
+// End Play
+public:
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	class AWTPlayerGrave* PlayerGrave;
+	void CleanUpResources();
 
 // Sound Section
 protected:
