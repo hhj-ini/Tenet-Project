@@ -285,8 +285,8 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 		return;
 	}
 
-	if (GetNetMode() == ENetMode::NM_DedicatedServer)
-	{
+	if (GetNetMode() != ENetMode::NM_Client)
+	{	// 넷모드가 클라이언트가 아닌 연습모드와 넷모드가 데디서버인 환경에서 실행되어야 하는 구문
 		DetectedActors.Add(OtherActor);
 
 		// 영역에 들어온 대상에 대해 모든 효과를 적용합니다.
@@ -305,10 +305,10 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("entered the skill area."));
 		}
 	}
-	else
-	{
-		UE_LOG(LogTemp, Log, TEXT("OnOverlapBegin - Effect Type: %s"), *EffectType.ToString());
-		if (EffectType.Compare(FName("Freeze")))
+
+	if (GetNetMode() != ENetMode::NM_DedicatedServer)
+	{	// 시각적인 부분은 데디를 제외한 모드에서 실행되어야 함
+		if (!Cast<AWTCharacterTabi>(GetOwner()))
 		{
 			return;
 		}
@@ -334,8 +334,8 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	if (GetNetMode() == ENetMode::NM_DedicatedServer)
-	{		
+	if (GetNetMode() != ENetMode::NM_Client)
+	{	// 넷모드가 클라이언트가 아닌 연습모드와 넷모드가 데디서버인 환경에서 실행되어야 하는 구문		
 		// 스킬 사용자는 제거 시에도 무시합니다.
 		if (OtherActor == SkillOwner)
 		{
@@ -360,8 +360,9 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 			UE_LOG(LogTemp, Log, TEXT("%s %s"), *OtherActor->GetName(), TEXT("left the skill area."));
 		}
 	}
-	else
-	{
+
+	if (GetNetMode() != ENetMode::NM_DedicatedServer)
+	{	// 시각적인 부분은 데디를 제외한 모드에서 실행되어야 함
 		if (Cast<AWTCharacterTabi>(GetOwner()))
 		{
 			UE_LOG(LogTemp, Log, TEXT("FreezeCompare - Effect Type: %s"), *EffectType.ToString());
