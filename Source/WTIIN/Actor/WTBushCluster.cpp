@@ -31,7 +31,6 @@ AWTBushCluster::AWTBushCluster()
         BushInstances->SetStaticMesh(MeshAsset.Object);
     }
 
-
     // 부시 내부 플레이어 감지는 각자 클라이언트에서 담당
     PrimaryActorTick.bCanEverTick = true;
     ClusterVolume = CreateDefaultSubobject<UBoxComponent>(TEXT("ClusterVolume"));
