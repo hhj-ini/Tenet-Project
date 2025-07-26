@@ -7,20 +7,26 @@
 
 void UWTMatchingWaitingWidget::NativeConstruct()
 {
-	FMapInfo GrassGarden;
-	GrassGarden.MapName = TEXT("풀숲 정원");
-	GrassGarden.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/GrassGarden.GrassGarden");
-	MapInfoTable.Add(1, GrassGarden);
+	{
+		FMapInfo GrassGarden;
+		GrassGarden.MapName = TEXT("풀숲 정원");
+		GrassGarden.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/GrassGarden.GrassGarden");
+		MapInfoTable.Add(1, GrassGarden);
+	}
 
-	FMapInfo MineDesert;
-	MineDesert.MapName = TEXT("폐광 사막");
-	MineDesert.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/MineDesert.MineDesert");
-	MapInfoTable.Add(2, MineDesert);
+	{
+		FMapInfo MineDesert;
+		MineDesert.MapName = TEXT("폐광 사막");
+		MineDesert.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/MineDesert.MineDesert");
+		MapInfoTable.Add(2, MineDesert);
+	}
 
-	FMapInfo TimeTown;
-	MineDesert.MapName = TEXT("타임 타운");
-	MineDesert.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/TimeTown.TimeTown");
-	MapInfoTable.Add(3, TimeTown);
+	{
+		FMapInfo TimeTown;
+		TimeTown.MapName = TEXT("타임 타운");
+		TimeTown.ImagePath = TEXT("/Game/WTIIN/UI/Resource/MapSnapshots/TimeTown.TimeTown");
+		MapInfoTable.Add(3, TimeTown);
+	}
 
 	PlayAnimation(MatchingWaitAnim, 0.f, 0, EUMGSequencePlayMode::Forward, 1.f, false);
 	PlayAnimation(MatchingBackground, 0.f, 0, EUMGSequencePlayMode::Forward, 1.f, false);

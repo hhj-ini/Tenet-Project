@@ -87,7 +87,7 @@ void AWTSkillArea::BeginPlay()
 	Super::BeginPlay();
 
 	// 영역 생성 후 짧은 지연을 준 뒤 겹치는 액터들을 체크합니다.
-	if (GetNetMode() == ENetMode::NM_DedicatedServer)
+	if (GetNetMode() != ENetMode::NM_Client)
 	{
 		FTimerHandle DelayHandle;
 		GetWorldTimerManager().SetTimer(DelayHandle, [this]()
@@ -193,8 +193,8 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 	SetLifeSpan(LifeTime);
 
 	float ScaleFactor = SkillRadius / 50.f;
-	if (GetNetMode() == ENetMode::NM_DedicatedServer)
-	{
+	if (GetNetMode() != ENetMode::NM_Client)
+	{	// 넷모드가 클라이언트가 아닌 연습모드와 넷모드가 데디서버인 환경에서 실행되어야 하는 구문
 		CollisionComponent->SetSphereRadius(SkillRadius);
 
 		// SkillEffectClasses에 미리 저장된 모든 효과 클래스 중에서 원하는 효과를 찾음.
@@ -215,7 +215,7 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 
 		// 만약 원하는 효과가 없다면 기본 효과(예: Freeze)를 사용
 		if (!SelectedEffectClass)
-		{
+		{	
 			UE_LOG(LogTemp, Log, TEXT("Can't find correct SkillEffect Name!"));
 			SelectedEffectClass = UWTFreezeSkillEffect::StaticClass();
 		}
@@ -233,8 +233,9 @@ void AWTSkillArea::InitializeSkillArea(AActor* InOwner, UMaterialInstance* BaseM
 				FString::Printf(TEXT("Skill Area Initialized: Radius = %.2f, LifeTime = %.2f, Effect = %s"), SkillRadius, LifeTime, *InEffectType.ToString()));
 		}
 	}
-	else
-	{
+
+	if (GetNetMode() != ENetMode::NM_DedicatedServer)
+	{	// 시각적인 부분은 데디를 제외한 모드에서 실행되어야 함
 		if (BaseMaterial)
 		{
 			// 1) 크기 조절

@@ -69,7 +69,7 @@ public:
 	{
 		std::cout << "CloseSession - thread num : " << std::this_thread::get_id() << std::endl;
 		std::cout << "Client [" << nSessionID << "] end Connection." << std::endl;
-
+		MatchMaker.RemoveSessionFromPlayerQueue(m_SessionList[nSessionID]);
 		m_SessionList[nSessionID]->Socket().close();
 
 		m_ListLock.lock();
