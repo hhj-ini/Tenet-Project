@@ -347,6 +347,12 @@ void UWTSelectCharacter::OnDescentButtonClicked()
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
 	}
+
+	if (!Cast<AWTPlayerController>(GetOwningPlayer()))
+	{
+		EnableAllButtons();
+		DescentButton->SetIsEnabled(false);
+	}
 }
 
 void UWTSelectCharacter::OnRicoButtonClicked()
@@ -355,6 +361,12 @@ void UWTSelectCharacter::OnRicoButtonClicked()
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
+
+	if (!Cast<AWTPlayerController>(GetOwningPlayer()))
+	{
+		EnableAllButtons();
+		RicoButton->SetIsEnabled(false);
 	}
 }
 
@@ -365,6 +377,12 @@ void UWTSelectCharacter::OnMadButtonClicked()
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
 	}
+
+	if (!Cast<AWTPlayerController>(GetOwningPlayer()))
+	{
+		EnableAllButtons();
+		MadButton->SetIsEnabled(false);
+	}
 }
 
 void UWTSelectCharacter::OnSleyButtonClicked()
@@ -373,6 +391,12 @@ void UWTSelectCharacter::OnSleyButtonClicked()
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
+
+	if (!Cast<AWTPlayerController>(GetOwningPlayer()))
+	{
+		EnableAllButtons();
+		SleyButton->SetIsEnabled(false);
 	}
 }
 
@@ -383,6 +407,12 @@ void UWTSelectCharacter::OnSigButtonClicked()
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
 	}
+
+	if (!Cast<AWTPlayerController>(GetOwningPlayer()))
+	{
+		EnableAllButtons();
+		SigButton->SetIsEnabled(false);
+	}
 }
 
 void UWTSelectCharacter::OnTabiButtonClicked()
@@ -392,6 +422,12 @@ void UWTSelectCharacter::OnTabiButtonClicked()
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
 	}
+
+	if (!Cast<AWTPlayerController>(GetOwningPlayer()))
+	{
+		EnableAllButtons();
+		TabiButton->SetIsEnabled(false);
+	}
 }
 
 void UWTSelectCharacter::OnForceButtonClicked()
@@ -400,6 +436,12 @@ void UWTSelectCharacter::OnForceButtonClicked()
 	if (OnCharacterChangedDelegate.IsBound())
 	{
 		OnCharacterChangedDelegate.Execute(SelectedCharacter);
+	}
+
+	if (!Cast<AWTPlayerController>(GetOwningPlayer()))
+	{
+		EnableAllButtons();
+		ForceButton->SetIsEnabled(false);
 	}
 }
 
@@ -506,18 +548,20 @@ void UWTSelectCharacter::ChangeButtonState(uint8 InCharacterType, FText InName)
 		return;
 	}
 	
-
-	if (!CurrState)
-	{	
-		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::None);
-		TargetText->SetVisibility(ESlateVisibility::Hidden);
-	}
-	else
+	if (Cast<AWTPlayerController>(GetOwningPlayer()))
 	{
-		ChangeButtonOverlayImage(ChangeButton, EButtonStatus::Selected);
-		TargetText->SetText(InName);
-		TargetText->SetVisibility(ESlateVisibility::HitTestInvisible);
-		
-	}
+		if (!CurrState)
+		{
+			ChangeButtonOverlayImage(ChangeButton, EButtonStatus::None);
+			TargetText->SetVisibility(ESlateVisibility::Hidden);
+		}
+		else
+		{
+			ChangeButtonOverlayImage(ChangeButton, EButtonStatus::Selected);
+			TargetText->SetText(InName);
+			TargetText->SetVisibility(ESlateVisibility::HitTestInvisible);
+
+		}
+	}	
 	PlaySelectCharacterSound();
 }
