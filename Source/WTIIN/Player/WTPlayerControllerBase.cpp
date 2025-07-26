@@ -506,16 +506,20 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 				if (ExistPawn)
 				{
 					AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ExistPawn);
-					if (WTCharacter)
+					if (WTCharacter->CanAttack())
 					{
-						WTCharacter->AttackWithDirection(AttackAngleDegrees + 90); // 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
+						WTCharacter->AttackWithDirection(AttackAngleDegrees + 90);
+						// 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
 					}
 				}
 			}
 			else
 			{
 				// 클릭만 했을 때 처리
-				Attack();
+				if (PlayerCharacter->CanAttack())
+				{
+					PlayerCharacter->Attack();
+				}
 			}
 		}
 	}

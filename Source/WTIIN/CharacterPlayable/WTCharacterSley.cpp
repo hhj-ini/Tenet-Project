@@ -180,6 +180,8 @@ void AWTCharacterSley::Attack()
 {
     Super::Attack();
 
+    if (!bCanAttack) return;
+
     // 타이머로 딜레이 주기
     if (EffectDelay > 0.f)
     {

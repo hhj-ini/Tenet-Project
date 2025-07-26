@@ -452,6 +452,9 @@ uint8 AWTCharacterBase::GetLocalPlayerTeam() const
 
 void AWTCharacterBase::Attack()
 {
+	// 공격 대기 중이면 무시 (중복 공격 방지)
+	if (!bCanAttack) return;
+
 	// 무적 상태일 때 공격 입력 무시
 	if (bIsInvincible)
 	{

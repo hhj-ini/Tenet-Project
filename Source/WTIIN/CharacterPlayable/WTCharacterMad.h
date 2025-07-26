@@ -31,6 +31,7 @@ public:
     UPROPERTY(EditDefaultsOnly, Category = VFX)
     UNiagaraSystem* SkillEffect;
 
+    virtual void Attack() override;
 
 protected:
     // 2초 후에 실제 충돌체크를 수행하는 함수

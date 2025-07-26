@@ -444,6 +444,8 @@ protected:
 	float SkillTime = 0.0f;
 
 // Attack Replecation Section
+public:
+	bool CanAttack() const { return bCanAttack; }
 protected:
 	// 공격 가능 변수
 	UPROPERTY()
