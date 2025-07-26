@@ -36,7 +36,7 @@ AWTTargetIndicator::AWTTargetIndicator()
 		DiscComponent->SetStaticMesh(DiscMesh.Object);
 		// 기본 Cylinder 반지름 약 50cm → 150cm 목표 → 스케일XY = 150/50 = 3
 		// 두께는 거의 0에 가깝게 (0.01f)
-		DiscComponent->SetRelativeScale3D(FVector(9.f, 9.f, 0.01f));
+		DiscComponent->SetRelativeScale3D(FVector(9.f, 9.f, 1.f));
 		DiscComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		// Flat하여 바닥에 붙도록 회전
 		DiscComponent->SetRelativeRotation(FRotator(90.f, 0.f, 0.f));
