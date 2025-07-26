@@ -17,9 +17,9 @@ void AWTTutorialEnemyCharacter::SetPracticeMode(bool Mode)
 
 	FWTCharacterBaseStat NewStat;
 	NewStat.MaxHp = Stat->GetBaseStat().MaxHp + 5000;
-	NewStat.AutoGenHp = Stat->GetBaseStat().AutoGenHp + 1000;
+	NewStat.AutoGenHp = Stat->GetBaseStat().AutoGenHp + 2000;
 	Stat->SetModifierStat(NewStat);
-
+	Stat->SetHp(NewStat.MaxHp);
 	Super::BeginPlay();
 }
 
