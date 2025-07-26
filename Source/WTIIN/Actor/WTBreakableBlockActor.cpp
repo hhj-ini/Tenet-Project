@@ -222,6 +222,7 @@ void AWTBreakableBlockActor::CapturePreBreakStates()
     }
 }
 
+
 void AWTBreakableBlockActor::CapturePostBreakStates()
 {
     if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
