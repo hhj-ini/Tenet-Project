@@ -21,6 +21,7 @@
 #include "EngineUtils.h"
 #include "Components/PrimitiveComponent.h"
 #include "Actor/WTBALocationIndicator.h"
+#include "DrawDebugHelpers.h"
 
 TSet<TWeakObjectPtr<AWTBreakableBlockActor>> AWTBreakableBlockActor::InvalidActors;
 
@@ -348,6 +349,8 @@ void AWTBreakableBlockActor::DestroyActor()
     
     GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
 
+    CreateOverlapVolume();
+
     // 파괴되었다고 알림 (튜토리얼용)
     OnTargetActorDestroyed.Broadcast(this);
 }
@@ -597,6 +600,8 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
         }
     }
     
+    NormalImpulseVector = Hit.ImpactNormal;
+    UE_LOG(LogTemp, Warning, TEXT("ImpactNormal - %s"), *NormalImpulseVector.ToString());
     if (Status == EBlockStatus::Unbroken)
     {
         // 캐릭터 충돌 처리
@@ -962,6 +967,66 @@ void AWTBreakableBlockActor::CompleteRestore()
 
     // Actor 파괴
     Destroy();
+}
+
+void AWTBreakableBlockActor::CreateOverlapVolume()
+{
+    FVector BoxExtent = GeometryCollectionComponent->Bounds.BoxExtent;
+    float SideLength = BoxExtent.X * 3.0f;
+
+    FVector OffsetVector = NormalImpulseVector.GetSafeNormal() * SideLength;
+    FVector SpawnLocation = HitLocation + OffsetVector;
+    FRotator SpawnRotation = FRotationMatrix::MakeFromZ(NormalImpulseVector.GetSafeNormal()).Rotator();
+
+    if (!DamageVolume)
+    {
+        DamageVolume = NewObject<UBoxComponent>(this, TEXT("Damage Volume"));
+        DamageVolume->RegisterComponent();
+        DamageVolume->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
+        DamageVolume->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        DamageVolume->SetCollisionResponseToAllChannels(ECR_Ignore);
+        DamageVolume->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Overlap);
+        DamageVolume->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Overlap);
+    }
+
+    DamageVolume->SetWorldLocation(SpawnLocation);
+    DamageVolume->SetWorldRotation(SpawnRotation);
+    DamageVolume->SetBoxExtent(BoxExtent * 2.2);
+
+    GetOverlappingPlayers();
+
+    DrawDebugBox(
+        GetWorld(),
+        DamageVolume->GetComponentLocation(),        // 중심 좌표
+        DamageVolume->GetScaledBoxExtent(),          // Half-Extent
+        DamageVolume->GetComponentQuat(),            // 회전
+        FColor::Red,                                 // 색상
+        true,                                        // 지속 여부 (true면 영구)
+        5.0f,                                        // 지속 시간 (초) — false일 경우만 적용
+        0,                                           // Depth priority
+        2.0f                                         // 선 굵기
+    );
+}
+
+void AWTBreakableBlockActor::GetOverlappingPlayers()
+{
+    OverlappingPlayers.Empty();
+
+    if (DamageVolume)
+    {
+        TArray<AActor*> OverlappingActors;
+        DamageVolume->GetOverlappingActors(OverlappingActors);
+
+        for (AActor* OverlappingActor : OverlappingActors)
+        {
+            AWTCharacterBase* Player = Cast<AWTCharacterBase>(OverlappingActor);
+            if (Player)
+            {
+                OverlappingPlayers.Add(Player);
+                UE_LOG(LogTemp, Warning, TEXT("OverlappingPlayers.Add - %s"), *Player->GetName())
+            }
+        }
+    }
 }
 
 float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)

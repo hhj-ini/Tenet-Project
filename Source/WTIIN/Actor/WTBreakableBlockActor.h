@@ -86,10 +86,15 @@ private:
 	UPROPERTY()
 	class UBoxComponent* OverlapBox;
 
+	UPROPERTY()
+	class UBoxComponent* DamageVolume;
+
 	// 타이머 핸들
 	FTimerHandle DestroyTimerHandle;
 	FTimerHandle RestoreTimerHandle;
 	FTimerHandle DisableTimerHandle;
+
+	TArray<class AWTCharacterBase*> OverlappingPlayers;
 
 	// 상태 관리 용도
 	EBlockStatus Status = EBlockStatus::Unbroken;
@@ -158,6 +163,9 @@ private:
 
 	void CompleteRestore();
 
+	void CreateOverlapVolume();
+	void GetOverlappingPlayers();
+
 	// 근접공격 감지용
 	float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
@@ -194,6 +202,7 @@ private:
 	// 타격 위치
 	UPROPERTY(Replicated)
 	FVector_NetQuantize HitLocation;
+	FVector_NetQuantize NormalImpulseVector;
 
 private:
 	// 데미지 가하는 대상 처리하기 위한 플레이어 컨트롤러
