@@ -172,22 +172,7 @@ void AWTPlayerControllerBase::ProcessMoveInput(const FVector2D& Offset)
 			WorldDir *= -1.f;
 	}
 
-	// 최대 반경
-	float MaxRadius = 0.f;
-	if (MoveButtonWidget->MoveGuideImage)
-	{
-		if (UCanvasPanelSlot* PanSlot = Cast<UCanvasPanelSlot>(MoveButtonWidget->MoveGuideImage->Slot))
-		{
-			MaxRadius = PanSlot->GetSize().X * 0.5f;
-		}
-	}
-
-	// 세기
-	float Strength = (MaxRadius > 0.f)
-		? FMath::Clamp(Offset.Size() / MaxRadius, 0.f, 1.f)
-		: 0.f;
-
-	if (!WorldDir.IsNearlyZero() && Strength > 0.f)
+	if (!WorldDir.IsNearlyZero())
 	{
 		WorldDir.Normalize();
 
@@ -195,10 +180,10 @@ void AWTPlayerControllerBase::ProcessMoveInput(const FVector2D& Offset)
 		FRotator DesiredRot = FRotationMatrix::MakeFromX(WorldDir).Rotator();
 		SetControlRotation(DesiredRot);
 
-		// 이동 입력
+		// 항상 최대 속도로 이동
 		if (APawn* MovePawn = GetPawn())
 		{
-			MovePawn->AddMovementInput(WorldDir, Strength);
+			MovePawn->AddMovementInput(WorldDir, 1.0f);
 		}
 	}
 }
@@ -214,18 +199,21 @@ void AWTPlayerControllerBase::SetAttackWidgetInput(bool NewState)
 	UE_LOG(LogTemp, Log, TEXT("SetAttackWidgetInput: %s"), NewState ? TEXT("Enable") : TEXT("Disable"));
 
 	// 버튼 활성화/비활성화
+	bIsAttackButtonPressed = false;
 	AttackButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerControllerBase::SetSkillWidgetInput(bool NewState)
 {
 	if (!SkillButtonWidget) return;
+	bIsSkillButtonPressed = false;
 	SkillButtonWidget->SetIsEnabled(NewState);
 }
 
 void AWTPlayerControllerBase::SetMoveWidgetInput(bool NewState)
 {
 	if (!MoveButtonWidget) return;
+	bIsMoveButtonPressed = false;
 	MoveButtonWidget->SetIsEnabled(NewState);
 }
 
