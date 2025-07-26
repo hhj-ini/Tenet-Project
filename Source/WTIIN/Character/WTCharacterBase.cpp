@@ -1219,14 +1219,16 @@ void AWTCharacterBase::PlayDeadAnimation()
 		float DeadTime = DeadMontage->GetPlayLength();
 
 		// 타이머 콜백: 부활 플래그가 false일 때만 캐릭터를 숨깁니다.
-		GetWorldTimerManager().SetTimer(DeadAnimEndHandle, FTimerDelegate::CreateLambda([this]
-			{
+		GetWorldTimerManager().SetTimer(DeadAnimEndHandle,
+			FTimerDelegate::CreateWeakLambda(this, [this] {
 				if (!bInstantResurrected)
 				{
 					this->SetActorHiddenInGame(true);
 				}
-				GetCharacterMovement()->GravityScale = 1.0f;	// 중력 원래대로
-			}), DeadTime, false);
+				GetCharacterMovement()->GravityScale = 1.0f; // 중력 원래대로
+				}),
+			DeadTime, false);
+
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
 }
