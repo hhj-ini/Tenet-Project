@@ -1862,6 +1862,10 @@ void AWTCharacterBase::ClientRPCRewind_Implementation(AWTCharacterBase* Characte
 	}
 
 	CharacterToPlay->EnableInvincibility();
+	if (CharacterToPlay->InvincibilitySphere)
+	{
+		CharacterToPlay->InvincibilitySphere->SetHiddenInGame(false); // 항상 보이도록 강제
+	}
 	CharacterToPlay->DisableController();
 	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTREDTEAMPAWNCHANNEL, ECR_Ignore);
 	CharacterToPlay->GetCapsuleComponent()->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Ignore);
