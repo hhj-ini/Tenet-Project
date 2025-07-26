@@ -481,10 +481,12 @@ void AWTCharacterBase::Attack()
 
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
-	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle, FTimerDelegate::CreateLambda([&] {
-		bCanAttack = true;
-		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
-		}), AttackEndTime, false);
+	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle,
+		FTimerDelegate::CreateWeakLambda(this, [this] {
+			bCanAttack = true;
+			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+			}),
+		AttackEndTime, false);
 	
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
