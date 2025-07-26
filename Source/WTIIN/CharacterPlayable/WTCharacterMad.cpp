@@ -146,14 +146,18 @@ void AWTCharacterMad::AttackHitCheck()
         }
     }
 
-    // 1초 뒤에 충돌체크할 타이머 설정
-    FTimerHandle TimerHandle;
-    GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTCharacterMad::PerformDelayedAttackHitCheck, 1.0f, false);
+    if (IsLocallyControlled())
+    {
+        // 1초 뒤에 충돌체크할 타이머 설정
+        FTimerHandle TimerHandle;
+        GetWorldTimerManager().SetTimer(TimerHandle, this, &AWTCharacterMad::PerformDelayedAttackHitCheck, 1.0f, false);
+    }
 }
 
 void AWTCharacterMad::SpawnAttackEffect()
 {
     // EffectRot을 받아와야해서 AttackHitCheck에 구현했습니다.
+    AttackHitCheck();
 }
 
 void AWTCharacterMad::PerformDelayedAttackHitCheck()
