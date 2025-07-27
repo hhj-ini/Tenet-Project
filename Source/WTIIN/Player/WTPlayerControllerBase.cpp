@@ -388,6 +388,8 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 		WorldDragDir.Normalize();
 	}
 
+	CachedAttackDragDelta = DragDelta;
+
 	// 플레이어의 기준 위치 (예: 액터의 중심)
 	APawn* ControlledPawn = GetPawn();
 	if (!ControlledPawn)
@@ -493,9 +495,8 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 		}
 		else
 		{
-			// 인디케이터 기능이 없으면 기존 공격 처리
-			FVector2D ReleasePosition = InMouseEvent.GetScreenSpacePosition();
-			FVector2D Delta = ReleasePosition - AttackButtonInitialPosition;
+			// 일반 인디케이터 기능처리
+			FVector2D Delta = CachedAttackDragDelta;
 
 			// 현재 컨트롤되는 캐릭터가 bInvertInput 상태이면 Delta 반전
 			AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
@@ -511,10 +512,13 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 				CurrentAttackIndicator = nullptr;
 			}
 
-			if (Delta.SizeSquared() > 5.f) // 임계값 조정
+			if (Delta.SizeSquared() > FMath::Square(5.0f)) // 임계값 조정
 			{
-				float AngleRadians = FMath::Atan2(Delta.Y, Delta.X);
-				float AttackAngleDegrees = FMath::RadiansToDegrees(AngleRadians);
+				float Deg = FMath::RadiansToDegrees(FMath::Atan2(Delta.Y, Delta.X));
+				FRotator NewRot(0.0f, Deg - 90, 0.0f);
+
+				PlayerCharacter->SetActorRotation(NewRot);
+				PlayerCharacter->GetController()->SetControlRotation(NewRot);
 
 				APawn* ExistPawn = GetPawn();
 				if (ExistPawn)
@@ -522,7 +526,7 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 					AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ExistPawn);
 					if (WTCharacter->CanAttack())
 					{
-						WTCharacter->AttackWithDirection(AttackAngleDegrees + 90);
+						WTCharacter->AttackWithDirection(Deg - 90);
 						// 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
 					}
 				}
@@ -658,7 +662,7 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 	if (!bIsSkillButtonPressed)
 		return;
 
-	if (!AttackButtonWidget || !AttackButtonWidget->AttackButtonBase)
+	if (!SkillButtonWidget || !SkillButtonWidget->SkillButtonBase)
 		return;
 
 	APawn* ControlledPawn = GetPawn();
@@ -677,7 +681,7 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 	FVector2D AbsCenter = BaseGeom.GetAbsolutePosition()
 		+ BaseGeom.GetAbsoluteSize() * 0.5f;
 
-	// 3) 위젯 루트(AttackButtonWidget) 기하 정보
+	// 3) 위젯 루트(SkillButtonWidget) 기하 정보
 	const FGeometry& WidgetGeom =
 		SkillButtonWidget->GetCachedGeometry();
 
@@ -726,6 +730,9 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 	{
 		WorldDir.Normalize();
 	}
+
+	// 드래그 Δ가 최종 확정된 시점에 저장
+	CachedSkillDragDelta = DragDelta;
 
 	if (CurrentSkillIndicator)
 	{
@@ -872,36 +879,32 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 	}
 	else if (PlayerCharacter->IsUsingSkillJoystick() && !PlayerCharacter->IsUsingSkillIndicator()) // 드래그 방식만 처리 (Rico, Sley)
 	{
-		// 1) 화면 Δ 계산
-		FVector2D ReleasePos = InMouseEvent.GetScreenSpacePosition();
-		FVector2D Delta = ReleasePos - SkillButtonInitialPosition;
-		if (PlayerCharacter->IsInvertInputEnabled())
-			Delta *= -1.0f;
+		// 1) 저장된 Δ 꺼내오기
+		FVector2D DragDelta = CachedSkillDragDelta;
 
-		// 2) 월드 벡터 매핑
-		FVector WorldDir(-Delta.Y, Delta.X, 0.0f);
-		if (WorldDir.SizeSquared() > FMath::Square(5.0f))
+		// 2) 입력 반전 처리
+		if (PlayerCharacter->IsInvertInputEnabled())		
+			DragDelta *= -1.0f;
+
+		// 3) 충분히 드래그했으면 방향 적용
+		if (DragDelta.SizeSquared() > FMath::Square(5.0f))
 		{
-			WorldDir.Normalize();
-			float Deg = FMath::RadiansToDegrees(FMath::Atan2(WorldDir.Y, WorldDir.X));;
+			float Deg = FMath::RadiansToDegrees(FMath::Atan2(DragDelta.Y, DragDelta.X));
+			FRotator NewRot(0.0f, Deg - 90, 0.0f);
 
-			// 로컬 회전 
-			FRotator LocalRot(0.0f, Deg, 0.0f);
-			PlayerCharacter->SetActorRotation(LocalRot);
-			PlayerCharacter->GetController()->SetControlRotation(LocalRot);
+			PlayerCharacter->SetActorRotation(NewRot);
+			PlayerCharacter->GetController()->SetControlRotation(NewRot);
 
-			// cache 갱신 & RPC 호출
-			FVector ToCache(0.0f, 0.0f, Deg);
-			CachedSkillRemote = ToCache;
-			ServerRPCSetCachedSkillRemote(ToCache);
+			// 서버 동기화
+			CachedSkillRemote = FVector(0.f, 0.f, Deg - 90);
+			ServerRPCSetCachedSkillRemote(CachedSkillRemote);
 
 			if (CurrentAttackIndicator)
 			{
 				CurrentAttackIndicator->Destroy();
 				CurrentAttackIndicator = nullptr;
 			}
-
-			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Skill Direction: %.1f°"), Deg);
 		}
 		else
 		{	
