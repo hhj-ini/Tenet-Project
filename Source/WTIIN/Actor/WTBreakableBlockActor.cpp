@@ -86,13 +86,11 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 
     BlockBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Block Box Collision Component"));
     BlockBox->SetupAttachment(RootComponent);
-    BlockBox->RegisterComponent();
     BlockBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
     BlockBox->SetGenerateOverlapEvents(false);
 
     OverlapBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Overlap Box Collision Component"));
     OverlapBox->SetupAttachment(RootComponent);
-    OverlapBox->RegisterComponent();
     OverlapBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOROVERLAP);
     OverlapBox->SetGenerateOverlapEvents(true);
 
