@@ -347,7 +347,6 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 	FVector2D LocalCenter = WidgetGeom.AbsoluteToLocal(AbsCenter);
 	DragDelta = LocalTouch - LocalCenter;
 
-
 	// 입력이 반전된 플레이어 처리
 	AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
 	if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
