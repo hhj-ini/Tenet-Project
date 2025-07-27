@@ -24,7 +24,7 @@ protected:
 
 public:	
 	bool LoadBGM();
-	bool LoadBGM(FString* Path);
+	bool LoadBGM(FString Path);
 
 	void PlayBGM();
 

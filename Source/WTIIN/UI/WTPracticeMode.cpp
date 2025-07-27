@@ -38,6 +38,8 @@ void UWTPracticeMode::OnExitButtonClicked()
 	{
 		AddFadeOutWidgetToViewport();
 	}
+
+	ExitButton->SetIsEnabled(false);
 }
 
 void UWTPracticeMode::OnFadeOutWidgetFinished()

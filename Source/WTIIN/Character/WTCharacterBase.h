@@ -444,6 +444,8 @@ protected:
 	float SkillTime = 0.0f;
 
 // Attack Replecation Section
+public:
+	bool CanAttack() const { return bCanAttack; }
 protected:
 	// 공격 가능 변수
 	UPROPERTY()
@@ -455,6 +457,12 @@ private:
 
 	bool VerifySkill(float SkillClientTime);
 
+// End Play
+public:
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	class AWTPlayerGrave* PlayerGrave;
+	void CleanUpResources();
 
 // Sound Section
 protected:

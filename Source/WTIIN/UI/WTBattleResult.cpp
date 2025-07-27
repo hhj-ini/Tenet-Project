@@ -15,6 +15,7 @@
 #include "UI/WTLoadingBeforeIngame.h"
 #include "Components/HorizontalBox.h"
 #include "Components/CanvasPanel.h"
+#include "Actor/WTBGMManager.h"
 
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
@@ -442,5 +443,25 @@ void UWTBattleResult::MappingMaterialToImage()
 
 		DynamicMat->SetTextureParameterValue(FName("Input"), RT);
 		EnemyCharacterImages[i]->SetBrushFromMaterial(DynamicMat);
+	}
+}
+
+void UWTBattleResult::SetBGM()
+{
+	UWorld* World = GetWorld();
+	if (World)
+	{
+		TArray<AActor*> FoundActors;
+		UGameplayStatics::GetAllActorsOfClass(World, AWTBGMManager::StaticClass(), FoundActors);
+		if (FoundActors.Num() > 1)
+		{
+			AWTBGMManager* BGMManager = Cast<AWTBGMManager>(FoundActors[0]);
+			if (BGMManager)
+			{
+				const FString Path = "/Game/WTIIN/Sound/BGM/BattleResult";
+				BGMManager->LoadBGM(Path);
+				BGMManager->PlayBGM();
+			}
+		}
 	}
 }

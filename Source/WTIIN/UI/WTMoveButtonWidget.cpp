@@ -3,6 +3,7 @@
 
 #include "UI/WTMoveButtonWidget.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
+#include "Character/WTCharacterBase.h"
 #include "Components/CanvasPanelSlot.h"
 
 void UWTMoveButtonWidget::NativeConstruct()
@@ -29,22 +30,22 @@ void UWTMoveButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 {
     Super::NativeTick(MyGeometry, InDeltaTime);
 
-    if (bAnimatingReturn)
+    // 항상 방향 벡터 계산
+    FVector2D Dir = CurrentKnobOffset;
+    if (Dir.Size() < 5.0f)
     {
-        // 부드럽게 중앙으로 복귀 (보간)
-        CurrentKnobOffset = FMath::Vector2DInterpTo(CurrentKnobOffset, FVector2D::ZeroVector, InDeltaTime, ReturnSpeed);
-        UpdateKnobPosition(CurrentKnobOffset);
-
-        if (CurrentKnobOffset.Size() < 1.0f)
+        if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
         {
-            CurrentKnobOffset = FVector2D::ZeroVector;
-            bAnimatingReturn = false;
-            if (MoveGuideImage)
-            {
-                MoveGuideImage->SetVisibility(ESlateVisibility::Hidden);
-            }
+            FVector Forward = Char->GetActorForwardVector();
+            Dir = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
         }
     }
+    else
+    {
+        Dir = Dir.GetSafeNormal();
+    }
+
+    CurrentKnobOffset = Dir;
 }
 
 FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
@@ -52,13 +53,13 @@ FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, co
     // MoveButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
     FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
 
-    FVector2D MovekButtonLocalPosition = DraggingMoveButton->GetCachedGeometry().GetAbsolutePosition() +
-        (DraggingMoveButton->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
-    // MoveButtonImage의 절대 중심을 위젯의 로컬 좌표로 변환
-    JoystickCenter = InGeometry.AbsoluteToLocal(MovekButtonLocalPosition);
+    // MoveButtonBase의 절대 중심 좌표 가져오기
+    FVector2D BaseCenterAbs = MoveButtonBase->GetCachedGeometry().GetAbsolutePosition() +
+        (MoveButtonBase->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
+    // MoveButtonBase의 절대 중심을 위젯의 로컬 좌표로 변환
+    JoystickCenter = InGeometry.AbsoluteToLocal(BaseCenterAbs);
 
-    // 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 MoveButtonImage의 영역을 체크)
-    //if (MoveButtonBase->GetCachedGeometry().IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+    // 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 DraggingMoveButton의 영역을 체크)
     if (InGeometry.IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
     {
         bIsButtonPressed = true;
@@ -120,8 +121,12 @@ FReply UWTMoveButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, cons
     if (bIsButtonPressed)
     {
         bIsButtonPressed = false;
-        // 터치 종료 시 중앙으로 복귀 애니메이션 시작
-        bAnimatingReturn = true;
+        bAnimatingReturn = false;                // 애니메이션 비활성화
+        CurrentKnobOffset = FVector2D::ZeroVector;
+        UpdateKnobPosition(CurrentKnobOffset);   // 바로 중앙으로 이동
+
+        if (MoveGuideImage)
+            MoveGuideImage->SetVisibility(ESlateVisibility::Hidden);
 
         OnMoveTouchEnded.Broadcast(InGeometry, InGestureEvent);
         return FReply::Handled().ReleaseMouseCapture();

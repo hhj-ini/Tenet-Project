@@ -96,6 +96,14 @@ AWTCharacterMad::AWTCharacterMad()
     AttackIndicatorSpec.Shape = EIndicatorShape::Rectangle;
 }
 
+void AWTCharacterMad::Attack()
+{
+    if (!bCanAttack) return;
+
+    Super::Attack();
+    SpawnAttackEffect(); // 이펙트 스폰 로직
+}
+
 void AWTCharacterMad::AttackHitCheck()
 {
     // 공격 시작 시 캐싱

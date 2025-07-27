@@ -39,10 +39,10 @@ private:
 	USceneComponent* RootSceneComponent;
 
 	UPROPERTY(VisibleAnywhere)
-	class UDecalComponent* CircleDecalComponent;
+	class UStaticMeshComponent* CircleMeshComponent;
 
 	UPROPERTY(VisibleAnywhere)
-	class UDecalComponent* RangeDecalComponent;
+	class UStaticMeshComponent* RangeMeshComponent;
 
 	float SkillRange;
 	float SkillSize;

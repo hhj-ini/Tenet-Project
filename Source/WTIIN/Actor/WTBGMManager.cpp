@@ -12,7 +12,7 @@ AWTBGMManager::AWTBGMManager()
 	PrimaryActorTick.bCanEverTick = false;
 
 	AudioComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("AudioComponent"));
-	AudioComponent->SetupAttachment(RootComponent);
+	RootComponent = AudioComponent;
 }
 
 // Called when the game starts or when spawned
@@ -38,9 +38,12 @@ bool AWTBGMManager::LoadBGM()
 	else if (LevelName == "Tutorial")	Path = TEXT("/Game/WTIIN/Sound/BGM/Forest");
 	else if (LevelName == "Desert")		Path = TEXT("/Game/WTIIN/Sound/BGM/Desert");
 	else if (LevelName == "Forest")		Path = TEXT("/Game/WTIIN/Sound/BGM/Forest");
+	else if (LevelName == "City")		Path = TEXT("/Game/WTIIN/Sound/BGM/City");
 	else if (LevelName == "Practice")	Path = TEXT("/Game/WTIIN/Sound/BGM/Forest");
+	else								Path = TEXT("/Game/WTIIN/Sound/BGM/Forest"); // 로드할 BGM을 찾지 못했을 경우 Forest BGM 재생
 
 	BGMSound = LoadObject<USoundBase>(nullptr, *Path);
+	UE_LOG(LogTemp, Warning, TEXT("Current BGM Sound Path: %s"), *Path);
 
 	if (BGMSound)
 	{
@@ -53,9 +56,9 @@ bool AWTBGMManager::LoadBGM()
 	return false;
 }
 
-bool AWTBGMManager::LoadBGM(FString* Path)
+bool AWTBGMManager::LoadBGM(FString Path)
 {
-	BGMSound = LoadObject<USoundBase>(nullptr, **Path);
+	BGMSound = LoadObject<USoundBase>(nullptr, *Path);
 
 	if (BGMSound)
 	{
@@ -63,6 +66,7 @@ bool AWTBGMManager::LoadBGM(FString* Path)
 		UE_LOG(LogTemp, Warning, TEXT("BGM Load Succeed"));
 		return true;
 	}
+	UE_LOG(LogTemp, Warning, TEXT("Current BGM Sound Path: %s"), *Path);
 
 	UE_LOG(LogTemp, Warning, TEXT("BGM Load Failed"));
 	return false;
