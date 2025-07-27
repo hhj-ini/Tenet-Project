@@ -932,7 +932,6 @@ void AWTBreakableBlockActor::CreateOverlapVolume()
     if (!DamageVolume)
     {
         DamageVolume = NewObject<UBoxComponent>(this, TEXT("Damage Volume"));
-        DamageVolume->RegisterComponent();
         DamageVolume->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
         DamageVolume->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
         DamageVolume->SetCollisionResponseToAllChannels(ECR_Ignore);
