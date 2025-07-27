@@ -1005,13 +1005,16 @@ void AWTBreakableBlockActor::ApplyDamageToPlayer()
             if (Player && LastAttacker)
             {
                 uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
-                uint8 MyTeam = Player->GetPlayerState<AWTPlayerState>()->GetTeam();
-
-                if (AttackerTeam != MyTeam)
+                if (AttackerTeam)
                 {
-                    // 즉사하도록 함
-                    UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *Player->GetName());
-                    UGameplayStatics::ApplyDamage(Player, 3000.f, LastAttacker, LastAttacker->GetPawn(), UDamageType::StaticClass());
+                    uint8 MyTeam = Player->GetPlayerState<AWTPlayerState>()->GetTeam();
+
+                    if (AttackerTeam != MyTeam)
+                    {
+                        // 즉사하도록 함
+                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *Player->GetName());
+                        UGameplayStatics::ApplyDamage(Player, 3000.f, LastAttacker, LastAttacker->GetPawn(), UDamageType::StaticClass());
+                    }
                 }
             }
         }
