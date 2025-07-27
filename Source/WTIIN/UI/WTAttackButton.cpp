@@ -1,5 +1,8 @@
 #include "WTAttackButton.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
+#include "CharacterPlayable/WTCharacterSig.h"
+#include "Character/WTCharacterPlayer.h"
+#include "Player/WTPlayerControllerBase.h"
 #include "Character/WTCharacterBase.h"
 #include "Components/CanvasPanelSlot.h"
 
@@ -101,12 +104,15 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
         .CaptureMouse(GetCachedWidget().ToSharedRef());
 }
 
-
 FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry,
     const FPointerEvent& InGestureEvent)
 {
     if (!bIsButtonPressed)
         return FReply::Unhandled();
+
+    auto* PC = Cast<AWTPlayerControllerBase>(GetOwningPlayer());
+    if (!PC)
+        return FReply::Handled();
 
     // ① 터치 위치 → 로컬 좌표로 변환
     FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(
@@ -117,11 +123,15 @@ FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry,
     const float Deadzone = 100.0f;
     if (!bHasDraggedBeyondDeadzone)
     {
-        // 아직 deadzone 내라면 무시
-        if (Delta.Size() < Deadzone)
-            return FReply::Handled();
+        // Sig 캐릭터인지 확인
+        bool bIsSig = PC->GetPawn<AWTCharacterPlayer>()->IsA<AWTCharacterSig>();
 
-        // 벗어났으니 플래그 세팅
+        // (b) Sig 가 아니면 데드존 내 입력은 무시
+        if (!bIsSig && Delta.Size() < Deadzone)
+        {
+            return FReply::Handled();
+        }
+        // 한 번 데드존을 벗어났으니 플래그 세팅
         bHasDraggedBeyondDeadzone = true;
     }
 
