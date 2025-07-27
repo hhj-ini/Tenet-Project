@@ -318,7 +318,6 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 	}
 }
 
-
 void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	if (!bIsAttackButtonPressed) return;
@@ -503,7 +502,7 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 			AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
 			if (InputInvertPlayer && InputInvertPlayer->IsInvertInputEnabled())
 			{
-				Delta *= -1.0f;
+				//Delta *= -1.0f;
 			}
 
 			// 인디케이터 액터 파괴
@@ -516,7 +515,7 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 			if (Delta.SizeSquared() > FMath::Square(5.0f)) // 임계값 조정
 			{
 				float Deg = FMath::RadiansToDegrees(FMath::Atan2(Delta.Y, Delta.X));
-				FRotator NewRot(0.0f, Deg - 90, 0.0f);
+				FRotator NewRot(0.0f, Deg, 0.0f);
 
 				PlayerCharacter->SetActorRotation(NewRot);
 				PlayerCharacter->GetController()->SetControlRotation(NewRot);
@@ -527,7 +526,7 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 					AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ExistPawn);
 					if (WTCharacter->CanAttack())
 					{
-						WTCharacter->AttackWithDirection(Deg - 90);
+						WTCharacter->AttackWithDirection(Deg + 90.f);
 						// 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
 					}
 				}
@@ -893,19 +892,19 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 
 		// 2) 입력 반전 처리
 		if (PlayerCharacter->IsInvertInputEnabled())		
-			DragDelta *= -1.0f;
+			// DragDelta *= -1.0f;
 
 		// 3) 충분히 드래그했으면 방향 적용
 		if (DragDelta.SizeSquared() > FMath::Square(5.0f))
 		{
 			float Deg = FMath::RadiansToDegrees(FMath::Atan2(DragDelta.Y, DragDelta.X));
-			FRotator NewRot(0.0f, Deg - 90, 0.0f);
+			FRotator NewRot(0.0f, Deg + 90.f, 0.0f);
 
 			PlayerCharacter->SetActorRotation(NewRot);
 			PlayerCharacter->GetController()->SetControlRotation(NewRot);
 
 			// 서버 동기화
-			CachedSkillRemote = FVector(0.f, 0.f, Deg - 90);
+			CachedSkillRemote = FVector(0.f, 0.f, Deg + 90.f);
 			ServerRPCSetCachedSkillRemote(CachedSkillRemote);
 
 			if (CurrentAttackIndicator)
