@@ -260,6 +260,7 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 {
 	AttackButtonInitialPosition = InMouseEvent.GetScreenSpacePosition();
 	bIsAttackButtonPressed = true;
+
 	CachedAttackDragDelta = FVector2D::ZeroVector;
 
 	// 1) Pawn과 캐릭터 캐스트
@@ -317,29 +318,6 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 	}
 }
 
-void AWTPlayerControllerBase::SpawnPendingAttackIndicator()
-{
-	// 버튼이 아직 눌려 있고, 인디케이터가 없을 때만 스폰
-	if (bIsAttackButtonPressed && bPendingAttackSpawn && !CurrentAttackIndicator)
-	{
-		FActorSpawnParameters Params;
-		Params.Owner = this;
-		CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
-			AWTAttackIndicator::StaticClass(),
-			PendingAttackBase,
-			FRotator(0.f, PendingAttackYaw, 0.f),
-			Params
-		);
-		CurrentAttackIndicator->InitIndicator(
-			Cast<AWTCharacterPlayer>(GetPawn())->GetIndicatorSpec(EWTIndicatorPurpose::Attack),
-			Cast<AWTCharacterPlayer>(GetPawn()),
-			EWTIndicatorPurpose::Attack
-		);
-	}
-
-	// 스폰 시도 후, 플래그 초기화
-	bPendingAttackSpawn = false;
-}
 
 void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
@@ -426,25 +404,33 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
 
 	// 어택 인디케이터가 없으면 생성
-	// 인디케이터가 아직 없으면 0.2초 뒤 예약
-	if (!CurrentAttackIndicator && PlayerCharacter && !PlayerCharacter->UseTargetIndicator())
+	if (!CurrentAttackIndicator)
 	{
-		// 위치·방향 저장
-		PendingAttackBase = PlayerCharacter->GetCapsuleComponent()->GetComponentLocation()
-			- FVector(0, 0, PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-		PendingAttackYaw = WorldDragDir.IsNearlyZero()
-			? PlayerCharacter->GetActorForwardVector().Rotation().Yaw
-			: WorldDragDir.Rotation().Yaw;
-		bPendingAttackSpawn = true;
+		if (PlayerCharacter && !PlayerCharacter->UseTargetIndicator())
+		{
+			// 캡슐 하단 위치 계산
+			FVector Base = PlayerCharacter->GetCapsuleComponent()->GetComponentLocation()
+				- FVector(0, 0, PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
 
-		// 타이머 설정 (0.2초 뒤 단발)
-		GetWorld()->GetTimerManager().SetTimer(
-			AttackIndicatorTimerHandle,
-			this,
-			&AWTPlayerControllerBase::SpawnPendingAttackIndicator,
-			0.2f,
-			false
-		);
+			// 드래그가 거의 없으면 Look 방향 사용
+			float Yaw = WorldDragDir.IsNearlyZero()
+				? PlayerCharacter->GetActorForwardVector().Rotation().Yaw
+				: WorldDragDir.Rotation().Yaw;
+
+			FActorSpawnParameters Params;
+			Params.Owner = this;
+			CurrentAttackIndicator = GetWorld()->SpawnActor<AWTAttackIndicator>(
+				AWTAttackIndicator::StaticClass(),
+				Base,
+				FRotator(0.f, Yaw, 0.f),
+				Params
+			);
+			CurrentAttackIndicator->InitIndicator(
+				PlayerCharacter->GetIndicatorSpec(EWTIndicatorPurpose::Attack),
+				PlayerCharacter,
+				EWTIndicatorPurpose::Attack
+			);
+		}
 	}
 
 	// 타겟 인디케이터 업데이트
@@ -474,10 +460,6 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 
 void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
-	// 예약된 스폰 취소
-	GetWorld()->GetTimerManager().ClearTimer(AttackIndicatorTimerHandle);
-	bPendingAttackSpawn = false;
-
 	bIsAttackButtonPressed = false;
 
 	APawn* ControlledPawn = GetPawn();

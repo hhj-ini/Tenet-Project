@@ -61,17 +61,7 @@ private:
 	// 드래그 중 계산된 Δ를 저장해 두는 변수
 	FVector2D CachedAttackDragDelta;
 
-private:
-	// 0.2초 뒤에 생성할 때 사용할 정보
-	FVector PendingAttackBase;
-	float   PendingAttackYaw = 0.f;
-	bool    bPendingAttackSpawn = false;
 
-	// 타이머 핸들
-	FTimerHandle AttackIndicatorTimerHandle;
-
-	// 타이머가 만료됐을 때 호출될 함수
-	void SpawnPendingAttackIndicator();
 
 // 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
 public:
