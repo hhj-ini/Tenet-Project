@@ -26,7 +26,6 @@ public:
 	void PlayFixCharacterSound();
 	void PlayAlreadySelectedSound();
 	void PlayKillLogSound();
-	void PlayGameOverSound();
 
 public:
 	UPROPERTY()
@@ -52,7 +51,4 @@ public:
 
 	UPROPERTY()
 	USoundBase* KillLogSound;
-
-	UPROPERTY()
-	USoundBase* GameOverSound;
 };

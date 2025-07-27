@@ -29,7 +29,7 @@ protected:
 
 public:
 	UPROPERTY(ReplicatedUsing = OnRep_RemainingTime);
-	float RemainingTime = 10.0f;	// 원래는 180.0f. 디버깅용으로 30초
+	float RemainingTime = 180.0f;	// 원래는 180.0f. 디버깅용으로 30초
 
 	UPROPERTY(ReplicatedUsing = OnRep_SelectCharacterRemainingTime)
 	float SelectCharacterRemainingTime = 15.0f;

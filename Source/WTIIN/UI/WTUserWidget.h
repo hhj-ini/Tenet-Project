@@ -48,7 +48,6 @@ public:
 	void PlayMatchingCompleteSound();
 	void PlayNextScriptSound();
 	void PlayKillLogSound();
-	void PlayGameOverSound();
 
 protected:
 	class AWTSoundController* GetWTPC();

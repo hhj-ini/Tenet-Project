@@ -54,12 +54,6 @@ AWTSoundController::AWTSoundController()
     {
         KillLogSound = KillLogSoundRef.Object;
     }
-
-    static ConstructorHelpers::FObjectFinder<USoundBase> GameOverSoundRef(TEXT("/Game/WTIIN/Sound/UI/Main/GameOver.GameOver"));
-    if (GameOverSoundRef.Succeeded())
-    {
-        GameOverSound = GameOverSoundRef.Object;
-    }
 }
 
 void AWTSoundController::PlaySelectLevelSound()
@@ -123,13 +117,5 @@ void AWTSoundController::PlayKillLogSound()
     if (IsLocalController())
     {
         UGameplayStatics::PlaySound2D(this, KillLogSound);
-    }
-}
-
-void AWTSoundController::PlayGameOverSound()
-{
-    if (IsLocalController())
-    {
-        UGameplayStatics::PlaySound2D(this, GameOverSound);
     }
 }

@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "UI/WTUserWidget.h"
+#include "Blueprint/UserWidget.h"
 #include "Components/TextBlock.h"
 #include "Components/Image.h"
 #include "Components/UniformGridPanel.h"
@@ -14,7 +14,7 @@
  * 
  */
 UCLASS()
-class WTIIN_API UWTTopBar : public UWTUserWidget
+class WTIIN_API UWTTopBar : public UUserWidget
 {
 	GENERATED_BODY()
 
