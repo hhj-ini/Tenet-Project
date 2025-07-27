@@ -280,6 +280,7 @@ void AWTPlayerController::GameOverWidget()
 	MyChar->DisableInput(this);
 	MyChar->GetCharacterMovement()->StopMovementImmediately();
 
+	EarlyRemoveRespawnProgressBar();
 	
 	if (WTScreenOverlayWidget)
 	{
