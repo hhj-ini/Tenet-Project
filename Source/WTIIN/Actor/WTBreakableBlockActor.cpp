@@ -354,14 +354,6 @@ void AWTBreakableBlockActor::DestroyActor()
 
 void AWTBreakableBlockActor::StartRestore()
 {
-    if (HasAuthority())
-    {
-        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
-    }
-    else
-    {
-        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
-    }
     UE_LOG(LogWTNetwork, Warning, TEXT("%s"), Log_GetFuncName);
     if (Status != EBlockStatus::Broken) return;
     UE_LOG(LogTemp, Warning, TEXT(">>> StartRestore"));
@@ -375,7 +367,11 @@ void AWTBreakableBlockActor::StartRestore()
     ActiveGeometry();
     RestoreElapsedTime = 0.f;
 
-    GetWorldTimerManager().SetTimer(DamageTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
+    if (HasAuthority())
+    {
+        GetWorldTimerManager().SetTimer(DamageTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
+    }
+    
 }
 
 void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
@@ -898,19 +894,10 @@ void AWTBreakableBlockActor::CompleteRestore()
     // 새로운 BA Spawn
     if (HasAuthority())
     {
-        SpawnNewActor();
-    }
-
-    // Overlap된 포탈이 있다면 파괴
-    DestroyPortal();
-
-    if (HasAuthority())
-    {
-        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Server"), Log_GetFuncName);
-    }
-    else
-    {
-        UE_LOG(LogWTNetwork, Warning, TEXT("%s - Client"), Log_GetFuncName);
+        SpawnNewActor();   
+        
+        // Overlap된 포탈이 있다면 파괴
+        DestroyPortal();
     }
 
     // 튜토리얼용 Broadcast
@@ -1069,6 +1056,11 @@ float AWTBreakableBlockActor::TakeDamage(float DamageAmount, FDamageEvent const&
 void AWTBreakableBlockActor::DestroyPortal()
 {
     if (!OverlapBox) return;
+
+    if (!HasAuthority())
+    {
+        return;
+    }
 
     TArray<AActor*> FoundActors;
     OverlapBox->GetOverlappingActors(FoundActors, AWTForcePortal::StaticClass());
