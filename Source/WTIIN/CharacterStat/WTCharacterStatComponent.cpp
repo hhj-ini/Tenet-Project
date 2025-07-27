@@ -33,7 +33,6 @@ void UWTCharacterStatComponent::GetLifetimeReplicatedProps(TArray<FLifetimePrope
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
-	DOREPLIFETIME(UWTCharacterStatComponent, BaseStat);
 	DOREPLIFETIME(UWTCharacterStatComponent, CurrentHp);
 	DOREPLIFETIME(UWTCharacterStatComponent, CurrentEnergy);
 }
@@ -145,10 +144,6 @@ void UWTCharacterStatComponent::RegenerateHp()
 //========================================================================================================================
 // Stat Replicate Section / 스탯 리플리케이트 섹션
 //======================================================================================================================== 
-void UWTCharacterStatComponent::OnRep_BaseStat()
-{
-
-}
 
 void UWTCharacterStatComponent::OnRep_CurrentHp()
 {

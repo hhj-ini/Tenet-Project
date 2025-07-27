@@ -643,16 +643,19 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 	
-	float MyCurrentHp = Stat->GetCurrentHp();
-	AWTCharacterBase* WTCauser = Cast<AWTCharacterBase>(DamageCauser);
-	if (MyCurrentHp < DamageAmount)
+	if (IsNetMode(NM_DedicatedServer))
 	{
-		WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += MyCurrentHp;
+		float MyCurrentHp = Stat->GetCurrentHp();
+		AWTCharacterBase* WTCauser = Cast<AWTCharacterBase>(DamageCauser);
+		if (MyCurrentHp < DamageAmount)
+		{
+			WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += MyCurrentHp;
+		}
+		else
+		{
+			WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += DamageAmount;
+		}
 	}
-	else
-	{
-		WTCauser->GetPlayerState<AWTPlayerState>()->ResultInfo.DamageAmount += DamageAmount;
-	}	
 
 	Stat->ApplyDamage(DamageAmount);
 	
@@ -1136,17 +1139,17 @@ void AWTCharacterBase::SetDead()
 		this->SetActorEnableCollision(false);
 		
 		// 다른 플레이어에게 이 캐릭터의 죽음을 알림
-		for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
-		{
-			if (PlayerController && GetController() != PlayerController)	// 죽음 당사자 플레이어 제외. 
-			{
-				AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
-				if (OtherPlayer)
-				{
-					OtherPlayer->ClientRPCDead(this);
-				}
-			}
-		}
+		//for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
+		//{
+		//	if (PlayerController && GetController() != PlayerController)	// 죽음 당사자 플레이어 제외. 
+		//	{
+		//		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
+		//		if (OtherPlayer)
+		//		{
+		//			//OtherPlayer->ClientRPCDead(this);
+		//		}
+		//	}
+		//}
 
 		// 현재 위치를 저장 (죽은 위치)
 		SavedDeadLocation = GetActorLocation();
@@ -1170,7 +1173,7 @@ void AWTCharacterBase::SetDead()
 		if (PC)
 		{
 			this->DisableInput(PC);
-			if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+			if (AWTPlayerController* WTPC = Cast<AWTPlayerController>(PC))
 			{
 				WTPC->SetAttackWidgetInput(false);
 				WTPC->SetSkillWidgetInput(false);
@@ -1182,7 +1185,7 @@ void AWTCharacterBase::SetDead()
 				{
 					APlayerController* PC = Cast<APlayerController>(GetController());
 					this->EnableInput(PC);
-					if (IWTPlayerControllerInterface* WTPC = Cast<IWTPlayerControllerInterface>(PC))
+					if (AWTPlayerController* WTPC = Cast<AWTPlayerController>(PC))
 					{
 						WTPC->SetAttackWidgetInput(true);
 						WTPC->SetSkillWidgetInput(true);

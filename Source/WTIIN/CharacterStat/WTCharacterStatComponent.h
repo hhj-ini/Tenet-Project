@@ -87,7 +87,7 @@ protected:
 	float AttackRange;
 
 	// 기본 스텟과 수정 스텟 (싱글톤에서 불러온 데이터를 기반으로 초기화)
-	UPROPERTY(Transient, ReplicatedUsing = OnRep_BaseStat, VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(Transient, VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
 	FWTCharacterBaseStat BaseStat;
 
 	UPROPERTY(Transient, /* ReplicatedUsing = OnRep_ModifierStat, */ VisibleInstanceOnly, Category = Stat, Meta = (AllowPrivateAccess = "true"))
@@ -99,8 +99,6 @@ protected:
 
 // Stat Replication Section / 스텟 리플리케이션 섹션
 protected:
-	UFUNCTION()
-	void OnRep_BaseStat();
 
 
 	// 게임 진행 중 스탯 변경될 일 있으면 주석 내용 구현 필요. (버프나 게임 중 아이템 획득 가능한 시스템 생긴다면 ..)
