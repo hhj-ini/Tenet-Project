@@ -86,13 +86,11 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
 
     BlockBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Block Box Collision Component"));
     BlockBox->SetupAttachment(RootComponent);
-    BlockBox->RegisterComponent();
     BlockBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOR);
     BlockBox->SetGenerateOverlapEvents(false);
 
     OverlapBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Overlap Box Collision Component"));
     OverlapBox->SetupAttachment(RootComponent);
-    OverlapBox->RegisterComponent();
     OverlapBox->SetCollisionProfileName(CPROFILE_WTBREAKABLEACTOROVERLAP);
     OverlapBox->SetGenerateOverlapEvents(true);
 
@@ -932,8 +930,8 @@ void AWTBreakableBlockActor::CreateOverlapVolume()
     if (!DamageVolume)
     {
         DamageVolume = NewObject<UBoxComponent>(this, TEXT("Damage Volume"));
-        DamageVolume->RegisterComponent();
         DamageVolume->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepWorldTransform);
+        DamageVolume->RegisterComponent();
         DamageVolume->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
         DamageVolume->SetCollisionResponseToAllChannels(ECR_Ignore);
         DamageVolume->SetCollisionResponseToChannel(CCHANNEL_WTBLUETEAMPAWNCHANNEL, ECR_Overlap);
