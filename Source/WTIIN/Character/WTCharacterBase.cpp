@@ -1166,7 +1166,8 @@ void AWTCharacterBase::SetDead()
 			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
 		}
 	}
-	else
+
+	if (!IsNetMode(NM_DedicatedServer))
 	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		APlayerController* PC = Cast<APlayerController>(GetController());
