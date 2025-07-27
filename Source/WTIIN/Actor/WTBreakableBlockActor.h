@@ -98,6 +98,7 @@ private:
 	TArray<class AWTCharacterBase*> OverlappingPlayers;
 
 	// 상태 관리 용도
+	UPROPERTY(VisibleAnywhere)
 	EBlockStatus Status = EBlockStatus::Unbroken;
 
 	// 데미지
@@ -190,10 +191,6 @@ private:
 
 	UFUNCTION()
 	void OnOverlapBoxOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
-		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
-
-	UFUNCTION()
-	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, 
 		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	// Geometry Collection이 파괴되었을 때 한 번 호출되는 이벤트
