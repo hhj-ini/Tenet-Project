@@ -275,6 +275,7 @@ void AWTPlayerController::GameOverWidget()
 	MoveButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 
 	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
+	PlayGameOverSound();
 	ACharacter* MyChar = GetCharacter();
 	MyChar->DisableInput(this);
 	MyChar->GetCharacterMovement()->StopMovementImmediately();
