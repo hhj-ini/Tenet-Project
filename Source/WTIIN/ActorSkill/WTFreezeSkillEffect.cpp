@@ -14,12 +14,8 @@ void UWTFreezeSkillEffect::ApplyEffect_Implementation(AActor* Target)
 {
 	if (ACharacter* Character = Cast<ACharacter>(Target))
 	{
-		if (Character->GetCharacterMovement())
-		{
-			// ÀÌµ¿À» Á¤Áö½ÃÅµ´Ï´Ù.
-			Character->GetCharacterMovement()->DisableMovement();
-			Character->GetCharacterMovement()->StopMovementImmediately();
-		}
+		if (auto C = Cast<AWTCharacterBase>(Target))
+			C->LockMovement();
 	}
 	else if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
 	{
@@ -29,10 +25,10 @@ void UWTFreezeSkillEffect::ApplyEffect_Implementation(AActor* Target)
 	{
 		if (!Target->IsA(AWTRicoSkillProjectile::StaticClass()))
 		{
-			// 1) Tick Á¤Áö
+			// 1) Tick ì •ì§€
 			Projectile->SetActorTickEnabled(false);
 
-			// 2) ¼Óµµ º¯¼ö ¿ÏÀü ÃÊ±âÈ­
+			// 2) ì†ë„ ë³€ìˆ˜ ì™„ì „ ì´ˆê¸°í™”
 			Projectile->ProjectileSpeed = 0.f;
 			Projectile->InitialVelocity = FVector::ZeroVector;
 		}
@@ -43,11 +39,8 @@ void UWTFreezeSkillEffect::RemoveEffect_Implementation(AActor* Target)
 {
 	if (ACharacter* Character = Cast<ACharacter>(Target))
 	{
-		if (Character->GetCharacterMovement())
-		{
-			// ±âº»ÀûÀ¸·Î MOVE_Walking ¸ðµå·Î º¹¿øÇÕ´Ï´Ù.
-			Character->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
-		}
+		if (auto C = Cast<AWTCharacterBase>(Target))
+			C->UnlockMovement();
 	}
 	else if (AWTBreakableBlockActor* Block = Cast<AWTBreakableBlockActor>(Target))
 	{
