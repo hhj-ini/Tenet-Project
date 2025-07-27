@@ -180,8 +180,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTRespawnProgressBar> WTRespawnProgressBarClass;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTRespawnProgressBar> WTRespawnProgressBar;
 
 	void AddRespawnProgressBar();
+
+	void EarlyRemoveRespawnProgressBar();
 };

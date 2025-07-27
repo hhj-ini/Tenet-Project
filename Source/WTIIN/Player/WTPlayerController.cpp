@@ -349,9 +349,18 @@ void AWTPlayerController::AddRespawnProgressBar()
 		
 		if (WTRespawnProgressBar)
 		{
-			WTRespawnProgressBar->AddToViewport();
+			WTRespawnProgressBar->AddToViewport(4);
 			UE_LOG(LogTemp, Warning, TEXT("WTRespawnProgressBar Spawned"));
 		}
+	}
+}
+
+void AWTPlayerController::EarlyRemoveRespawnProgressBar()
+{
+	if (WTRespawnProgressBar)
+	{
+		WTRespawnProgressBar->StopAllAnimations();
+		WTRespawnProgressBar->RemoveFromParent();
 	}
 }
 
