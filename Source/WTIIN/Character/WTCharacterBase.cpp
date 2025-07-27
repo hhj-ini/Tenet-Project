@@ -1178,6 +1178,8 @@ void AWTCharacterBase::SetDead()
 				WTPC->SetAttackWidgetInput(false);
 				WTPC->SetSkillWidgetInput(false);
 				WTPC->SetMoveWidgetInput(false);
+
+				WTPC->AddRespawnProgressBar();
 			}
 
 			FTimerHandle ControllerHandle;
@@ -1210,6 +1212,16 @@ void AWTCharacterBase::SetDead()
 		{
 			OverlayBar->SetVisibility(ESlateVisibility::Hidden);
 		}
+
+		//// Respawn Bar 위젯 뷰포트에 추가
+		//if (PC)
+		//{
+		//	AWTPlayerController* WTPC = Cast<AWTPlayerController>(PC);
+		//	if (WTPC)
+		//	{
+		//		WTPC->AddRespawnProgressBar();
+		//	}
+		//}
 	}
 }
 
