@@ -1166,7 +1166,8 @@ void AWTCharacterBase::SetDead()
 			PlayerGrave->OnExpired.AddDynamic(this, &AWTCharacterBase::OnRespawnTimeExpired);
 		}
 	}
-	else
+
+	if (!IsNetMode(NM_DedicatedServer))
 	{	// 클라이언트에서 처리할 수 있는 것은 RPC 를 거치지 않고 수행.
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 		APlayerController* PC = Cast<APlayerController>(GetController());
@@ -1344,7 +1345,7 @@ void AWTCharacterBase::InstantRespawn()
 	this->SetActorEnableCollision(true);
 	this->SetActorHiddenInGame(false);
 
-	// 다른 플레이어에게 이 캐릭터의 부활을 알림
+	// 자신을 포함한 모든 플레이어에게 이 캐릭터의 부활을 알림
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
 		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -1407,7 +1408,7 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 			FTimerDelegate::CreateWeakLambda(this, [this] {
 				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 				}),
-			6.0f, false);
+			3.0f, false);
 
 		FWTRewindState ModifiedState = RewindState;
 		RewindComp->StartRewind(ModifiedState);
@@ -1812,6 +1813,23 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	}
 
 	RespawnCharacter->EnableInvincibility();
+
+	if (RespawnCharacter->IsLocallyControlled())
+	{
+		APlayerController* PC = Cast<APlayerController>(GetController());
+		if (PC)
+		{
+			this->EnableInput(PC);
+			if (AWTPlayerController* WTPC = Cast<AWTPlayerController>(PC))
+			{
+				WTPC->SetAttackWidgetInput(true);
+				WTPC->SetSkillWidgetInput(true);
+				WTPC->SetMoveWidgetInput(true);
+
+				WTPC->EarlyRemoveRespawnProgressBar();
+			}
+		}
+	}
 }
 
 bool AWTCharacterBase::VerifySkill(float SkillClientTime)
