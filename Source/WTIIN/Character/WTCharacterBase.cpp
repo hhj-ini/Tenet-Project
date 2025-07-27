@@ -1396,7 +1396,7 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 			FTimerDelegate::CreateWeakLambda(this, [this] {
 				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 				}),
-			6.0f, false);
+			3.0f, false);
 
 		FWTRewindState ModifiedState = RewindState;
 		RewindComp->StartRewind(ModifiedState);

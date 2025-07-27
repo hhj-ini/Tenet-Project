@@ -11,7 +11,7 @@ UWTRewindComponent::UWTRewindComponent()
     RewindDuration = 0.f;
     RewindElapsedTime = 0.f;
     TimeSinceLastSnapshot = 0.f;  // 마지막 스냅샷 이후 경과 시간
-    SnapshotInterval = 0.1f;      // 스냅샷 캡처 간격 (0.1초)
+    SnapshotInterval = 0.25f;      // 스냅샷 캡처 간격 (0.1초)
     bForceZeroEnergy = false;    
 
     SetComponentTickInterval(SnapshotInterval);
@@ -52,7 +52,7 @@ void UWTRewindComponent::StartRewind(const FWTRewindState& /*TargetState*/)
         RewindDuration = RewindSeconds;
         RewindElapsedTime = 0.f;
         bIsRewinding = true;
-        SetComponentTickInterval(0.0f);
+        SetComponentTickInterval(0.01f);
     }
 }
 
