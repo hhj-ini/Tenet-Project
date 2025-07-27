@@ -1179,6 +1179,8 @@ void AWTCharacterBase::SetDead()
 				WTPC->SetAttackWidgetInput(false);
 				WTPC->SetSkillWidgetInput(false);
 				WTPC->SetMoveWidgetInput(false);
+
+				WTPC->AddRespawnProgressBar();
 			}
 
 			FTimerHandle ControllerHandle;
@@ -1211,6 +1213,16 @@ void AWTCharacterBase::SetDead()
 		{
 			OverlayBar->SetVisibility(ESlateVisibility::Hidden);
 		}
+
+		//// Respawn Bar 위젯 뷰포트에 추가
+		//if (PC)
+		//{
+		//	AWTPlayerController* WTPC = Cast<AWTPlayerController>(PC);
+		//	if (WTPC)
+		//	{
+		//		WTPC->AddRespawnProgressBar();
+		//	}
+		//}
 	}
 }
 
@@ -1333,7 +1345,7 @@ void AWTCharacterBase::InstantRespawn()
 	this->SetActorEnableCollision(true);
 	this->SetActorHiddenInGame(false);
 
-	// 다른 플레이어에게 이 캐릭터의 부활을 알림
+	// 자신을 포함한 모든 플레이어에게 이 캐릭터의 부활을 알림
 	for (APlayerController* PlayerController : TActorRange<APlayerController>(GetWorld()))
 	{
 		AWTCharacterBase* OtherPlayer = Cast<AWTCharacterBase>(PlayerController->GetPawn());
@@ -1396,7 +1408,7 @@ void AWTCharacterBase::RewindToState_Implementation(const FWTRewindState& Rewind
 			FTimerDelegate::CreateWeakLambda(this, [this] {
 				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
 				}),
-			6.0f, false);
+			3.0f, false);
 
 		FWTRewindState ModifiedState = RewindState;
 		RewindComp->StartRewind(ModifiedState);
@@ -1801,6 +1813,23 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 	}
 
 	RespawnCharacter->EnableInvincibility();
+
+	if (RespawnCharacter->IsLocallyControlled())
+	{
+		APlayerController* PC = Cast<APlayerController>(GetController());
+		if (PC)
+		{
+			this->EnableInput(PC);
+			if (AWTPlayerController* WTPC = Cast<AWTPlayerController>(PC))
+			{
+				WTPC->SetAttackWidgetInput(true);
+				WTPC->SetSkillWidgetInput(true);
+				WTPC->SetMoveWidgetInput(true);
+
+				WTPC->EarlyRemoveRespawnProgressBar();
+			}
+		}
+	}
 }
 
 bool AWTCharacterBase::VerifySkill(float SkillClientTime)

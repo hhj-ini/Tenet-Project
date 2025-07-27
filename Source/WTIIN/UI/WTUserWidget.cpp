@@ -124,6 +124,17 @@ void UWTUserWidget::PlayKillLogSound()
 	}
 }
 
+void UWTUserWidget::PlayGameOverSound()
+{
+	if (AWTSoundController* WTPC = GetWTPC())
+	{
+		if (WTPC->IsLocalController())
+		{
+			WTPC->PlayGameOverSound();
+		}
+	}
+}
+
 AWTSoundController* UWTUserWidget::GetWTPC()
 {
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();

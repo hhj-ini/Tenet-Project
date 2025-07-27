@@ -33,6 +33,7 @@
 #include "UI/WTMatchingWaitingWidget.h"
 #include "GameFramework/PlayerInput.h"
 #include "Actor/WTBGMManager.h"
+#include "UI/WTRespawnProgressBar.h"
 
 AWTPlayerController::AWTPlayerController()
 {
@@ -76,6 +77,16 @@ AWTPlayerController::AWTPlayerController()
 	if (ScreenOverlayWidgetClassRef.Class)
 	{
 		WTScreenOverlayWidgetClass = ScreenOverlayWidgetClassRef.Class;
+	}
+
+	static ConstructorHelpers::FClassFinder<UWTRespawnProgressBar> WTRespawnProgressBarClassRef(TEXT("/Game/WTIIN/UI/WBP_RespawnBar.WBP_RespawnBar_C"));
+	if (WTRespawnProgressBarClassRef.Class)
+	{
+		WTRespawnProgressBarClass = WTRespawnProgressBarClassRef.Class;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("WARNING: WTRespawnProgressBarClass Invalid"));
 	}
 
 	WTKillLogWidgetArray.Init(nullptr, 3);	// 최대 슬롯 개수만큼 초기화
@@ -264,6 +275,7 @@ void AWTPlayerController::GameOverWidget()
 	MoveButtonWidget->SetVisibility(ESlateVisibility::Hidden);
 
 	WTTopBarWidget->PlayAnimation(WTTopBarWidget->GameOver);
+	PlayGameOverSound();
 	ACharacter* MyChar = GetCharacter();
 	MyChar->DisableInput(this);
 	MyChar->GetCharacterMovement()->StopMovementImmediately();
@@ -324,6 +336,32 @@ void AWTPlayerController::ShowDecidedMapImage(const short InMapId)
 	if (WTMatchLoadingWidget)
 	{
 		WTMatchLoadingWidget->OnMapDecide(InMapId);
+	}
+}
+
+void AWTPlayerController::AddRespawnProgressBar()
+{
+	if (WTRespawnProgressBarClass)
+	{
+		if (!WTRespawnProgressBar)
+		{
+			WTRespawnProgressBar = CreateWidget<UWTRespawnProgressBar>(this, WTRespawnProgressBarClass);
+		}
+		
+		if (WTRespawnProgressBar)
+		{
+			WTRespawnProgressBar->AddToViewport(4);
+			UE_LOG(LogTemp, Warning, TEXT("WTRespawnProgressBar Spawned"));
+		}
+	}
+}
+
+void AWTPlayerController::EarlyRemoveRespawnProgressBar()
+{
+	if (WTRespawnProgressBar)
+	{
+		WTRespawnProgressBar->StopAllAnimations();
+		WTRespawnProgressBar->RemoveFromParent();
 	}
 }
 

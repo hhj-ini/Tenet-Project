@@ -172,7 +172,18 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
 	TSubclassOf<class UWTReadyTimerWidget> WTReadyTimerWidgetClass;
 
-public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTReadyTimerWidget> WTReadyTimerWidget;
+
+// Respawn Section
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = HUD)
+	TSubclassOf<class UWTRespawnProgressBar> WTRespawnProgressBarClass;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
+	TObjectPtr<class UWTRespawnProgressBar> WTRespawnProgressBar;
+
+	void AddRespawnProgressBar();
+
+	void EarlyRemoveRespawnProgressBar();
 };
