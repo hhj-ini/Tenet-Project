@@ -64,11 +64,17 @@ FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, co
 
         // 절대 화면 좌표를 위젯 로컬 좌표로 변환하여 JoystickCenter에 저장
         JoystickCenter = InGeometry.AbsoluteToLocal(AbsCenter);
+
+
+        UE_LOG(LogTemp, Warning, TEXT("AttackButtonBase is %s"), TEXT("vaild"));
     }
     else
     {
         // MoveButtonBase 바인딩이 누락된 경우 터치한 지점을 기준점으로 사용
         JoystickCenter = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+
+
+        UE_LOG(LogTemp, Warning, TEXT("AttackButtonBase is %s"), TEXT("valid"));
     }
 
     // 시각적 피드백: 노브 투명도 및 가이드 표시

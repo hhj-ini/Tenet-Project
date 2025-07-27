@@ -34,38 +34,22 @@ void UWTAttackButton::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 
     // 항상 방향 벡터 계산
     FVector2D Dir = CurrentKnobOffset;
-    if (bIsButtonPressed)
+    if (Dir.Size() < 5.0f)
     {
-        if (Dir.Size() < 5.0f)
+        if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
         {
-            if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
-            {
-                FVector Forward = Char->GetActorForwardVector();
-                Dir = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
-            }
-        }
-        else
-        {
-            Dir = Dir.GetSafeNormal();
-        }
-
-        CurrentKnobOffset = Dir;
-    }
-
-    if (!bIsButtonPressed && CurrentKnobOffset.Size() < 1.0f)
-    {
-        CurrentKnobOffset = FVector2D::ZeroVector;
-        if (AttackGuideImage)
-        {
-            AttackGuideImage->SetVisibility(ESlateVisibility::Hidden);
-        }
-        if (AttackButtonBase)
-        {
-            AttackButtonBase->SetRenderOpacity(0.0f);
+            FVector Forward = Char->GetActorForwardVector();
+            Dir = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
         }
     }
+    else
+    {
+        Dir = Dir.GetSafeNormal();
+    }
 
+    CurrentKnobOffset = Dir;
 }
+
 
 FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
@@ -85,12 +69,16 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
         JoystickCenter = InGeometry.AbsoluteToLocal(AbsCenter);
 
         AttackButtonBase->SetRenderOpacity(1.0f);
+
+        UE_LOG(LogTemp, Warning, TEXT("AttackButtonBase is %s"), TEXT("valid"));
         
     }
     else
     {
         // AttackButtonBase 바인딩이 누락된 경우 터치한 지점을 기준점으로 사용
         JoystickCenter = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+
+        UE_LOG(LogTemp, Warning, TEXT("AttackButtonBase is %s"), TEXT("nullptr"));
     }
 
     // 시각적 피드백: 노브 투명도 및 가이드 표시
@@ -123,7 +111,7 @@ FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FP
         FVector2D Delta = LocalTouchPos - JoystickCenter;
 
         // 최대 이동 반지름 계산 (CircleGuideImage의 반지름 사용, 기본값 200)
-        float MaxRadius = 200.0f;
+        float MaxRadius = 220.0f;
         if (AttackGuideImage)
         {
             if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(AttackGuideImage->Slot))
@@ -137,6 +125,7 @@ FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FP
         {
             Delta = Delta.GetSafeNormal() * MaxRadius;
         }
+
         CurrentKnobOffset = Delta;
         UpdateKnobPosition(CurrentKnobOffset);
 

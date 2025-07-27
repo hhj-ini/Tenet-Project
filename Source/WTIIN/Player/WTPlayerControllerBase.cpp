@@ -320,9 +320,31 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	if (!bIsAttackButtonPressed) return;
+	if(!AttackButtonWidget || !AttackButtonWidget->AttackButtonBase)
+		return;
 
+	// ① 매 프레임 스크린 좌표를 먼저 받아오자
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
-	FVector2D DragDelta = CurrentScreenPos - AttackButtonInitialPosition;
+	FVector2D DragDelta = FVector2D::ZeroVector;
+
+	// 1) 매 프레임 터치된 스크린 좌표
+	FVector2D ScreenPos = InMouseEvent.GetScreenSpacePosition();
+
+	// 2) Base 이미지의 절대 기하 정보 가져오기
+	const FGeometry& BaseGeom =
+		AttackButtonWidget->AttackButtonBase->GetCachedGeometry();
+	FVector2D AbsCenter = BaseGeom.GetAbsolutePosition()
+		+ BaseGeom.GetAbsoluteSize() * 0.5f;
+
+	// 3) 위젯 루트(AttackButtonWidget) 기하 정보
+	const FGeometry& WidgetGeom =
+		AttackButtonWidget->GetCachedGeometry();
+
+	// 4) 스크린→위젯 로컬 좌표 변환
+	FVector2D LocalTouch = WidgetGeom.AbsoluteToLocal(ScreenPos);
+	FVector2D LocalCenter = WidgetGeom.AbsoluteToLocal(AbsCenter);
+	DragDelta = LocalTouch - LocalCenter;
+
 
 	// 입력이 반전된 플레이어 처리
 	AWTCharacterPlayer* InputInvertPlayer = Cast<AWTCharacterPlayer>(GetPawn());
@@ -636,12 +658,33 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 	if (!bIsSkillButtonPressed)
 		return;
 
+	if (!AttackButtonWidget || !AttackButtonWidget->AttackButtonBase)
+		return;
+
 	APawn* ControlledPawn = GetPawn();
 	AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 
-	// 1) 화면상의 Δ 계산
+	// ① 매 프레임 스크린 좌표를 먼저 받아오자
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
-	FVector2D DragDelta = CurrentScreenPos - SkillButtonInitialPosition;
+	FVector2D DragDelta = FVector2D::ZeroVector;
+
+	// 1) 매 프레임 터치된 스크린 좌표
+	FVector2D ScreenPos = InMouseEvent.GetScreenSpacePosition();
+
+	// 2) Base 이미지의 절대 기하 정보 가져오기
+	const FGeometry& BaseGeom =
+		SkillButtonWidget->SkillButtonBase->GetCachedGeometry();
+	FVector2D AbsCenter = BaseGeom.GetAbsolutePosition()
+		+ BaseGeom.GetAbsoluteSize() * 0.5f;
+
+	// 3) 위젯 루트(AttackButtonWidget) 기하 정보
+	const FGeometry& WidgetGeom =
+		SkillButtonWidget->GetCachedGeometry();
+
+	// 4) 스크린→위젯 로컬 좌표 변환
+	FVector2D LocalTouch = WidgetGeom.AbsoluteToLocal(ScreenPos);
+	FVector2D LocalCenter = WidgetGeom.AbsoluteToLocal(AbsCenter);
+	DragDelta = LocalTouch - LocalCenter;
 
 	// 2) 입력 반전 처리 (필요 시)
 	if (auto* P = Cast<AWTCharacterPlayer>(GetPawn()))
