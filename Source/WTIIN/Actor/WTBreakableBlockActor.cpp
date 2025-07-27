@@ -568,17 +568,30 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
                     ReserveDestroy();
                     ForceNetUpdate();
                     // 슬리의 팀 정보 저장
-                    if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
-                    {
-                        bDestroyedTeamFlag = State->GetTeam();
-                        UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
-                    }
+                    //if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
+                    //{
+                    //    bDestroyedTeamFlag = State->GetTeam();
+                    //    UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
+                    //}
+                    LastAttacker = OtherCharacter->GetController();
                 }
                 return;
             }
             else
             {
                 return;
+            }
+        }
+
+        // Other가 캐릭터가 아니라면
+        if (AActor* OwnerActor = OtherActor->GetOwner())
+        {
+            if (APawn* Pawn = Cast<APawn>(OwnerActor))
+            {
+                if (AController* PC = Pawn->GetController())
+                {
+                    LastAttacker = PC;
+                }
             }
         }
     }
@@ -596,19 +609,7 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
                 StartRestore();
                 UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin with %s - StartRestore"), *OtherActor->GetName());
             }
-            else
-            {
-                UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Interface Invalid or OtherActor is NOT Rico Skill "));
-            }
         }
-        else
-        {
-            UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Interface Casting Failed"));
-        }
-    }
-    else
-    {
-        UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Status Miss"));
     }
 }
 
@@ -989,7 +990,7 @@ void AWTBreakableBlockActor::ApplyDamageToPlayer()
 
                     if (AttackerTeam != MyTeam)
                     {
-                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *Player->GetName());
+                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s, Destroyed by %s"), *Player->GetName(), *LastAttacker->GetName());
                         UGameplayStatics::ApplyDamage(Player, FragmentDamage, LastAttacker, LastAttacker->GetPawn(), UDamageType::StaticClass());
                     }
                 }
@@ -1012,7 +1013,8 @@ void AWTBreakableBlockActor::ApplyDamageToPlayer()
                     if (AttackerTeam != MyTeam)
                     {
                         // 즉사하도록 함
-                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *Player->GetName());
+                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s, Destroyed by %s"), *Player->GetName(), *LastAttacker->GetName());
+
                         UGameplayStatics::ApplyDamage(Player, 3000.f, LastAttacker, LastAttacker->GetPawn(), UDamageType::StaticClass());
                     }
                 }
