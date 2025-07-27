@@ -94,48 +94,45 @@ AWTPlayerController* UWTSkillButtonWidget::GetWTPlayerController()
 
 FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	// SkillButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
-	FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+	// 버튼이 눌린 상태로 전환
+	bIsButtonPressed = true;
 
-	// SkillButtonBase의 절대 중심 좌표 가져오기
-	FVector2D BaseCenterAbs = SkillButtonBase->GetCachedGeometry().GetAbsolutePosition() +
-		(SkillButtonBase->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
-	// SkillButtonBase의 절대 중심을 위젯의 로컬 좌표로 변환
-	JoystickCenter = InGeometry.AbsoluteToLocal(BaseCenterAbs);
-
-	// 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 DraggingSkillButton의 영역을 체크)
-	if (InGeometry.IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+	// 조이스틱 기준점을 SkillButtonBase의 중앙으로 고정 설정
+	if (SkillButtonBase)
 	{
-		bIsButtonPressed = true;
-		bAnimatingReturn = false;
+		// SkillButtonBase의 화면 상 절대 위치와 크기 가져오기
+		const FGeometry& BaseGeom = SkillButtonBase->GetCachedGeometry();
+		FVector2D AbsBasePos = BaseGeom.GetAbsolutePosition();
+		FVector2D AbsBaseSize = BaseGeom.GetAbsoluteSize();
+		FVector2D AbsCenter = AbsBasePos + (AbsBaseSize * 0.5f);
 
-		if (DraggingSkillButton)
-		{
-			if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
-			{
-				FVector Forward = Char->GetActorForwardVector();
-				CurrentKnobOffset = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
+		// 절대 화면 좌표를 위젯 로컬 좌표로 변환하여 JoystickCenter에 저장
+		JoystickCenter = InGeometry.AbsoluteToLocal(AbsCenter);
 
-				UE_LOG(LogTemp, Log, TEXT("SkillButton initial direction: Forward=(%f, %f) → KnobOffset=(%s)"),
-					Forward.X, Forward.Y, *CurrentKnobOffset.ToString());
-			}
-			else
-			{
-				CurrentKnobOffset = FVector2D::ZeroVector;
-				UE_LOG(LogTemp, Warning, TEXT("SkillButton: no pawn, defaulting Offset to ZeroVector"));
-			}
-			UpdateKnobPosition(CurrentKnobOffset);
-		}
-		if (SkillGuideImage)
-		{
-			SkillGuideImage->SetVisibility(ESlateVisibility::Visible);
-			SkillGuideImage->SetRenderOpacity(0.7f);
-		}
-
-		OnSkillTouchStarted.Broadcast(InGeometry, InGestureEvent);
-		return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
+		SkillButtonBase->SetRenderOpacity(1.0f);
 	}
-	return FReply::Unhandled();;
+	else
+	{
+		// SkillButtonBase 바인딩이 누락된 경우 터치한 지점을 기준점으로 사용
+		JoystickCenter = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+	}
+
+	// 시각적 피드백: 노브 투명도 및 가이드 표시
+	if (DraggingSkillButton)
+	{
+		DraggingSkillButton->SetRenderOpacity(1.0f);
+	}
+	if (SkillGuideImage)
+	{
+		SkillGuideImage->SetVisibility(ESlateVisibility::Visible);
+		SkillGuideImage->SetRenderOpacity(0.7f);
+	}
+
+	// 터치 시작 이벤트 방송
+	OnSkillTouchStarted.Broadcast(InGeometry, InGestureEvent);
+
+	// 마우스(터치) 캡처
+	return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
 }
 
 FReply UWTSkillButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)

@@ -28,56 +28,90 @@ void UWTAttackButton::NativeConstruct()
     }
 }
 
-FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+void UWTAttackButton::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
-    // AttackButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
-    FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+    Super::NativeTick(MyGeometry, InDeltaTime);
 
-    // AttackButtonBase의 절대 중심 좌표 가져오기
-    FVector2D BaseCenterAbs = AttackButtonBase->GetCachedGeometry().GetAbsolutePosition() +
-        (AttackButtonBase->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
-    // AttackButtonBase의 절대 중심을 위젯의 로컬 좌표로 변환
-    JoystickCenter = InGeometry.AbsoluteToLocal(BaseCenterAbs);
-
-    // 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 DraggingAttackButton의 영역을 체크)
-    if (InGeometry.IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+    // 항상 방향 벡터 계산
+    FVector2D Dir = CurrentKnobOffset;
+    if (bIsButtonPressed)
     {
-        bIsButtonPressed = true;
-        bAnimatingReturn = false;
-
-        if (DraggingAttackButton)
+        if (Dir.Size() < 5.0f)
         {
             if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
             {
                 FVector Forward = Char->GetActorForwardVector();
-                CurrentKnobOffset = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
-
-                UE_LOG(LogTemp, Log, TEXT("AttackButton initial direction: Forward=(%f, %f) → KnobOffset=(%s)"),
-                    Forward.X, Forward.Y, *CurrentKnobOffset.ToString());
+                Dir = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
             }
-            else
-            {
-                CurrentKnobOffset = FVector2D::ZeroVector;
-                UE_LOG(LogTemp, Warning, TEXT("AttackButton: no pawn, defaulting Offset to ZeroVector"));
-            }
-            UpdateKnobPosition(CurrentKnobOffset);
-            DraggingAttackButton->SetRenderOpacity(1.0f);
         }
+        else
+        {
+            Dir = Dir.GetSafeNormal();
+        }
+
+        CurrentKnobOffset = Dir;
+    }
+
+    if (!bIsButtonPressed && CurrentKnobOffset.Size() < 1.0f)
+    {
+        CurrentKnobOffset = FVector2D::ZeroVector;
         if (AttackGuideImage)
         {
-            AttackGuideImage->SetVisibility(ESlateVisibility::Visible);
-            AttackGuideImage->SetRenderOpacity(0.7f);
+            AttackGuideImage->SetVisibility(ESlateVisibility::Hidden);
         }
         if (AttackButtonBase)
         {
-            AttackButtonBase->SetRenderOpacity(0.5f);
+            AttackButtonBase->SetRenderOpacity(0.0f);
         }
-
-        OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
-        return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
     }
-    return FReply::Unhandled();
+
 }
+
+FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+{
+    // 버튼이 눌린 상태로 전환
+    bIsButtonPressed = true;
+
+    // 조이스틱 기준점을 AttackButtonBase의 중앙으로 고정 설정
+    if (AttackButtonBase)
+    {
+        // AttackButtonBase의 화면 상 절대 위치와 크기 가져오기
+        const FGeometry& BaseGeom = AttackButtonBase->GetCachedGeometry();
+        FVector2D AbsBasePos = BaseGeom.GetAbsolutePosition();
+        FVector2D AbsBaseSize = BaseGeom.GetAbsoluteSize();
+        FVector2D AbsCenter = AbsBasePos + (AbsBaseSize * 0.5f);
+
+        // 절대 화면 좌표를 위젯 로컬 좌표로 변환하여 JoystickCenter에 저장
+        JoystickCenter = InGeometry.AbsoluteToLocal(AbsCenter);
+
+        AttackButtonBase->SetRenderOpacity(1.0f);
+        
+    }
+    else
+    {
+        // AttackButtonBase 바인딩이 누락된 경우 터치한 지점을 기준점으로 사용
+        JoystickCenter = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+    }
+
+    // 시각적 피드백: 노브 투명도 및 가이드 표시
+    if (DraggingAttackButton)
+    {
+        DraggingAttackButton->SetRenderOpacity(1.0f);
+    }
+    if (AttackGuideImage)
+    {
+        AttackGuideImage->SetVisibility(ESlateVisibility::Visible);
+        AttackGuideImage->SetRenderOpacity(0.7f);
+    }
+
+    // 터치 시작 이벤트 방송
+    OnAttackTouchStarted.Broadcast(InGeometry, InGestureEvent);
+
+    // 마우스(터치) 캡처
+    return FReply::Handled()
+        .CaptureMouse(GetCachedWidget().ToSharedRef());
+}
+
 
 FReply UWTAttackButton::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
@@ -138,45 +172,6 @@ FReply UWTAttackButton::NativeOnTouchEnded(const FGeometry& InGeometry, const FP
         return FReply::Handled().ReleaseMouseCapture();
     }
     return FReply::Unhandled();
-}
-
-void UWTAttackButton::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
-{
-    Super::NativeTick(MyGeometry, InDeltaTime);
-
-    // 항상 방향 벡터 계산
-    FVector2D Dir = CurrentKnobOffset;
-    if (bIsButtonPressed)
-    {
-        if (Dir.Size() < 5.0f)
-        {
-            if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
-            {
-                FVector Forward = Char->GetActorForwardVector();
-                Dir = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
-            }
-        }
-        else
-        {
-            Dir = Dir.GetSafeNormal();
-        }
-
-        CurrentKnobOffset = Dir;
-    }
-
-    if (!bIsButtonPressed && CurrentKnobOffset.Size() < 1.0f)
-    {
-        CurrentKnobOffset = FVector2D::ZeroVector;
-        if (AttackGuideImage)
-        {
-            AttackGuideImage->SetVisibility(ESlateVisibility::Hidden);
-        }
-        if (AttackButtonBase)
-        {
-            AttackButtonBase->SetRenderOpacity(0.0f);
-        }
-    }
-    
 }
 
 // RenderTranslation을 이용해 DraggingAttackButtonImage의 위치 업데이트
