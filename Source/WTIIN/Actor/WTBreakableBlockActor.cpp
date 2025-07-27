@@ -600,7 +600,6 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
             if (Interface && Interface->GetSkillType() == EWTSkillType::RicoSkill)
             {
                 StartRestore();
-                OtherActor->SetActorHiddenInGame(true);
                 UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin with %s - StartRestore"), *OtherActor->GetName());
             }
             else
@@ -1003,13 +1002,15 @@ void AWTBreakableBlockActor::ApplyDamageToPlayer()
                     uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
                     uint8 MyTeam = Player->GetPlayerState<AWTPlayerState>()->GetTeam();
 
-                    if (!AttackerTeam || !MyTeam) return;
-
                     if (AttackerTeam != MyTeam)
                     {
                         UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *Player->GetName());
-                        UGameplayStatics::ApplyDamage(Player, FragmentDamage, LastAttacker, this, UDamageType::StaticClass());
+                        UGameplayStatics::ApplyDamage(Player, FragmentDamage, LastAttacker, LastAttacker->GetPawn(), UDamageType::StaticClass());
                     }
+                }
+                else
+                {
+                    UE_LOG(LogTemp, Warning, TEXT("%s - Failed"), Log_GetFuncName);
                 }
             }
         }
@@ -1021,13 +1022,11 @@ void AWTBreakableBlockActor::ApplyDamageToPlayer()
                 uint8 AttackerTeam = LastAttacker->GetPlayerState<AWTPlayerState>()->GetTeam();
                 uint8 MyTeam = Player->GetPlayerState<AWTPlayerState>()->GetTeam();
 
-                if (!AttackerTeam || !MyTeam) return;
-
                 if (AttackerTeam != MyTeam)
                 {
                     // 즉사하도록 함
                     UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *Player->GetName());
-                    UGameplayStatics::ApplyDamage(Player, 3000.f, LastAttacker, this, UDamageType::StaticClass());
+                    UGameplayStatics::ApplyDamage(Player, 3000.f, LastAttacker, LastAttacker->GetPawn(), UDamageType::StaticClass());
                 }
             }
         }

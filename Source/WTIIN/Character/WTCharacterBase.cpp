@@ -643,9 +643,9 @@ float AWTCharacterBase::TakeDamage(float DamageAmount, FDamageEvent const& Damag
 
 	const float ReturnDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 	
-	float MyCurrentHp = Stat->GetCurrentHp();
 	if (IsNetMode(NM_DedicatedServer))
 	{
+		float MyCurrentHp = Stat->GetCurrentHp();
 		AWTCharacterBase* WTCauser = Cast<AWTCharacterBase>(DamageCauser);
 		if (MyCurrentHp < DamageAmount)
 		{
