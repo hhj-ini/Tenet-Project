@@ -395,6 +395,20 @@ public:
 			OpacityMat->SetScalarParameterValue(TEXT("CharOpacity"), InOpacity);
 	}
 
+// Movement Section
+private:
+		/** 이동 복원을 막고 있는지 여부 */
+		UPROPERTY(VisibleAnywhere)
+		bool bMovementLocked = false;
+
+public:
+	/** 얼림 등으로 이동을 잠글 때 호출 */
+	void LockMovement();
+
+	/** 얼림 효과가 끝나면 호출 */
+	void UnlockMovement();
+
+
 //========================================================================================================================
 // Replecation Section
 //========================================================================================================================

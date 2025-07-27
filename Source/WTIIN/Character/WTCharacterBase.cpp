@@ -484,7 +484,8 @@ void AWTCharacterBase::Attack()
 	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle,
 		FTimerDelegate::CreateWeakLambda(this, [this] {
 			bCanAttack = true;
-			GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+			if (!bMovementLocked)
+				GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 			}),
 		AttackEndTime, false);
 	
@@ -863,7 +864,8 @@ void AWTCharacterBase::Skill()
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle,
 			FTimerDelegate::CreateWeakLambda(this, [this] {
 				bIsSkillCasting = false;
-				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+				if (!bMovementLocked)
+					GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 				StartSkillCooldown();
 				}),
 			SkillTime, false);
@@ -1292,12 +1294,12 @@ void AWTCharacterBase::OnRespawnTimeExpired()
 		// 즉시 이동 정지하고 걷기 모드로 전환
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+		bMovementLocked = false;
 	}
 
 	// 스테이터스 복원
 	Stat->SetHp(Stat->GetBaseStat().MaxHp);	
 	GetCharacterMovement()->MaxWalkSpeed = Stat->GetBaseStat().MovementSpeed;
-
 
 	// 충돌 및 가시성 복원
 	this->SetActorEnableCollision(true);
@@ -1335,6 +1337,7 @@ void AWTCharacterBase::InstantRespawn()
 		// 즉시 이동 정지하고 걷기 모드로 전환
 		GetCharacterMovement()->StopMovementImmediately();
 		GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+		bMovementLocked = false;
 	}
 
 	// 스테이터스 복원
@@ -1575,6 +1578,19 @@ void AWTCharacterBase::UpdateIndicatorColors()
 	if (FootIndicator)   FootIndicator->UpdateColor(ChosenColor);
 	if (LookIndicator)   LookIndicator->UpdateColor(ChosenColor);
 	if (OverlayBar && OverlayBar->HpBar) OverlayBar->HpBar->SetBarColor(ChosenColor);
+}
+
+void AWTCharacterBase::LockMovement()
+{
+	bMovementLocked = true;
+	GetCharacterMovement()->DisableMovement();
+	GetCharacterMovement()->StopMovementImmediately();
+}
+
+void AWTCharacterBase::UnlockMovement()
+{
+	bMovementLocked = false;
+	GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 }
 
 void AWTCharacterBase::UpdateSkillCooldownWidget()
