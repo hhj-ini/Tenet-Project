@@ -47,7 +47,19 @@ FReply UWTAttackButton::NativeOnTouchStarted(const FGeometry& InGeometry, const 
 
         if (DraggingAttackButton)
         {
-            CurrentKnobOffset = FVector2D::ZeroVector;
+            if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
+            {
+                FVector Forward = Char->GetActorForwardVector();
+                CurrentKnobOffset = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
+
+                UE_LOG(LogTemp, Log, TEXT("AttackButton initial direction: Forward=(%f, %f) → KnobOffset=(%s)"),
+                    Forward.X, Forward.Y, *CurrentKnobOffset.ToString());
+            }
+            else
+            {
+                CurrentKnobOffset = FVector2D::ZeroVector;
+                UE_LOG(LogTemp, Warning, TEXT("AttackButton: no pawn, defaulting Offset to ZeroVector"));
+            }
             UpdateKnobPosition(CurrentKnobOffset);
             DraggingAttackButton->SetRenderOpacity(1.0f);
         }

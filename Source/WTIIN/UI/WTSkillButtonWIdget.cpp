@@ -111,7 +111,19 @@ FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, c
 
 		if (DraggingSkillButton)
 		{
-			CurrentKnobOffset = FVector2D::ZeroVector;
+			if (AWTCharacterBase* Char = Cast<AWTCharacterBase>(GetOwningPlayerPawn()))
+			{
+				FVector Forward = Char->GetActorForwardVector();
+				CurrentKnobOffset = FVector2D(Forward.X, Forward.Y).GetSafeNormal();
+
+				UE_LOG(LogTemp, Log, TEXT("SkillButton initial direction: Forward=(%f, %f) → KnobOffset=(%s)"),
+					Forward.X, Forward.Y, *CurrentKnobOffset.ToString());
+			}
+			else
+			{
+				CurrentKnobOffset = FVector2D::ZeroVector;
+				UE_LOG(LogTemp, Warning, TEXT("SkillButton: no pawn, defaulting Offset to ZeroVector"));
+			}
 			UpdateKnobPosition(CurrentKnobOffset);
 		}
 		if (SkillGuideImage)

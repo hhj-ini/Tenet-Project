@@ -861,7 +861,15 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 			UE_LOG(LogTemp, Warning, TEXT("Deg : %s"), *PlayerCharacter->GetActorRotation().ToString());
 		}
 		else
-		{	// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
+		{	
+			// 남아있는 인디케이터 있으면 삭제 처리 직전에 추가
+			if (CurrentAttackIndicator)
+			{
+				CurrentAttackIndicator->Destroy();
+				CurrentAttackIndicator = nullptr;
+			}
+
+			// 순수 탭(드래그 없음): 캐릭터가 현재 바라보는 방향을 서버에 동기화
 			// 액터의 회전 방향을 꺼냄		
 			FRotator CurRot = PlayerCharacter->GetActorRotation();
 
