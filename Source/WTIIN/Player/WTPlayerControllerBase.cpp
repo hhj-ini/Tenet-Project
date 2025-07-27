@@ -891,8 +891,10 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 		FVector2D DragDelta = CachedSkillDragDelta;
 
 		// 2) 입력 반전 처리
-		if (PlayerCharacter->IsInvertInputEnabled())		
+		if (PlayerCharacter->IsInvertInputEnabled())
+		{
 			// DragDelta *= -1.0f;
+		}
 
 		// 3) 충분히 드래그했으면 방향 적용
 		if (DragDelta.SizeSquared() > FMath::Square(5.0f))
