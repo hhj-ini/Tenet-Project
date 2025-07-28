@@ -515,7 +515,7 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 			if (Delta.SizeSquared() > FMath::Square(5.0f)) // 임계값 조정
 			{
 				float Deg = FMath::RadiansToDegrees(FMath::Atan2(Delta.Y, Delta.X));
-				FRotator NewRot(0.0f, Deg, 0.0f);
+				FRotator NewRot(0.0f, Deg + 90.f, 0.0f);
 
 				PlayerCharacter->SetActorRotation(NewRot);
 				PlayerCharacter->GetController()->SetControlRotation(NewRot);
