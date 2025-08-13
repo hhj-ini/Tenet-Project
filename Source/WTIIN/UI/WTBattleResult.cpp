@@ -83,8 +83,8 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (TextDealAmount) TextDealAmount->SetVisibility(ESlateVisibility::Visible);
 
 		PageNum = 2;
-
-		SetOtherPlayerNickname();
+		
+		SetPlayerNickname();
 		break;
 
 	case 2:
@@ -391,19 +391,20 @@ void UWTBattleResult::SetMyResult(FString InNickName, int32 InKill, int32 InDeat
 	SetTextKill(InKill);
 	SetTextDeath(InDeath);
 	SetTextDealAmount(InDamage);
-	if (MyNicknameText)
-	{
-		MyNicknameText->SetText(FText::FromString(InNickName));
-	}
 }
 
-void UWTBattleResult::SetOtherPlayerNickname()
+void UWTBattleResult::SetPlayerNickname()
 {
 	AWTPlayerState* OwningState = GetOwningPlayerState<AWTPlayerState>();
 	if (!OwningState) // nullptr 체크
 	{
 		UE_LOG(LogWTBattleResult, Error, TEXT("SetOtherPlayerNickname: OwningState is nullptr!"));
 		return; // 또는 적절한 에러 처리
+	}
+
+	if (MyNicknameText)
+	{
+		MyNicknameText->SetText(FText::FromString(OwningState->GetPlayerName()));
 	}
 
 	uint8 OwningTeam = OwningState->GetTeam();
@@ -427,7 +428,7 @@ void UWTBattleResult::SetOtherPlayerNickname()
 			{
 				FTimerHandle ResultHandle;
 				GetWorld()->GetTimerManager().SetTimer(ResultHandle, [this]() {
-					SetOtherPlayerNickname();
+					SetPlayerNickname();
 					}, 0.1f, false);
 				return;
 			}
@@ -445,7 +446,7 @@ void UWTBattleResult::SetOtherPlayerNickname()
 			{
 				FTimerHandle ResultHandle;
 				GetWorld()->GetTimerManager().SetTimer(ResultHandle, [this]() {
-					SetOtherPlayerNickname();
+					SetPlayerNickname();
 					}, 0.1f, false);
 				return;
 			}
