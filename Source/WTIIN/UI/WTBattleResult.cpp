@@ -105,7 +105,7 @@ void UWTBattleResult::OnNextButtonClicked()
 void UWTBattleResult::OnReplayButtonClicked()
 {
 	PlayNextButtonSound();
-	// 작성 필요
+	
 	ReplayButton->SetIsEnabled(false);
 	if (OnReplayButtonClickDelegate.IsBound())
 	{
