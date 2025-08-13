@@ -16,6 +16,7 @@
 #include "Components/HorizontalBox.h"
 #include "Components/CanvasPanel.h"
 #include "Actor/WTBGMManager.h"
+#include "EngineUtils.h"	// Ranged - for 사용
 
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTBattleResult, Log, All);
@@ -82,6 +83,8 @@ void UWTBattleResult::OnNextButtonClicked()
 		if (TextDealAmount) TextDealAmount->SetVisibility(ESlateVisibility::Visible);
 
 		PageNum = 2;
+
+		SetOtherPlayerNickname();
 		break;
 
 	case 2:
@@ -350,12 +353,6 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 		{
 			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
 		}
-
-		UWidget* NicknameText = AllyNicknameArr[CharOrder - 1];
-		if (UTextBlock* TextBlock = Cast<UTextBlock>(NicknameText))
-		{
-			TextBlock->SetText(FText::FromString(InNickname));
-		}
 	}
 	else
 	{	// EnemyChar 로 처리
@@ -386,12 +383,6 @@ void UWTBattleResult::SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharTy
 		{
 			TextBlock->SetText(FText::FromString(FString::FromInt(InDamage)));
 		}
-
-		UWidget* NicknameText = EnemyNicknameArr[CharOrder];
-		if (UTextBlock* TextBlock = Cast<UTextBlock>(NicknameText))
-		{
-			TextBlock->SetText(FText::FromString(InNickname));
-		}
 	}
 }
 
@@ -403,6 +394,68 @@ void UWTBattleResult::SetMyResult(FString InNickName, int32 InKill, int32 InDeat
 	if (MyNicknameText)
 	{
 		MyNicknameText->SetText(FText::FromString(InNickName));
+	}
+}
+
+void UWTBattleResult::SetOtherPlayerNickname()
+{
+	AWTPlayerState* OwningState = GetOwningPlayerState<AWTPlayerState>();
+	if (!OwningState) // nullptr 체크
+	{
+		UE_LOG(LogWTBattleResult, Error, TEXT("SetOtherPlayerNickname: OwningState is nullptr!"));
+		return; // 또는 적절한 에러 처리
+	}
+
+	uint8 OwningTeam = OwningState->GetTeam();
+
+	for (AWTPlayerState* WTPS : TActorRange<AWTPlayerState>(GetWorld()))
+	{
+		UE_LOG(LogWTBattleResult, Log, TEXT("SetOtherPlayerNickname Ranged For"));
+		if (!WTPS)
+		{
+			return;
+		}
+		
+		if (WTPS == OwningState)
+		{
+			continue;
+		}
+		if (OwningTeam == WTPS->GetTeam())
+		{	// AllyChar 로 처리
+			int32 CharOrder = AllyCharacterType.Find(WTPS->GetCharacterType());
+			if (-1 == CharOrder)
+			{
+				FTimerHandle ResultHandle;
+				GetWorld()->GetTimerManager().SetTimer(ResultHandle, [this]() {
+					SetOtherPlayerNickname();
+					}, 0.1f, false);
+				return;
+			}
+
+			UWidget* NicknameText = AllyNicknameArr[CharOrder - 1];	// 본인을 제외한 우리팀 닉네임 배열 접근을 위해 -1을 수행.
+			if (UTextBlock* TextBlock = Cast<UTextBlock>(NicknameText))
+			{
+				TextBlock->SetText(FText::FromString(WTPS->GetPlayerName()));
+			}
+		}
+		else
+		{	// EnemyChar 로 처리
+			int32 CharOrder = EnemyCharacterType.Find(WTPS->GetCharacterType());
+			if (-1 == CharOrder)
+			{
+				FTimerHandle ResultHandle;
+				GetWorld()->GetTimerManager().SetTimer(ResultHandle, [this]() {
+					SetOtherPlayerNickname();
+					}, 0.1f, false);
+				return;
+			}
+
+			UWidget* NicknameText = EnemyNicknameArr[CharOrder];
+			if (UTextBlock* TextBlock = Cast<UTextBlock>(NicknameText))
+			{
+				TextBlock->SetText(FText::FromString(WTPS->GetPlayerName()));
+			}
+		}
 	}
 }
 
