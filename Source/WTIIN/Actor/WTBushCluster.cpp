@@ -183,8 +183,14 @@ void AWTBushCluster::Tick(float DeltaTime)
     bool bDirty = false;
     for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
     {
-        float NewVal = FMath::FInterpTo(InstanceOpacities[i], InstanceTargets[i], DeltaTime, FadeSpeed);
-        if (!FMath::IsNearlyEqual(NewVal, InstanceOpacities[i], 0.001f))
+        const float Target = InstanceTargets[i];
+        float NewVal = FMath::FInterpTo(InstanceOpacities[i], Target, DeltaTime, FadeSpeed);
+
+        // 타깃에 충분히 가까우면 '딱 붙이기'
+        if (FMath::IsNearlyEqual(NewVal, Target, 0.002f))
+            NewVal = Target;
+
+        if (!FMath::IsNearlyEqual(NewVal, InstanceOpacities[i], 0.0001f))
         {
             InstanceOpacities[i] = NewVal;
             bDirty = true;
@@ -492,7 +498,7 @@ void AWTBushCluster::ManageProcessedCharacters()
     }
 
     // 4) “3×3 반투명 영역” 판정과 동일하게—각 셀의 투명도 배열(InstanceOpacities) 기준으로 적 보여주기
-    for (auto& WeakPtr : ProcessedCharacters)
+    for (auto& WeakPtr : OverlappingCharacters)
     {
         AWTCharacterBase* Char = WeakPtr.Get();
         if (!Char) continue;
