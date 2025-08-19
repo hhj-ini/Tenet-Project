@@ -76,12 +76,6 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
         UE_LOG(LogTemp, Warning, TEXT("Damaged2 Material Asset not found"));
     }
 
-    //static ConstructorHelpers::FObjectFinder<UChaosPhysicalMaterial> ChaosMatObj(TEXT("/Game/WTIIN/Chaos/WTPhysicsMaterial.WTPhysicsMaterial"));
-    //if (ChaosMatObj.Succeeded())
-    //{
-    //    UChaosPhysicalMaterial* ChaosMaterial = ChaosMatObj.Object;
-    //}
-
     bIsFrozen = false;
 
     BlockBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Block Box Collision Component"));
@@ -892,12 +886,31 @@ void AWTBreakableBlockActor::CompleteRestore()
 
 void AWTBreakableBlockActor::CreateOverlapVolume()
 {
-    FVector BoxExtent = GeometryCollectionComponent->Bounds.BoxExtent;
-    float SideLength = BoxExtent.X * 3.0f;
+    FVector Extent = GeometryCollectionComponent->Bounds.BoxExtent;
+    float Offset = Extent.Size();
 
-    FVector OffsetVector = NormalImpulseVector.GetSafeNormal() * SideLength;
-    FVector SpawnLocation = HitLocation + OffsetVector;
-    FRotator SpawnRotation = FRotationMatrix::MakeFromZ(NormalImpulseVector.GetSafeNormal()).Rotator();
+    FVector SpawnLocation = FVector::ZeroVector;
+    FRotator SpawnRotation = FRotator::ZeroRotator;
+
+    if (LastAttacker)
+    {
+        APawn* Attacker = LastAttacker->GetPawn();
+        if (Attacker)
+        {
+            FVector AttackerLocation = Attacker->GetActorLocation();
+
+            // 마지막으로 공격한 플레이어의 위치를 로컬 좌표계로 변환
+            FVector LocalPlayerLocation = GetActorTransform().InverseTransformPosition(AttackerLocation);
+
+            FVector LastAttackerNormal = -LocalPlayerLocation.GetSafeNormal();
+            
+            // 데미지 볼륨의 Location 설정
+            SpawnLocation = GetActorLocation() + GetActorTransform().TransformVectorNoScale(LastAttackerNormal * Offset);
+            
+            // 데미지 볼륨의 Rotation 설정
+            SpawnRotation = Attacker->GetActorRotation();
+        }
+    }
 
     if (!DamageVolume)
     {
@@ -912,7 +925,7 @@ void AWTBreakableBlockActor::CreateOverlapVolume()
 
     DamageVolume->SetWorldLocation(SpawnLocation);
     DamageVolume->SetWorldRotation(SpawnRotation);
-    DamageVolume->SetBoxExtent(BoxExtent * 2.2);
+    DamageVolume->SetBoxExtent(Extent * 2.2);
 
     GetOverlappingPlayers();
 
