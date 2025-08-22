@@ -76,12 +76,6 @@ AWTBreakableBlockActor::AWTBreakableBlockActor()
         UE_LOG(LogTemp, Warning, TEXT("Damaged2 Material Asset not found"));
     }
 
-    //static ConstructorHelpers::FObjectFinder<UChaosPhysicalMaterial> ChaosMatObj(TEXT("/Game/WTIIN/Chaos/WTPhysicsMaterial.WTPhysicsMaterial"));
-    //if (ChaosMatObj.Succeeded())
-    //{
-    //    UChaosPhysicalMaterial* ChaosMaterial = ChaosMatObj.Object;
-    //}
-
     bIsFrozen = false;
 
     BlockBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Block Box Collision Component"));
@@ -568,17 +562,30 @@ void AWTBreakableBlockActor::OnBlockBoxHit(UPrimitiveComponent* HitComp, AActor*
                     ReserveDestroy();
                     ForceNetUpdate();
                     // 슬리의 팀 정보 저장
-                    if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
-                    {
-                        bDestroyedTeamFlag = State->GetTeam();
-                        UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
-                    }
+                    //if (AWTPlayerState* State = Cast<AWTPlayerState>(OtherCharacter->GetPlayerState()))
+                    //{
+                    //    bDestroyedTeamFlag = State->GetTeam();
+                    //    UE_LOG(LogTemp, Warning, TEXT("Destroyed by Team: %s"), bDestroyedTeamFlag ? TEXT("Red") : TEXT("Blue"));
+                    //}
+                    LastAttacker = OtherCharacter->GetController();
                 }
                 return;
             }
             else
             {
                 return;
+            }
+        }
+
+        // Other가 캐릭터가 아니라면
+        if (AActor* OwnerActor = OtherActor->GetOwner())
+        {
+            if (APawn* Pawn = Cast<APawn>(OwnerActor))
+            {
+                if (AController* PC = Pawn->GetController())
+                {
+                    LastAttacker = PC;
+                }
             }
         }
     }
@@ -596,19 +603,7 @@ void AWTBreakableBlockActor::OnOverlapBoxOverlapBegin(UPrimitiveComponent* Overl
                 StartRestore();
                 UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin with %s - StartRestore"), *OtherActor->GetName());
             }
-            else
-            {
-                UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Interface Invalid or OtherActor is NOT Rico Skill "));
-            }
         }
-        else
-        {
-            UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Interface Casting Failed"));
-        }
-    }
-    else
-    {
-        UE_LOG(LogTemp, Warning, TEXT(">>> OnOverlapBegin - OverlapBox - Status Miss"));
     }
 }
 
@@ -720,22 +715,6 @@ void AWTBreakableBlockActor::SetDescentTeam(bool Team)
 
 void AWTBreakableBlockActor::DestroyGeometry()
 {
-    // GeometryCollectionComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    // GeometryCollectionComponent->SetSimulatePhysics(false);
-    
-    // GeometryCollectionComponent->GetWorld()->GetPhysicsScene()->Flush();
-
-    //if (FGeometryCollectionPhysicsProxy* Proxy = GeometryCollectionComponent->GetPhysicsProxy())
-    //{
-    //    for (int32 i = 0; i < Proxy->GetNumTransforms(); ++i)
-    //    {
-    //        Chaos::FPBDRigidClusteredParticleHandle* Handle = static_cast<Chaos::FPBDRigidClusteredParticleHandle*>(Proxy->GetParticle_Internal(i));
-    //        if (Handle)
-    //        {
-    //            Handle->SetDisabled(true);
-    //        }
-    //    }
-    //}
     GeometryCollectionComponent->SetCollisionObjectType(CCHANNEL_WTBREAKABLEOVERLAPCHANNEL);
 
     GeometryCollectionComponent->SetVisibility(false, true);
@@ -907,12 +886,31 @@ void AWTBreakableBlockActor::CompleteRestore()
 
 void AWTBreakableBlockActor::CreateOverlapVolume()
 {
-    FVector BoxExtent = GeometryCollectionComponent->Bounds.BoxExtent;
-    float SideLength = BoxExtent.X * 3.0f;
+    FVector Extent = GeometryCollectionComponent->Bounds.BoxExtent;
+    float Offset = Extent.Size();
 
-    FVector OffsetVector = NormalImpulseVector.GetSafeNormal() * SideLength;
-    FVector SpawnLocation = HitLocation + OffsetVector;
-    FRotator SpawnRotation = FRotationMatrix::MakeFromZ(NormalImpulseVector.GetSafeNormal()).Rotator();
+    FVector SpawnLocation = FVector::ZeroVector;
+    FRotator SpawnRotation = FRotator::ZeroRotator;
+
+    if (LastAttacker)
+    {
+        APawn* Attacker = LastAttacker->GetPawn();
+        if (Attacker)
+        {
+            FVector AttackerLocation = Attacker->GetActorLocation();
+
+            // 마지막으로 공격한 플레이어의 위치를 로컬 좌표계로 변환
+            FVector LocalPlayerLocation = GetActorTransform().InverseTransformPosition(AttackerLocation);
+
+            FVector LastAttackerNormal = -LocalPlayerLocation.GetSafeNormal();
+            
+            // 데미지 볼륨의 Location 설정
+            SpawnLocation = GetActorLocation() + GetActorTransform().TransformVectorNoScale(LastAttackerNormal * Offset);
+            
+            // 데미지 볼륨의 Rotation 설정
+            SpawnRotation = Attacker->GetActorRotation();
+        }
+    }
 
     if (!DamageVolume)
     {
@@ -927,7 +925,7 @@ void AWTBreakableBlockActor::CreateOverlapVolume()
 
     DamageVolume->SetWorldLocation(SpawnLocation);
     DamageVolume->SetWorldRotation(SpawnRotation);
-    DamageVolume->SetBoxExtent(BoxExtent * 2.2);
+    DamageVolume->SetBoxExtent(Extent * 2.2);
 
     GetOverlappingPlayers();
 
@@ -989,7 +987,7 @@ void AWTBreakableBlockActor::ApplyDamageToPlayer()
 
                     if (AttackerTeam != MyTeam)
                     {
-                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s"), *Player->GetName());
+                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied: %s, Destroyed by %s"), *Player->GetName(), *LastAttacker->GetName());
                         UGameplayStatics::ApplyDamage(Player, FragmentDamage, LastAttacker, LastAttacker->GetPawn(), UDamageType::StaticClass());
                     }
                 }
@@ -1012,7 +1010,8 @@ void AWTBreakableBlockActor::ApplyDamageToPlayer()
                     if (AttackerTeam != MyTeam)
                     {
                         // 즉사하도록 함
-                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s"), *Player->GetName());
+                        UE_LOG(LogTemp, Warning, TEXT("Fragment Damage Applied in Restoring: %s, Destroyed by %s"), *Player->GetName(), *LastAttacker->GetName());
+
                         UGameplayStatics::ApplyDamage(Player, 3000.f, LastAttacker, LastAttacker->GetPawn(), UDamageType::StaticClass());
                     }
                 }
