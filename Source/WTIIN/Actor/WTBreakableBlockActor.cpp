@@ -441,7 +441,6 @@ void AWTBreakableBlockActor::PushCharacterOut()
             }
         }
     }
-
 }
 
 bool AWTBreakableBlockActor::FindSafeTeleportLocation(ACharacter* Character, FVector& OutLocation)

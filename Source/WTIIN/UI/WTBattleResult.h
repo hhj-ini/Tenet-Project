@@ -39,6 +39,7 @@ public:
 	void SetTextDealAmount(int32 Value);
 	void SetOtherPlayerResult(uint8 InTeam, ECharacterType InCharType, FString InNickname, int32 InKill, int32 InDeath, int32 InDamage);
 	void SetMyResult(FString InNickName, int32 InKill, int32 InDeath, int32 InDamage);
+	void SetPlayerNickname();
 
 private:
 	UFUNCTION()
