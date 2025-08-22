@@ -205,11 +205,9 @@ void AWTBushCluster::Tick(float DeltaTime)
 void AWTBushCluster::OnClusterBeginOverlap(UPrimitiveComponent*, AActor* OtherActor,
     UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
-    if (bIsRevealing) return;
-
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
-        OverlappingCharacters.Add(Char);
+        OverlappingCharacters.AddUnique(Char);
         // 퇴장 시에도 관리 대상에서 빼기
       /*  if (ProcessedCharacters.Remove(Char) > 0)
             ApplyExit(Char);*/
@@ -220,8 +218,6 @@ void AWTBushCluster::OnClusterBeginOverlap(UPrimitiveComponent*, AActor* OtherAc
 void AWTBushCluster::OnClusterEndOverlap(UPrimitiveComponent*, AActor* OtherActor,
     UPrimitiveComponent*, int32)
 {
-    if (bIsRevealing) return;
-
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
         Char->SetCharOpacity(1.0f);
