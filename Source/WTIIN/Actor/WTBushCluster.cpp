@@ -514,18 +514,19 @@ void AWTBushCluster::ManageProcessedCharacters()
         int32 CX, CY;
         if (!ComputeCellIndex(Char->GetActorLocation(), CX, CY))
         {
-            // 셀 범위 밖이면 숨김
-            Char->SetActorHiddenInGame(true);
-            Char->SetOverlayBarVisibility(ESlateVisibility::Hidden);
+            // 부쉬 셀 바깥 = 부쉬 은폐 규칙 적용 대상 아님 → 보여주기
+            Char->SetActorHiddenInGame(false);
+            Char->SetOverlayBarVisibility(ESlateVisibility::Visible);
             continue;
         }
 
         int32 Idx = CY * CountX + CX;
 
         // 2-2) 해당 셀의 InstanceOpacity가 DefaultOpacity보다 작으면 ‘fade 영역’ → 보이기
+        const float FadeEps = 0.01f;
         const bool bInFadeCell =
-            InstanceOpacities.IsValidIndex(Idx) &&
-            InstanceOpacities[Idx] < DefaultOpacity;
+            InstanceTargets.IsValidIndex(Idx) &&
+            (InstanceTargets[Idx] < (DefaultOpacity - FadeEps));
 
         Char->SetActorHiddenInGame(!bInFadeCell);
         Char->SetOverlayBarVisibility(
@@ -578,14 +579,23 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
     }
     RefreshInstanceColors();
 
-    // 5) 공격자 + 같은 셀 내 아군 캐릭터도 보여 주기
+    // 5) 공격자 + "리빌 3×3 셀" 안에 실제로 위치한 같은 팀만 보여 주기
     TArray<AWTCharacterBase*> ToRevealChars;
     ToRevealChars.AddUnique(Attacker);
-    for (auto& Weak : OverlappingCharacters)
-        if (auto* C = Weak.Get())
-            if (C->GetTeam() == Attacker->GetTeam())
-                ToRevealChars.AddUnique(C);
 
+    for (auto& Weak : OverlappingCharacters)
+    {
+        AWTCharacterBase* C = Weak.Get();
+        if (!C || C == Attacker) continue;
+        if (C->GetTeam() != Attacker->GetTeam()) continue;
+
+        int32 X, Y;
+        if (!ComputeCellIndex(C->GetActorLocation(), X, Y)) continue;
+        const int32 Idx = Y * CountX + X;
+        if (ToRevealCells.Contains(Idx))          
+            ToRevealChars.AddUnique(C);
+    }
+    
     for (auto* C : ToRevealChars)
     {
         C->SetActorHiddenInGame(false);
@@ -640,4 +650,7 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
         }
     );
     GetWorldTimerManager().SetTimer(RevealTimerHandle, TimerDel, Duration, false);
+
+    // 한 번 즉시 호출하면 원복 프레임 지연이 줄어듭
+    ManageProcessedCharacters();
 }
