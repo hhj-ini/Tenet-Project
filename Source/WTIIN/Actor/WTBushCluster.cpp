@@ -489,7 +489,7 @@ void AWTBushCluster::ManageProcessedCharacters()
         // 자신 & 아군 반투명 처리
         if (Char->GetTeam() == ViewerTeam)
         {
-            Char->SetCharOpacity(bInside ? 0.5f : 1.0f);
+            Char->SetCharOpacity(bInside ? BaseFadeOpacity : DefaultOpacity);
         }
     }
 

@@ -78,7 +78,7 @@ private:
     FTimerHandle ProcessedCharactersManageHandle; // 완전 충돌 검사 타이머
 
     static constexpr float DefaultOpacity = 1.0f;
-    static constexpr float BaseFadeOpacity = 0.3f;
+    static constexpr float BaseFadeOpacity = 0.5f;
 
     // 부쉬를 완전 초기화 할지
     bool bNeedsRefresh = false;
