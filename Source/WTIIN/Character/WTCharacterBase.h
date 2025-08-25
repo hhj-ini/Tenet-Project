@@ -75,6 +75,10 @@ public:
 	uint8 GetTeam();
 	uint8 GetLocalPlayerTeam() const;
 
+	// 외곽선 변수
+	UFUNCTION(BlueprintCallable)
+	void SetOutlineEnabled(bool bEnable);
+
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 

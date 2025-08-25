@@ -447,6 +447,19 @@ uint8 AWTCharacterBase::GetLocalPlayerTeam() const
 	return 255;
 }
 
+void AWTCharacterBase::SetOutlineEnabled(bool bEnable)
+{
+	if (USkeletalMeshComponent* CharMesh = GetMesh())
+	{
+		CharMesh->SetRenderCustomDepth(bEnable);
+		CharMesh->MarkRenderStateDirty();
+
+		CharMesh->SetCustomDepthStencilWriteMask(ERendererStencilMask::ERSM_Default); // "Full"에 해당
+		CharMesh->SetCustomDepthStencilValue(bEnable ? 1 : 0);
+	}
+	UE_LOG(LogTemp, Log, TEXT("Call SetOutlineEnabled"));
+}
+
 //========================================================================================================================
 // Default Attack Section / 공통 공격 로직 
 //========================================================================================================================

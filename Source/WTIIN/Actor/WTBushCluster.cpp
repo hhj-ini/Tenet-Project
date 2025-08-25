@@ -413,9 +413,8 @@ void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
     if (IsRunningDedicatedServer())
         return;
 
-    // 로컬 플레이어 자신이면 스킵
-    if (Char->IsLocallyControlled())
-        return;
+    //  아웃라인은 '본인 포함' 무조건 끄기
+    Char->SetOutlineEnabled(false); // 완전 오버랩: 외곽선 OFF
 
     // "완전 오버랩"된 순간에 상대팀 플레이어게만 숨기기
     // 인터페이스 대신 CharacterBase의 GetTeam으로 비교(시점 문제)
@@ -424,12 +423,13 @@ void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
     uint8 ViewerTeam = Self ? Self->GetTeam() : 0;
     uint8 CharTeam = Char->GetTeam();
 
-    // 적팀일 때만 숨기기
-    if (CharTeam != ViewerTeam)
+    // 로컬 본인은 숨기지 않음, 적만 숨김
+    if (!Char->IsLocallyControlled() && CharTeam != ViewerTeam)
     {
         Char->SetActorHiddenInGame(true);
         Char->SetOverlayBarVisibility(ESlateVisibility::Hidden);
     }
+
 }
 
 void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
@@ -445,6 +445,7 @@ void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
     Char->SetActorHiddenInGame(false);
     Char->SetOverlayBarVisibility(ESlateVisibility::Visible);
 
+    Char->SetOutlineEnabled(true);  // 완전 오버랩 해제: 외곽선 ON
 }
 
 void AWTBushCluster::ManageProcessedCharacters()
