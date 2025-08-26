@@ -173,7 +173,6 @@ private:
 	FTimerHandle DisableTimerHandle;
 	FTimerHandle DamageTimerHandle;
 
-
 private:
 // Asset Section
 	// Geometry Collection Asset : 분할된 메시 데이터 자산

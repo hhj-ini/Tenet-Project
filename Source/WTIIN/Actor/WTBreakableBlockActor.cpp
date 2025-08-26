@@ -288,9 +288,6 @@ void AWTBreakableBlockActor::DestroyActor()
         BlockBox->SetCollisionResponseToAllChannels(ECR_Ignore);
         BlockBox->SetGenerateOverlapEvents(false);
 
-       /* BlockBox->DestroyComponent();
-        BlockBox = nullptr;*/
-
         if (HasAuthority())
         {
             UE_LOG(LogWTNetwork, Warning, TEXT("DestroyActor - Server"));
@@ -338,6 +335,11 @@ void AWTBreakableBlockActor::DestroyActor()
     
     GetWorldTimerManager().SetTimer(DisableTimerHandle, this, &AWTBreakableBlockActor::ChangeStatusBroken, 1.5f, false);
 
+    if (HasAuthority())
+    {
+        GetWorldTimerManager().SetTimer(DamageTimerHandle, this, &AWTBreakableBlockActor::CreateOverlapVolume, 0.7f, false);
+    }
+
     CreateOverlapVolume();
 
     // 파괴되었다고 알림 (튜토리얼용)
@@ -361,9 +363,8 @@ void AWTBreakableBlockActor::StartRestore()
 
     if (HasAuthority())
     {
-        GetWorldTimerManager().SetTimer(DamageTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.3f, false);
+        GetWorldTimerManager().SetTimer(DamageTimerHandle, this, &AWTBreakableBlockActor::ApplyDamageToPlayer, 0.7f, false);
     }
-    
 }
 
 void AWTBreakableBlockActor::UpdateRestore(float DeltaTime)
