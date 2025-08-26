@@ -84,7 +84,6 @@ void AWTCharacterPreviewActor::SetPreviewCharacter(ECharacterType Character)
 
 	if (TargetMesh)
 	{
-		TargetMesh->SetOverlayMaterial(nullptr);
 		SkeletalMesh->SetSkeletalMesh(TargetMesh);
 		UE_LOG(LogTemp, Log, TEXT("SetPreviewCharacter: Mesh successfully loaded and applied for %s"), *CharacterName);
 	}
