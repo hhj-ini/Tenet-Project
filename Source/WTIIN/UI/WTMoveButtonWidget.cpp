@@ -50,36 +50,49 @@ void UWTMoveButtonWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaT
 
 FReply UWTMoveButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-    // MoveButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
-    FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+    // 버튼이 눌린 상태로 전환
+    bIsButtonPressed = true;
 
-    // MoveButtonBase의 절대 중심 좌표 가져오기
-    FVector2D BaseCenterAbs = MoveButtonBase->GetCachedGeometry().GetAbsolutePosition() +
-        (MoveButtonBase->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
-    // MoveButtonBase의 절대 중심을 위젯의 로컬 좌표로 변환
-    JoystickCenter = InGeometry.AbsoluteToLocal(BaseCenterAbs);
-
-    // 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 DraggingMoveButton의 영역을 체크)
-    if (InGeometry.IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+    // 조이스틱 기준점을 MoveButtonBase의 중앙으로 고정 설정
+    if (MoveButtonBase)
     {
-        bIsButtonPressed = true;
-        bAnimatingReturn = false;
+        // MoveButtonBase의 화면 상 절대 위치와 크기 가져오기
+        const FGeometry& BaseGeom = MoveButtonBase->GetCachedGeometry();
+        FVector2D AbsBasePos = BaseGeom.GetAbsolutePosition();
+        FVector2D AbsBaseSize = BaseGeom.GetAbsoluteSize();
+        FVector2D AbsCenter = AbsBasePos + (AbsBaseSize * 0.5f);
 
-        if (DraggingMoveButton)
-        {
-            CurrentKnobOffset = FVector2D::ZeroVector;
-            UpdateKnobPosition(CurrentKnobOffset);
-        }
-        if (MoveGuideImage)
-        {
-            MoveGuideImage->SetVisibility(ESlateVisibility::Visible);
-            MoveGuideImage->SetRenderOpacity(0.7f);
-        }
+        // 절대 화면 좌표를 위젯 로컬 좌표로 변환하여 JoystickCenter에 저장
+        JoystickCenter = InGeometry.AbsoluteToLocal(AbsCenter);
 
-        OnMoveTouchStarted.Broadcast(InGeometry, InGestureEvent);
-        return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
+
+        UE_LOG(LogTemp, Warning, TEXT("AttackButtonBase is %s"), TEXT("vaild"));
     }
-    return FReply::Unhandled();
+    else
+    {
+        // MoveButtonBase 바인딩이 누락된 경우 터치한 지점을 기준점으로 사용
+        JoystickCenter = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+
+
+        UE_LOG(LogTemp, Warning, TEXT("AttackButtonBase is %s"), TEXT("valid"));
+    }
+
+    // 시각적 피드백: 노브 투명도 및 가이드 표시
+    if (DraggingMoveButton)
+    {
+        DraggingMoveButton->SetRenderOpacity(1.0f);
+    }
+    if (MoveGuideImage)
+    {
+        MoveGuideImage->SetVisibility(ESlateVisibility::Visible);
+        MoveGuideImage->SetRenderOpacity(0.7f);
+    }
+
+    // 터치 시작 이벤트 방송
+    OnMoveTouchStarted.Broadcast(InGeometry, InGestureEvent);
+
+    // 마우스(터치) 캡처
+    return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
 }
 
 FReply UWTMoveButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)

@@ -52,7 +52,9 @@ protected:
 
 	
 private:
+	UPROPERTY()
 	TMap<ECharacterType, FCharacterTextureSet> CharacterOverlayMap;
+
 	ECharacterType SelectedCharacter;
 
 private:

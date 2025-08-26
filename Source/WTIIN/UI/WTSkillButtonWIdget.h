@@ -43,27 +43,31 @@ public:
 	virtual FReply NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
 	virtual FReply NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
 
-	// ÇöÀç µå·¡±×µÈ ³ëºêÀÇ ¿ÀÇÁ¼Â ¹İÈ¯ (ÀÌ¹Ì ³»ºÎ¿¡ CurrentKnobOffset¿¡ ÀúÀåµÊ)
+	// í˜„ì¬ ë“œë˜ê·¸ëœ ë…¸ë¸Œì˜ ì˜¤í”„ì…‹ ë°˜í™˜ (ì´ë¯¸ ë‚´ë¶€ì— CurrentKnobOffsetì— ì €ì¥ë¨)
 	FVector2D GetCurrentKnobOffset() const { return CurrentKnobOffset; }
 
 private:
-	// ÅÍÄ¡ Áß ´­¸² »óÅÂ
+	// í„°ì¹˜ ì¤‘ ëˆŒë¦¼ ìƒíƒœ
 	bool bIsButtonPressed = false;
 
-	// ÅÍÄ¡ Á¾·á ÈÄ Áß¾Ó º¹±Í ¾Ö´Ï¸ŞÀÌ¼Ç ÇÃ·¡±×
+	// í„°ì¹˜ ì¢…ë£Œ í›„ ì¤‘ì•™ ë³µê·€ ì• ë‹ˆë©”ì´ì…˜ í”Œë˜ê·¸
 	bool bAnimatingReturn = false;
 
-	// Á¶ÀÌ½ºÆ½ÀÇ Áß½É(AttackButtonImageÀÇ Áß½É, Àı´ë ÁÂÇ¥)
+	// ì¡°ì´ìŠ¤í‹±ì˜ ì¤‘ì‹¬(AttackButtonImageì˜ ì¤‘ì‹¬, ì ˆëŒ€ ì¢Œí‘œ)
 	FVector2D JoystickCenter;
-	// ÇöÀç ³ëºê(DraggingAttackButtonImage)ÀÇ ¿ÀÇÁ¼Â
+	// í˜„ì¬ ë…¸ë¸Œ(DraggingAttackButtonImage)ì˜ ì˜¤í”„ì…‹
 	FVector2D CurrentKnobOffset;
 
-	// Áß¾ÓÀ¸·Î º¹±ÍÇÏ´Â ¾Ö´Ï¸ŞÀÌ¼Ç ¼Óµµ (º¸°£ ¼Óµµ)
+	// ì¤‘ì•™ìœ¼ë¡œ ë³µê·€í•˜ëŠ” ì• ë‹ˆë©”ì´ì…˜ ì†ë„ (ë³´ê°„ ì†ë„)
 	UPROPERTY(EditAnywhere, Category = "Joystick")
 	float ReturnSpeed = 5.0f;
 
-	// ³ëºê ÀÌ¹ÌÁöÀÇ RenderTranslationÀ» »ç¿ëÇÏ¿© À§Ä¡ ¾÷µ¥ÀÌÆ®ÇÏ´Â ÇÔ¼ö
+	// ë…¸ë¸Œ ì´ë¯¸ì§€ì˜ RenderTranslationì„ ì‚¬ìš©í•˜ì—¬ ìœ„ì¹˜ ì—…ë°ì´íŠ¸í•˜ëŠ” í•¨ìˆ˜
 	void UpdateKnobPosition(const FVector2D& Delta);
+
+private:
+	/** í•œ ë²ˆì´ë¼ë„ deadzone ë°”ê¹¥ìœ¼ë¡œ ë“œë˜ê·¸ê°€ ì„±ê³µí–ˆëŠ”ì§€ ì—¬ë¶€ */
+	bool bHasDraggedBeyondDeadzone = false;
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Skill")

@@ -54,6 +54,15 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = HUD)
 	TObjectPtr<class UWTMoveButtonWidget> MoveButtonWidget;
 
+private:
+	// 드래그 중 계산된 Δ를 저장해 두는 변수
+	FVector2D CachedSkillDragDelta;
+
+	// 드래그 중 계산된 Δ를 저장해 두는 변수
+	FVector2D CachedAttackDragDelta;
+
+
+
 // 새로운 델리게이트 핸들러 선언 (UFUNCTION 필요)
 public:
 	UFUNCTION()

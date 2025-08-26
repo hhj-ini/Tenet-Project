@@ -94,79 +94,99 @@ AWTPlayerController* UWTSkillButtonWidget::GetWTPlayerController()
 
 FReply UWTSkillButtonWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
 {
-	// SkillButtonImage의 로컬 좌표에서 터치한 위치가 유효한지 확인
-	FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
-
-	// SkillButtonBase의 절대 중심 좌표 가져오기
-	FVector2D BaseCenterAbs = SkillButtonBase->GetCachedGeometry().GetAbsolutePosition() +
-		(SkillButtonBase->GetCachedGeometry().GetAbsoluteSize() * 0.5f);
-	// SkillButtonBase의 절대 중심을 위젯의 로컬 좌표로 변환
-	JoystickCenter = InGeometry.AbsoluteToLocal(BaseCenterAbs);
-
-	// 터치 위치가 조이스틱 영역 내부인지 판단 (여기서는 단순히 DraggingSkillButton의 영역을 체크)
-	if (InGeometry.IsUnderLocation(InGestureEvent.GetScreenSpacePosition()))
+	// 버튼이 눌린 상태로 전환
+	bIsButtonPressed = true;
+	bHasDraggedBeyondDeadzone = false;  
+	// 조이스틱 기준점을 SkillButtonBase의 중앙으로 고정 설정
+	if (SkillButtonBase)
 	{
-		bIsButtonPressed = true;
-		bAnimatingReturn = false;
+		// SkillButtonBase의 화면 상 절대 위치와 크기 가져오기
+		const FGeometry& BaseGeom = SkillButtonBase->GetCachedGeometry();
+		FVector2D AbsBasePos = BaseGeom.GetAbsolutePosition();
+		FVector2D AbsBaseSize = BaseGeom.GetAbsoluteSize();
+		FVector2D AbsCenter = AbsBasePos + (AbsBaseSize * 0.5f);
 
-		if (DraggingSkillButton)
-		{
-			CurrentKnobOffset = FVector2D::ZeroVector;
-			UpdateKnobPosition(CurrentKnobOffset);
-		}
-		if (SkillGuideImage)
-		{
-			SkillGuideImage->SetVisibility(ESlateVisibility::Visible);
-			SkillGuideImage->SetRenderOpacity(0.7f);
-		}
+		// 절대 화면 좌표를 위젯 로컬 좌표로 변환하여 JoystickCenter에 저장
+		JoystickCenter = InGeometry.AbsoluteToLocal(AbsCenter);
 
-		OnSkillTouchStarted.Broadcast(InGeometry, InGestureEvent);
-		return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
+		SkillButtonBase->SetRenderOpacity(1.0f);
 	}
-	return FReply::Unhandled();;
+	else
+	{
+		// SkillButtonBase 바인딩이 누락된 경우 터치한 지점을 기준점으로 사용
+		JoystickCenter = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
+	}
+
+	// 시각적 피드백: 노브 투명도 및 가이드 표시
+	if (DraggingSkillButton)
+	{
+		DraggingSkillButton->SetRenderOpacity(1.0f);
+	}
+	if (SkillGuideImage)
+	{
+		SkillGuideImage->SetVisibility(ESlateVisibility::Visible);
+		SkillGuideImage->SetRenderOpacity(0.7f);
+	}
+
+	// 터치 시작 이벤트 방송
+	OnSkillTouchStarted.Broadcast(InGeometry, InGestureEvent);
+
+	// 마우스(터치) 캡처
+	return FReply::Handled().CaptureMouse(GetCachedWidget().ToSharedRef());
 }
 
-FReply UWTSkillButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
+FReply UWTSkillButtonWidget::NativeOnTouchMoved(const FGeometry& InGeometry, 
+	const FPointerEvent& InGestureEvent)
 {
-	if (bIsButtonPressed)
+	if (!bIsButtonPressed)
+		return FReply::Unhandled();
+
+	// SkillJoystick 사용 불가 상태면 드래그 무시
+	if (auto* PlayerController = GetWTPlayerController())
 	{
-		// SkillJoystick 사용 불가 상태면 드래그 무시
-		if (auto* PlayerController = GetWTPlayerController())
-		{
-			if (!PlayerController->GetPawn<AWTCharacterPlayer>()->IsUsingSkillJoystick())
-			{
-				// 드래그 입력을 무시하고 클릭만 허용
-				return FReply::Handled();
-			}
-		}
-
-		// 터치 위치를 UWTAttackButton 위젯의 로컬 좌표로 변환
-		FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(InGestureEvent.GetScreenSpacePosition());
-		// 로컬 좌표 기준으로 터치 위치와 조이스틱 중심 사이의 Delta 계산
-		FVector2D Delta = LocalTouchPos - JoystickCenter;
-
-		// 최대 이동 반지름 계산 (CircleGuideImage의 반지름 사용, 기본값 200)
-		float MaxRadius = 200.0f;
-		if (SkillGuideImage)
-		{
-			if (UCanvasPanelSlot* CanvasSlotCircle = Cast<UCanvasPanelSlot>(SkillGuideImage->Slot))
-			{
-				FVector2D CircleSize = CanvasSlotCircle->GetSize();
-				MaxRadius = CircleSize.X * 0.5f;
-			}
-		}
-
-		if (Delta.Size() > MaxRadius)
-		{
-			Delta = Delta.GetSafeNormal() * MaxRadius;
-		}
-		CurrentKnobOffset = Delta;
-		UpdateKnobPosition(CurrentKnobOffset);
-
-		OnSkillTouchMoved.Broadcast(InGeometry, InGestureEvent);
-		return FReply::Handled();
+		if (!PlayerController->GetPawn<AWTCharacterPlayer>()->IsUsingSkillJoystick())
+			return FReply::Handled();
 	}
-	return FReply::Unhandled();
+
+	// ① 터치 위치 → 로컬 좌표로 변환
+	FVector2D LocalTouchPos = InGeometry.AbsoluteToLocal(
+		InGestureEvent.GetScreenSpacePosition());
+	FVector2D Delta = LocalTouchPos - JoystickCenter;
+
+	// ② 데드존: Deadzone 이내면 완전 무시(노브·인디케이터 모두 업데이트 안 함)
+	const float Deadzone = 100.0f;
+	if (!bHasDraggedBeyondDeadzone)
+	{
+		// 아직 deadzone 내라면 무시
+		if (Delta.Size() < Deadzone)
+			return FReply::Handled();
+
+		// 벗어났으니 플래그 세팅
+		bHasDraggedBeyondDeadzone = true;
+	}
+
+	// ③ Deadzone 이후부터 반경 계산
+	float MaxRadius = 200.0f;
+	if (SkillGuideImage)
+	{
+		if (auto* CanvasSlotCircle = Cast<UCanvasPanelSlot>(
+			SkillGuideImage->Slot))
+		{
+			MaxRadius = CanvasSlotCircle->GetSize().X * 0.5f;
+		}
+	}
+
+	// ④ 최대 반경 클램프
+	if (Delta.Size() > MaxRadius)
+		Delta = Delta.GetSafeNormal() * MaxRadius;
+
+	// ⑤ 노브 갱신
+	CurrentKnobOffset = Delta;
+	UpdateKnobPosition(CurrentKnobOffset);
+
+	// ⑥ Controller 쪽 드래그 처리 호출
+	OnSkillTouchMoved.Broadcast(InGeometry, InGestureEvent);
+	return FReply::Handled();
 }
 
 FReply UWTSkillButtonWidget::NativeOnTouchEnded(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)

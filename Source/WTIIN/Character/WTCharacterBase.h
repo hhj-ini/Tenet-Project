@@ -75,6 +75,10 @@ public:
 	uint8 GetTeam();
 	uint8 GetLocalPlayerTeam() const;
 
+	// 외곽선 변수
+	UFUNCTION(BlueprintCallable)
+	void SetOutlineEnabled(bool bEnable);
+
 protected:
 	virtual void SetCharacterControlData(const class UWTCharacterControlData* CharacterControlData);
 
@@ -394,6 +398,20 @@ public:
 		if (OpacityMat)
 			OpacityMat->SetScalarParameterValue(TEXT("CharOpacity"), InOpacity);
 	}
+
+// Movement Section
+private:
+		/** 이동 복원을 막고 있는지 여부 */
+		UPROPERTY(VisibleAnywhere)
+		bool bMovementLocked = false;
+
+public:
+	/** 얼림 등으로 이동을 잠글 때 호출 */
+	void LockMovement();
+
+	/** 얼림 효과가 끝나면 호출 */
+	void UnlockMovement();
+
 
 //========================================================================================================================
 // Replecation Section

@@ -98,8 +98,6 @@ public:
 	TMultiMap<uint8, TPair<ECharacterType, FString>> GetTeamCharNickMap();
 	TMultiMap<uint8, ECharacterType> GetTeamCharPairMap();
 
-	void SetPlayResult();
-
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_CharacterConfirmedFlag)
 	uint8 CharacterConfirmedFlag : 1;

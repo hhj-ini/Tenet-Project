@@ -183,8 +183,14 @@ void AWTBushCluster::Tick(float DeltaTime)
     bool bDirty = false;
     for (int32 i = 0; i < InstanceOpacities.Num(); ++i)
     {
-        float NewVal = FMath::FInterpTo(InstanceOpacities[i], InstanceTargets[i], DeltaTime, FadeSpeed);
-        if (!FMath::IsNearlyEqual(NewVal, InstanceOpacities[i], 0.001f))
+        const float Target = InstanceTargets[i];
+        float NewVal = FMath::FInterpTo(InstanceOpacities[i], Target, DeltaTime, FadeSpeed);
+
+        // 타깃에 충분히 가까우면 '딱 붙이기'
+        if (FMath::IsNearlyEqual(NewVal, Target, 0.002f))
+            NewVal = Target;
+
+        if (!FMath::IsNearlyEqual(NewVal, InstanceOpacities[i], 0.0001f))
         {
             InstanceOpacities[i] = NewVal;
             bDirty = true;
@@ -199,11 +205,9 @@ void AWTBushCluster::Tick(float DeltaTime)
 void AWTBushCluster::OnClusterBeginOverlap(UPrimitiveComponent*, AActor* OtherActor,
     UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
-    if (bIsRevealing) return;
-
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
-        OverlappingCharacters.Add(Char);
+        OverlappingCharacters.AddUnique(Char);
         // 퇴장 시에도 관리 대상에서 빼기
       /*  if (ProcessedCharacters.Remove(Char) > 0)
             ApplyExit(Char);*/
@@ -214,8 +218,6 @@ void AWTBushCluster::OnClusterBeginOverlap(UPrimitiveComponent*, AActor* OtherAc
 void AWTBushCluster::OnClusterEndOverlap(UPrimitiveComponent*, AActor* OtherActor,
     UPrimitiveComponent*, int32)
 {
-    if (bIsRevealing) return;
-
     if (auto* Char = Cast<AWTCharacterBase>(OtherActor))
     {
         Char->SetCharOpacity(1.0f);
@@ -411,9 +413,8 @@ void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
     if (IsRunningDedicatedServer())
         return;
 
-    // 로컬 플레이어 자신이면 스킵
-    if (Char->IsLocallyControlled())
-        return;
+    //  아웃라인은 '본인 포함' 무조건 끄기
+    Char->SetOutlineEnabled(false); // 완전 오버랩: 외곽선 OFF
 
     // "완전 오버랩"된 순간에 상대팀 플레이어게만 숨기기
     // 인터페이스 대신 CharacterBase의 GetTeam으로 비교(시점 문제)
@@ -422,12 +423,13 @@ void AWTBushCluster::ApplyEnter(AWTCharacterBase* Char)
     uint8 ViewerTeam = Self ? Self->GetTeam() : 0;
     uint8 CharTeam = Char->GetTeam();
 
-    // 적팀일 때만 숨기기
-    if (CharTeam != ViewerTeam)
+    // 로컬 본인은 숨기지 않음, 적만 숨김
+    if (!Char->IsLocallyControlled() && CharTeam != ViewerTeam)
     {
         Char->SetActorHiddenInGame(true);
         Char->SetOverlayBarVisibility(ESlateVisibility::Hidden);
     }
+
 }
 
 void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
@@ -443,6 +445,7 @@ void AWTBushCluster::ApplyExit(AWTCharacterBase* Char)
     Char->SetActorHiddenInGame(false);
     Char->SetOverlayBarVisibility(ESlateVisibility::Visible);
 
+    Char->SetOutlineEnabled(true);  // 완전 오버랩 해제: 외곽선 ON
 }
 
 void AWTBushCluster::ManageProcessedCharacters()
@@ -487,12 +490,12 @@ void AWTBushCluster::ManageProcessedCharacters()
         // 자신 & 아군 반투명 처리
         if (Char->GetTeam() == ViewerTeam)
         {
-            Char->SetCharOpacity(bInside ? 0.5f : 1.0f);
+            Char->SetCharOpacity(bInside ? BaseFadeOpacity : DefaultOpacity);
         }
     }
 
     // 4) “3×3 반투명 영역” 판정과 동일하게—각 셀의 투명도 배열(InstanceOpacities) 기준으로 적 보여주기
-    for (auto& WeakPtr : ProcessedCharacters)
+    for (auto& WeakPtr : OverlappingCharacters)
     {
         AWTCharacterBase* Char = WeakPtr.Get();
         if (!Char) continue;
@@ -508,18 +511,19 @@ void AWTBushCluster::ManageProcessedCharacters()
         int32 CX, CY;
         if (!ComputeCellIndex(Char->GetActorLocation(), CX, CY))
         {
-            // 셀 범위 밖이면 숨김
-            Char->SetActorHiddenInGame(true);
-            Char->SetOverlayBarVisibility(ESlateVisibility::Hidden);
+            // 부쉬 셀 바깥 = 부쉬 은폐 규칙 적용 대상 아님 → 보여주기
+            Char->SetActorHiddenInGame(false);
+            Char->SetOverlayBarVisibility(ESlateVisibility::Visible);
             continue;
         }
 
         int32 Idx = CY * CountX + CX;
 
         // 2-2) 해당 셀의 InstanceOpacity가 DefaultOpacity보다 작으면 ‘fade 영역’ → 보이기
+        const float FadeEps = 0.01f;
         const bool bInFadeCell =
-            InstanceOpacities.IsValidIndex(Idx) &&
-            InstanceOpacities[Idx] < DefaultOpacity;
+            InstanceTargets.IsValidIndex(Idx) &&
+            (InstanceTargets[Idx] < (DefaultOpacity - FadeEps));
 
         Char->SetActorHiddenInGame(!bInFadeCell);
         Char->SetOverlayBarVisibility(
@@ -572,14 +576,23 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
     }
     RefreshInstanceColors();
 
-    // 5) 공격자 + 같은 셀 내 아군 캐릭터도 보여 주기
+    // 5) 공격자 + "리빌 3×3 셀" 안에 실제로 위치한 같은 팀만 보여 주기
     TArray<AWTCharacterBase*> ToRevealChars;
     ToRevealChars.AddUnique(Attacker);
-    for (auto& Weak : OverlappingCharacters)
-        if (auto* C = Weak.Get())
-            if (C->GetTeam() == Attacker->GetTeam())
-                ToRevealChars.AddUnique(C);
 
+    for (auto& Weak : OverlappingCharacters)
+    {
+        AWTCharacterBase* C = Weak.Get();
+        if (!C || C == Attacker) continue;
+        if (C->GetTeam() != Attacker->GetTeam()) continue;
+
+        int32 X, Y;
+        if (!ComputeCellIndex(C->GetActorLocation(), X, Y)) continue;
+        const int32 Idx = Y * CountX + X;
+        if (ToRevealCells.Contains(Idx))          
+            ToRevealChars.AddUnique(C);
+    }
+    
     for (auto* C : ToRevealChars)
     {
         C->SetActorHiddenInGame(false);
@@ -634,4 +647,7 @@ void AWTBushCluster::RevealForAttack(AWTCharacterBase* Attacker, float Duration)
         }
     );
     GetWorldTimerManager().SetTimer(RevealTimerHandle, TimerDel, Duration, false);
+
+    // 한 번 즉시 호출하면 원복 프레임 지연이 줄어듭
+    ManageProcessedCharacters();
 }
