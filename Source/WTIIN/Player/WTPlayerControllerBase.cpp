@@ -891,6 +891,14 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 	}
 	else if (PlayerCharacter->IsUsingPortalIndicator())	// 포스 전용
 	{
+		AWTPortalIndicator* Portal = CurrentPortalIndicator.Get(); // TObjectPtr이면 .Get()
+		if (!IsValid(Portal))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("OnSkillButtonReleased: PortalIndicator is invalid or already destroyed."));
+			CurrentPortalIndicator = nullptr;
+			return; // 안전 탈출
+		}
+
 		bool bOk = CurrentPortalIndicator->IsPlacementValid();
 
 		FVector FinalLoc = CurrentPortalIndicator->GetActorLocation();
