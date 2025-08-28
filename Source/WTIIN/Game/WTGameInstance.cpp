@@ -109,7 +109,7 @@ void UWTGameInstance::SendLogin()
 
 	//boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("3.38.137.49"), PORT);	// 윈도우 ec2
 
-	boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("34.239.46.120"), PORT);	// 리눅스 ec2
+	boost::asio::ip::tcp::endpoint endpoint(boost::asio::ip::make_address("98.80.71.171"), PORT);	// 리눅스 ec2
 
 	Client = std::make_unique<LobbyClient>(*IOContext);
 	Client->Connect(endpoint);
