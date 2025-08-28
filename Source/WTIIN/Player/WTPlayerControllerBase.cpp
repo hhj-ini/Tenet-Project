@@ -321,10 +321,11 @@ void AWTPlayerControllerBase::OnAttackButtonPressed(const FGeometry& MyGeometry,
 void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry, const FPointerEvent& InMouseEvent)
 {
 	if (!bIsAttackButtonPressed) return;
+
 	if(!AttackButtonWidget || !AttackButtonWidget->AttackButtonBase)
 		return;
 
-	// ① 매 프레임 스크린 좌표를 먼저 받아오자
+	// 매 프레임 스크린 좌표를 먼저 받아오자
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
 	FVector2D DragDelta = FVector2D::ZeroVector;
 
@@ -399,6 +400,16 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 	if (!PlayerCharacter)
 		return;
 
+	// 공격 불가면 각도/공격 모두 건드리지 말고 정리 후 종료
+	if (!PlayerCharacter || !PlayerCharacter->CanAttack())
+	{
+		if (CurrentTargetIndicator) { CurrentTargetIndicator->Destroy(); CurrentTargetIndicator = nullptr; }
+		if (CurrentAttackIndicator) { CurrentAttackIndicator->Destroy(); CurrentAttackIndicator = nullptr; }
+		bIsAttackButtonPressed = false;
+		// 입력 모드 복구가 필요하면 여기서
+		return;
+	}
+
 	FVector PlayerBaseLocation = PlayerCharacter->GetActorLocation();
 
 	// 어택 인디케이터가 없으면 생성
@@ -465,6 +476,15 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 	{
 		AWTCharacterPlayer* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 
+		if (!PlayerCharacter || !PlayerCharacter->CanAttack())
+		{
+			if (CurrentTargetIndicator) { CurrentTargetIndicator->Destroy(); CurrentTargetIndicator = nullptr; }
+			if (CurrentAttackIndicator) { CurrentAttackIndicator->Destroy(); CurrentAttackIndicator = nullptr; }
+			bIsAttackButtonPressed = false;
+			// 입력 모드 복구가 필요하면 여기서
+			return;
+		}
+
 		// 인디케이터 기능 사용 시
 		if (ControlledPawn->IsValidLowLevel() && CurrentTargetIndicator)
 		{
@@ -515,19 +535,16 @@ void AWTPlayerControllerBase::OnAttackButtonReleased(const FGeometry& MyGeometry
 			if (Delta.SizeSquared() > FMath::Square(5.0f)) // 임계값 조정
 			{
 				float Deg = FMath::RadiansToDegrees(FMath::Atan2(Delta.Y, Delta.X));
-				FRotator NewRot(0.0f, Deg + 90.f, 0.0f);
 
-				PlayerCharacter->SetActorRotation(NewRot);
-				PlayerCharacter->GetController()->SetControlRotation(NewRot);
-
-				APawn* ExistPawn = GetPawn();
-				if (ExistPawn)
+				if (AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(GetPawn()))
 				{
-					AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ExistPawn);
 					if (WTCharacter->CanAttack())
 					{
-						WTCharacter->AttackWithDirection(Deg + 90.f);
-						// 90도 각도 보정 (90도 돌아간 원인을 모르겠음)
+						FRotator NewRot(0.0f, Deg + 90.f, 0.0f);
+						PlayerCharacter->SetActorRotation(NewRot);
+						PlayerCharacter->GetController()->SetControlRotation(NewRot);
+
+						WTCharacter->AttackWithDirection(Deg + 90.f); // 90도 각도 보정
 					}
 				}
 			}
