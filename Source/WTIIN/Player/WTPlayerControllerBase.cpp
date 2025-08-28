@@ -406,7 +406,7 @@ void AWTPlayerControllerBase::OnAttackButtonDragged(const FGeometry& MyGeometry,
 		if (CurrentTargetIndicator) { CurrentTargetIndicator->Destroy(); CurrentTargetIndicator = nullptr; }
 		if (CurrentAttackIndicator) { CurrentAttackIndicator->Destroy(); CurrentAttackIndicator = nullptr; }
 		bIsAttackButtonPressed = false;
-		// 입력 모드 복구가 필요하면 여기서
+		CachedAttackDragDelta = FVector2D::ZeroVector;
 		return;
 	}
 

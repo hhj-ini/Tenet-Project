@@ -42,7 +42,13 @@ AWTAttackIndicator::AWTAttackIndicator()
     {
         UE_LOG(LogTemp, Log, TEXT("Meterial OK"));
         PlaneMesh->SetMaterial(0, MIndicator.Object);
-        SectorMesh->SetMaterial(0, MIndicator.Object);
+    }
+
+    static ConstructorHelpers::FObjectFinder<UMaterialInstanceConstant> SIndicator(TEXT("/Game/WTIIN/MaterialLibrary/MI_AttackIndicator.MI_AttackIndicator"));
+    if (SIndicator.Succeeded())
+    {
+        UE_LOG(LogTemp, Log, TEXT("Meterial OK"));
+        SectorMesh->SetMaterial(0, SIndicator.Object);
     }
 }
 
