@@ -483,6 +483,8 @@ void AWTCharacterBase::Attack()
 
 	bCanAttack = false;
 
+	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
 	float AttackDelay = this->Stat->GetTotalStat().AttackDelay;
 	float MontageLength = AttackMontage->GetPlayLength(); 
 
@@ -493,13 +495,21 @@ void AWTCharacterBase::Attack()
 	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
 	float AttackEndTime = MontageLength / AttackSpeedRate;
 
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
-
 	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle,
 		FTimerDelegate::CreateWeakLambda(this, [this] {
 			bCanAttack = true;
-			if (!bMovementLocked)
-				GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+
+			UCharacterMovementComponent* CharMove = GetCharacterMovement();
+			if (!CharMove) return;
+
+			if (bIsSkillCasting) {
+				// 스킬이 이동을 홀드 중 → 이동 복구를 미뤄둔다
+				bPendingRestoreMovement = true;
+			}
+			else {
+				// 스킬 아님 → 즉시 걷기로 복구
+				CharMove->SetMovementMode(MOVE_Walking);
+			}
 			}),
 		AttackEndTime, false);
 	
@@ -819,21 +829,37 @@ void AWTCharacterBase::Skill()
 		return;
 	}
 
+	if (HasAuthority())
+	{
+		// 이미 시전 중이거나 쿨다운이면 조기 탈출
+		// (여기선 아직 MOVE_None을 걸지 않았으므로 안전)
+		if (bIsSkillCasting || bIsSkillOnCooldown)
+		{
+			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillCooldown"));
+			return;
+		}
+	}
+
 	bCanSkill = false;
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
+
+	// 로컬/서버 공통으로 캐스팅 플래그 ON (클라 Attack 타이머 가드용)
+	bIsSkillCasting = true;
+
+	// 새 스킬 시작 시, 이전 보류 플래그는 정리
+	bPendingRestoreMovement = false;
+
+	// 이동 즉시 정지 + None 고정
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		Move->StopMovementImmediately();
+		Move->SetMovementMode(EMovementMode::MOVE_None);
+	}
 
 	// 1) 기존 회전 저장
 	CachedOriginalRotation = GetActorRotation();
 
 	if (HasAuthority())
 	{
-		// 스킬 캐스팅 중이거나 쿨타임 중이면 실행 불가
-		if (bIsSkillCasting || bIsSkillOnCooldown)
-		{
-			UE_LOG(LogWTNetwork, Log, TEXT("%s - %s"), Log_GetFuncName, TEXT("SkillCasting Or SkillCooldown"));
-			return;
-		}
-
 		// 에너지 소모
 		float Consumed = ConsumeSkillEnergy(Stat->GetTotalStat().MaxEnergy);
 
@@ -878,8 +904,19 @@ void AWTCharacterBase::Skill()
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle,
 			FTimerDelegate::CreateWeakLambda(this, [this] {
 				bIsSkillCasting = false;
-				if (!bMovementLocked)
-					GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+
+				if (UCharacterMovementComponent* Move = GetCharacterMovement())
+				{
+					if (bPendingRestoreMovement || bCanAttack)
+					{
+						// 공격이 이미 끝났거나(= bCanAttack true),
+						// 공격이 끝나며 복구를 보류해둔 경우(= bPendingRestoreMovement true)
+						Move->SetMovementMode(MOVE_Walking);
+						bPendingRestoreMovement = false;
+					}
+					// else: 아직 공격 타이머가 진행 중이면 여기선 복구하지 않음
+				}
+
 				StartSkillCooldown();
 				}),
 			SkillTime, false);
@@ -957,10 +994,18 @@ void AWTCharacterBase::Skill()
 		FTimerHandle SkillAnimTimerHandle;
 		GetWorldTimerManager().SetTimer(SkillAnimTimerHandle,
 			FTimerDelegate::CreateWeakLambda(this, [this] {
-				GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+				bIsSkillCasting = false;
+
+				if (UCharacterMovementComponent* Move = GetCharacterMovement())
+				{
+					if (bPendingRestoreMovement || bCanAttack)
+					{
+						Move->SetMovementMode(MOVE_Walking);
+						bPendingRestoreMovement = false;
+					}
+				}
 				}),
 			SkillTime, false);
-
 
 		PlaySkillSound();
 	}	
@@ -1041,7 +1086,15 @@ void AWTCharacterBase::SkillActionEnd(UAnimMontage* Montage, bool bInterrupted)
 {
 	// 스킬 애니메이션이 끝났으면
 	bIsSkillCasting = false;
-	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_Walking);
+	if (UCharacterMovementComponent* Move = GetCharacterMovement())
+	{
+		if (bPendingRestoreMovement || bCanAttack)
+		{
+			Move->SetMovementMode(MOVE_Walking);
+			bPendingRestoreMovement = false;
+		}
+		// else: 공격이 아직 진행 중이면 공격 종료 타이머가 알아서 복구
+	}
 
 	// 스킬 쿨타임 적용 (기본 스탯의 값 사용)
 	StartSkillCooldown();
@@ -1484,6 +1537,19 @@ void AWTCharacterBase::RewindMontageEnded(UAnimMontage* Montage, bool bInterrupt
 	}
 }
 
+void AWTCharacterBase::LockMovement()
+{
+	bMovementLocked = true;
+	GetCharacterMovement()->DisableMovement();
+	GetCharacterMovement()->StopMovementImmediately();
+}
+
+void AWTCharacterBase::UnlockMovement()
+{
+	bMovementLocked = false;
+	GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+}
+
 //========================================================================================================================
 // Widget Section
 //========================================================================================================================
@@ -1594,19 +1660,6 @@ void AWTCharacterBase::UpdateIndicatorColors()
 	if (OverlayBar && OverlayBar->HpBar) OverlayBar->HpBar->SetBarColor(ChosenColor);
 }
 
-void AWTCharacterBase::LockMovement()
-{
-	bMovementLocked = true;
-	GetCharacterMovement()->DisableMovement();
-	GetCharacterMovement()->StopMovementImmediately();
-}
-
-void AWTCharacterBase::UnlockMovement()
-{
-	bMovementLocked = false;
-	GetCharacterMovement()->SetMovementMode(MOVE_Walking);
-}
-
 void AWTCharacterBase::UpdateSkillCooldownWidget()
 {
 	float Elapsed = GetWorld()->GetTimeSeconds() - SkillCooldownStartTime;
@@ -1618,6 +1671,16 @@ void AWTCharacterBase::UpdateSkillCooldownWidget()
 	{
 		GetWorld()->GetTimerManager().ClearTimer(SkillCooldownUpdateTimerHandle);
 	}
+}
+
+//========================================================================================================================
+// Button Logic Section 
+//========================================================================================================================
+
+bool AWTCharacterBase::CanCastSkillNow() const
+{
+	const bool bHasGauge = (Stat && Stat->GetCurrentEnergy() >= Stat->GetTotalStat().MaxEnergy);
+	return bCanSkill && !bIsSkillCasting && !bIsKnockback && !bIsInvincible && bHasGauge;
 }
 
 //========================================================================================================================

@@ -104,6 +104,8 @@ protected:
 
 	FTimerHandle ActionAnimTimerHandle;
 
+	bool bPendingRestoreMovement = false; // 공격이 이동 복구를 시도했지만, 스킬 락 때문에 밀린 경우
+
 // Rnaged Attack Section
 protected:
 	virtual void ProjectileAttack();
@@ -412,6 +414,10 @@ public:
 	/** 얼림 효과가 끝나면 호출 */
 	void UnlockMovement();
 
+// Button Logic Section
+public:
+	UFUNCTION(BlueprintPure)
+	bool CanCastSkillNow() const;
 
 //========================================================================================================================
 // Replecation Section

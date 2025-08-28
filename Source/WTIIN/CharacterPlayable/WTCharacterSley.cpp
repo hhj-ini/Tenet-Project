@@ -555,7 +555,8 @@ void AWTCharacterSley::StopDashing()
     // 대쉬 끝나면 이펙트 제거
     if (DashEffectComponent)
     {
-        DashEffectComponent->Deactivate();
+        DashEffectComponent->DeactivateImmediate();
+        DashEffectComponent->DestroyComponent();
         DashEffectComponent = nullptr;
     }
 }

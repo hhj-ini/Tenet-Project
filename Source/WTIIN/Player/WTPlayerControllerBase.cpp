@@ -635,7 +635,7 @@ void AWTPlayerControllerBase::OnSkillButtonPressed(const FGeometry& MyGeometry, 
 		);
 		return;
 	}
-
+	 
 	// 3. 드래그 방식만 사용할 때
 	if (WTCharacter->IsUsingSkillJoystick() && !WTCharacter->IsUsingSkillIndicator())
 	{
@@ -675,6 +675,15 @@ void AWTPlayerControllerBase::OnSkillButtonDragged(const FGeometry& MyGeometry, 
 
 	APawn* ControlledPawn = GetPawn();
 	AWTCharacterPlayer* WTCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
+
+	if (!WTCharacter->CanCastSkillNow())
+	{
+		// 회전/캐시/서버RPC 모두 금지
+		if (CurrentSkillIndicator) { CurrentSkillIndicator->Destroy();  CurrentSkillIndicator = nullptr; }
+		if (CurrentPortalIndicator) { CurrentPortalIndicator->Destroy(); CurrentPortalIndicator = nullptr; }
+		if (CurrentAttackIndicator) { CurrentAttackIndicator->Destroy(); CurrentAttackIndicator = nullptr; }
+		return; // 종료 (어떤 회전도 하지 않음)
+	}
 
 	// ① 매 프레임 스크린 좌표를 먼저 받아오자
 	FVector2D CurrentScreenPos = InMouseEvent.GetScreenSpacePosition();
@@ -829,6 +838,15 @@ void AWTPlayerControllerBase::OnSkillButtonReleased(const FGeometry& MyGeometry,
 	APawn* ControlledPawn = GetPawn();
 	auto* PlayerCharacter = Cast<AWTCharacterPlayer>(ControlledPawn);
 	if (!PlayerCharacter) return;
+
+	if (!PlayerCharacter->CanCastSkillNow())
+	{
+		// 회전/캐시/서버RPC 모두 금지
+		if (CurrentSkillIndicator) { CurrentSkillIndicator->Destroy();  CurrentSkillIndicator = nullptr; }
+		if (CurrentPortalIndicator) { CurrentPortalIndicator->Destroy(); CurrentPortalIndicator = nullptr; }
+		if (CurrentAttackIndicator) { CurrentAttackIndicator->Destroy(); CurrentAttackIndicator = nullptr; }
+		return; // 종료 (어떤 회전도 하지 않음)
+	}
 
 	// 2. 스킬 인디케이터 + 드래그 방식 처리 (디센트, 매드)
 	if (PlayerCharacter->IsUsingSkillIndicator()) 
