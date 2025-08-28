@@ -51,8 +51,6 @@ protected:
 	virtual void AttackWithDirection(float AttackAngleDegrees) override;
 
 protected:
-	
-
 	// 이펙트 스폰용 타이머 핸들러
 	FTimerHandle AttackEffectTimerHandle;
 

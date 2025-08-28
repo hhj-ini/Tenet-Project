@@ -450,6 +450,20 @@ void AWTCharacterSley::AttackHitCheck()
 
 void AWTCharacterSley::ExecuteSkill()
 {
+    if (bIsDashing)
+    {
+        UE_LOG(LogTemp, Warning, TEXT("ExecuteSkill ignored: already dashing"));
+        return;
+    }
+
+    // 혹시 남아있던 이전 FX가 있으면 선제 정리
+    if (DashEffectComponent)
+    {
+        DashEffectComponent->DeactivateImmediate();
+        DashEffectComponent->DestroyComponent();
+        DashEffectComponent = nullptr;
+    }
+
     // 돌진 시작 전에 dashing 플래그 설정
     bIsDashing = true;
 
@@ -513,6 +527,9 @@ void AWTCharacterSley::ExecuteSkill()
 
         if (DashEffectComponent)
         {
+            // 이펙트가 자체적으로 끝나면 스스로 사라지게
+            DashEffectComponent->SetAutoDestroy(true);
+
             float StartTime = 0.35f; // 0.35초 지점부터 시작
             float DeltaTime = GetWorld()->GetDeltaSeconds();
 
