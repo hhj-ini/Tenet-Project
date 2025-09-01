@@ -13,6 +13,26 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> PP(TEXT("Material'/Game/WTIIN/MaterialLibrary/PostProcess/M_PP_Outline.M_PP_Outline'"));
+	if (PP.Succeeded())
+	{
+		OutlinePostProcess = PP.Object;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Outline PPM not found."));
+	}
+
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> CaptureMaterialRef(TEXT("Material'/Game/WTIIN/MaterialLibrary/M_CaptureCharacter.M_CaptureCharacter'"));
+	if (CaptureMaterialRef.Succeeded())
+	{
+		CapturePostProcess = CaptureMaterialRef.Object;
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("CaptureMaterialRef not found."));
+	}
+
 	SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Scene Root"));
 	RootComponent = SceneRoot;
 
@@ -21,17 +41,33 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	SkeletalMesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
 	SkeletalMesh->SetRelativeLocation(FVector::ZeroVector);
 	SkeletalMesh->SetAnimationMode(EAnimationMode::AnimationCustomMode);
+	SkeletalMesh->SetRenderCustomDepth(true); 
+	SkeletalMesh->SetCustomDepthStencilWriteMask(ERendererStencilMask::ERSM_Default);
 
-	CameraPosition = CreateDefaultSubobject<USceneComponent>(TEXT("Camera Position"));
-	CameraPosition->SetupAttachment(SceneRoot);
-	CameraPosition->SetRelativeLocation(FVector(150.f, 0.f, 100.f));
-	CameraPosition->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+	// Depth 관련
+	SkeletalMesh->SetRenderCustomDepth(true);
+	SkeletalMesh->SetCustomDepthStencilValue(1);
+	SkeletalMesh->SetCustomDepthStencilWriteMask(ERendererStencilMask::ERSM_Default);
+	SkeletalMesh->SetRenderInMainPass(true);
 
 	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture"));
 	SceneCapture->SetupAttachment(CameraPosition);
 	SceneCapture->bCaptureEveryFrame = true;
 	SceneCapture->bCaptureOnMovement = false;
-	SceneCapture->ShowOnlyActors.Add(this);
+
+	SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_RenderScenePrimitives;
+	SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorHDR;
+	SceneCapture->ShowFlags.SetPostProcessing(true);
+
+	if (SceneCapture->TextureTarget)
+	{
+		SceneCapture->TextureTarget->ClearColor = FLinearColor::Black;
+	}
+
+	CameraPosition = CreateDefaultSubobject<USceneComponent>(TEXT("Camera Position"));
+	CameraPosition->SetupAttachment(SceneRoot);
+	CameraPosition->SetRelativeLocation(FVector(150.f, 0.f, 100.f));
+	CameraPosition->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
 
 	SpotLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("SpotLight"));
 	SpotLight->SetupAttachment(CameraPosition);
@@ -47,14 +83,35 @@ void AWTCharacterPreviewActor::BeginPlay()
 
 	if (SceneCapture) 
 	{
-		SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
-		SceneCapture->ShowOnlyActors.Add(this);
-		UE_LOG(LogTemp, Log, TEXT("Current PrimitiveRenderMode: %s"), *UEnum::GetValueAsString(TEXT("Engine.ESceneCapturePrimitiveRenderMode"), SceneCapture->PrimitiveRenderMode));
-
-		if (SceneCapture->TextureTarget)
+		if (OutlinePostProcess)
 		{
-			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
+			// SceneCapture->PostProcessSettings.AddBlendable(OutlinePostProcess, 1.0f);
 		}
+		if (CapturePostProcess)
+		{
+			SceneCapture->PostProcessSettings.AddBlendable(CapturePostProcess, 1.0f);
+			UE_LOG(LogTemp, Warning, TEXT("CaptureMaterial is applied"));
+		}
+
+		int32 BlendableCount = SceneCapture->PostProcessSettings.WeightedBlendables.Array.Num();
+		UE_LOG(LogTemp, Warning, TEXT("Final number of blendables in SceneCapture: %d"), BlendableCount);
+
+		for (const FWeightedBlendable& Blendable : SceneCapture->PostProcessSettings.WeightedBlendables.Array)
+		{
+			if (Blendable.Object)
+			{
+				UE_LOG(LogTemp, Log, TEXT("Found Blendable: %s with weight %f"), *Blendable.Object->GetName(), Blendable.Weight);
+			}
+		}
+	}
+	if (SkeletalMesh)
+	{
+		UE_LOG(LogTemp, Log, TEXT("SkeletalMesh bRenderCustomDepth: %s"), (SkeletalMesh->bRenderCustomDepth ? TEXT("True") : TEXT("False")));
+		UE_LOG(LogTemp, Log, TEXT("SkeletalMesh CustomDepthStencilValue: %d"), SkeletalMesh->CustomDepthStencilValue);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("SkeletalMesh is NULLPTR!"));
 	}
 }
 
@@ -161,7 +218,7 @@ void AWTCharacterPreviewActor::SetIdle()
 	}
 }
 
-// Called every frame
+// Called every frame	
 void AWTCharacterPreviewActor::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);

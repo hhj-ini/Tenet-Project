@@ -91,17 +91,19 @@ void UWTMainMenu::OnTutorialButtonClicked()
 
 void UWTMainMenu::OnPracticeButtonClicked()
 {
-	PlaySelectLevelSound();
-	LevelPath = FName(TEXT("/Game/WTIIN/Level/Maps/Practice"));
+	RemoveFromParent();
 
-	if (LevelPath.IsValid())
-	{
-		if (UWorld* World = GetWorld())
-		{
-			UGameplayStatics::OpenLevel(World, LevelPath, true);
-		}
-		RemoveFromParent();
-	}
+	//PlaySelectLevelSound();
+	//LevelPath = FName(TEXT("/Game/WTIIN/Level/Maps/Practice"));
+
+	//if (LevelPath.IsValid())
+	//{
+	//	if (UWorld* World = GetWorld())
+	//	{
+	//		UGameplayStatics::OpenLevel(World, LevelPath, true);
+	//	}
+	//	RemoveFromParent();
+	//}
 }
 
 void UWTMainMenu::OnPlayButtonClicked()
