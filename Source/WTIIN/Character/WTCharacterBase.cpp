@@ -483,6 +483,16 @@ void AWTCharacterBase::Attack()
 
 	bCanAttack = false;
 
+	// 공격 시작 시, 로컬의 공격 버튼 비활성화
+	if (IsLocallyControlled())
+	{
+		if (auto* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
+		{
+			WTPC->SetAttackWidgetInput(false);
+		}
+	}
+
+	// 움직임 중단
 	GetCharacterMovement()->SetMovementMode(EMovementMode::MOVE_None);
 
 	float AttackDelay = this->Stat->GetTotalStat().AttackDelay;
@@ -495,9 +505,20 @@ void AWTCharacterBase::Attack()
 	float AttackSpeedRate = AttackDelay * CalculatedAttackDelayFrameOffset;
 	float AttackEndTime = MontageLength / AttackSpeedRate;
 
-	GetWorldTimerManager().SetTimer(ActionAnimTimerHandle,
-		FTimerDelegate::CreateWeakLambda(this, [this] {
+	GetWorldTimerManager().SetTimer(
+		ActionAnimTimerHandle,
+		FTimerDelegate::CreateWeakLambda(this, [this] 
+		{
 			bCanAttack = true;
+
+			// 공격 종료시, 로컬의 공격 버튼 재활성화
+			if (IsLocallyControlled())
+			{
+				if (auto* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
+				{
+					WTPC->SetAttackWidgetInput(true);
+				}
+			}
 
 			UCharacterMovementComponent* CharMove = GetCharacterMovement();
 			if (!CharMove) return;
@@ -510,8 +531,9 @@ void AWTCharacterBase::Attack()
 				// 스킬 아님 → 즉시 걷기로 복구
 				CharMove->SetMovementMode(MOVE_Walking);
 			}
-			}),
-		AttackEndTime, false);
+		}),
+		AttackEndTime, false
+	);
 	
 	if (GetNetMode() == ENetMode::NM_DedicatedServer)
 	{
@@ -770,6 +792,15 @@ void AWTCharacterBase::ResetRangedAttack()
 {
 	bCanRangedAttack = true;
 	bCanAttack = true;
+
+	// 원거리 공격 대기 끝 → 로컬 공격 버튼 켜기
+	if (IsLocallyControlled())
+	{
+		if (auto* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
+		{
+			WTPC->SetAttackWidgetInput(true);
+		}
+	}
 }
 
 void AWTCharacterBase::SpawnProjectile(AWTCharacterBase* CharacterToPlay)
