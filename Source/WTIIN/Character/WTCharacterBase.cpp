@@ -134,7 +134,7 @@ AWTCharacterBase::AWTCharacterBase()
 	}
 
 	static ConstructorHelpers::FObjectFinder<UAnimMontage> RewindMontageRef(TEXT("/Script/Engine.AnimMontage'/Game/WTIIN/Animation/Rico/AM_RicoRewind.AM_RicoRewind'"));
-	if (AttackMontageRef.Object)
+	if (RewindMontageRef.Object)
 	{
 		RewindMontage = RewindMontageRef.Object;
 	}
@@ -516,7 +516,10 @@ void AWTCharacterBase::Attack()
 			{
 				if (auto* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
 				{
-					WTPC->SetAttackWidgetInput(true);
+					if (!bForceAttackUIDisabled)
+					{
+						WTPC->SetAttackWidgetInput(true);
+					}
 				}
 			}
 
@@ -798,7 +801,10 @@ void AWTCharacterBase::ResetRangedAttack()
 	{
 		if (auto* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
 		{
-			WTPC->SetAttackWidgetInput(true);
+			if (!bForceAttackUIDisabled)
+			{
+				WTPC->SetAttackWidgetInput(true);
+			}
 		}
 	}
 }
@@ -1281,6 +1287,8 @@ void AWTCharacterBase::SetDead()
 				WTPC->SetMoveWidgetInput(false);
 
 				WTPC->AddRespawnProgressBar();
+
+				SetForceAttackUIDisabled(true);
 			}
 
 			FTimerHandle ControllerHandle;
@@ -1293,9 +1301,11 @@ void AWTCharacterBase::SetDead()
 						WTPC->SetAttackWidgetInput(true);
 						WTPC->SetSkillWidgetInput(true);
 						WTPC->SetMoveWidgetInput(true);
+
+						SetForceAttackUIDisabled(false);
 					}
 					UE_LOG(LogTemp, Log, TEXT("Controller Timer"));
-				}), 10.0f, false);
+				}), RespawnTime, false);
 		}
 		
 		// 이동 및 회전 입력을 막기 위해 이동 모드를 None으로 설정
@@ -1334,7 +1344,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 		this->SetActorEnableCollision(true);
 		AnimInstance->StopAllMontages(0.0f);
 		AnimInstance->Montage_Play(DeadMontage, 1.0f);
-		float DeadTime = DeadMontage->GetPlayLength();
+		float DeadAnimTime = DeadMontage->GetPlayLength();
 
 		// 타이머 콜백: 부활 플래그가 false일 때만 캐릭터를 숨깁니다.
 		GetWorldTimerManager().SetTimer(DeadAnimEndHandle,
@@ -1345,7 +1355,7 @@ void AWTCharacterBase::PlayDeadAnimation()
 				}
 				GetCharacterMovement()->GravityScale = 1.0f; // 중력 원래대로
 				}),
-			DeadTime, false);
+			DeadAnimTime, false);
 
 		UE_LOG(LogWTOrderCheck, Log, TEXT("%s"), Log_GetFuncName);
 	}
@@ -1619,6 +1629,7 @@ void AWTCharacterBase::DisableController()
 			WTPC->SetAttackWidgetInput(false);
 			WTPC->SetSkillWidgetInput(false);
 			WTPC->SetMoveWidgetInput(false);
+			SetForceAttackUIDisabled(true);
 		}
 
 		// this 대신 약한 참조를 캡처
@@ -1641,6 +1652,7 @@ void AWTCharacterBase::DisableController()
 							WTPC2->SetAttackWidgetInput(true);
 							WTPC2->SetSkillWidgetInput(true);
 							WTPC2->SetMoveWidgetInput(true);
+							Self->SetForceAttackUIDisabled(false);
 						}
 					}
 				}
@@ -1712,6 +1724,22 @@ bool AWTCharacterBase::CanCastSkillNow() const
 {
 	const bool bHasGauge = (Stat && Stat->GetCurrentEnergy() >= Stat->GetTotalStat().MaxEnergy);
 	return bCanSkill && !bIsSkillCasting && !bIsKnockback && !bIsInvincible && bHasGauge;
+}
+
+void AWTCharacterBase::RefreshAttackUIButton()
+{
+	if (!IsLocallyControlled()) return;
+	if (auto* WTPC = Cast<IWTPlayerControllerInterface>(GetController()))
+	{
+		const bool bEnable = bCanAttack && !bForceAttackUIDisabled;
+		WTPC->SetAttackWidgetInput(bEnable);
+	}
+}
+
+void AWTCharacterBase::SetForceAttackUIDisabled(bool bNew)
+{
+	bForceAttackUIDisabled = bNew;
+	RefreshAttackUIButton();
 }
 
 //========================================================================================================================
@@ -1949,6 +1977,8 @@ void AWTCharacterBase::ClientRPCRespawn_Implementation(AWTCharacterBase* Respawn
 				WTPC->SetAttackWidgetInput(true);
 				WTPC->SetSkillWidgetInput(true);
 				WTPC->SetMoveWidgetInput(true);
+
+				SetForceAttackUIDisabled(false);
 
 				WTPC->EarlyRemoveRespawnProgressBar();
 			}

@@ -254,6 +254,8 @@ protected:
 
 	// 즉시 부활 처리되었는지 여부 플래그
 	bool bInstantResurrected = false;
+	
+	float RespawnTime = 10.0f;
 
 // Invincible Section
 protected:
@@ -418,6 +420,16 @@ public:
 public:
 	UFUNCTION(BlueprintPure)
 	bool CanCastSkillNow() const;
+
+	// 현재 상태(bCanAttack && !bForceAttackUIDisabled)를 기준으로 로컬 공격 버튼을 재계산
+	void RefreshAttackUIButton();
+
+	// 외부 사유 on/off (설정 시 즉시 재계산)
+	void SetForceAttackUIDisabled(bool bNew);
+
+private:
+	UPROPERTY(VisibleAnywhere)
+	bool bForceAttackUIDisabled = false;
 
 //========================================================================================================================
 // Replecation Section

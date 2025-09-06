@@ -323,6 +323,11 @@ void AWTSkillArea::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* O
 					PC->SetSkillWidgetInput(false);
 					PC->SetMoveWidgetInput(false);
 
+					if (auto* WTChar = Cast<AWTCharacterBase>(CharPlayer))
+					{
+						WTChar->SetForceAttackUIDisabled(true);
+					}
+
 					return;
 				}
 			}
@@ -375,6 +380,11 @@ void AWTSkillArea::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Oth
 						PC->SetAttackWidgetInput(true);
 						PC->SetSkillWidgetInput(true);
 						PC->SetMoveWidgetInput(true);
+
+						if (auto* WTChar = Cast<AWTCharacterBase>(CharPlayer))
+						{
+							WTChar->SetForceAttackUIDisabled(false);
+						}
 
 						return;
 					}
