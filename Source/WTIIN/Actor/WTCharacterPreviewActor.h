@@ -54,6 +54,8 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	USceneComponent* CameraPosition;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Outline")
+	UMaterialInterface* OutlinePostProcess = nullptr;
 
 private:
 	// Animation Section

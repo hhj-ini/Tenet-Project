@@ -22,6 +22,10 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	SkeletalMesh->SetRelativeLocation(FVector::ZeroVector);
 	SkeletalMesh->SetAnimationMode(EAnimationMode::AnimationCustomMode);
 
+	SkeletalMesh->SetRenderCustomDepth(true); 
+	SkeletalMesh->SetCustomDepthStencilWriteMask(ERendererStencilMask::ERSM_Default); 
+	SkeletalMesh->MarkRenderStateDirty();
+
 	CameraPosition = CreateDefaultSubobject<USceneComponent>(TEXT("Camera Position"));
 	CameraPosition->SetupAttachment(SceneRoot);
 	CameraPosition->SetRelativeLocation(FVector(150.f, 0.f, 100.f));
@@ -38,6 +42,10 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	SpotLight->SetIntensity(3000.f);
 	SpotLight->SetMobility(EComponentMobility::Stationary);
 	SpotLight->SetCastShadows(false);
+
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> PP(TEXT("Material'/Game/WTIIN/MaterialLibrary/PostProcess/M_PP_Outline.M_PP_Outline'")); 
+	if (PP.Succeeded()) { OutlinePostProcess = PP.Object; }
+	else { UE_LOG(LogTemp, Warning, TEXT("Outline PPM not found.")); }
 }
 
 // Called when the game starts or when spawned
@@ -45,7 +53,7 @@ void AWTCharacterPreviewActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (SceneCapture) 
+	if (SceneCapture)
 	{
 		SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
 		SceneCapture->ShowOnlyActors.Add(this);
@@ -54,6 +62,16 @@ void AWTCharacterPreviewActor::BeginPlay()
 		if (SceneCapture->TextureTarget)
 		{
 			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
+		}
+
+		// 포스트프로세스가 반영된 최종 색을 캡처 (외곽선 PPM이 실제로 적용되도록) 
+		SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR; // 또는 SCS_FinalColorHDR 
+		// 포스트프로세스 사용 보장 
+		SceneCapture->ShowFlags.SetPostProcessing(true);
+		// 게임에서 쓰는 외곽선 PPM을 씬캡처에도 붙이기 
+		if (OutlinePostProcess)
+		{
+			SceneCapture->PostProcessSettings.AddBlendable(OutlinePostProcess, 1.0f);
 		}
 	}
 }
