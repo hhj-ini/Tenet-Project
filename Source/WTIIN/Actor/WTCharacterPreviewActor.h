@@ -59,10 +59,4 @@ private:
 	// Animation Section
 	UPROPERTY()
 	UAnimSequence* AnimationToPlay;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Outline")
-	UMaterialInterface* OutlinePostProcess = nullptr;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Capture")
-	UMaterialInterface* CapturePostProcess = nullptr;
 };
