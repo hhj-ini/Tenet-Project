@@ -31,11 +31,22 @@ AWTCharacterPreviewActor::AWTCharacterPreviewActor()
 	CameraPosition->SetRelativeLocation(FVector(150.f, 0.f, 100.f));
 	CameraPosition->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
 
-	SceneCapture = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture"));
-	SceneCapture->SetupAttachment(CameraPosition);
-	SceneCapture->bCaptureEveryFrame = true;
-	SceneCapture->bCaptureOnMovement = false;
-	SceneCapture->ShowOnlyActors.Add(this);
+	// SceneCapture Color
+	SceneCaptureColor = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture Color"));
+	SceneCaptureColor->SetupAttachment(CameraPosition);
+	SceneCaptureColor->bCaptureEveryFrame = true;
+	SceneCaptureColor->bCaptureOnMovement = false;
+	// 포스트프로세스가 반영된 최종 색을 캡처 (외곽선 PPM이 실제로 적용되도록) 
+	SceneCaptureColor->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR; // 또는 SCS_FinalColorHDR 
+	SceneCaptureColor->ShowOnlyActors.Add(this);
+
+	// SceneCapture Depth
+	SceneCaptureDepth = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("Scene Capture Depth"));
+	SceneCaptureDepth->SetupAttachment(CameraPosition);
+	SceneCaptureDepth->bCaptureEveryFrame = true;
+	SceneCaptureDepth->bCaptureOnMovement = false;
+	SceneCaptureDepth->CaptureSource = ESceneCaptureSource::SCS_SceneColorHDR;
+	SceneCaptureDepth->ShowOnlyActors.Add(this);
 
 	SpotLight = CreateDefaultSubobject<USpotLightComponent>(TEXT("SpotLight"));
 	SpotLight->SetupAttachment(CameraPosition);
@@ -53,26 +64,25 @@ void AWTCharacterPreviewActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (SceneCapture)
+	if (SceneCaptureColor)
 	{
-		SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
-		SceneCapture->ShowOnlyActors.Add(this);
-		UE_LOG(LogTemp, Log, TEXT("Current PrimitiveRenderMode: %s"), *UEnum::GetValueAsString(TEXT("Engine.ESceneCapturePrimitiveRenderMode"), SceneCapture->PrimitiveRenderMode));
+		SceneCaptureColor->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_UseShowOnlyList;
+		SceneCaptureColor->ShowOnlyActors.Add(this);
+		UE_LOG(LogTemp, Log, TEXT("Current PrimitiveRenderMode: %s"), *UEnum::GetValueAsString(TEXT("Engine.ESceneCapturePrimitiveRenderMode"), SceneCaptureColor->PrimitiveRenderMode));
 
-		if (SceneCapture->TextureTarget)
+		if (SceneCaptureColor->TextureTarget)
 		{
-			SceneCapture->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
+			SceneCaptureColor->TextureTarget->ClearColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f);
 		}
 
-		// 포스트프로세스가 반영된 최종 색을 캡처 (외곽선 PPM이 실제로 적용되도록) 
-		SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR; // 또는 SCS_FinalColorHDR 
 		// 포스트프로세스 사용 보장 
-		SceneCapture->ShowFlags.SetPostProcessing(true);
+		SceneCaptureColor->ShowFlags.SetPostProcessing(true);
 		// 게임에서 쓰는 외곽선 PPM을 씬캡처에도 붙이기 
 		if (OutlinePostProcess)
 		{
-			SceneCapture->PostProcessSettings.AddBlendable(OutlinePostProcess, 1.0f);
+			SceneCaptureColor->PostProcessSettings.AddBlendable(OutlinePostProcess, 1.0f);
 		}
+		SceneCaptureDepth->PostProcessSettings.AddBlendable(MaskPostProcessMaterial, 1.0f);
 	}
 }
 

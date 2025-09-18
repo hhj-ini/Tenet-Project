@@ -187,7 +187,7 @@ void UWTMainMenu::InitPreviewActor()
 		if (!RT) return;
 
 		// 렌더 타겟 설정
-		PreviewActor->SceneCapture->TextureTarget = RT;
+		PreviewActor->SceneCaptureColor->TextureTarget = RT;
 		PreviewActor->RenderTarget = RT;
 
 		UMaterialInterface* BaseMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WTIIN/MaterialLibrary/M_UI_CharacterDisplay.M_UI_CharacterDisplay"));

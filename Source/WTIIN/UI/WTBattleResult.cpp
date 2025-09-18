@@ -136,9 +136,9 @@ void UWTBattleResult::SpawnPreviewActor()
 			NewActor->SetPreviewCharacter(AllyCharacterType[i]);
 			UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, *AllyRTPaths[i]);
 			if (!RT) continue;
-			NewActor->SceneCapture->TextureTarget = RT;
+			NewActor->SceneCaptureColor->TextureTarget = RT;
 			NewActor->RenderTarget = RT;
-			UE_LOG(LogTemp, Warning, TEXT("DEBUG: SceneCapture->TextureTarget Address for AllyActor[%d]: %p"), i, NewActor->SceneCapture->TextureTarget.Get()); // 추가
+			UE_LOG(LogTemp, Warning, TEXT("DEBUG: SceneCapture->TextureTarget Address for AllyActor[%d]: %p"), i, NewActor->SceneCaptureColor->TextureTarget.Get()); // 추가
 			AllyCharacterActors.Add(NewActor);
 			UE_LOG(LogTemp, Log, TEXT("Spawned Ally PreviewActor [%d]"), i);
 		}
@@ -154,9 +154,9 @@ void UWTBattleResult::SpawnPreviewActor()
 			NewActor->SetPreviewCharacter(EnemyCharacterType[i]);
 			UTextureRenderTarget2D* RT = LoadObject<UTextureRenderTarget2D>(nullptr, *EnemyRTPaths[i]);
 			if (!RT) continue;
-			NewActor->SceneCapture->TextureTarget = RT;
+			NewActor->SceneCaptureColor->TextureTarget = RT;
 			NewActor->RenderTarget = RT;
-			UE_LOG(LogTemp, Warning, TEXT("DEBUG: SceneCapture->TextureTarget Address for EnemyActor[%d]: %p"), i, NewActor->SceneCapture->TextureTarget.Get()); // 추가
+			UE_LOG(LogTemp, Warning, TEXT("DEBUG: SceneCapture->TextureTarget Address for EnemyActor[%d]: %p"), i, NewActor->SceneCaptureColor->TextureTarget.Get()); // 추가
 			EnemyCharacterActors.Add(NewActor);
 			UE_LOG(LogTemp, Log, TEXT("Spawned Enemy PreviewActor [%d]"), i);
 		}
@@ -474,7 +474,7 @@ void UWTBattleResult::MappingMaterialToImage()
 		if (!AllyCharacterActors.IsValidIndex(i)) continue;
 		if (!AllyCharacterActors[i]) continue;
 
-		UTexture* RT = Cast<UTexture>(AllyCharacterActors[i]->SceneCapture->TextureTarget);
+		UTexture* RT = Cast<UTexture>(AllyCharacterActors[i]->SceneCaptureColor->TextureTarget);
 		if (!RT) continue;
 
 		UMaterialInstanceDynamic* DynamicMat = UMaterialInstanceDynamic::Create(BaseMaterial, this);
@@ -489,7 +489,7 @@ void UWTBattleResult::MappingMaterialToImage()
 		if (!EnemyCharacterActors.IsValidIndex(i)) continue;
 		if (!EnemyCharacterActors[i]) continue;
 
-		UTexture* RT = Cast<UTexture>(EnemyCharacterActors[i]->SceneCapture->TextureTarget);
+		UTexture* RT = Cast<UTexture>(EnemyCharacterActors[i]->SceneCaptureColor->TextureTarget);
 		if (!RT) continue;
 
 		UMaterialInstanceDynamic* DynamicMat = UMaterialInstanceDynamic::Create(BaseMaterial, this);

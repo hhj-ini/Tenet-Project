@@ -32,7 +32,10 @@ public:
 	void SetIdle();
 
 	UPROPERTY(VisibleAnywhere)
-	class USceneCaptureComponent2D* SceneCapture;
+	class USceneCaptureComponent2D* SceneCaptureColor;	
+	
+	UPROPERTY(VisibleAnywhere)
+	class USceneCaptureComponent2D* SceneCaptureDepth;
 
 	UPROPERTY(EditAnywhere)
 	UTextureRenderTarget2D* RenderTarget;
@@ -57,6 +60,8 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Outline")
 	UMaterialInterface* OutlinePostProcess = nullptr;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Outline")
+	UMaterialInterface* MaskPostProcessMaterial = nullptr;
 private:
 	// Animation Section
 	UPROPERTY()
